@@ -40,7 +40,7 @@ const NavMenu = () => {
             </Link>
           </div>
 
-        {/** menu items */}
+        {/**Desktop menu items */}
         <div className="h-full">
           <ul className="w-full h-full flex justify-center items-center space-x-2 text-xs md:text-xs xl:text-base font-semiboldbold leading-19.36 text-[#F2F2F2]">
             {MenuItemData.map((item, index) => (
@@ -60,6 +60,10 @@ const NavMenu = () => {
             ))}
           </ul>
         </div>
+
+         {/**Mobile menu items */}
+
+          {/**Mobile menu */}
     </nav>
 
   );
