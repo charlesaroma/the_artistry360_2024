@@ -1,73 +1,18 @@
-import React from "react";
-
-// Import images
-import charityEvent from "../../assets/Images/charity-event.jpg";
-import michaelWawuyoJr from "../../assets/Images/michael-wawuyo-jr.jpg";
-import moroccoOmari from "../../assets/Images/morocco-omari.jpg";
-import sesseIslands from "../../assets/Images/sesse-islands.jpg";
-import registrationNewActing from "../../assets/Images/registration-new-acting.jpg";
-import actorProfileArtistry360 from "../../assets/Images/actor-profile-artistry360.jpg";
-import backgroundImage from "../../assets/Images/background.jpg"; // Add the path to your background image here
+import React, { useState } from "react";
+import { eventsData as events } from "./newsAndEventsdata.js";
+import backgroundImage from "../../assets/Images/background.jpg"; // Keep the background image
 
 const NewAndEvents = () => {
-  const events = [
-    {
-      id: 1,
-      image: charityEvent,
-      title: "Charity Events - Giving back to the community",
-      date: "May 15, 2024",
-      description:
-        "Our team recently participated in a series of charity events, giving back to the local community. It was a rewarding experience for all involved.",
-    },
-    {
-      id: 2,
-      image: michaelWawuyoJr,
-      title: "Michael Wawuyo Jr Acting Master Class",
-      date: "June 20, 2024",
-      description:
-        "We were honored to host a sold-out acting master class led by the acclaimed actor, Michael Wawuyo Jr. Participants gained invaluable insights and training.",
-    },
-    {
-      id: 3,
-      image: moroccoOmari,
-      title: "Morocco Omari - Acting Master Class",
-      date: "July 10, 2024",
-      description:
-        "In addition, we welcomed the talented Morocco Omari to lead an engaging acting master class for our students and community.",
-    },
-    {
-      id: 4,
-      image: sesseIslands,
-      title: "Sesse Islands - Actors Camp",
-      date: "September 6-9, 2024",
-      description:
-        "Join us for an immersive 4-day actor's camp on the beautiful Sesse Islands. This retreat will focus on honing performance skills in a tranquil, inspiring setting.",
-    },
-    {
-      id: 5,
-      image: registrationNewActing,
-      title: "Registration for new acting intake",
-      date: "August 1-15, 2024",
-      description:
-        "Register now for our latest acting program intake. This is your opportunity to embark on a transformative journey and develop your craft under the guidance of our esteemed faculty. Secure your spot today!",
-    },
-    {
-      id: 6,
-      image: actorProfileArtistry360,
-      title: "Actors profiling at The Artistry360",
-      date: "July 20-27, 2024",
-      description:
-        "Explore the depth of your artistry at our comprehensive actor profiling event hosted by The Artistry360. Over the course of a week, our team of industry experts will assess your unique talents and provide personalized guidance to help you reach new heights in your acting career.",
-    },
-  ];
+  const [showAll, setShowAll] = useState(false);
+  const displayedEvents = showAll ? events : events.slice(0, 3);
 
   return (
     <div
-      className="w-full h-full bg-cover bg-fixed bg-center bg-no-repeat"
+      className="w-full h-full bg-cover bg-center bg-no-repeat relative"
       style={{ backgroundImage: `url(${backgroundImage})` }}
     >
       {/* Overlay to darken the background image for better text readability */}
-      <div className="w-full h-full bg-black bg-opacity-50 pt-16">
+      <div className="w-full h-full bg-black/50 pt-16">
         {/* News & Events */}
         <div className="w-full h-full flex flex-col justify-center">
           {/* Heading, Paragraph & images */}
@@ -98,19 +43,19 @@ const NewAndEvents = () => {
           </div>
 
           {/* Events Section */}
-          <div className="container mx-auto mt-14">
+          <div className="w-full px-[5%] mt-14">
             {/* Section title */}
             <h2 className="text-3xl font-bold mb-8 text-center uppercase text-[#f67d12]">
               On Going & Out Going Events
             </h2>
             <div className="flex flex-wrap justify-center -mx-4">
-              {events.map((event) => (
+              {displayedEvents.map((event) => (
                 // Event card container
                 <div
                   key={event.id}
-                  className="w-full md:w-1/2 lg:w-1/3 px-4 lg:px-0 mx-2 mb-8"
+                  className="w-full md:w-1/2 lg:w-1/3 px-4 mb-8"
                 >
-                  <div className="bg-black bg-opacity-10 backdrop-filter backdrop-blur-md rounded-xl overflow-hidden shadow-md h-full flex flex-col transform transition-transform duration-300 ">
+                  <div className="bg-black/10 backdrop-filter backdrop-blur-md rounded-xl overflow-hidden shadow-md h-full flex flex-col transform transition-transform duration-300 ">
                     {/* Event image */}
                     <img
                       src={event.image}
@@ -118,7 +63,7 @@ const NewAndEvents = () => {
                       className="w-full h-48 object-cover"
                     />
                     {/* Event content */}
-                    <div className="p-6 flex-grow text-[#F2F2F2]">
+                    <div className="p-6 grow text-[#F2F2F2]">
                       <h3 className="text-xl font-bold mb-2">{event.title}</h3>
                       <p className="text-gray-300 mb-4">{event.date}</p>
                       <p>{event.description}</p>
@@ -127,6 +72,19 @@ const NewAndEvents = () => {
                 </div>
               ))}
             </div>
+
+            {/* Toggle Button */}
+            {events.length > 3 && (
+              <div className="mt-4 mb-2 flex justify-center">
+                <button
+                  onClick={() => setShowAll(!showAll)}
+                  className="px-8 py-3 border-2 border-[#f67d12] text-[#f67d12] cursor-pointer font-semibold rounded hover:bg-[#f67d12] hover:text-white transition-colors duration-300"
+                >
+                  {showAll ? "Show Less" : "Show More"}
+                </button>
+              </div>
+            )}
+
             {/* Ongoing opportunities */}
             <div className="mt-8 text-center">
               <h3 className="text-xl font-bold mb-4 text-[#F2F2F2]">
