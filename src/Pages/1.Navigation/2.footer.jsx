@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 
 const Footer = () => {
   return (
-    <footer className="w-full bg-[#111111] text-[#F2F2F2] py-12 px-[5%] border-t border-[#f67d12]/20">
+    <footer className="w-full bg-black bg-opacity-40 backdrop-blur-md text-[#F2F2F2] py-12 px-[5%] border-t border-[#f67d12]/20">
       <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
         {/* About Section */}
         <div className="flex flex-col gap-4">
