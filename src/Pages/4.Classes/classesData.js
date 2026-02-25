@@ -60,19 +60,19 @@ export const classesData = {
       year: "2020",
       label: "Class Of",
       subLabel: "Meet our alumni 2020",
-      image: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&q=80&w=1200&h=800"
+      image: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&q=80&w=1200&h=800"
     },
     {
       year: "2021",
       label: "Class Of",
       subLabel: "Meet our alumni 2021",
-      image: "https://images.unsplash.com/photo-1516280440502-c923364f9bf2?auto=format&fit=crop&q=80&w=1200&h=800"
+      image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&q=80&w=1200&h=800"
     },
     {
       year: "2022",
       label: "Class Of",
       subLabel: "Meet our alumni 2022",
-      image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=1200&h=800"
+      image: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&q=80&w=1200&h=800"
     },
     {
       year: "2023",
