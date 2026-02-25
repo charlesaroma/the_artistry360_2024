@@ -1,18 +1,19 @@
-import BgVideo from '../../assets/videos/SonyCam.mp4';
+import BgVideo from "../../assets/videos/SonyCam.mp4";
 import { ReactTyped } from "react-typed";
-import { Link } from 'react-scroll';
-import { NavLink } from 'react-router-dom';
+import { Link } from "react-scroll";
+import { NavLink } from "react-router-dom";
 
 const Hero = () => {
   return (
-    <div className='w-full h-[80vh] lg:h-screen'>
+    <div className="w-full h-[80vh] lg:h-screen">
       {/* Background Video */}
       <div className="relative h-screen">
         <video
-          className="absolute top-0 left-0 z-[-2] w-full h-full object-cover"
+          className="absolute top-0 left-0 z-[-2] w-full h-full object-cover pointer-events-none"
           autoPlay
           loop
           muted
+          playsInline
         >
           <source src={BgVideo} type="video/mp4" />
           Your browser does not support the video tag.
@@ -22,9 +23,9 @@ const Hero = () => {
         <div className="absolute top-0 left-0 w-full h-full bg-black opacity-50 z-[-1]"></div>
 
         {/* Text & Buttons */}
-        <div className='w-full min-h-screen h-full  lg:h-screen flex flex-col items-center justify-center space-y-5'>
+        <div className="w-full min-h-screen h-full  lg:h-screen flex flex-col items-center justify-center space-y-5">
           {/* Main Text */}
-          <h1 className='text-3xl lg:text-6xl text-[#F2F2F2] text-center font-extrabold'>
+          <h1 className="text-3xl lg:text-6xl text-[#F2F2F2] text-center font-extrabold">
             Strong, Bold & Confident
           </h1>
 
@@ -32,12 +33,12 @@ const Hero = () => {
           <h2 className="w-full font-semibold text-[#f67d12] text-xl md:text-3xl text-center ">
             <ReactTyped
               strings={[
-                'Find Your Spotlight Moments With Us.',
-                'Unlock Your Potential.',
-                'Discover Your Strength.',
-                'Transform Your Talent.',
-                'Achieve Excellence.',
-                'Build Confidence.'
+                "Find Your Spotlight Moments With Us.",
+                "Unlock Your Potential.",
+                "Discover Your Strength.",
+                "Transform Your Talent.",
+                "Achieve Excellence.",
+                "Build Confidence.",
               ]}
               typeSpeed={40}
               backSpeed={50}
@@ -68,7 +69,7 @@ const Hero = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default Hero;

@@ -1,11 +1,15 @@
 
 
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-quicksand: 'Quicksand', sans-serif;
+  --font-sans: 'Roboto', sans-serif;
+  --font-serif: 'Open Sans', serif;
+}
+
 /* apply the font globally */
 html, body {
     font-family: 'Quicksand', sans-serif;
   }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
