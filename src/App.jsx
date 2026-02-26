@@ -13,9 +13,17 @@ import LoginPage from "./Pages/0.Auth/0.AuthPages/1.loginPage.jsx";
 import SignUp from "./Pages/0.Auth/0.AuthPages/2.signUp.jsx";
 import ForgotPassword from "./Pages/0.Auth/0.AuthPages/forgotPassword.jsx";
 
-// Admin Imports
-import AdminLayout from "./Pages/0.Auth/AdminDashboard/AdminLayout.jsx";
-import DashboardHome from "./Pages/0.Auth/AdminDashboard/DashboardHome.jsx";
+// Voting Imports
+import VotingEventsList from "./Pages/8.Voting/VotingEventsList.jsx";
+import VotingCampaignDetail from "./Pages/8.Voting/VotingCampaignDetail.jsx";
+
+// Admin Imports (organized subfolders)
+import AdminLayout from "./Pages/0.Auth/AdminDashboard/_shared/AdminLayout.jsx";
+import DashboardHome from "./Pages/0.Auth/AdminDashboard/Home/DashboardHome.jsx";
+import ManageTalent from "./Pages/0.Auth/AdminDashboard/Talent/ManageTalent.jsx";
+import ManageVoting from "./Pages/0.Auth/AdminDashboard/Voting/ManageVoting.jsx";
+import ManageNews from "./Pages/0.Auth/AdminDashboard/News/ManageNews.jsx";
+import ManageGallery from "./Pages/0.Auth/AdminDashboard/Gallery/ManageGallery.jsx";
 
 const PublicLayout = () => {
   return (
@@ -45,12 +53,23 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/voting" element={<VotingEventsList />} />
+          <Route
+            path="/voting/:campaignId"
+            element={<VotingCampaignDetail />}
+          />
         </Route>
+
+        {/* Standalone Admin Authentication */}
+        <Route path="/admin/login" element={<LoginPage />} />
 
         {/* Admin Routes Wrapped in AdminLayout */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardHome />} />
-          {/* We will add /classes and /users later when requested */}
+          <Route path="talent" element={<ManageTalent />} />
+          <Route path="voting" element={<ManageVoting />} />
+          <Route path="news" element={<ManageNews />} />
+          <Route path="gallery" element={<ManageGallery />} />
         </Route>
       </Routes>
     </BrowserRouter>

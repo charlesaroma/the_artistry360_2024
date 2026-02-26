@@ -21,6 +21,10 @@ const MenuItemData = [
     path: "/gallery",
   },
   {
+    title: "Voting",
+    path: "/voting",
+  },
+  {
     title: "Contact Us",
     path: "/contact",
   },
@@ -37,7 +41,7 @@ const NavMenu = () => {
   };
 
   return (
-    <nav className="w-full h-[10vh] bg-opacity-40 bg-black backdrop-blur-md fixed z-[50] top-0 flex items-center justify-between px-4 lg:px-[5%]">
+    <nav className="w-full h-[10vh] bg-opacity-40 bg-black backdrop-blur-md fixed z-50 top-0 flex items-center justify-between px-4 lg:px-[5%]">
       {/** logo */}
       <div className="z-50">
         <Link
