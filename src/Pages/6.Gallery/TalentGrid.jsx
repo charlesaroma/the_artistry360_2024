@@ -1,5 +1,6 @@
 // src/Pages/6.Gallery/TalentGrid.jsx
 import React, { useState } from "react";
+import ReactDOM from "react-dom";
 import { galleryData, GALLERY_CATEGORIES } from "./GalleryData";
 import { Icon } from "@iconify/react";
 
@@ -66,30 +67,32 @@ const TalentGrid = () => {
         ))}
       </div>
 
-      {/* ─── Lightbox Modal ─── */}
-      {lightboxImage && (
-        <div
-          className="fixed inset-0 z-100 bg-surface-primary/95 backdrop-blur-xl flex items-center justify-center p-4"
-          onClick={() => setLightboxImage(null)}
-        >
-          {/* Close Button */}
-          <button
+      {/* ─── Lightbox Modal (Portal to escape stacking context) ─── */}
+      {lightboxImage &&
+        ReactDOM.createPortal(
+          <div
+            className="fixed inset-0 z-9999 bg-surface-primary/95 backdrop-blur-xl flex items-center justify-center p-4"
             onClick={() => setLightboxImage(null)}
-            className="absolute top-6 right-6 w-12 h-12 rounded-full bg-surface-card/80 border border-border-default flex items-center justify-center hover:bg-brand hover:border-brand hover:text-surface-primary text-text-primary transition-all duration-200 cursor-pointer z-10 shadow-lg"
-            aria-label="Close lightbox"
           >
-            <Icon icon="mdi:close" className="w-6 h-6" />
-          </button>
+            {/* Close Button */}
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 w-12 h-12 rounded-full bg-surface-card/80 border border-border-default flex items-center justify-center hover:bg-brand hover:border-brand hover:text-surface-primary text-text-primary transition-all duration-200 cursor-pointer z-10 shadow-lg"
+              aria-label="Close lightbox"
+            >
+              <Icon icon="mdi:close" className="w-6 h-6" />
+            </button>
 
-          {/* Lightbox Image */}
-          <img
-            src={lightboxImage}
-            alt="Gallery fullscreen"
-            className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-border-default"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
+            {/* Lightbox Image */}
+            <img
+              src={lightboxImage}
+              alt="Gallery fullscreen"
+              className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-border-default"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

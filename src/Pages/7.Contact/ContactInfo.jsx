@@ -1,3 +1,4 @@
+// src/Pages/7.Contact/ContactInfo.jsx
 import React from "react";
 import { Icon } from "@iconify/react";
 
@@ -7,56 +8,61 @@ const ContactInfo = () => {
       icon: "mdi:map-marker",
       title: "Our Location",
       desc: "MTG Junior Academy, Kagwa Road.",
-      delay: "delay-100",
     },
     {
       icon: "mdi:phone-in-talk",
       title: "Call Us",
       desc: "+256 702 404 098",
-      delay: "delay-200",
     },
     {
       icon: "mdi:email-fast-outline",
       title: "Email Us",
       desc: "eliteshootersug@gmail.com",
-      delay: "delay-300",
     },
   ];
 
   return (
-    <div className="w-full flex flex-col gap-6">
-      <div className="mb-4">
-        <h3 className="text-2xl font-serif font-bold text-white mb-2 tracking-wide">
-          Contact Information
-        </h3>
-        <p className="text-gray-400 text-sm">
-          Fill out the form and our team will get back to you within 24 hours.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        {infoCards.map((card, idx) => (
-          <div
-            key={idx}
-            className={`flex items-start gap-5 p-6 md:p-8 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.3)] hover:bg-white/10 hover:-translate-y-1 hover:border-[#f67d12]/40 transition-all duration-300 group`}
-          >
-            {/* Icon Container with subtle glow */}
-            <div className="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-[#f67d12]/10 flex items-center justify-center border border-[#f67d12]/30 group-hover:bg-[#f67d12] transition-colors duration-500 shadow-[0_0_15px_rgba(246,125,18,0.2)] group-hover:shadow-[0_0_20px_rgba(246,125,18,0.6)]">
-              <Icon
-                icon={card.icon}
-                className="w-6 h-6 md:w-7 md:h-7 text-[#f67d12] group-hover:text-black transition-colors duration-500"
-              />
-            </div>
-
-            <div className="flex flex-col pt-1">
-              <h4 className="font-serif font-bold text-lg md:text-xl text-white mb-1 tracking-wide">
-                {card.title}
-              </h4>
-              <p className="text-gray-300 text-sm md:text-base leading-relaxed tracking-wide group-hover:text-white transition-colors duration-300">
-                {card.desc}
-              </p>
-            </div>
+    <div className="w-full flex flex-col gap-4">
+      {/* ─── Compact Info Cards ─── */}
+      {infoCards.map((card, idx) => (
+        <div
+          key={idx}
+          className="flex items-center gap-4 p-4 bg-surface-card/60 backdrop-blur-sm border border-border-default rounded-xl hover:border-brand/40 hover:bg-surface-card transition-all duration-200 group cursor-pointer"
+        >
+          {/* ─── Icon ─── */}
+          <div className="w-10 h-10 shrink-0 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center group-hover:bg-brand group-hover:border-brand transition-colors duration-300">
+            <Icon
+              icon={card.icon}
+              className="w-5 h-5 text-brand group-hover:text-surface-primary transition-colors duration-300"
+            />
           </div>
+
+          <div className="flex flex-col">
+            <h4 className="font-bold text-sm text-text-primary tracking-wide">
+              {card.title}
+            </h4>
+            <p className="text-text-secondary text-xs leading-relaxed group-hover:text-text-primary transition-colors duration-200">
+              {card.desc}
+            </p>
+          </div>
+        </div>
+      ))}
+
+      {/* ─── Social Links ─── */}
+      <div className="flex items-center gap-3 mt-2 px-1">
+        {[
+          { icon: "mdi:instagram", label: "Instagram" },
+          { icon: "mdi:twitter", label: "Twitter" },
+          { icon: "mdi:youtube", label: "YouTube" },
+          { icon: "mdi:facebook", label: "Facebook" },
+        ].map((social) => (
+          <button
+            key={social.label}
+            className="w-9 h-9 rounded-lg bg-surface-card border border-border-default flex items-center justify-center text-text-muted hover:text-brand hover:border-brand/40 transition-all duration-200 cursor-pointer"
+            aria-label={social.label}
+          >
+            <Icon icon={social.icon} className="w-4 h-4" />
+          </button>
         ))}
       </div>
     </div>

@@ -44,15 +44,15 @@ const SliderSection = () => {
   };
 
   const images = [
-    { id: 1, title: "Amos", imageUrl: image1 },
-    { id: 2, title: "Clare", imageUrl: image2 },
-    { id: 3, title: "Aroma", imageUrl: image3 },
-    { id: 4, title: "Nana", imageUrl: image4 },
-    { id: 5, title: "Arsen", imageUrl: image5 },
-    { id: 6, title: "Shebetty", imageUrl: image6 },
-    { id: 7, title: "Shalom", imageUrl: image7 },
-    { id: 8, title: "Isaac", imageUrl: image8 },
-    { id: 9, title: "Sumayiyah", imageUrl: image9 },
+    { id: 1, imageUrl: image1 },
+    { id: 2, imageUrl: image2 },
+    { id: 3, imageUrl: image3 },
+    { id: 4, imageUrl: image4 },
+    { id: 5, imageUrl: image5 },
+    { id: 6, imageUrl: image6 },
+    { id: 7, imageUrl: image7 },
+    { id: 8, imageUrl: image8 },
+    { id: 9, imageUrl: image9 },
   ];
 
   return (
@@ -103,18 +103,9 @@ const SliderSection = () => {
                 <div className="relative overflow-hidden rounded-2xl shadow-xl aspect-3/4">
                   <img
                     src={image.imageUrl}
-                    alt={image.title}
+                    alt={`Talent ${image.id}`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  {/* Talent Name Overlay */}
-                  <div className="absolute inset-x-0 bottom-0 p-4 bg-linear-to-t from-black/90 via-black/50 to-transparent translate-y-2 group-hover:translate-y-0 transition-transform duration-300 flex flex-col justify-end">
-                    <span className="text-text-primary font-bold text-lg tracking-wide">
-                      {image.title}
-                    </span>
-                    <span className="text-brand text-xs uppercase tracking-widest font-bold">
-                      Actor
-                    </span>
-                  </div>
                 </div>
               </div>
             ))}

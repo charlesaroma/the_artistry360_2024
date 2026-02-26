@@ -13,9 +13,11 @@ const Hero = () => {
         loop
         muted
         playsInline
+        preload="auto"
+        poster="https://images.pexels.com/videos/3163534/free-video-3163534.jpg?auto=compress&cs=tinysrgb&w=1280"
       >
         <source
-          src="https://videos.pexels.com/video-files/3163534/3163534-uhd_2560_1440_30fps.mp4"
+          src="https://videos.pexels.com/video-files/3163534/3163534-sd_640_360_30fps.mp4"
           type="video/mp4"
         />
         Your browser does not support the video tag.
@@ -30,7 +32,7 @@ const Hero = () => {
         {/* Dynamic Highlight Badge */}
         <div className="mb-6 px-4 py-1.5 rounded-full border border-brand/30 bg-brand/10 backdrop-blur-md shadow-[0_0_20px_rgba(246,125,18,0.15)] flex items-center justify-center">
           <span className="w-2 h-2 rounded-full bg-brand animate-pulse mr-2"></span>
-          <span className="text-brand text-xs font-bold uppercase tracking-widest leading-none translate-y-[1px]">
+          <span className="text-brand text-xs font-bold uppercase tracking-widest leading-none translate-y-px">
             The Premier Talent Agency
           </span>
         </div>

@@ -16,14 +16,6 @@ const MenuItemData = [
 
 const NavMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  // ─── Scroll-Aware Compact State ───
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // ─── Lock body scroll when mobile menu is open ───
   useEffect(() => {
@@ -36,13 +28,7 @@ const NavMenu = () => {
   return (
     <>
       {/* ─── Floating Glassmorphic Navbar ─── */}
-      <nav
-        className={`fixed z-50 top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 lg:left-10 lg:right-10 rounded-2xl flex items-center justify-between px-5 lg:px-8 border border-white/[0.08] transition-all duration-500 ease-out ${
-          scrolled
-            ? "h-12 bg-surface-primary/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-            : "h-14 bg-surface-primary/50 backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.2)]"
-        }`}
-      >
+      <nav className="fixed z-50 top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 lg:left-10 lg:right-10 rounded-2xl flex items-center justify-between px-5 lg:px-8 h-14 bg-surface-primary/60 backdrop-blur-xl border border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,0.25)] transition-colors duration-300">
         {/* ─── Logo ─── */}
         <Link
           to="/"
@@ -51,7 +37,7 @@ const NavMenu = () => {
         >
           <img
             src={Logo}
-            className={`w-auto transition-all duration-500 cursor-pointer ${scrolled ? "h-7" : "h-8"}`}
+            className="w-auto h-8 cursor-pointer"
             alt="The Artistry360"
           />
         </Link>
