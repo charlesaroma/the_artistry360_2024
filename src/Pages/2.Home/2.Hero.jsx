@@ -1,71 +1,87 @@
-import BgVideo from "../../assets/videos/SonyCam.mp4";
+import React from "react";
 import { ReactTyped } from "react-typed";
 import { Link } from "react-scroll";
 import { NavLink } from "react-router-dom";
 
 const Hero = () => {
   return (
-    <div className="w-full h-[80vh] lg:h-screen">
-      {/* Background Video */}
-      <div className="relative h-screen">
-        <video
-          className="absolute top-0 left-0 z-[-2] w-full h-full object-cover pointer-events-none"
-          autoPlay
-          loop
-          muted
-          playsInline
-        >
-          <source src={BgVideo} type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
+    <div className="relative w-full h-[80vh] lg:h-screen overflow-hidden bg-surface-primary">
+      {/* ─── Background Video ─── */}
+      <video
+        className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none opacity-80 mix-blend-screen"
+        autoPlay
+        loop
+        muted
+        playsInline
+      >
+        <source
+          src="https://videos.pexels.com/video-files/3163534/3163534-uhd_2560_1440_30fps.mp4"
+          type="video/mp4"
+        />
+        Your browser does not support the video tag.
+      </video>
 
-        {/* Overlay */}
-        <div className="absolute top-0 left-0 w-full h-full bg-black opacity-50 z-[-1]"></div>
+      {/* ─── Premium Overlays ─── */}
+      <div className="absolute inset-0 z-10 bg-linear-to-b from-surface-primary/80 via-surface-primary/40 to-surface-primary/95"></div>
+      <div className="absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]"></div>
 
-        {/* Text & Buttons */}
-        <div className="w-full min-h-screen h-full  lg:h-screen flex flex-col items-center justify-center space-y-5">
-          {/* Main Text */}
-          <h1 className="text-3xl lg:text-6xl text-[#F2F2F2] text-center font-extrabold">
-            Strong, Bold & Confident
-          </h1>
+      {/* ─── Main Content ─── */}
+      <div className="relative z-20 w-full h-full flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 text-center">
+        {/* Dynamic Highlight Badge */}
+        <div className="mb-6 px-4 py-1.5 rounded-full border border-brand/30 bg-brand/10 backdrop-blur-md shadow-[0_0_20px_rgba(246,125,18,0.15)] flex items-center justify-center">
+          <span className="w-2 h-2 rounded-full bg-brand animate-pulse mr-2"></span>
+          <span className="text-brand text-xs font-bold uppercase tracking-widest leading-none translate-y-[1px]">
+            The Premier Talent Agency
+          </span>
+        </div>
 
-          {/* ReactTyped Text */}
-          <h2 className="w-full font-semibold text-[#f67d12] text-xl md:text-3xl text-center ">
-            <ReactTyped
-              strings={[
-                "Find Your Spotlight Moments With Us.",
-                "Unlock Your Potential.",
-                "Discover Your Strength.",
-                "Transform Your Talent.",
-                "Achieve Excellence.",
-                "Build Confidence.",
-              ]}
-              typeSpeed={40}
-              backSpeed={50}
-              loop
-            />
-          </h2>
+        {/* Title */}
+        <h1 className="text-5xl lg:text-7xl xl:text-8xl text-text-primary font-extrabold tracking-tight mb-4 drop-shadow-2xl">
+          Strong, Bold &{" "}
+          <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
+            Confident
+          </span>
+        </h1>
 
-          {/* Buttons */}
-          <div className="flex space-x-4 mt-5">
-            {/* About Us Link */}
-            <Link
-              to="slider-section"
-              smooth={true}
-              duration={500}
-              className="w-36 px-6 py-2 bg-transparent text-center text-[#f2f2f2] font-semibold border border-[#f2f2f2] hover:bg-[#f2f2f2] hover:text-[#f67d12] transition duration-300 cursor-pointer"
-            >
-              About Us
-            </Link>
+        {/* Typed Text */}
+        <h2 className="w-full text-text-secondary text-lg sm:text-2xl lg:text-3xl font-medium mb-10 max-w-3xl mx-auto h-[40px] flex items-center justify-center">
+          <ReactTyped
+            strings={[
+              "Find Your Spotlight Moments With Us.",
+              "Unlock Your True Potential.",
+              "Discover Your Inner Strength.",
+              "Transform Your Raw Talent.",
+              "Achieve Unmatched Excellence.",
+              "Build Lasting Confidence.",
+            ]}
+            typeSpeed={50}
+            backSpeed={30}
+            backDelay={2000}
+            loop
+            cursorChar="|"
+            className="text-text-secondary"
+          />
+        </h2>
 
-            {/* Gallery Link */}
-            <NavLink
-              to="/gallery"
-              className="w-36 px-6 py-2 bg-transparent text-center text-[#f67d12] font-semibold border border-[#f67d12] hover:bg-[#f67d12] hover:text-white transition duration-300"
-            >
-              Gallery
-            </NavLink>
-          </div>
+        {/* ─── CTA Buttons ─── */}
+        <div className="flex flex-col sm:flex-row gap-4 mt-2">
+          {/* Primary CTA */}
+          <Link
+            to="slider-section"
+            smooth={true}
+            duration={500}
+            className="px-8 py-4 bg-brand text-surface-primary font-bold text-sm uppercase tracking-widest rounded-xl hover:bg-brand-light hover:scale-105 transition-all duration-300 shadow-[0_0_30px_rgba(246,125,18,0.4)] cursor-pointer backdrop-blur-md"
+          >
+            Explore More
+          </Link>
+
+          {/* Secondary CTA */}
+          <NavLink
+            to="/gallery"
+            className="px-8 py-4 bg-surface-card/40 border-2 border-border-subtle text-text-primary font-bold text-sm uppercase tracking-widest rounded-xl hover:border-brand/60 hover:bg-surface-elevated/80 hover:text-brand-light transition-all duration-300 backdrop-blur-md shadow-lg"
+          >
+            View Gallery
+          </NavLink>
         </div>
       </div>
     </div>

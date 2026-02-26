@@ -9,10 +9,7 @@ const Home = () => {
       {/* Page Sections */}
       <div className="w-full h-full flex flex-col space-y-0">
         <Hero />
-        {/* Adding id to the SliderSection */}
-        <div id="slider-section">
-          <SliderSection />
-        </div>
+        <SliderSection />
         <Welcome />
         <News />
       </div>

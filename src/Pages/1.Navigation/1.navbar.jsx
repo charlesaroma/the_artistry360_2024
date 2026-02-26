@@ -41,8 +41,8 @@ const NavMenu = () => {
   };
 
   return (
-    <nav className="w-full h-[10vh] bg-opacity-40 bg-black backdrop-blur-md fixed z-50 top-0 flex items-center justify-between px-4 lg:px-[5%]">
-      {/** logo */}
+    <nav className="w-full h-[10vh] border-b border-border-subtle bg-surface-primary/70 backdrop-blur-xl fixed z-50 top-0 flex items-center justify-between px-4 lg:px-[5%] transition-all duration-300">
+      {/* ─── Logo ─── */}
       <div className="z-50">
         <Link
           to="/"
@@ -57,17 +57,17 @@ const NavMenu = () => {
         </Link>
       </div>
 
-      {/** Desktop menu items */}
+      {/* ─── Desktop Menu ─── */}
       <div className="h-full hidden lg:block">
-        <ul className="w-full h-full flex justify-center items-center space-x-2 text-xs md:text-xs xl:text-base font-bold leading-19.36 text-[#F2F2F2]">
+        <ul className="w-full h-full flex justify-center items-center space-x-2 text-xs md:text-sm xl:text-base font-bold text-text-secondary uppercase tracking-widest">
           {MenuItemData.map((item, index) => (
             <li key={index}>
               <NavLink
                 to={item.path}
                 className={({ isActive }) =>
                   isActive
-                    ? "border-b-[#f67d12] text-white border-b-2 cursor-pointer py-4 px-3"
-                    : "border-b-2 border-b-transparent text-gray-300 cursor-pointer py-4 px-3 hover:border-b-brand hover:text-white"
+                    ? "text-text-primary border-b-2 border-brand py-4 px-3"
+                    : "text-text-secondary border-b-2 border-transparent py-4 px-3 hover:text-text-primary hover:border-brand/50 transition-colors"
                 }
                 style={{ textDecoration: "none" }}
               >
@@ -78,11 +78,11 @@ const NavMenu = () => {
         </ul>
       </div>
 
-      {/** Hamburger Icon for Mobile */}
+      {/* ─── Mobile Hamburger Icon ─── */}
       <div className="lg:hidden flex items-center z-50">
         <button
           onClick={toggleMenu}
-          className="text-[#f2f2f2] focus:outline-none hover:text-brand transition-colors"
+          className="text-text-primary focus:outline-none hover:text-brand transition-colors cursor-pointer"
         >
           <Icon
             icon={isOpen ? "mdi:close" : "mdi:menu"}
@@ -92,11 +92,11 @@ const NavMenu = () => {
         </button>
       </div>
 
-      {/** Mobile Menu Overlay */}
+      {/* ─── Mobile Menu Overlay ─── */}
       <div
-        className={`fixed top-0 left-0 w-full h-screen bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 left-0 w-full h-screen bg-surface-primary/95 backdrop-blur-2xl flex flex-col items-center justify-center transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
-        <ul className="flex flex-col items-center space-y-8 text-xl font-bold text-[#F2F2F2]">
+        <ul className="flex flex-col items-center space-y-8 text-xl font-bold uppercase tracking-widest text-text-secondary">
           {MenuItemData.map((item, index) => (
             <li key={index}>
               <NavLink
@@ -105,7 +105,7 @@ const NavMenu = () => {
                 className={({ isActive }) =>
                   isActive
                     ? "text-brand"
-                    : "text-gray-300 hover:text-brand transition-colors"
+                    : "text-text-secondary hover:text-text-primary transition-colors"
                 }
                 style={{ textDecoration: "none" }}
               >

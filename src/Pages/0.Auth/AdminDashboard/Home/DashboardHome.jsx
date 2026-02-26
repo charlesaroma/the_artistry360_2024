@@ -41,10 +41,14 @@ const inquiryColumns = [
 const statRoutes = [null, "/admin/talent", "/admin/voting", "/admin/news"];
 
 const DashboardHome = () => {
+  {
+    /* ─── Navigation Hook ─── */
+  }
   const navigate = useNavigate();
 
   return (
     <div className="w-full flex flex-col gap-8">
+      {/* ─── Header ─── */}
       <div>
         <h1 className="text-3xl font-serif font-bold text-text-primary mb-2">
           Dashboard Overview
@@ -54,7 +58,7 @@ const DashboardHome = () => {
         </p>
       </div>
 
-      {/* Stats Grid — clickable cards route to their respective admin pages */}
+      {/* ─── Stats Grid ─── */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
         {dashboardStats.map((stat, idx) => (
           <div
@@ -79,7 +83,7 @@ const DashboardHome = () => {
         ))}
       </div>
 
-      {/* Recent Inquiries */}
+      {/* ─── Recent Inquiries Table ─── */}
       <div>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-text-primary font-bold font-serif tracking-widest uppercase text-sm">
