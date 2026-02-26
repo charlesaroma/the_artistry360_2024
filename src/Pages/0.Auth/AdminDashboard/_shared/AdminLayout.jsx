@@ -80,7 +80,11 @@ const AdminLayout = () => {
   }, [pathname]);
 
   const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 px-4 py-3 rounded-md transition-colors cursor-pointer ${isActive ? "bg-brand text-surface-primary font-bold" : "text-text-muted hover:bg-surface-card hover:text-text-primary"}`;
+    `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 cursor-pointer group relative overflow-hidden ${
+      isActive
+        ? "bg-brand text-surface-primary font-bold shadow-[0_0_20px_rgba(246,125,18,0.3)] scale-[1.02]"
+        : "text-text-muted hover:bg-white/5 hover:text-text-primary"
+    }`;
 
   const handleLogout = () => {
     setMobileMenuOpen(false);
@@ -92,11 +96,18 @@ const AdminLayout = () => {
   return (
     <div className="flex h-screen bg-surface-secondary font-sans text-text-primary overflow-hidden">
       {/* ── Desktop Sidebar ── */}
-      <aside className="w-64 bg-surface-elevated border-r border-border-subtle flex-col hidden md:flex">
-        <div className="p-6 border-b border-border-subtle flex items-center justify-center">
-          <img src={Logo} alt="The Artistry360" className="h-10 w-auto" />
+      <aside className="w-64 bg-surface-elevated/80 backdrop-blur-xl border-r border-white/5 flex-col hidden md:flex relative overflow-hidden z-120">
+        {/* Glow Decor */}
+        <div className="absolute -top-24 -left-24 w-48 h-48 bg-brand/10 rounded-full blur-[80px] pointer-events-none"></div>
+
+        <div className="p-8 border-b border-white/5 flex items-center justify-center relative z-10">
+          <img
+            src={Logo}
+            alt="The Artistry360"
+            className="h-12 w-auto filter drop-shadow-[0_0_8px_rgba(246,125,18,0.2)]"
+          />
         </div>
-        <nav className="flex-1 p-4 flex flex-col gap-2">
+        <nav className="flex-1 p-4 flex flex-col gap-2.5 relative z-10 font-sans">
           {sidebarLinks.map((link) => (
             <NavLink
               key={link.to}
@@ -104,18 +115,27 @@ const AdminLayout = () => {
               end={link.end || false}
               className={linkClass}
             >
-              <Icon icon={link.icon} className="w-5 h-5" />
-              <span>{link.label}</span>
+              <Icon
+                icon={link.icon}
+                className="w-5 h-5 transition-transform group-hover:scale-110"
+              />
+              <span className="tracking-wide">{link.label}</span>
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-brand rounded-l-full opacity-0 group-data-active:opacity-100 transition-opacity"></div>
             </NavLink>
           ))}
         </nav>
-        <div className="p-4 border-t border-border-subtle">
+        <div className="p-4 border-t border-white/5 relative z-10">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 text-text-muted hover:text-brand transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-4 py-3 text-text-muted hover:text-brand hover:bg-brand/5 rounded-xl transition-all duration-300 cursor-pointer group"
           >
-            <Icon icon="mdi:logout" className="w-5 h-5" />
-            <span>Logout</span>
+            <Icon
+              icon="mdi:logout"
+              className="w-5 h-5 group-hover:translate-x-1 transition-transform"
+            />
+            <span className="font-bold tracking-widest uppercase text-[10px]">
+              Logout
+            </span>
           </button>
         </div>
       </aside>
@@ -129,7 +149,7 @@ const AdminLayout = () => {
           onClick={() => setMobileMenuOpen(false)}
         ></div>
         <aside
-          className={`absolute left-0 top-0 h-full w-72 bg-surface-elevated border-r border-border-subtle flex flex-col transition-transform duration-300 ease-out ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
+          className={`absolute left-0 top-0 h-full w-72 bg-surface-elevated border-r border-border-subtle flex flex-col transition-transform duration-300 ease-out z-120 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="p-6 border-b border-border-subtle flex items-center justify-between">
             <img src={Logo} alt="The Artistry360" className="h-10 w-auto" />

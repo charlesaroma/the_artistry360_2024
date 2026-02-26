@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { galleryItems as initialGallery } from "./galleryData";
-import AdminModal from "../_shared/AdminModal";
-import DeleteConfirmation from "../_shared/DeleteConfirmation";
-import GalleryHeader from "./GalleryHeader";
-import GalleryToolbar from "./GalleryToolbar";
-import GalleryCard from "./GalleryCard";
-import GalleryForm from "./GalleryForm";
+import AdminModal from "../_shared/1.AdminModal";
+import DeleteConfirmation from "../_shared/3.DeleteConfirmation";
+import GalleryHeader from "./4.GalleryHeader";
+import GalleryToolbar from "./5.GalleryToolbar";
+import GalleryCard from "./2.GalleryCard";
+import GalleryForm from "./3.GalleryForm";
 
 const ManageGallery = () => {
   {

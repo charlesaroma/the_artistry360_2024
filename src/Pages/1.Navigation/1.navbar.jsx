@@ -28,7 +28,7 @@ const NavMenu = () => {
   return (
     <>
       {/* ─── Floating Glassmorphic Navbar ─── */}
-      <nav className="fixed z-50 top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 lg:left-10 lg:right-10 rounded-2xl flex items-center justify-between px-5 lg:px-8 h-14 bg-surface-primary/60 backdrop-blur-xl border border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,0.25)] transition-colors duration-300">
+      <nav className="fixed z-50 top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 lg:left-10 lg:right-10 rounded-2xl flex items-center justify-between px-5 lg:px-8 h-14 bg-surface-primary/60 backdrop-blur-xl border border-white/8 shadow-[0_4px_24px_rgba(0,0,0,0.25)] transition-colors duration-300">
         {/* ─── Logo ─── */}
         <Link
           to="/"
@@ -53,7 +53,7 @@ const NavMenu = () => {
                 `relative text-[11px] font-semibold uppercase tracking-[0.15em] px-4 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "bg-brand/10 text-brand"
-                    : "text-text-secondary hover:text-text-primary hover:bg-white/[0.04]"
+                    : "text-text-secondary hover:text-text-primary hover:bg-white/4"
                 }`
               }
               style={{ textDecoration: "none" }}
@@ -77,7 +77,7 @@ const NavMenu = () => {
         {/* ─── Mobile Hamburger Button ─── */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden relative z-50 w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/[0.06] transition-colors duration-200 cursor-pointer"
+          className="lg:hidden relative z-50 w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/6 transition-colors duration-200 cursor-pointer"
           aria-label="Toggle menu"
           aria-expanded={isOpen}
         >

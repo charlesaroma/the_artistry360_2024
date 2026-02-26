@@ -4,8 +4,8 @@ import {
   votingCampaigns as initialCampaigns,
   votingGlobalStats,
 } from "./votingData";
-import AdminTable from "../_shared/AdminTable";
-import AdminModal from "../_shared/AdminModal";
+import AdminTable from "../_shared/2.AdminTable";
+import AdminModal from "../_shared/1.AdminModal";
 import VotingHeader from "./VotingHeader";
 import VotingStatsGrid from "./VotingStatsGrid";
 import CampaignForm from "./CampaignForm";

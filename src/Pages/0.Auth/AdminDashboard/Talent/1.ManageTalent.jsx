@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { talentRoster as initialTalentRoster } from "./talentData";
-import AdminTable from "../_shared/AdminTable";
-import AdminModal from "../_shared/AdminModal";
-import DeleteConfirmation from "../_shared/DeleteConfirmation";
-import TalentHeader from "./TalentHeader";
-import TalentToolbar from "./TalentToolbar";
-import TalentForm from "./TalentForm";
+import AdminTable from "../_shared/2.AdminTable";
+import AdminModal from "../_shared/1.AdminModal";
+import DeleteConfirmation from "../_shared/3.DeleteConfirmation";
+import TalentHeader from "./3.TalentHeader";
+import TalentToolbar from "./4.TalentToolbar";
+import TalentForm from "./2.TalentForm";
 
 const ManageTalent = () => {
   {

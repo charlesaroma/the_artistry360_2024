@@ -8,7 +8,7 @@ import {
   recentActivity,
   recentInquiries,
 } from "./homeData";
-import AdminTable from "../_shared/AdminTable";
+import AdminTable from "../_shared/2.AdminTable";
 
 // ─── Column Definitions for Recent Inquiries Table ───
 const inquiryColumns = [
