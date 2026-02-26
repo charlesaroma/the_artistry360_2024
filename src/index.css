@@ -55,6 +55,7 @@
 /* ─── Global Base Styles ─── */
 html, body {
   font-family: 'Quicksand', sans-serif;
+  scroll-behavior: smooth;
   background-color: var(--color-surface-primary);
   color: var(--color-text-primary);
 }

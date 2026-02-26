@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 import NavBar from "./Pages/1.Navigation/1.navbar.jsx";
 import Footer from "./Pages/1.Navigation/2.footer.jsx";
 import Home from "./Pages/2.Home/1.Home.jsx";
@@ -41,6 +42,7 @@ const PublicLayout = () => {
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         {/* Public Routes Wrapped in PublicLayout */}
         <Route element={<PublicLayout />}>

@@ -94,7 +94,7 @@ const NavMenu = () => {
 
       {/* ─── Mobile Menu Overlay ─── */}
       <div
-        className={`fixed top-0 left-0 w-full h-screen bg-surface-primary/95 backdrop-blur-2xl flex flex-col items-center justify-center transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 left-0 w-full h-screen bg-surface-primary flex flex-col items-center justify-center transform transition-transform duration-300 ease-in-out will-change-transform shadow-2xl ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <ul className="flex flex-col items-center space-y-8 text-xl font-bold uppercase tracking-widest text-text-secondary">
           {MenuItemData.map((item, index) => (
