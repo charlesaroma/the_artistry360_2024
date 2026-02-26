@@ -67,7 +67,7 @@ const NavMenu = () => {
                 className={({ isActive }) =>
                   isActive
                     ? "border-b-[#f67d12] text-white border-b-2 cursor-pointer py-4 px-3"
-                    : "border-b-2 border-b-transparent text-gray-300 cursor-pointer py-4 px-3 hover:border-b-[#f67d12] hover:text-white"
+                    : "border-b-2 border-b-transparent text-gray-300 cursor-pointer py-4 px-3 hover:border-b-brand hover:text-white"
                 }
                 style={{ textDecoration: "none" }}
               >
@@ -82,7 +82,7 @@ const NavMenu = () => {
       <div className="lg:hidden flex items-center z-50">
         <button
           onClick={toggleMenu}
-          className="text-[#f2f2f2] focus:outline-none hover:text-[#f67d12] transition-colors"
+          className="text-[#f2f2f2] focus:outline-none hover:text-brand transition-colors"
         >
           <Icon
             icon={isOpen ? "mdi:close" : "mdi:menu"}
@@ -104,8 +104,8 @@ const NavMenu = () => {
                 onClick={() => setIsOpen(false)}
                 className={({ isActive }) =>
                   isActive
-                    ? "text-[#f67d12]"
-                    : "text-gray-300 hover:text-[#f67d12] transition-colors"
+                    ? "text-brand"
+                    : "text-gray-300 hover:text-brand transition-colors"
                 }
                 style={{ textDecoration: "none" }}
               >

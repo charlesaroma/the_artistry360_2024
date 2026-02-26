@@ -1,0 +1,25 @@
+import React from "react";
+import { Icon } from "@iconify/react";
+
+const NewsHeader = ({ onNewArticle }) => (
+  <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+    <div>
+      <h1 className="text-3xl font-bold text-text-primary mb-2">
+        News & Events
+      </h1>
+      <p className="text-text-muted text-sm">
+        Manage blog posts, announcements, and event coverage for the public
+        audience.
+      </p>
+    </div>
+    <button
+      onClick={onNewArticle}
+      className="flex items-center gap-2 bg-brand text-surface-primary px-6 py-3 rounded-xl font-bold text-sm tracking-wide hover:bg-brand-light transition-colors shadow-[0_0_15px_rgba(246,125,18,0.3)] cursor-pointer"
+    >
+      <Icon icon="mdi:newspaper-plus" className="w-5 h-5" />
+      <span>New Article</span>
+    </button>
+  </div>
+);
+
+export default NewsHeader;

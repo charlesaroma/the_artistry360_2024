@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import Logo from "../../../../assets/Images/Logo.png";
 
+// ─── Sidebar Navigation Data ───
 const sidebarLinks = [
   { to: "/admin", label: "Dashboard", icon: "mdi:view-dashboard", end: true },
   { to: "/admin/talent", label: "Manage Talent", icon: "mdi:account-star" },
@@ -17,11 +18,57 @@ const sidebarLinks = [
     label: "Gallery",
     icon: "mdi:image-multiple-outline",
   },
+  {
+    to: "/admin/settings",
+    label: "Settings",
+    icon: "mdi:cog-outline",
+  },
 ];
+
+// ─── Notification Mock Data ───
+const notifications = [
+  {
+    id: 1,
+    text: "New inquiry from Nakamya Faith",
+    time: "2 min ago",
+    read: false,
+  },
+  {
+    id: 2,
+    text: "Voting campaign 'Rising Star' reached 10k votes",
+    time: "1 hr ago",
+    read: false,
+  },
+  {
+    id: 3,
+    text: "New talent Mwesigwa Paul added",
+    time: "3 hrs ago",
+    read: true,
+  },
+  { id: 4, text: "Gallery photo approved", time: "Yesterday", read: true },
+];
+
+// ─── Reusable Dropdown Hook ───
+const useClickOutside = (ref, callback) => {
+  useEffect(() => {
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) callback();
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [ref, callback]);
+};
 
 const AdminLayout = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const navigate = useNavigate();
+
+  const notifRef = useRef(null);
+  const profileRef = useRef(null);
+  useClickOutside(notifRef, () => setNotifOpen(false));
+  useClickOutside(profileRef, () => setProfileOpen(false));
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 px-4 py-3 rounded-md transition-colors cursor-pointer ${isActive ? "bg-brand text-surface-primary font-bold" : "text-text-muted hover:bg-surface-card hover:text-text-primary"}`;
@@ -30,6 +77,8 @@ const AdminLayout = () => {
     setMobileMenuOpen(false);
     navigate("/login");
   };
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
     <div className="flex h-screen bg-surface-secondary font-sans text-text-primary overflow-hidden">
@@ -69,7 +118,7 @@ const AdminLayout = () => {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           ></div>
-          <aside className="absolute left-0 top-0 h-full w-72 bg-surface-elevated border-r border-border-subtle flex flex-col animate-[slideIn_0.2s_ease-out]">
+          <aside className="absolute left-0 top-0 h-full w-72 bg-surface-elevated border-r border-border-subtle flex flex-col">
             <div className="p-6 border-b border-border-subtle flex items-center justify-between">
               <img src={Logo} alt="The Artistry360" className="h-10 w-auto" />
               <button
@@ -120,16 +169,107 @@ const AdminLayout = () => {
               Admin Portal
             </h2>
           </div>
+
           <div className="flex items-center gap-4">
-            <button className="relative cursor-pointer">
-              <Icon
-                icon="mdi:bell-outline"
-                className="w-5 h-5 text-text-muted hover:text-text-primary transition-colors"
-              />
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-brand rounded-full"></span>
-            </button>
-            <div className="w-8 h-8 rounded-full bg-brand flex items-center justify-center text-surface-primary font-bold cursor-pointer">
-              A
+            {/* ── Notification Bell + Dropdown ── */}
+            <div className="relative" ref={notifRef}>
+              <button
+                onClick={() => {
+                  setNotifOpen(!notifOpen);
+                  setProfileOpen(false);
+                }}
+                className="relative cursor-pointer p-1"
+              >
+                <Icon
+                  icon="mdi:bell-outline"
+                  className="w-5 h-5 text-text-muted hover:text-text-primary transition-colors"
+                />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-brand rounded-full text-[10px] font-bold text-surface-primary flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="absolute right-0 top-full mt-2 w-80 bg-surface-elevated border border-border-subtle rounded-xl shadow-2xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-border-subtle">
+                    <h4 className="text-text-primary font-bold text-sm">
+                      Notifications
+                    </h4>
+                  </div>
+                  <div className="max-h-64 overflow-y-auto">
+                    {notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={`px-4 py-3 border-b border-border-subtle last:border-b-0 hover:bg-surface-card transition-colors cursor-pointer ${!n.read ? "bg-brand/5" : ""}`}
+                      >
+                        <p className="text-text-primary text-sm">{n.text}</p>
+                        <span className="text-text-muted text-xs">
+                          {n.time}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="px-4 py-2 border-t border-border-subtle">
+                    <button className="text-brand text-xs font-bold hover:underline cursor-pointer w-full text-center">
+                      Mark all as read
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ── Profile Avatar + Dropdown ── */}
+            <div className="relative" ref={profileRef}>
+              <button
+                onClick={() => {
+                  setProfileOpen(!profileOpen);
+                  setNotifOpen(false);
+                }}
+                className="w-8 h-8 rounded-full bg-brand flex items-center justify-center text-surface-primary font-bold cursor-pointer"
+              >
+                A
+              </button>
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-surface-elevated border border-border-subtle rounded-xl shadow-2xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-border-subtle">
+                    <p className="text-text-primary font-bold text-sm">
+                      Admin User
+                    </p>
+                    <p className="text-text-muted text-xs">
+                      admin@artistry360.ug
+                    </p>
+                  </div>
+                  <div className="py-1">
+                    <button
+                      onClick={() => {
+                        navigate("/admin");
+                        setProfileOpen(false);
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-text-secondary hover:bg-surface-card hover:text-text-primary transition-colors cursor-pointer text-sm"
+                    >
+                      <Icon
+                        icon="mdi:view-dashboard-outline"
+                        className="w-4 h-4"
+                      />
+                      Dashboard
+                    </button>
+                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-text-secondary hover:bg-surface-card hover:text-text-primary transition-colors cursor-pointer text-sm">
+                      <Icon icon="mdi:cog-outline" className="w-4 h-4" />
+                      Settings
+                    </button>
+                  </div>
+                  <div className="border-t border-border-subtle py-1">
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-danger hover:bg-danger-muted transition-colors cursor-pointer text-sm"
+                    >
+                      <Icon icon="mdi:logout" className="w-4 h-4" />
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>

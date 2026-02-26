@@ -24,6 +24,7 @@ import ManageTalent from "./Pages/0.Auth/AdminDashboard/Talent/ManageTalent.jsx"
 import ManageVoting from "./Pages/0.Auth/AdminDashboard/Voting/ManageVoting.jsx";
 import ManageNews from "./Pages/0.Auth/AdminDashboard/News/ManageNews.jsx";
 import ManageGallery from "./Pages/0.Auth/AdminDashboard/Gallery/ManageGallery.jsx";
+import AdminSettings from "./Pages/0.Auth/AdminDashboard/Settings/AdminSettings.jsx";
 
 const PublicLayout = () => {
   return (
@@ -70,6 +71,7 @@ function App() {
           <Route path="voting" element={<ManageVoting />} />
           <Route path="news" element={<ManageNews />} />
           <Route path="gallery" element={<ManageGallery />} />
+          <Route path="settings" element={<AdminSettings />} />
         </Route>
       </Routes>
     </BrowserRouter>
