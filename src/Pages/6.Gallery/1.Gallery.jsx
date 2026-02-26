@@ -5,7 +5,7 @@ import TalentGrid from "./TalentGrid";
 
 const Gallery = () => {
   return (
-    <div className="w-full min-h-screen bg-surface-primary flex flex-col pt-[12vh] pb-0 relative overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary flex flex-col pt-24 pb-0 relative overflow-hidden">
       {/* ─── Ambient Glow Effects ─── */}
       <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-1/3 right-0 w-[400px] h-[400px] bg-brand/3 rounded-full blur-[100px] pointer-events-none"></div>

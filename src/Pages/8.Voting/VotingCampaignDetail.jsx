@@ -50,7 +50,7 @@ const VotingCampaignDetail = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#020617] text-[#F8FAFC] font-sans pt-[12vh] pb-24 relative z-0">
+    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-24 pb-24 relative z-0 overflow-hidden">
       {/* Background ambient lighting */}
       <div className="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[400px] h-[400px] bg-[#f67d12]/10 rounded-full blur-[100px]"></div>

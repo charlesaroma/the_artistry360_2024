@@ -4,7 +4,7 @@ import ContactForm from "./ContactForm";
 
 const Contact = () => {
   return (
-    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-[12vh] pb-24 z-0 overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-24 pb-24 z-0 overflow-hidden">
       {/* ─── Dynamic Background Image with Overlay ─── */}
       <div className="absolute inset-0 w-full h-full z-[-1] overflow-hidden">
         <img

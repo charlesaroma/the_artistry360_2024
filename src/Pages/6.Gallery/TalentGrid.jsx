@@ -40,7 +40,7 @@ const TalentGrid = () => {
           <div
             key={item.id}
             onClick={() => setLightboxImage(item.image)}
-            className="relative group overflow-hidden rounded-xl shadow-lg border border-border-default aspect-[3/4] hover:shadow-[0_8px_30px_rgba(246,125,18,0.15)] hover:border-brand/40 transition-all duration-500 cursor-pointer"
+            className="relative group overflow-hidden rounded-xl shadow-lg border border-border-default aspect-3/4 hover:shadow-[0_8px_30px_rgba(246,125,18,0.15)] hover:border-brand/40 transition-all duration-500 cursor-pointer"
           >
             <img
               src={item.image}
@@ -69,7 +69,7 @@ const TalentGrid = () => {
       {/* ─── Lightbox Modal ─── */}
       {lightboxImage && (
         <div
-          className="fixed inset-0 z-[100] bg-surface-primary/95 backdrop-blur-xl flex items-center justify-center p-4"
+          className="fixed inset-0 z-100 bg-surface-primary/95 backdrop-blur-xl flex items-center justify-center p-4"
           onClick={() => setLightboxImage(null)}
         >
           {/* Close Button */}

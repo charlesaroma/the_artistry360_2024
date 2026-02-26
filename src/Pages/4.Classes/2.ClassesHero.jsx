@@ -3,7 +3,7 @@ import { classesData } from "./classesData";
 
 const ClassesHero = () => {
   return (
-    <div className="w-full h-screen px-4 sm:px-6 lg:px-8 bg-surface-primary flex flex-col justify-center pt-[10vh] relative overflow-hidden">
+    <div className="w-full h-screen px-4 sm:px-6 lg:px-8 bg-surface-primary flex flex-col justify-center pt-24 relative overflow-hidden">
       {/* ─── Background Glows ─── */}
       <div className="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-brand/10 rounded-full blur-[100px] pointer-events-none"></div>
 

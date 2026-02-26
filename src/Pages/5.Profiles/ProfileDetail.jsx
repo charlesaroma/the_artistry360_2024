@@ -16,7 +16,7 @@ const ProfileDetail = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-[12vh] pb-24 z-0 overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-24 pb-24 z-0 overflow-hidden">
       {/* ─── Dynamic Blurred Background ─── */}
       <div className="absolute inset-0 w-full h-[800px] z-[-1] overflow-hidden pointer-events-none">
         <img

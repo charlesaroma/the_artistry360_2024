@@ -39,7 +39,7 @@ const pastCampaigns = [
 
 const VotingEventsList = () => {
   return (
-    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-[12vh] pb-24 relative z-0 overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-24 pb-24 relative z-0 overflow-hidden">
       {/* ─── Background Ambient Lighting ─── */}
       <div className="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
         <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-brand/10 rounded-full blur-[120px]"></div>
