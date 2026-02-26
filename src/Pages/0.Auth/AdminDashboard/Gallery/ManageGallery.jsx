@@ -101,7 +101,7 @@ const ManageGallery = () => {
   };
 
   return (
-    <div className="w-full flex justify-center py-2 relative z-0">
+    <div className="w-full flex justify-center py-2 relative z-0 overflow-hidden">
       {/* ─── Background Elements ─── */}
       <div className="absolute inset-0 z-[-1] pointer-events-none">
         <div className="absolute bottom-1/4 left-1/4 w-[300px] h-[300px] bg-info/5 rounded-full blur-[80px]"></div>

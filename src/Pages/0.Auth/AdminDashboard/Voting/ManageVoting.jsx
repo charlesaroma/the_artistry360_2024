@@ -155,14 +155,14 @@ const ManageVoting = () => {
   );
 
   return (
-    <div className="w-full flex justify-center py-2 relative z-0">
+    <div className="w-full flex justify-center py-2 relative z-0 overflow-hidden">
       {/* ─── Background Elements ─── */}
       <div className="absolute inset-0 z-[-1] pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] bg-success/5 rounded-full blur-[100px]"></div>
       </div>
 
       {/* ─── Main Content ─── */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full mx-auto px-0">
         <VotingHeader onCreateCampaign={() => setIsCreateOpen(true)} />
         <VotingStatsGrid stats={votingGlobalStats} />
         <div className="flex justify-between items-center mb-4">

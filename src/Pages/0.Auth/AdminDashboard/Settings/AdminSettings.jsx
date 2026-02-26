@@ -56,7 +56,7 @@ const AdminSettings = () => {
   };
 
   return (
-    <div className="w-full flex justify-center py-2 relative z-0">
+    <div className="w-full flex justify-center py-2 relative z-0 overflow-hidden">
       {/* ─── Background Elements ─── */}
       <div className="absolute inset-0 z-[-1] pointer-events-none">
         <div className="absolute top-0 left-1/3 w-[300px] h-[300px] bg-brand/5 rounded-full blur-[80px]"></div>
@@ -212,7 +212,7 @@ const AdminSettings = () => {
               ].map((pref) => (
                 <label
                   key={pref.key}
-                  className="flex items-center justify-between cursor-pointer group"
+                  className="flex items-center justify-between gap-4 cursor-pointer group"
                 >
                   <span className="text-text-secondary text-sm group-hover:text-text-primary transition-colors">
                     {pref.label}
@@ -224,7 +224,7 @@ const AdminSettings = () => {
                         [pref.key]: !p[pref.key],
                       }))
                     }
-                    className={`w-11 h-6 rounded-full transition-colors cursor-pointer relative ${notifications[pref.key] ? "bg-brand" : "bg-border-subtle"}`}
+                    className={`w-11 h-6 shrink-0 rounded-full transition-colors cursor-pointer relative ${notifications[pref.key] ? "bg-brand" : "bg-border-subtle"}`}
                   >
                     <div
                       className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${notifications[pref.key] ? "translate-x-5.5" : "translate-x-0.5"}`}

@@ -158,8 +158,8 @@ const AdminLayout = () => {
       </div>
 
       {/* ── Main Content Area ── */}
-      <main className="flex-1 flex flex-col overflow-y-auto">
-        <header className="h-16 bg-surface-elevated border-b border-border-subtle flex items-center justify-between px-6 shrink-0">
+      <main className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden">
+        <header className="sticky top-0 z-10 h-16 bg-surface-elevated/90 backdrop-blur-sm border-b border-border-subtle flex items-center justify-between px-6 shrink-0">
           <button
             className="md:hidden text-text-primary cursor-pointer"
             onClick={() => setMobileMenuOpen(true)}
@@ -275,7 +275,7 @@ const AdminLayout = () => {
             </div>
           </div>
         </header>
-        <div className="p-6 md:p-10 flex-1">
+        <div className="p-4 sm:p-6 md:p-10 flex-1 min-w-0 overflow-x-hidden">
           <Outlet />
         </div>
       </main>
