@@ -1,170 +1,105 @@
-import React, { useState } from "react";
+// src/Pages/5.Profiles/1.Profiling.jsx
+import React from "react";
 import { NavLink } from "react-router-dom";
-import { profilesData, profileCarouselImages } from "./ProfilesData";
+import { profilesData } from "./ProfilesData";
 import { Icon } from "@iconify/react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 
 const Profiling = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const profilesPerPage = 5;
-
-  // Pagination Logic
-  const totalPages = Math.ceil(profilesData.length / profilesPerPage);
-  const indexOfLastProfile = currentPage * profilesPerPage;
-  const indexOfFirstProfile = indexOfLastProfile - profilesPerPage;
-  const currentProfiles = profilesData.slice(
-    indexOfFirstProfile,
-    indexOfLastProfile,
-  );
-
-  const prevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-  const nextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const sliderSettings = {
-    dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 6,
-    slidesToScroll: 2,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    arrows: false,
-    responsive: [
-      { breakpoint: 1280, settings: { slidesToShow: 5 } },
-      { breakpoint: 1024, settings: { slidesToShow: 4 } },
-      { breakpoint: 768, settings: { slidesToShow: 3 } },
-      { breakpoint: 480, settings: { slidesToShow: 2 } },
-    ],
-  };
-
   return (
-    <div className="w-full min-h-screen bg-black relative flex flex-col pt-[10vh] pb-24 z-0">
-      {/* Dynamic Cinematic Background */}
+    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-[12vh] pb-24 z-0 overflow-hidden">
+      {/* ─── Ambient Background ─── */}
       <div className="absolute inset-0 w-full h-full z-[-1] overflow-hidden pointer-events-none">
         <img
           src="https://images.unsplash.com/photo-1514307136720-3945bd32252a?auto=format&fit=crop&q=80&w=2000"
           alt="Stage Background"
-          className="w-full h-full object-cover opacity-10"
+          className="w-full h-full object-cover opacity-[0.06] mix-blend-screen"
         />
-        <div className="absolute inset-0 bg-linear-to-b from-black via-[#0a0a0a]/90 to-black"></div>
+        <div className="absolute inset-0 bg-linear-to-b from-surface-primary via-surface-primary/80 to-surface-secondary"></div>
       </div>
 
-      {/* Top Header Carousel Strip */}
-      <div className="w-full mb-12 px-1 relative z-10">
-        <Slider {...sliderSettings}>
-          {profileCarouselImages.map((img, idx) => (
-            <div
-              key={idx}
-              className="outline-none h-[220px] md:h-[280px] lg:h-[320px] px-1"
-            >
-              <img
-                src={img}
-                alt={`Actor profile ${idx}`}
-                className="w-full h-full object-cover rounded-sm border border-gray-900 shadow-xl opacity-80 hover:opacity-100 transition-opacity duration-300"
-              />
-            </div>
-          ))}
-        </Slider>
-        {/* Carousel Bottom fade */}
-        <div className="absolute bottom-0 left-0 w-full h-1/2 bg-linear-to-t from-black to-transparent pointer-events-none"></div>
-      </div>
+      {/* ─── Ambient Glows ─── */}
+      <div className="absolute top-20 right-1/4 w-[500px] h-[500px] bg-brand/8 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-brand/5 rounded-full blur-[100px] pointer-events-none"></div>
 
-      {/* Section Title */}
-      <div className="w-full max-w-6xl mx-auto px-[5%] lg:px-0 mb-12 flex flex-col items-center text-center z-10">
-        <p className="text-[#f67d12] text-xs font-bold tracking-widest uppercase mb-2">
-          Our Roster
-        </p>
-        <h1 className="text-white text-4xl md:text-5xl font-serif font-bold tracking-wide">
+      {/* ─── Section Header ─── */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 flex flex-col items-center text-center z-10">
+        <div className="flex items-center gap-3 mb-4">
+          <span className="w-8 h-px bg-brand"></span>
+          <p className="text-brand text-xs font-bold tracking-widest uppercase">
+            Our Roster
+          </p>
+          <span className="w-8 h-px bg-brand"></span>
+        </div>
+        <h1 className="text-text-primary text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4">
           Featured{" "}
-          <span className="text-transparent bg-clip-text bg-linear-to-r from-[#f67d12] to-yellow-500">
+          <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
             Talent
           </span>
         </h1>
+        <p className="text-text-secondary max-w-xl text-sm md:text-base leading-relaxed">
+          Discover the faces redefining screens. All bookings go through our
+          agency exclusively.
+        </p>
       </div>
 
-      {/* Vertical Profiles List */}
-      <div className="w-full max-w-6xl mx-auto px-[5%] lg:px-0 flex flex-col gap-10 z-10">
-        {currentProfiles.map((profile) => (
-          <div
-            key={profile.id}
-            className="flex flex-col md:flex-row gap-6 md:gap-10 items-center md:items-start group bg-[#111111]/60 backdrop-blur-xl border border-white/10 p-6 md:p-10 rounded-[2.5rem] shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:bg-[#151515]/80 hover:border-[#f67d12]/40 hover:-translate-y-1 transition-all duration-500"
-          >
-            {/* Circular Headshot Container */}
-            <div className="relative shrink-0">
-              <div className="absolute inset-0 bg-[#f67d12] rounded-full blur-xl opacity-0 group-hover:opacity-30 transition-opacity duration-500"></div>
-              <div className="relative w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-2 border-gray-800 group-hover:border-[#f67d12] transition-colors duration-500 shadow-2xl z-10">
-                <img
-                  src={profile.profileImg}
-                  alt={profile.name}
-                  className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
-                />
+      {/* ─── Responsive Portrait Card Grid ─── */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
+          {profilesData.map((profile) => (
+            <NavLink
+              key={profile.id}
+              to={`/profile/${profile.id}`}
+              className="group relative overflow-hidden rounded-2xl border border-border-default aspect-[3/4] cursor-pointer hover:border-brand/40 transition-all duration-500 shadow-lg hover:shadow-[0_12px_40px_rgba(246,125,18,0.15)]"
+              style={{ textDecoration: "none" }}
+            >
+              {/* ─── Portrait Image ─── */}
+              <img
+                src={profile.profileImg}
+                alt={`Talent ${profile.talentId}`}
+                className="w-full h-full object-cover brightness-[0.7] group-hover:brightness-90 group-hover:scale-105 transition-all duration-700"
+              />
+
+              {/* ─── Talent ID Badge (always visible) ─── */}
+              <div className="absolute top-3 left-3 px-2.5 py-1 bg-surface-primary/70 backdrop-blur-sm border border-white/10 rounded-full z-20">
+                <span className="text-text-secondary text-[10px] font-bold tracking-widest uppercase">
+                  {profile.talentId}
+                </span>
               </div>
-            </div>
 
-            {/* Profile Info Container */}
-            <div className="flex flex-col justify-start max-w-3xl flex-1 pt-2">
-              <h3 className="text-white text-2xl md:text-3xl font-bold font-serif mb-4 uppercase tracking-wider group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-linear-to-r group-hover:from-white group-hover:to-[#f67d12] transition-colors duration-300">
-                {profile.name}
-              </h3>
-              <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-8 text-left md:text-justify font-normal tracking-wide">
-                {profile.shortBio}
-              </p>
+              {/* ─── Hover Overlay ─── */}
+              <div className="absolute inset-0 bg-linear-to-t from-surface-primary via-surface-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-4 z-10">
+                {/* First Name Only (PRD compliant) */}
+                <h3 className="text-text-primary text-base md:text-lg font-bold tracking-wide mb-2 translate-y-3 group-hover:translate-y-0 transition-transform duration-500">
+                  {profile.firstName}
+                </h3>
 
-              {/* Feature Tags & Read More */}
-              <div className="w-full flex flex-col md:flex-row justify-between items-center md:items-end gap-6 mt-auto">
-                <div className="flex flex-wrap gap-2 justify-center md:justify-start">
-                  {profile.features.slice(0, 3).map((feat, idx) => (
+                {/* Feature Tags */}
+                <div className="flex flex-wrap gap-1.5 mb-3 translate-y-3 group-hover:translate-y-0 transition-transform duration-500 delay-75">
+                  {profile.features.slice(0, 2).map((feat, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-gray-400 font-bold uppercase tracking-wider"
+                      className="px-2 py-0.5 bg-white/10 border border-white/10 rounded-full text-[9px] text-text-secondary font-bold uppercase tracking-wider"
                     >
                       {feat}
                     </span>
                   ))}
                 </div>
-                <NavLink
-                  to={`/profile/${profile.id}`}
-                  className="px-8 py-3 bg-[#f67d12]/10 text-[#f67d12] border border-[#f67d12]/30 rounded-full font-bold text-xs tracking-widest uppercase hover:bg-[#f67d12] hover:text-black hover:shadow-[0_0_20px_rgba(246,125,18,0.5)] transition-all duration-300 flex items-center gap-2"
-                >
+
+                {/* View Prompt */}
+                <div className="flex items-center gap-1.5 text-brand text-[10px] font-bold uppercase tracking-widest translate-y-3 group-hover:translate-y-0 transition-transform duration-500 delay-100">
                   <span>View Profile</span>
-                  <Icon icon="mdi:arrow-right" className="w-4 h-4" />
-                </NavLink>
+                  <Icon
+                    icon="mdi:arrow-right"
+                    className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300"
+                  />
+                </div>
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
 
-      {/* Pagination Controls */}
-      <div className="w-full flex justify-center items-center gap-8 mt-20 z-10">
-        <button
-          onClick={prevPage}
-          disabled={currentPage === 1}
-          className={`flex items-center justify-center w-12 h-12 rounded-full border transition-all duration-300 ${currentPage === 1 ? "border-gray-800 text-gray-700 cursor-not-allowed bg-transparent" : "border-white/20 text-white hover:border-[#f67d12] hover:text-[#f67d12] hover:bg-[#f67d12]/10 cursor-pointer"}`}
-        >
-          <Icon icon="mdi:chevron-left" className="w-6 h-6" />
-        </button>
-
-        <div className="bg-white/5 border border-white/10 px-6 py-2 rounded-full shadow-lg">
-          <span className="text-white font-bold text-sm tracking-widest uppercase">
-            Page {currentPage} <span className="text-gray-500 mx-1">/</span>{" "}
-            {totalPages}
-          </span>
+              {/* ─── Persistent Bottom Gradient (subtle) ─── */}
+              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-surface-primary/60 to-transparent pointer-events-none z-[5]"></div>
+            </NavLink>
+          ))}
         </div>
-
-        <button
-          onClick={nextPage}
-          disabled={currentPage === totalPages}
-          className={`flex items-center justify-center w-12 h-12 rounded-full border transition-all duration-300 ${currentPage === totalPages ? "border-gray-800 text-gray-700 cursor-not-allowed bg-transparent" : "border-white/20 text-white hover:border-[#f67d12] hover:text-[#f67d12] hover:bg-[#f67d12]/10 cursor-pointer"}`}
-        >
-          <Icon icon="mdi:chevron-right" className="w-6 h-6" />
-        </button>
       </div>
     </div>
   );
