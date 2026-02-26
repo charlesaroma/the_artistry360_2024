@@ -1,7 +1,7 @@
 // src/Pages/6.Gallery/1.Gallery.jsx
 import React from "react";
-import AlumniSlider from "./AlumniSlider";
-import TalentGrid from "./TalentGrid";
+import AlumniSlider from "./2.AlumniSlider";
+import TalentGrid from "./3.TalentGrid";
 
 const Gallery = () => {
   return (

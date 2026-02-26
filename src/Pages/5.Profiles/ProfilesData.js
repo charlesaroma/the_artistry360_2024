@@ -81,8 +81,8 @@ export const profilesData = [
     firstName: "Derrick",
     name: "DERRICK MUKHWANA",
     shortBio: "Derrick is a remarkable Ugandan individual who seamlessly blends the realms of science and the stage. As a trained Biotechnologist, he is driven by an unwavering commitment to innovation and discovery, yet his extraordinary abilities extend beyond the laboratory as he is also a mesmerizing actor whose captivating presence commands the spotlight. With a versatile skill set, Derrick transforms himself into unforgettable characters, imbuing each role with magnetic charisma and raw emotional depth that leaves audiences spellbound and challenges their perceptions.",
-    profileImg: "https://images.unsplash.com/photo-1502823403499-6e94eead05ea?auto=format&fit=crop&q=80&w=400&h=400",
-    headerImage: "https://images.unsplash.com/photo-1502823403499-6e94eead05ea?auto=format&fit=crop&q=80&w=800&h=1000",
+    profileImg: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=400&h=400",
+    headerImage: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=800&h=1000",
     features: ["Scientific Consultation", "Lead Actor", "Intense Drama"],
     projects: []
   },
@@ -103,8 +103,8 @@ export const profilesData = [
     firstName: "Georgina",
     name: "LOGOSE GEORGINA",
     shortBio: "Gina is a captivating actress with a flair for embodying multifaceted characters, she brings a fresh perspective to every role. Her performances are marked by a magnetic charisma and an innate ability to evoke deep emotional resonance. Whether tackling intense dramas or light-hearted scenes, Gina effortlessly adapts, showcasing her range and depth.",
-    profileImg: "https://images.unsplash.com/photo-1531123897727-8f129e1eb4ce?auto=format&fit=crop&q=80&w=400&h=400",
-    headerImage: "https://images.unsplash.com/photo-1531123897727-8f129e1eb4ce?auto=format&fit=crop&q=80&w=800&h=1000",
+    profileImg: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&q=80&w=400&h=400",
+    headerImage: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&q=80&w=800&h=1000",
     features: ["Emotional Resonance", "Comedy", "Intense Dramas"],
     projects: []
   },

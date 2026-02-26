@@ -1,7 +1,7 @@
 // src/Pages/7.Contact/1.Contact.jsx
 import React from "react";
-import ContactInfo from "./ContactInfo";
-import ContactForm from "./ContactForm";
+import ContactInfo from "./3.ContactInfo";
+import ContactForm from "./2.ContactForm";
 
 const Contact = () => {
   return (

@@ -9,23 +9,23 @@ import Gallery from "./Pages/6.Gallery/1.Gallery.jsx";
 import Contact from "./Pages/7.Contact/1.Contact.jsx";
 import SliderSection from "./Pages/2.Home/3.SliderSection.jsx";
 
-import ProfileDetail from "./Pages/5.Profiles/ProfileDetail.jsx";
+import ProfileDetail from "./Pages/5.Profiles/2.ProfileDetail.jsx";
 import LoginPage from "./Pages/0.Auth/0.AuthPages/1.loginPage.jsx";
 import SignUp from "./Pages/0.Auth/0.AuthPages/2.signUp.jsx";
-import ForgotPassword from "./Pages/0.Auth/0.AuthPages/forgotPassword.jsx";
+import ForgotPassword from "./Pages/0.Auth/0.AuthPages/3.forgotPassword.jsx";
 
 // Voting Imports
-import VotingEventsList from "./Pages/8.Voting/VotingEventsList.jsx";
-import VotingCampaignDetail from "./Pages/8.Voting/VotingCampaignDetail.jsx";
+import VotingEventsList from "./Pages/8.Voting/1.VotingEventsList.jsx";
+import VotingCampaignDetail from "./Pages/8.Voting/2.VotingCampaignDetail.jsx";
 
 // Admin Imports (organized subfolders)
 import AdminLayout from "./Pages/0.Auth/AdminDashboard/_shared/AdminLayout.jsx";
-import DashboardHome from "./Pages/0.Auth/AdminDashboard/Home/DashboardHome.jsx";
-import ManageTalent from "./Pages/0.Auth/AdminDashboard/Talent/ManageTalent.jsx";
-import ManageVoting from "./Pages/0.Auth/AdminDashboard/Voting/ManageVoting.jsx";
-import ManageNews from "./Pages/0.Auth/AdminDashboard/News/ManageNews.jsx";
-import ManageGallery from "./Pages/0.Auth/AdminDashboard/Gallery/ManageGallery.jsx";
-import AdminSettings from "./Pages/0.Auth/AdminDashboard/Settings/AdminSettings.jsx";
+import DashboardHome from "./Pages/0.Auth/AdminDashboard/Home/1.DashboardHome.jsx";
+import ManageTalent from "./Pages/0.Auth/AdminDashboard/Talent/1.ManageTalent.jsx";
+import ManageVoting from "./Pages/0.Auth/AdminDashboard/Voting/1.ManageVoting.jsx";
+import ManageNews from "./Pages/0.Auth/AdminDashboard/News/1.ManageNews.jsx";
+import ManageGallery from "./Pages/0.Auth/AdminDashboard/Gallery/1.ManageGallery.jsx";
+import AdminSettings from "./Pages/0.Auth/AdminDashboard/Settings/1.AdminSettings.jsx";
 
 const PublicLayout = () => {
   return (

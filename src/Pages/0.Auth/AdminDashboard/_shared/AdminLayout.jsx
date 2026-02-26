@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import Logo from "../../../../assets/Images/Logo.png";
 
@@ -67,8 +67,17 @@ const AdminLayout = () => {
 
   const notifRef = useRef(null);
   const profileRef = useRef(null);
+  const mainRef = useRef(null);
   useClickOutside(notifRef, () => setNotifOpen(false));
   useClickOutside(profileRef, () => setProfileOpen(false));
+
+  // ─── Scroll to top on route change ───
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [pathname]);
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 px-4 py-3 rounded-md transition-colors cursor-pointer ${isActive ? "bg-brand text-surface-primary font-bold" : "text-text-muted hover:bg-surface-card hover:text-text-primary"}`;
@@ -158,7 +167,10 @@ const AdminLayout = () => {
       </div>
 
       {/* ── Main Content Area ── */}
-      <main className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden">
+      <main
+        ref={mainRef}
+        className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden"
+      >
         <header className="sticky top-0 z-10 h-16 bg-surface-elevated/90 backdrop-blur-sm border-b border-border-subtle flex items-center justify-between px-6 shrink-0">
           <button
             className="md:hidden text-text-primary cursor-pointer"
