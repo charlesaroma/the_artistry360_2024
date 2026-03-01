@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 
 const PremiumVoteModal = ({ isOpen, onClose, talent }) => {
@@ -29,8 +30,8 @@ const PremiumVoteModal = ({ isOpen, onClose, talent }) => {
     }, 1500);
   };
 
-  return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center px-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center px-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-surface-primary/90 backdrop-blur-md"
@@ -176,7 +177,8 @@ const PremiumVoteModal = ({ isOpen, onClose, talent }) => {
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

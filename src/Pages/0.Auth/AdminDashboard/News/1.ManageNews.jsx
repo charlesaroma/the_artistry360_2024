@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Icon } from "@iconify/react";
 import { newsEventsData as initialNews } from "./newsData";
 import AdminModal from "../_shared/1.AdminModal";
 import DeleteConfirmation from "../_shared/3.DeleteConfirmation";

@@ -47,12 +47,13 @@ const VotingCampaignDetail = () => {
 
   // Derive leaderboard from real profile data
   const leaderboard = useMemo(() => {
-    // We take a subset of real talent for the leaderboard
+    // Deterministic seed from campaignId to avoid flickering on re-renders
+    const seed = campaignId ? campaignId.charCodeAt(campaignId.length - 1) : 0;
     const talents = profilesData.slice(0, 6).map((p, idx) => ({
       id: p.id,
       talentId: p.talentId,
       publicName: p.firstName,
-      votes: 15000 - idx * 2400 + Math.floor(Math.random() * 500),
+      votes: 15000 - idx * 2400 + ((seed * (idx + 1) * 37) % 500),
       image: p.profileImg,
       trend: idx === 0 ? "up" : idx === 2 ? "down" : "same",
     }));
