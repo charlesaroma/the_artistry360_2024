@@ -44,9 +44,9 @@ const VotingTerms = () => {
       title: "4. Paid Votes & Financial Terms",
       content: [
         "Boost votes and VIP voter packages may be purchased through the platform via PesaPal (Mobile Money, Card, or Bank Transfer).",
-        "Vote pricing is set by the Campaign Organizer and clearly displayed before purchase. Artistry360 charges a 10% platform commission on all paid votes.",
+        "Vote pricing is set by the Campaign Organizer and clearly displayed before purchase. Artistry360 charges a 40% platform commission on all paid votes.",
         "All payments are final and non-refundable once votes have been applied to a participant's total, unless the campaign is cancelled or found to be fraudulent.",
-        "Campaign Organizers receive their revenue share (90% of paid vote income) at the conclusion of the campaign, processed within 14 business days.",
+        "Campaign Organizers receive their revenue share (60% of paid vote income) at the conclusion of the campaign, processed within 14 business days.",
         "Artistry360 is not a financial institution. All payment processing is handled through PesaPal's secure payment infrastructure.",
       ],
     },

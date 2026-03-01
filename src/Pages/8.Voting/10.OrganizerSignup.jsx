@@ -157,7 +157,7 @@ const OrganizerSignup = () => {
         {/* ─── Platform Info Chips ─── */}
         <div className="flex flex-wrap gap-3 justify-center mb-10">
           {[
-            { icon: "mdi:shield-check-outline", text: "10% platform fee" },
+            { icon: "mdi:shield-check-outline", text: "40% platform fee" },
             { icon: "mdi:cash-multiple", text: "PesaPal payouts" },
             { icon: "mdi:account-clock-outline", text: "Manual approval" },
             { icon: "mdi:vote-outline", text: "Up to 3 active campaigns" },

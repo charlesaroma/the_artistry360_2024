@@ -454,7 +454,7 @@ All key decisions have been confirmed. These are locked for implementation.
 
 ---
 
-### 2. Commission Rate → **10% Artistry360 / 90% Organizer** ✅
+### 2. Commission Rate → **40% Artistry360 / 60% Organizer** ✅
 
 > Revenue split on every paid vote purchase.
 > Example: Voter pays **600 UGX** → Artistry360 takes **60 UGX** → Organizer receives **540 UGX**.

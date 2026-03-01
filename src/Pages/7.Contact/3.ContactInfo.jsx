@@ -7,7 +7,7 @@ const ContactInfo = () => {
     {
       icon: "mdi:map-marker",
       title: "Our Location",
-      desc: "MTG Junior Academy, Kagwa Road.",
+      desc: "The Artistry360, Kagwa Road.",
     },
     {
       icon: "mdi:phone-in-talk",

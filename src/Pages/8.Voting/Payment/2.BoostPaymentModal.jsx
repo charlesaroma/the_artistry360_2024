@@ -220,7 +220,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
               </div>
             </div>
             <p className="text-center text-text-muted text-[9px] mt-1">
-              Admin note: 10% platform commission applies to all transactions.
+              Admin note: 40% platform commission applies to all transactions.
             </p>
           </div>
         </form>
