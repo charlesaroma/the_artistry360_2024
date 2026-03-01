@@ -15,8 +15,18 @@ import SignUp from "./Pages/0.Auth/0.AuthPages/2.signUp.jsx";
 import ForgotPassword from "./Pages/0.Auth/0.AuthPages/3.forgotPassword.jsx";
 
 // Voting Imports
-import VotingEventsList from "./Pages/8.Voting/1.VotingEventsList.jsx";
-import VotingCampaignDetail from "./Pages/8.Voting/2.VotingCampaignDetail.jsx";
+import VotingPage from "./Pages/8.Voting/1.votingPage.jsx";
+import OngoingCampaigns from "./Pages/8.Voting/2.OngoingCampaigns.jsx";
+import FinishedCampaigns from "./Pages/8.Voting/3.FinishedCampaigns.jsx";
+import HowToVote from "./Pages/8.Voting/4.HowToVote.jsx";
+import VotingCampaignDetail from "./Pages/8.Voting/8.VotingCampaignDetail.jsx";
+
+// Legal Imports
+import VotingTerms from "./Pages/9.Legal/1.VotingTerms.jsx";
+import UserAgreement from "./Pages/9.Legal/2.UserAgreement.jsx";
+
+// Organizer Imports
+import OrganizerSignup from "./Pages/8.Voting/10.OrganizerSignup.jsx";
 
 // Admin Imports (organized subfolders)
 import AdminLayout from "./Pages/0.Auth/AdminDashboard/_shared/AdminLayout.jsx";
@@ -56,11 +66,17 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/voting" element={<VotingEventsList />} />
+          <Route path="/voting" element={<VotingPage />} />
+          <Route path="/voting/ongoing" element={<OngoingCampaigns />} />
+          <Route path="/voting/finished" element={<FinishedCampaigns />} />
+          <Route path="/voting/how-to-vote" element={<HowToVote />} />
           <Route
             path="/voting/:campaignId"
             element={<VotingCampaignDetail />}
           />
+          <Route path="/voting-terms" element={<VotingTerms />} />
+          <Route path="/user-agreement" element={<UserAgreement />} />
+          <Route path="/organizer/signup" element={<OrganizerSignup />} />
         </Route>
 
         {/* Standalone Admin Authentication */}

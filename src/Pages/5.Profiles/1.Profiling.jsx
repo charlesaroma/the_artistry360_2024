@@ -68,10 +68,12 @@ const Profiling = () => {
 
               {/* ─── Hover Overlay ─── */}
               <div className="absolute inset-0 bg-linear-to-t from-surface-primary via-surface-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-4 z-10">
-                {/* First Name Only (PRD compliant) */}
-                <h3 className="text-text-primary text-base md:text-lg font-bold tracking-wide mb-2 translate-y-3 group-hover:translate-y-0 transition-transform duration-500">
-                  {profile.firstName}
-                </h3>
+                {/* Talent ID (no name — identity protected) */}
+                <div className="flex items-center gap-2 mb-2 translate-y-3 group-hover:translate-y-0 transition-transform duration-500">
+                  <span className="px-2.5 py-1 bg-brand/20 border border-brand/40 rounded-full text-brand text-[10px] font-bold tracking-widest uppercase">
+                    {profile.talentId}
+                  </span>
+                </div>
 
                 {/* Feature Tags */}
                 <div className="flex flex-wrap gap-1.5 mb-3 translate-y-3 group-hover:translate-y-0 transition-transform duration-500 delay-75">

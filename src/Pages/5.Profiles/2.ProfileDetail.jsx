@@ -69,15 +69,20 @@ const ProfileDetail = () => {
             <span>Back to Roster</span>
           </NavLink>
 
-          {/* ─── Talent ID + First Name (PRD compliant) ─── */}
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-1 bg-brand/10 border border-brand/30 rounded-full text-brand text-[10px] font-bold tracking-widest uppercase">
-              {profile.talentId}
+          {/* ─── Talent ID — Identity Protected ─── */}
+          <div className="flex flex-col gap-2 mb-6">
+            <span className="text-text-muted text-[10px] font-bold uppercase tracking-widest">
+              Talent Reference
             </span>
+            <div className="flex items-center gap-3">
+              <span className="px-4 py-2 bg-brand/15 border border-brand/40 rounded-full text-brand text-lg font-extrabold tracking-widest uppercase font-mono">
+                {profile.talentId}
+              </span>
+            </div>
+            <p className="text-text-muted text-[11px] tracking-widest uppercase">
+              Identity protected · Available for booking
+            </p>
           </div>
-          <h2 className="text-text-primary text-3xl lg:text-4xl font-extrabold mb-6 tracking-tight drop-shadow-lg">
-            {profile.firstName}
-          </h2>
 
           {/* ─── Decorative Divider ─── */}
           <div className="flex gap-2 items-center mb-6">
