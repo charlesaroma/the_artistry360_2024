@@ -40,7 +40,7 @@ const VotingHero = () => {
 
       {/* Headline */}
       <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5 leading-tight">
-        Community{" "}
+        Project{" "}
         <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-amber-300">
           Campaigns
         </span>
