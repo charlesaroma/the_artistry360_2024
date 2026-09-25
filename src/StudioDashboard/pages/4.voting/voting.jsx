@@ -4,10 +4,10 @@ import * as campaignsApi from "@/services/voting/studioCampaignsApi";
 import { useCollection } from "@/StudioDashboard/lib/useCollection";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";
-import VotingHeader from "@/StudioDashboard/pages/3.voting/sections/VotingHeader";
-import VotingStatsGrid from "@/StudioDashboard/pages/3.voting/sections/VotingStatsGrid";
-import CampaignForm from "@/StudioDashboard/pages/3.voting/sections/CampaignForm";
-import CampaignDetail from "@/StudioDashboard/pages/3.voting/sections/CampaignDetail";
+import VotingHeader from "@/StudioDashboard/pages/4.voting/sections/VotingHeader";
+import VotingStatsGrid from "@/StudioDashboard/pages/4.voting/sections/VotingStatsGrid";
+import CampaignForm from "@/StudioDashboard/pages/4.voting/sections/CampaignForm";
+import CampaignDetail from "@/StudioDashboard/pages/4.voting/sections/CampaignDetail";
 import Icon from "@/components/ui/Icon";
 import { CirclePause, CirclePlay } from "lucide-react";
 

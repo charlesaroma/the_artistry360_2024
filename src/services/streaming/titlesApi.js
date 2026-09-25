@@ -49,6 +49,9 @@ export function createTitle(data) {
 export const updateTitle = (id, data) => mockApi(() => titles.update(id, stamp(data)));
 export const deleteTitle = (id) => mockApi(() => titles.remove(id));
 
+/** How many titles match; lets the types service refuse to orphan titles. */
+export const countTitles = (predicate) => titles.list().filter(predicate).length;
+
 /** Patches only the video block, leaving edits made meanwhile untouched. */
 export function setTitleVideo(id, video) {
   return mockApi(() => {

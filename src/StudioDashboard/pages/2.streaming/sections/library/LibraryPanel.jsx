@@ -4,6 +4,7 @@ import { Clapperboard } from "lucide-react";
 
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
+import { nameOf, useTitleTypes } from "../useTaxonomy";
 import LibraryToolbar from "./LibraryToolbar";
 import { libraryColumns } from "./libraryColumns";
 
@@ -16,6 +17,7 @@ export default function LibraryPanel({ titles, onUpload }) {
   const [status, setStatus] = useState("all");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const { data: types = [] } = useTitleTypes();
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -32,6 +34,7 @@ export default function LibraryPanel({ titles, onUpload }) {
   const columns = useMemo(
     () =>
       libraryColumns({
+        typeName: (id) => nameOf(types, id),
         onEdit: setEditing,
         onDelete: setDeleting,
         onTogglePublish: (t) =>
@@ -40,7 +43,7 @@ export default function LibraryPanel({ titles, onUpload }) {
             releaseAt: t.publishStatus === "published" ? t.releaseAt : t.releaseAt ?? new Date().toISOString(),
           }),
       }),
-    [update],
+    [update, types],
   );
 
   const handleDelete = async () => {
@@ -53,7 +56,7 @@ export default function LibraryPanel({ titles, onUpload }) {
       <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-white/10 py-20 text-center">
         <Clapperboard className="h-10 w-10 text-text-muted" aria-hidden="true" />
         <p className="text-lg font-bold text-text-primary">Nothing to stream yet</p>
-        <p className="max-w-sm text-sm text-text-muted">Upload a film, a stage recording or a class replay to start the library.</p>
+        <p className="max-w-sm text-sm text-text-muted">Upload a film, a short or a class replay to start the library.</p>
         <button type="button" onClick={onUpload} className="btn btn-primary">Upload video</button>
       </div>
     );
@@ -61,7 +64,7 @@ export default function LibraryPanel({ titles, onUpload }) {
 
   return (
     <>
-      <LibraryToolbar search={search} onSearch={setSearch} type={type} onType={setType} status={status} onStatus={setStatus} />
+      <LibraryToolbar types={types} search={search} onSearch={setSearch} type={type} onType={setType} status={status} onStatus={setStatus} />
       <StudioTable columns={columns} data={rows} enablePagination pageSize={10} />
 
       {editing && (

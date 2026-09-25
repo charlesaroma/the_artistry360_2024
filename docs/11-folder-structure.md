@@ -37,8 +37,9 @@ the_artistry360_2024/
         ├── components/           ← header/, sidebar/, StudioTable, UploadProgress, UploadDock
         ├── lib/                  ← constants (STUDIO_NAV), useCollection, useClickOutside, media, uploads/
         └── pages/
-            ├── 1.overview/  2.talent/  3.voting/  4.news/  5.gallery/
-            ├── 6.streaming/      ← library/, upload/, editor/, titleForm/, live/, categories/
+            ├── 1.overview/
+            ├── 2.streaming/      ← library/, upload/, editor/, titleForm/, live/, catalog/
+            ├── 3.talent/  4.voting/  5.news/  6.gallery/
             └── 7.settings/
 ```
 

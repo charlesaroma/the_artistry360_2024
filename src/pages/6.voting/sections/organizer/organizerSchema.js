@@ -4,7 +4,7 @@ export const CAMPAIGN_TYPES = [
   "Beauty Pageant",
   "Music Competition",
   "Film Festival",
-  "Acting / Theater",
+  "Acting / Film",
   "School / Education",
   "Sports",
   "Other",

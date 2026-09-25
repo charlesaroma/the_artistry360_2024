@@ -1,11 +1,11 @@
 /* Library Toolbar */
 import { Search } from "lucide-react";
 
-import { PUBLISH_STATUS, TITLE_TYPES } from "@/utils/streaming";
+import { PUBLISH_STATUS } from "@/utils/streaming";
 
 const selectClass = "input min-h-11 w-auto py-2 text-sm";
 
-export default function LibraryToolbar({ search, onSearch, type, onType, status, onStatus }) {
+export default function LibraryToolbar({ types, search, onSearch, type, onType, status, onStatus }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
       <label className="relative flex-1">
@@ -15,7 +15,7 @@ export default function LibraryToolbar({ search, onSearch, type, onType, status,
       </label>
       <select aria-label="Filter by type" value={type} onChange={(e) => onType(e.target.value)} className={selectClass}>
         <option value="all">All types</option>
-        {TITLE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+        {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
       <select aria-label="Filter by status" value={status} onChange={(e) => onStatus(e.target.value)} className={selectClass}>
         <option value="all">All statuses</option>

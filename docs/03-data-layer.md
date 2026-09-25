@@ -28,14 +28,14 @@ component ──▶ hook (React Query) ──▶ service ──▶ api/mock.js  
 | `content/` | `classesApi`, `eventsApi`, `newsApi`, `galleryApi` | Public reads, plus Studio CRUD for news and gallery |
 | `talent/` | `profilesApi` (public), `talentApi` (Studio roster) | Public profiles show first name + talent ID only |
 | `voting/` | `campaignsApi` (public), `studioCampaignsApi`, `organisersApi` | `getCampaign(id)` returns `{ campaign, participants }` sorted by votes |
-| `streaming/` | `titlesApi`, `uploadsApi`, `liveClassesApi`, `categoriesApi` | See `09-streaming.md` |
+| `streaming/` | `titlesApi`, `uploadsApi`, `liveClassesApi`, `typesApi`, `categoriesApi` | See `09-streaming.md` |
 | `contact/` | `contactApi` | Queues messages locally and says so; see "Honest seams" below |
 | `studio/` | `overviewApi` | Overview KPIs |
 | `store/` | `collectionStore.js` | Mock tables for the Studio |
 
 ### The collection store
 
-`createCollection(key, seed, { idPrefix })` gives a service `list / get / create / update / remove / reset` over rows seeded from `src/data` and persisted in localStorage under `a360:store:<key>`. Studio edits therefore survive a reload.
+`createCollection(key, seed, { idPrefix })` gives a service `list / get / create / update / remove / reset` over rows seeded from `src/data` and persisted in localStorage under `a360:store:v2:<key>` (bump the version when seeds change shape). Studio edits therefore survive a reload.
 
 To start over, clear the site data in the browser, or run `localStorage.clear()` in the console.
 

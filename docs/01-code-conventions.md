@@ -6,7 +6,7 @@
 
 | Thing | Convention | Example |
 |---|---|---|
-| Numbered page folder | `<n>.<lowercase>`, from 1, nav or sidebar order | `pages/3.classes/`, `StudioDashboard/pages/6.streaming/` |
+| Numbered page folder | `<n>.<lowercase>`, from 1, nav or sidebar order | `pages/3.classes/`, `StudioDashboard/pages/2.streaming/` |
 | Unnumbered page folder | lowercase, for pages outside the main nav | `pages/auth/`, `pages/legal/` |
 | Page file | lowercase / kebab-case, default export | `profile-detail.jsx`, `streaming.jsx` |
 | Page-private parts | `sections/`, PascalCase components, camelCase helpers | `sections/library/libraryColumns.jsx` |

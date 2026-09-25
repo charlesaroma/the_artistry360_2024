@@ -12,7 +12,7 @@ export default function AboutHero() {
       </h1>
       <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
         The Artistry360 is an acting academy and creative arts brand in Kampala. We train actors from their first class to
-        their first role, and we produce film and stage work that puts them in front of an audience.
+        their first role on screen, and we produce films that put them in front of an audience.
       </p>
     </section>
   );

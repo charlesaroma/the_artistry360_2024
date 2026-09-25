@@ -11,7 +11,7 @@ const Profiling = () => {
       <div className="absolute inset-0 w-full h-full z-[-1] overflow-hidden pointer-events-none">
         <img
           src="https://images.unsplash.com/photo-1514307136720-3945bd32252a?auto=format&fit=crop&q=80&w=2000"
-          alt="Stage Background"
+          alt=""
           className="w-full h-full object-cover opacity-[0.06] mix-blend-screen"
         />
         <div className="absolute inset-0 bg-linear-to-b from-surface-primary via-surface-primary/80 to-surface-secondary"></div>

@@ -8,9 +8,9 @@ import { lazy } from "react";
 export const StudioLayout = lazy(() => import("./StudioLayout"));
 
 export const StudioOverview = lazy(() => import("./pages/1.overview/overview"));
-export const StudioTalent = lazy(() => import("./pages/2.talent/talent"));
-export const StudioVoting = lazy(() => import("./pages/3.voting/voting"));
-export const StudioNews = lazy(() => import("./pages/4.news/news"));
-export const StudioGallery = lazy(() => import("./pages/5.gallery/gallery"));
-export const StudioStreaming = lazy(() => import("./pages/6.streaming/streaming"));
+export const StudioStreaming = lazy(() => import("./pages/2.streaming/streaming"));
+export const StudioTalent = lazy(() => import("./pages/3.talent/talent"));
+export const StudioVoting = lazy(() => import("./pages/4.voting/voting"));
+export const StudioNews = lazy(() => import("./pages/5.news/news"));
+export const StudioGallery = lazy(() => import("./pages/6.gallery/gallery"));
 export const StudioSettings = lazy(() => import("./pages/7.settings/settings"));

@@ -13,18 +13,19 @@ import StreamingStats from "./sections/StreamingStats";
 // the module, the rest only when opened.
 const LibraryPanel = lazy(() => import("./sections/library/LibraryPanel"));
 const LivePanel = lazy(() => import("./sections/live/LivePanel"));
-const CategoriesPanel = lazy(() => import("./sections/categories/CategoriesPanel"));
+const CatalogPanel = lazy(() => import("./sections/catalog/CatalogPanel"));
 const UploadWizard = lazy(() => import("./sections/upload/UploadWizard"));
 
 const TABS = [
   { id: "library", label: "Library" },
   { id: "live", label: "Live Classes" },
-  { id: "categories", label: "Categories" },
+  { id: "catalog", label: "Types & Categories" },
 ];
 
 /**
- * Everything behind stream.theartistry360.com: films, stage recordings and
- * class replays, live class scheduling, and catalogue categories (MOU 3C, 3D).
+ * Everything behind stream.theartistry360.com: films, shorts and class
+ * replays, live class scheduling, and the video types and categories that
+ * organise the catalogue (MOU 3C, 3D).
  */
 export default function StudioStreaming() {
   const [tab, setTab] = useState("library");
@@ -42,7 +43,7 @@ export default function StudioStreaming() {
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="mb-1 text-2xl font-bold text-text-primary">Streaming</h1>
-          <p className="text-sm text-text-muted">Films, stage recordings, class replays and live classes for stream.theartistry360.com.</p>
+          <p className="text-sm text-text-muted">Films, shorts, class replays and live classes for stream.theartistry360.com.</p>
         </div>
         <Button onClick={() => setUploading(true)} className="shrink-0">
           <CloudUpload className="h-4 w-4" aria-hidden="true" /> Upload video
@@ -74,7 +75,7 @@ export default function StudioStreaming() {
       <Suspense fallback={<PageLoader className="min-h-60" />}>
         {tab === "library" && <LibraryPanel titles={titles} onUpload={() => setUploading(true)} />}
         {tab === "live" && <LivePanel />}
-        {tab === "categories" && <CategoriesPanel titles={titles.items} />}
+        {tab === "catalog" && <CatalogPanel titles={titles.items} />}
       </Suspense>
 
       {uploading && (

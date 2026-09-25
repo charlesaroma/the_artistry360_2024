@@ -2,13 +2,8 @@
 // Shared vocabulary for the Studio's Streaming module and, later, the
 // stream.theartistry360.com client. Labels and chip styles only; no data.
 
-export const TITLE_TYPES = [
-  { value: "film", label: "Film" },
-  { value: "class", label: "Class Replay" },
-  { value: "stage-play", label: "Stage Play" },
-  { value: "short", label: "Short" },
-  { value: "documentary", label: "Documentary" },
-];
+// Video types (Film, Short Film, Class Replay…) are data now, managed in the
+// Studio: see services/streaming/typesApi.js.
 
 /** MOU 3D: subscription, pay-per-view, and a free ad-supported tier. */
 export const ACCESS_TIERS = [

@@ -37,7 +37,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 | Campaign page: countdown, leaderboard, share, vote modal | `campaign-detail.jsx` + `sections/campaignDetail/` |
 | Boost / VIP payment modal (UGX/USD/KES display, MoMo/Airtel/card) | `sections/payment/BoostPaymentModal.jsx`; ends in a mock success |
 | Organiser sign-up (react-hook-form + zod), pending confirmation | `organizer-signup.jsx` + `sections/organizer/` |
-| Studio campaign list, create, Live/Completed | `StudioDashboard/pages/3.voting/` |
+| Studio campaign list, create, Live/Completed | `StudioDashboard/pages/4.voting/` |
 | Terms | `pages/legal/voting-terms.jsx`, `user-agreement.jsx` |
 
 ## Still to build

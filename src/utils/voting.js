@@ -17,7 +17,7 @@ export const BADGE_CONFIG = {
 };
 
 // ─── Category Filters ───
-export const CATEGORIES = ["All", "Acting", "Beauty", "Theater", "Film", "Music"];
+export const CATEGORIES = ["All", "Acting", "Beauty", "Film", "Music"];
 
 // ─── Helpers ───
 export const daysLeft = (dateStr) => {

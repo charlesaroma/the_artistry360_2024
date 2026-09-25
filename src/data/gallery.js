@@ -8,7 +8,7 @@ export const galleryData = {
     { id: 1, name: "Class of 2024 Graduate", image: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&q=80&w=600&h=800" },
     { id: 2, name: "Spring Showcase Lead", image: "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?auto=format&fit=crop&q=80&w=600&h=800" },
     { id: 3, name: "Method Acting Alumni", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=600&h=800" },
-    { id: 4, name: "Voice & Stage Alumni", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=600&h=800" },
+    { id: 4, name: "Voice & Screen Alumni", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=600&h=800" },
     { id: 5, name: "Contemporary Arts Grad", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=600&h=800" },
     { id: 6, name: "Drama Intensive Alumni", image: "https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&q=80&w=600&h=800" },
   ],

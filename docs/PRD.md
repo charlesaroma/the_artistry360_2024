@@ -4,7 +4,7 @@
 
 ## Why
 
-The Artistry360 is an acting academy and creative arts brand in Kampala. It trains, develops and showcases performing artists, and produces film and stage content. It needs one digital home: a website with voting, an admin Studio, a streaming platform and a mobile streaming app (MOU 1.1–1.2).
+The Artistry360 is an acting academy and creative arts brand in Kampala. It trains, develops and showcases screen actors, and produces film content. It needs one digital home: a website with voting, an admin Studio, a streaming platform and a mobile streaming app (MOU 1.1–1.2).
 
 ## Products
 
@@ -26,7 +26,7 @@ The Artistry360 is an acting academy and creative arts brand in Kampala. It trai
 
 ## Requirements by product
 
-**A. Main website.** Home (hero, highlights, featured productions, upcoming events, CTAs); About (story, vision, mission, founder and team, partners); Academy and programmes (classes, intakes, fees info, enrolment enquiry form); Productions and gallery; Events and news (managed from the Studio); Contact (form, map, phone, email, WhatsApp, socials); links to streaming; responsive; on-page SEO; Voting Terms, User Agreement and Privacy Policy.
+**A. Main website.** Home (hero, highlights, featured productions, upcoming events, CTAs); About (story, vision, mission, founder and team, partners); Academy and programmes (classes, intakes, fees info, enrolment enquiry form); Productions (films) and gallery; Events and news (managed from the Studio); Contact (form, map, phone, email, WhatsApp, socials); links to streaming; responsive; on-page SEO; Voting Terms, User Agreement and Privacy Policy.
 
 **B. Voting.** Campaigns by The Artistry360 and approved organisers; organiser sign-up with manual approval; admin approval of every campaign; campaign page with poster, countdown, contestants, live leaderboard, share link; one free vote per day per voter (phone OTP + device fingerprint + hashed IP); paid Boost and VIP packages priced per campaign through PesaPal (MTN MoMo, Airtel Money, Visa, Mastercard); organiser dashboard with analytics, revenue and payout history; configurable commission. Details and locked decisions: `10-voting.md`.
 
@@ -35,6 +35,10 @@ The Artistry360 is an acting academy and creative arts brand in Kampala. It trai
 **D. Streaming (web).** Email, phone or Google sign-in; scheduled live acting classes with timetable, reminders, live chat or Q&A, attendance; replays in an on-demand library with search and categories; adaptive HLS, continue watching, watch list; monthly subscription and pay-per-view through PesaPal; free tier with Google IMA video ads; signed expiring links, no downloads.
 
 **E. Mobile.** Flutter app for streaming only, same accounts and subscriptions; live classes, replays, continue watching, watch list, profile, push reminders; free class via AdMob; published under the Client's store accounts.
+
+## Screen, not stage
+
+The Artistry360 works in **screen film only, not theatre** (confirmed by the Client, 25 Sept 2026). The MOU text mentions "stage plays" (clauses 1.1, 3A); read those as films. There are no stage-play types, categories or copy anywhere in the product.
 
 ## Out of scope
 
@@ -51,4 +55,4 @@ Live streaming of events other than classes (performances, premieres, voting fin
 
 ## Naming
 
-The streaming brand is still open. The Client suggested a "-Flix" name; the shortlist is ArtistryFlix (recommended), A360 Flix, StageFlix, ActFlix and ClassFlix. The URL stays `stream.theartistry360.com`. Run a trademark and store-name check before committing, because "-flix" marks have been challenged before.
+The streaming brand is still open. The Client suggested a "-Flix" name; the shortlist is ArtistryFlix (recommended), A360 Flix, ActFlix, ClassFlix and ScreenFlix. The URL stays `stream.theartistry360.com`. Run a trademark and store-name check before committing, because "-flix" marks have been challenged before.

@@ -38,6 +38,7 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | `streaming.requestDirectUpload` | `POST streaming/uploads`, which returns `{ assetId, uploadUrl }` (tus) |
 | `streaming.waitForProcessing` | `GET streaming/assets/:id` (updated by the provider webhook) |
 | `streaming.liveClasses*` / `getIngest` | `GET/POST streaming/live-classes`, `PATCH/DELETE …/:id`, `GET …/:id/ingest` (staff only, not cached) |
+| `streaming.types*` | `GET/POST streaming/types`, `PATCH/DELETE …/:id` (409 while in use) |
 | `streaming.categories*` | `GET/POST streaming/categories`, `PATCH/DELETE …/:id` |
 
 ## Swapping a service

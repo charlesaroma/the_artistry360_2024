@@ -3,13 +3,13 @@ import { Eye, EyeOff, Pencil, Star, Trash2 } from "lucide-react";
 
 import { formatDuration, formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
-import { ACCESS_TIERS, PUBLISH_STATUS, TITLE_TYPES, VIDEO_STATUS, labelOf } from "@/utils/streaming";
+import { ACCESS_TIERS, PUBLISH_STATUS, VIDEO_STATUS, labelOf } from "@/utils/streaming";
 import StatusChip from "./StatusChip";
 
 const action =
   "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors";
 
-export function libraryColumns({ onEdit, onTogglePublish, onDelete }) {
+export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) {
   return [
     {
       accessorKey: "title",
@@ -27,7 +27,7 @@ export function libraryColumns({ onEdit, onTogglePublish, onDelete }) {
                 {t.featured && <Star className="h-3.5 w-3.5 shrink-0 fill-brand text-brand" aria-label="Featured" />}
               </p>
               <p className="text-xs text-text-muted">
-                {labelOf(TITLE_TYPES, t.type)} · {t.releaseYear} · {formatDuration(t.video?.duration)}
+                {typeName(t.type)} · {t.releaseYear} · {formatDuration(t.video?.duration)}
               </p>
             </div>
           </div>

@@ -7,11 +7,11 @@ import { Clapperboard, Images, LayoutDashboard, Newspaper, Settings, UserStar, V
  */
 export const STUDIO_NAV = [
   { to: "/studio", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/studio/streaming", label: "Streaming", icon: Clapperboard },
   { to: "/studio/talent", label: "Talent", icon: UserStar },
   { to: "/studio/voting", label: "Voting", icon: Vote },
   { to: "/studio/news", label: "News & Events", icon: Newspaper },
   { to: "/studio/gallery", label: "Gallery", icon: Images },
-  { to: "/studio/streaming", label: "Streaming", icon: Clapperboard },
   { to: "/studio/settings", label: "Settings", icon: Settings },
 ];
 

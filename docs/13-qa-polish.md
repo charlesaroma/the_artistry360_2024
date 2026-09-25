@@ -4,7 +4,7 @@
 
 - Every public route renders its heading, with no console or page errors. Checked routes: `/`, `/about`, `/classes`, `/profile`, `/profile/:id`, `/gallery`, all voting routes, `/organizer/signup`, `/contact`, both legal pages, all auth pages, and a 404.
 - The contact form shows all five validation errors on an empty submit.
-- `/admin/talent` redirects to `/studio/login`; the demo login lands on `/studio`; all seven modules load.
+- `/admin/talent` redirects to `/studio/login`; the demo login lands on `/studio`; all seven modules load (Overview, Streaming, Talent, Voting, News & Events, Gallery, Settings).
 - Streaming upload with a recorded WebM:
   - The draft title was taken from the file name, and the duration (0:02) was read from the file.
   - The transfer was running (44%) by the Details step, and the dock was visible.

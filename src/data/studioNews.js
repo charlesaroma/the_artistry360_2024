@@ -3,7 +3,7 @@ export const newsEventsData = [
   {
     id: "ART-26-001",
     title: "Artistry360 Hosts Annual Talent Showcase 2026",
-    excerpt: "Over 60 emerging actors performed monologues and improv sets at the Kampala National Theatre in front of top casting directors from the region.",
+    excerpt: "Over 60 emerging actors performed on-camera monologues and improv scenes for top casting directors from the region.",
     category: "Event",
     date: "2026-02-20",
     image: "https://images.unsplash.com/photo-1460518451285-97b6aa326961?auto=format&fit=crop&q=80&w=800",

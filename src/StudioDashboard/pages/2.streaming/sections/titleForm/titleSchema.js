@@ -9,7 +9,7 @@ const person = z.object({
 export const titleSchema = z
   .object({
     title: z.string().trim().min(1, "Give the title a name.").max(120, "Keep it under 120 characters."),
-    type: z.enum(["film", "class", "stage-play", "short", "documentary"]),
+    type: z.string().min(1, "Choose a type."),
     synopsis: z.string().trim().max(200, "The synopsis shows on cards; keep it under 200 characters."),
     description: z.string().trim().max(5000),
     categoryIds: z.array(z.string()),

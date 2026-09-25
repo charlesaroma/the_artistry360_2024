@@ -6,7 +6,8 @@
  * the API is live. Only services touch this; the UI never does.
  */
 
-const PREFIX = "a360:store:";
+// Bump the version when seeds change shape, so stale browser copies are dropped.
+const PREFIX = "a360:store:v2:";
 const memory = new Map();
 
 function load(key, seed) {

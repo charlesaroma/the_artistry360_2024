@@ -1,15 +1,15 @@
 /* Title Details Fields */
 import { useFormContext } from "react-hook-form";
-import { useQuery } from "@tanstack/react-query";
 
 import Field from "@/components/ui/Field";
-import { listCategories } from "@/services/streaming/categoriesApi";
 import { cn } from "@/utils/cn";
-import { AGE_RATINGS, LANGUAGES, TITLE_TYPES } from "@/utils/streaming";
+import { AGE_RATINGS, LANGUAGES } from "@/utils/streaming";
+import { useCategories, useTitleTypes } from "../useTaxonomy";
 
 export default function DetailsFields() {
   const { register, watch, setValue, formState: { errors } } = useFormContext();
-  const { data: categories = [] } = useQuery({ queryKey: ["studio", "streaming-categories"], queryFn: listCategories });
+  const { data: categories = [] } = useCategories();
+  const { data: types = [] } = useTitleTypes();
   const selected = watch("categoryIds") ?? [];
   const synopsis = watch("synopsis") ?? "";
 
@@ -21,7 +21,12 @@ export default function DetailsFields() {
       <Field label="Title" input={register("title")} error={errors.title?.message} placeholder="e.g. Kings & Queens" />
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <Field label="Type" options={TITLE_TYPES} input={register("type")} />
+        <Field
+          label="Type"
+          options={[{ value: "", label: "Choose a type…" }, ...types.map((t) => ({ value: t.id, label: t.name }))]}
+          input={register("type")}
+          error={errors.type?.message}
+        />
         <Field label="Release Year" type="number" inputMode="numeric" input={register("releaseYear")} error={errors.releaseYear?.message} />
       </div>
 
@@ -67,7 +72,7 @@ export default function DetailsFields() {
               </button>
             );
           })}
-          {!categories.length && <p className="text-xs text-text-muted">No categories yet. Add them in the Categories tab.</p>}
+          {!categories.length && <p className="text-xs text-text-muted">No categories yet. Add them in the Types &amp; Categories tab.</p>}
         </div>
       </fieldset>
     </div>

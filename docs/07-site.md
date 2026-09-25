@@ -16,7 +16,7 @@
 
 ## Still to build from the MOU (3A)
 
-- Productions page (films and stage plays), separate from the gallery.
+- Productions page (films), separate from the gallery.
 - Public events and news list and detail pages. Today they appear only on the home page.
 - Enrolment enquiry form on Classes.
 - Contact page map and WhatsApp link.

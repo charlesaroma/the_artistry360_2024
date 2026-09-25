@@ -25,11 +25,11 @@ export default function studioRoutes() {
         }
       >
         <Route index element={<StudioOverview />} />
+        <Route path="streaming" element={<StudioStreaming />} />
         <Route path="talent" element={<StudioTalent />} />
         <Route path="voting" element={<StudioVoting />} />
         <Route path="news" element={<StudioNews />} />
         <Route path="gallery" element={<StudioGallery />} />
-        <Route path="streaming" element={<StudioStreaming />} />
         <Route path="settings" element={<StudioSettings />} />
       </Route>
 

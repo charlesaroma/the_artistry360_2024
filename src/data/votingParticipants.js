@@ -22,7 +22,7 @@ export const votingParticipants = {
       number: 2,
       photo:
         "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&q=80&w=400&h=500",
-      bio: "Known for emotional depth and stage presence that commands attention.",
+      bio: "Known for emotional depth and a screen presence that commands attention.",
       votes: 11850,
       trend: "same",
     },
@@ -120,7 +120,7 @@ export const votingParticipants = {
       number: 1,
       photo:
         "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&q=80&w=400&h=500",
-      bio: "A five-member ensemble known for their electric on-stage chemistry.",
+      bio: "A five-member ensemble known for their electric on-screen chemistry.",
       votes: 3100,
       trend: "up",
     },
@@ -136,11 +136,11 @@ export const votingParticipants = {
     },
     {
       id: "vp_003_03",
-      fullName: "Stage Architects",
+      fullName: "Frame Architects",
       number: 3,
       photo:
         "https://images.unsplash.com/photo-1541823709867-1b206113eafd?auto=format&fit=crop&q=80&w=400&h=500",
-      bio: "Experimental troupe blending physical theater with spoken word.",
+      bio: "Experimental film collective blending physical performance with spoken word.",
       votes: 1800,
       trend: "down",
     },

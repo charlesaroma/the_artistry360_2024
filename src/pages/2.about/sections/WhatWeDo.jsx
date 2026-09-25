@@ -4,7 +4,7 @@ import { Clapperboard, GraduationCap, Sparkles } from "lucide-react";
 const PILLARS = [
   { icon: GraduationCap, title: "Train", text: "Acting classes from beginner to advanced, built around the way real casting rooms work." },
   { icon: Sparkles, title: "Develop", text: "Profiles, showcases and campaigns that help our talent get seen by the industry." },
-  { icon: Clapperboard, title: "Produce", text: "Film and stage productions that give our actors real credits and real audiences." },
+  { icon: Clapperboard, title: "Produce", text: "Film productions that give our actors real screen credits and real audiences." },
 ];
 
 export default function WhatWeDo() {

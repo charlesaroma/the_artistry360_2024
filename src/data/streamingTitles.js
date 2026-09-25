@@ -1,10 +1,10 @@
-// Streaming library seed: films, stage plays and class replays.
+// Streaming library seed: films, shorts and class replays.
 export const streamingTitlesSeed = [
   {
     id: "ttl_001",
     title: "Kings & Queens",
     type: "film",
-    synopsis: "A high-school drama club stages its first film and learns what it costs to tell the truth on camera.",
+    synopsis: "A high-school drama club shoots its first film and learns what it costs to tell the truth on camera.",
     description: "Shot over six weekends in Kampala with Artistry360 students in every role, Kings & Queens follows a drama club that turns a school play into a feature film.",
     categoryIds: ["cat_drama"],
     language: "English",
@@ -48,11 +48,11 @@ export const streamingTitlesSeed = [
   },
   {
     id: "ttl_003",
-    title: "The Silent Echo (Stage Recording)",
-    type: "stage-play",
-    synopsis: "The sold-out Artistry360 stage production, recorded live at the National Theatre.",
+    title: "The Silent Echo",
+    type: "short",
+    synopsis: "A sound engineer hears a voice on a tape that should be blank. An Artistry360 short, shot in Jinja.",
     description: "",
-    categoryIds: ["cat_stage", "cat_drama"],
+    categoryIds: ["cat_thriller", "cat_drama"],
     language: "Luganda",
     ageRating: "16+",
     releaseYear: 2026,
@@ -61,7 +61,7 @@ export const streamingTitlesSeed = [
     poster: "https://images.unsplash.com/photo-1507924538820-ede94a04019d?auto=format&fit=crop&q=80&w=480",
     backdrop: "",
     trailerUrl: "",
-    video: { status: "processing", assetId: "ast_demo_003", duration: 0, width: 0, height: 0, fileName: "silent-echo-live.mov", size: 9663676416 },
+    video: { status: "processing", assetId: "ast_demo_003", duration: 0, width: 0, height: 0, fileName: "silent-echo-final.mov", size: 9663676416 },
     access: { tier: "ppv", priceUGX: 15000 },
     publishStatus: "draft",
     releaseAt: null,

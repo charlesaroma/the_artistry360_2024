@@ -41,9 +41,9 @@ export const allCampaigns = [
     title: "Best Ensemble Performance",
     organizer: "The Artistry360",
     organizerBadge: "official",
-    category: "Theater",
+    category: "Acting",
     description:
-      "Vote for the group that delivered the strongest chemistry and stage presence this quarter.",
+      "Vote for the group that delivered the strongest on-screen chemistry this quarter.",
     endDate: "2026-04-20",
     participants: 6,
     totalVotes: 5200,

@@ -2,13 +2,15 @@
 
 **Rule:** a video upload must never be lost to a closed dialog, a page change or an unclear status. The Studio shows what is happening to every byte, from the file picker to "Ready to stream".
 
-This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, stage recordings, class replays, live class schedules and categories. The streaming front ends are separate repos and read the same API.
+This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, shorts, class replays, live class schedules, and the video types and categories that organise them. The Artistry360 works in screen film, not theatre, so there are no stage-play types.
+
+It is second in the Studio sidebar, straight after the Overview (`pages/2.streaming/`). The streaming front ends are separate repos and read the same API.
 
 ## Where things live
 
 ```
 StudioDashboard/
-├── pages/6.streaming/
+├── pages/2.streaming/
 │   ├── streaming.jsx                 ← header, stats, tabs; lazy panels + lazy wizard
 │   └── sections/
 │       ├── StreamingStats.jsx
@@ -18,19 +20,20 @@ StudioDashboard/
 │       ├── titleForm/                ← titleSchema, DetailsFields, MediaFields, ImageDrop,
 │       │                               CreditsFields, AccessFields (shared by wizard + editor)
 │       ├── live/                     ← LivePanel, LiveClassForm, liveClassSchema, IngestDetails
-│       └── categories/               ← CategoriesPanel
+│       ├── catalog/                  ← CatalogPanel, TaxonomyList (types + categories)
+│       └── useTaxonomy.js            ← useTitleTypes, useCategories, nameOf
 ├── components/UploadProgress.jsx, UploadDock.jsx
 └── lib/uploads/ (UploadsProvider, UploadsContext, useUploads), lib/media.js
-services/streaming/  titlesApi, uploadsApi, liveClassesApi, categoriesApi
-data/                streamingTitles, liveClasses, streamingCategories
-utils/streaming.js   vocab: types, tiers, statuses, limits
+services/streaming/  titlesApi, uploadsApi, liveClassesApi, typesApi, categoriesApi
+data/                streamingTitles, liveClasses, streamingTypes, streamingCategories
+utils/streaming.js   vocab: tiers, statuses, limits
 ```
 
 ## The title model
 
 | Field | Notes |
 |---|---|
-| `title`, `type` | `film`, `class`, `stage-play`, `short`, `documentary` |
+| `title`, `type` | `type` is the id of a video type (seeded: Film, Short Film, Class Replay, Documentary, Behind the Scenes) |
 | `synopsis` (≤200) / `description` (≤5000) | Card text / title page text |
 | `categoryIds[]`, `language`, `ageRating`, `releaseYear` | |
 | `poster` (2:3), `backdrop` (16:9), `trailerUrl` | Images are downscaled in the browser before saving |
@@ -100,12 +103,20 @@ Real implementation (Cloudflare Stream, Mux or Bunny all support this; the provi
 - **Streaming setup** shows the RTMP server and stream key for OBS. The key is hidden until revealed, never cached (`gcTime: 0`) and can be copied. The real key comes from the provider per class.
 - Reminders, chat or Q&A, and attendance live on the streaming site (MOU 3D).
 
-## Categories
+## Video types and categories (the "Types & Categories" tab)
 
-Add, rename or delete, with a count of titles per category. Deleting a category only removes the tag; titles stay.
+| | Video type | Category |
+|---|---|---|
+| Means | What a title *is* | What a title is *about* |
+| Per title | Exactly one | Any number |
+| Seed | Film, Short Film, Class Replay, Documentary, Behind the Scenes | Drama, Comedy, Thriller, Masterclass, Screen Acting |
+| Delete | Blocked while any title uses it (the button is disabled, and the service refuses with 409) | Allowed; titles just lose the tag |
+
+Both lists support add, rename (Enter saves, Escape cancels) and delete, show a live title count, and reject duplicate names. Edits refresh the upload wizard, the editor, the library filter and the table at once, because they share the same React Query keys (`useTaxonomy.js`).
 
 ## Limits of the mock
 
 - Transfers are simulated (8–20 MB/s, capped at about 40 s), and nothing is sent anywhere.
 - The seed title "The Silent Echo" stays `processing` forever. It demonstrates the state.
+- The mock store key is versioned (`a360:store:v2:`). Bump it when seeds change shape, so stale browser copies are dropped.
 - Video files are not kept; only their metadata is.

@@ -26,7 +26,7 @@ export const profilesData = [
     shortBio: "Derrick Baka is a multifaceted performer with a remarkable ability to immerse himself in complex characters. His expressive range allows him to seamlessly transition between diverse roles, captivating audiences with his powerful and nuanced portrayals. Derrick's dedication to his craft and his commitment to pushing the boundaries of his abilities have solidified his reputation as a rising star in the Ugandan entertainment industry.",
     profileImg: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400&h=400",
     headerImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=800&h=1000",
-    features: ["Method Acting", "Stage Combat", "Improvisation"],
+    features: ["Method Acting", "Screen Combat", "Improvisation"],
     projects: [
       { id: 1, title: "27 Guns", description: "Featured role in the historical docudrama.", image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=600&h=400" }
     ]
@@ -39,7 +39,7 @@ export const profilesData = [
     shortBio: "Meet Viboyo Oweyo (Nasibuga Moses), a luminary in Uganda's vibrant music scene and a true maestro of storytelling through sound. With a career deeply rooted in the rhythm of life, Viboyo has become a force to be reckoned with, shaping the narrative of Ugandan music. From heartfelt love anthems that tug at the soul to high-energy party tracks that ignite the dance floor, Viboyo's versatility knows no boundaries.",
     profileImg: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400&h=400",
     headerImage: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=800&h=1000",
-    features: ["Musical Theater", "Vocal Performance", "Songwriting"],
+    features: ["Musical Film", "Vocal Performance", "Songwriting"],
     projects: []
   },
   {
@@ -50,7 +50,7 @@ export const profilesData = [
     shortBio: "Karungi is a seasoned artist, showcasing her talent as a skilled vocalist, accomplished musician, and versatile actor with years of experience. Her multifaceted abilities have allowed her to excel in a variety of creative endeavors, captivating audiences with her powerful performances and musical prowess. Karungi's unwavering commitment to her craft, combined with her diverse skillset, have solidified her reputation as a prominent figure in the Ugandan entertainment industry.",
     profileImg: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400&h=400",
     headerImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=800&h=1000",
-    features: ["Vocalist", "Classical Theater", "Musician"],
+    features: ["Vocalist", "Screen Acting", "Musician"],
     projects: []
   },
   {
@@ -80,7 +80,7 @@ export const profilesData = [
     talentId: "T-007",
     firstName: "Derrick",
     name: "DERRICK MUKHWANA",
-    shortBio: "Derrick is a remarkable Ugandan individual who seamlessly blends the realms of science and the stage. As a trained Biotechnologist, he is driven by an unwavering commitment to innovation and discovery, yet his extraordinary abilities extend beyond the laboratory as he is also a mesmerizing actor whose captivating presence commands the spotlight. With a versatile skill set, Derrick transforms himself into unforgettable characters, imbuing each role with magnetic charisma and raw emotional depth that leaves audiences spellbound and challenges their perceptions.",
+    shortBio: "Derrick is a remarkable Ugandan individual who seamlessly blends the realms of science and the screen. As a trained Biotechnologist, he is driven by an unwavering commitment to innovation and discovery, yet his extraordinary abilities extend beyond the laboratory as he is also a mesmerizing actor whose captivating presence commands the spotlight. With a versatile skill set, Derrick transforms himself into unforgettable characters, imbuing each role with magnetic charisma and raw emotional depth that leaves audiences spellbound and challenges their perceptions.",
     profileImg: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=400&h=400",
     headerImage: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=800&h=1000",
     features: ["Scientific Consultation", "Lead Actor", "Intense Drama"],

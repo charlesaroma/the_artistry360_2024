@@ -23,11 +23,11 @@ The admin for everything on theartistry360.com and the streaming site (MOU 3C). 
 | Folder | Route | What it manages |
 |---|---|---|
 | `1.overview` | `/studio` | KPIs, quick actions, activity, recent inquiries |
-| `2.talent` | `/studio/talent` | Talent roster (public alias vs private real name), CSV export |
-| `3.voting` | `/studio/voting` | Campaigns: create, Live/Completed toggle, detail |
-| `4.news` | `/studio/news` | News & events articles |
-| `5.gallery` | `/studio/gallery` | Gallery items, visibility |
-| `6.streaming` | `/studio/streaming` | Streaming library, uploads, live classes, categories |
+| `2.streaming` | `/studio/streaming` | Streaming library, uploads, live classes, video types and categories |
+| `3.talent` | `/studio/talent` | Talent roster (public alias vs private real name), CSV export |
+| `4.voting` | `/studio/voting` | Campaigns: create, Live/Completed toggle, detail |
+| `5.news` | `/studio/news` | News & events articles |
+| `6.gallery` | `/studio/gallery` | Gallery items, visibility |
 | `7.settings` | `/studio/settings` | Profile, site and notification settings (local only) |
 
 ## Adding a module
