@@ -6,9 +6,9 @@ import { WhatsApp, XBrand } from "@/components/ui/BrandIcons";
 const ShareSection = ({ url, name }) => {
   const [copied, setCopied] = useState(false);
 
-  // Fallback to a clean dummy URL if window isn't defined
-  const link = url || "https://artistry360.com/voting/camp_001";
-  const shareText = `Vote for ${name} on Artistry360!`;
+  // The campaign page's own address, so shares point at the live domain.
+  const link = url || window.location.href;
+  const shareText = `Vote for ${name} on The Artistry360!`;
 
   const copyToClipboard = async () => {
     try {
@@ -63,7 +63,7 @@ const ShareSection = ({ url, name }) => {
         {/* Social Buttons */}
         <button
           onClick={shareWhatsApp}
-          className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] hover:bg-[#25D366]/20 transition-colors"
+          className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-whatsapp/10 border border-whatsapp/30 text-whatsapp hover:bg-whatsapp/20 transition-colors"
           aria-label="Share on WhatsApp"
         >
           <Icon icon={WhatsApp} className="w-5 h-5" />

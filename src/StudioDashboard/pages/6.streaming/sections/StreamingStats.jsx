@@ -12,7 +12,7 @@ export default function StreamingStats({ titles }) {
   const stats = [
     { label: "Titles", value: `${titles.length}`, detail: `${published} published`, icon: Clapperboard, tone: "text-brand" },
     { label: "In the pipeline", value: `${inPipeline}`, detail: "uploading or processing", icon: LoaderCircle, tone: "text-info" },
-    { label: "Library runtime", value: formatDuration(runtime), detail: "hours : minutes", icon: Clock, tone: "text-warning" },
+    { label: "Library runtime", value: formatDuration(runtime), detail: "hours : minutes : seconds", icon: Clock, tone: "text-warning" },
     { label: "Total views", value: views.toLocaleString(), detail: "all titles", icon: Eye, tone: "text-success" },
   ];
 

@@ -1,8 +1,25 @@
-# React + Vite
+# The Artistry360
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Website, voting platform and Studio Dashboard for [The Artistry360](https://theartistry360.com), an acting academy and creative arts brand in Kampala.
 
-Currently, two official plugins are available:
+Built by Raijin Tech Hub under MOU A360-RTH-MOU-2026-01.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
+
+Vite 8 · React 19 · React Router 7 · Tailwind CSS 4 · React Query · react-hook-form + zod · Lucide · Motion
+
+## Run
+
+```bash
+npm install
+cp .env.example .env.local   # mocks on by default
+npm run dev                  # http://localhost:5173
+npm run lint
+npm run build
+```
+
+- **Studio:** open `/studio`. The mock sign-in is `studio@theartistry360.com` / `studio360`.
+
+## Docs
+
+Start at [`docs/README.md`](docs/README.md). It has the golden rules and phase status, and links every doc: conventions, data layer, Studio, Streaming, voting and backend integration.

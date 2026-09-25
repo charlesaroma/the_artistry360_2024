@@ -46,6 +46,11 @@
   --color-info: #3B82F6;
   --color-info-muted: rgba(59, 130, 246, 0.2);
 
+  /* ─── Third-party Brand Colours (payment and share buttons only) ─── */
+  --color-mtn: #FFCC00;
+  --color-airtel: #FF0000;
+  --color-whatsapp: #25D366;
+
   /* ─── Studio Dashboard Palette ─── */
   --color-studio-bg: #0F172A;
   --color-studio-sidebar: #111111;
@@ -98,5 +103,12 @@ html, body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

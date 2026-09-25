@@ -104,7 +104,7 @@ const NewAndEvents = () => {
             <div className="mt-12 flex justify-center">
               <button
                 onClick={() => setShowAll(!showAll)}
-                className="px-8 py-3 bg-transparent border-2 border-brand text-brand font-bold text-sm uppercase tracking-widest rounded-xl hover:bg-brand hover:text-surface-primary hover:shadow-[0_0_20px_rgba(246,125,18,0.3)] transition-all duration-300 cursor-pointer"
+                className="px-8 py-3 bg-transparent border-2 border-brand text-brand font-bold text-sm uppercase tracking-widest rounded-xl hover:bg-brand hover:text-surface-primary hover:shadow-[0_0_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] transition-all duration-300 cursor-pointer"
               >
                 {showAll ? "Show Less Categories" : "Explore More Events"}
               </button>

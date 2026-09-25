@@ -1,0 +1,67 @@
+# 12 — Backend Integration
+
+**Rule:** move one service at a time from `mockApi` to `http`, and add its path to `api/routes.js` in the same commit. Components never change.
+
+The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), deployed on DigitalOcean (MOU 4.3) at `api.theartistry360.com`. Structure it like `belioras-backend`: a modular monolith with `src/modules/<domain>/<domain>.{routes,controller,service,repository}.js`. Module names match `API_NAMESPACES`.
+
+## Contract
+
+- **Base:** `/api/v1`. Same origin through the Netlify proxy (`/api/*`) and the Vite dev proxy (`:5000`).
+- **Success:** `{ data }`, or `{ data, meta }` for paged lists.
+- **Failure:** `{ error: { code, message, details?, requestId } }`. `details.fieldErrors` is keyed by field so forms can show them (`ApiError.fieldErrors`).
+- **Auth:**
+  - Short-lived bearer access token per realm.
+  - httpOnly, SameSite=strict refresh cookie scoped per realm.
+  - The staff realm gets 2FA and rate limiting on `/auth/studio/login`.
+  - Tokens move from sessionStorage to memory, as in belioras `src/api/tokens.js`.
+
+## Endpoints the frontend already expects
+
+| Service function | Method + path |
+|---|---|
+| `auth.studioLogin` / `memberLogin` / `memberSignup` | `POST auth/studio/login`, `POST auth/login`, `POST auth/register` |
+| `auth.currentUser(realm)` / `logout` | `GET auth/me`, `POST auth/logout` |
+| `auth.requestPasswordReset` | `POST auth/forgot-password` (same answer either way) |
+| `content.getClasses` | `GET content/programmes` |
+| `content.listEvents` | `GET content/events?upcoming=true` |
+| `news.*` | `GET/POST content/news`, `PATCH/DELETE content/news/:id` |
+| `gallery.getGallery` / Studio CRUD | `GET gallery`, `POST/PATCH/DELETE gallery/:id` (images via `media`) |
+| `profiles.listProfiles` / `getProfile` | `GET talent/profiles`, `GET talent/profiles/:slug` |
+| `talent.*` (Studio roster) | `GET/POST talent`, `PATCH/DELETE talent/:id` (staff only; carries real names) |
+| `campaigns.listCampaigns` / `getCampaign` | `GET voting/campaigns`, `GET voting/campaigns/:id` (includes leaderboard) |
+| free vote | `POST voting/campaigns/:id/votes` with the OTP token; fingerprint and IP are checked on the server |
+| boost / VIP | `POST payments/orders`, which returns the PesaPal redirect; `POST payments/pesapal/ipn` confirms it |
+| `organisers.applyAsOrganiser` | `POST organisers` → `pending` |
+| `contact.sendMessage` | `POST enquiries` |
+| `studio.getOverview` | `GET analytics/overview` |
+| `streaming.titles*` | `GET/POST streaming/titles`, `PATCH/DELETE streaming/titles/:id` |
+| `streaming.requestDirectUpload` | `POST streaming/uploads`, which returns `{ assetId, uploadUrl }` (tus) |
+| `streaming.waitForProcessing` | `GET streaming/assets/:id` (updated by the provider webhook) |
+| `streaming.liveClasses*` / `getIngest` | `GET/POST streaming/live-classes`, `PATCH/DELETE …/:id`, `GET …/:id/ingest` (staff only, not cached) |
+| `streaming.categories*` | `GET/POST streaming/categories`, `PATCH/DELETE …/:id` |
+
+## Swapping a service
+
+```js
+// services/content/newsApi.js
+import { http } from "@/api/client";
+import { useMockApi } from "@/api/config";
+
+export const listArticles = () =>
+  useMockApi ? mockApi(articles.list) : http.get("content/news", { realm: "staff" });
+```
+
+Or drop the mock branch entirely once the route is stable. Then remove the fixture from `src/data/` if nothing else reads it.
+
+## Security items that must land with the backend
+
+- Delete `data/staff.js` and the mock login paths.
+- Server-side role checks on every Studio route (MOU 3C roles).
+- PesaPal IPN verification. The UI never marks a payment as paid.
+- Free-vote checks (OTP, fingerprint, hashed IP) on the server.
+- Signed, expiring video URLs; the provider webhook signature is verified.
+- Daily MongoDB backups (MOU 4.4). Personal data handled under Uganda's Data Protection and Privacy Act 2019 (MOU 14.2).
+
+## History
+
+The February 2026 MERN guide (Mongo schemas for users, talent, news, gallery, campaigns, votes, inquiries; JWT walkthrough) can be recovered with `git show 10ba4e1^:BACKEND_INTEGRATION_GUIDE.md`, and the hosting guide with `git show 3d770cb^:HOSTING_DEPLOYMENT_GUIDE.md`. Their schemas are a starting point. This contract supersedes their routes.

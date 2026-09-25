@@ -145,8 +145,8 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
                 onClick={() => setPaymentMethod("momo")}
                 className={`flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border transition-all ${
                   paymentMethod === "momo"
-                    ? "border-[#FFCC00] bg-[#FFCC00]/10 text-[#FFCC00]"
-                    : "border-border-default bg-surface-elevated/50 text-text-muted hover:border-[#FFCC00]/50"
+                    ? "border-mtn bg-mtn/10 text-mtn"
+                    : "border-border-default bg-surface-elevated/50 text-text-muted hover:border-mtn/50"
                 }`}
               >
                 <Icon icon={SmartphoneNfc} className="w-5 h-5" />
@@ -159,8 +159,8 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
                 onClick={() => setPaymentMethod("airtel")}
                 className={`flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border transition-all ${
                   paymentMethod === "airtel"
-                    ? "border-[#FF0000] bg-[#FF0000]/10 text-[#FF0000]"
-                    : "border-border-default bg-surface-elevated/50 text-text-muted hover:border-[#FF0000]/50"
+                    ? "border-airtel bg-airtel/10 text-airtel"
+                    : "border-border-default bg-surface-elevated/50 text-text-muted hover:border-airtel/50"
                 }`}
               >
                 <Icon icon={Smartphone} className="w-5 h-5" />
@@ -204,7 +204,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
           <div className="flex flex-col gap-3 mt-4">
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-brand/90 hover:bg-brand text-surface-primary py-4 rounded-xl font-extrabold text-sm uppercase tracking-widest shadow-[0_8px_20px_rgba(246,125,18,0.3)] transition-all"
+              className="w-full flex items-center justify-center gap-2 bg-brand/90 hover:bg-brand text-surface-primary py-4 rounded-xl font-extrabold text-sm uppercase tracking-widest shadow-[0_8px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] transition-all"
             >
               <Icon icon={Lock} className="w-4 h-4" />
               Pay {rateMap[currency].symbol}{" "}

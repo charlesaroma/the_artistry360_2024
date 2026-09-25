@@ -1,7 +1,5 @@
 import { NavLink } from "react-router-dom";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import Carousel from "@/components/ui/Carousel";
 
 // Importing Images
 import image1 from "@/assets/images/img1.jpg";
@@ -15,34 +13,6 @@ import image8 from "@/assets/images/img8.jpg";
 import image9 from "@/assets/images/img9.jpg";
 
 const SliderSection = () => {
-  const settings = {
-    dots: false,
-    infinite: true,
-    speed: 500,
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2000,
-    cssEase: "linear",
-    arrows: false,
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1,
-        },
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1,
-        },
-      },
-    ],
-  };
-
   const images = [
     { id: 1, imageUrl: image1 },
     { id: 2, imageUrl: image2 },
@@ -97,19 +67,25 @@ const SliderSection = () => {
           {/* Subtle background glow */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-brand/10 rounded-full blur-[100px] z-0 pointer-events-none"></div>
 
-          <Slider {...settings} className="w-full z-10">
-            {images.map((image) => (
-              <div key={image.id} className="outline-none p-3 group">
-                <div className="relative overflow-hidden rounded-2xl shadow-xl aspect-3/4">
+          <Carousel
+            label="Artistry360 talent"
+            items={images}
+            autoplay={2500}
+            slideClassName="basis-1/2 xl:basis-1/3"
+            className="z-10 w-full"
+            renderItem={(image) => (
+              <div className="group p-3">
+                <div className="relative aspect-3/4 overflow-hidden rounded-2xl shadow-xl">
                   <img
                     src={image.imageUrl}
-                    alt={`Talent ${image.id}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    alt={`Artistry360 talent ${image.id}`}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
               </div>
-            ))}
-          </Slider>
+            )}
+          />
         </div>
       </div>
     </div>

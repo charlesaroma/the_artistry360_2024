@@ -1,12 +1,16 @@
+/* About Page */
+// Vision, mission, team and partners copy arrives from The Artistry360 in
+// Phase 1 (MOU 8.1); see docs/06-site.md.
+import AboutHero from "./sections/AboutHero";
+import Founder from "./sections/Founder";
+import WhatWeDo from "./sections/WhatWeDo";
 
-const About = () => {
+export default function AboutPage() {
   return (
-    <div className='w-full h-screen bg-black'>
-        <h1 className='w-full h-full flex justify-center items-center text-[#F2F2F2]'>
-            The Artistry360 About us page
-        </h1>
+    <div className="w-full bg-surface-primary">
+      <AboutHero />
+      <WhatWeDo />
+      <Founder />
     </div>
-  )
+  );
 }
-
-export default About

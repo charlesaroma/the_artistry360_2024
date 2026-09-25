@@ -9,7 +9,7 @@ const VotingInfoBanner = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto mb-12 relative">
-      <div className="bg-surface-card/60 backdrop-blur-md border border-brand/30 rounded-2xl p-4 sm:p-6 shadow-[0_8px_32px_rgba(246,125,18,0.1)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="bg-surface-card/60 backdrop-blur-md border border-brand/30 rounded-2xl p-4 sm:p-6 shadow-[0_8px_32px_color-mix(in_oklab,var(--color-brand)_10%,transparent)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
         {/* Ambient Glow */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full blur-[60px] pointer-events-none"></div>
 

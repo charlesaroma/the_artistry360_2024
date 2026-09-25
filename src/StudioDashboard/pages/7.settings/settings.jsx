@@ -1,33 +1,16 @@
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
+import SettingSection from "./sections/SettingSection";
+import { inputClass, labelClass } from "./sections/settingsStyles";
 import { Bell, CircleCheck, CircleUserRound, Save, Settings } from "lucide-react";
-
-const inputClass =
-  "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
-const labelClass =
-  "text-text-secondary text-xs font-bold uppercase tracking-widest mb-2 block";
-
-const SettingSection = ({ icon, title, children }) => (
-  <div className="bg-surface-card border border-border-subtle rounded-2xl p-6">
-    <div className="flex items-center gap-3 mb-6">
-      <div className="p-2 rounded-lg bg-brand/10 text-brand">
-        <Icon icon={icon} className="w-5 h-5" />
-      </div>
-      <h3 className="text-text-primary font-bold text-sm uppercase tracking-widest">
-        {title}
-      </h3>
-    </div>
-    {children}
-  </div>
-);
 
 const StudioSettings = () => {
   {
     /* ─── State Management ─── */
   }
   const [profile, setProfile] = useState({
-    name: "Admin User",
-    email: "admin@artistry360.ug",
+    name: "Studio Admin",
+    email: "studio@theartistry360.com",
     phone: "+256 700 000 000",
   });
 
@@ -240,7 +223,7 @@ const StudioSettings = () => {
           <div className="flex justify-end">
             <button
               type="submit"
-              className={`flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-sm uppercase tracking-widest transition-all cursor-pointer ${saved ? "bg-success text-surface-primary" : "bg-brand text-surface-primary hover:bg-brand-light shadow-[0_0_15px_rgba(246,125,18,0.3)]"}`}
+              className={`flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-sm uppercase tracking-widest transition-all cursor-pointer ${saved ? "bg-success text-surface-primary" : "bg-brand text-surface-primary hover:bg-brand-light shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand)_30%,transparent)]"}`}
             >
               <Icon
                 icon={saved ? CircleCheck : Save}

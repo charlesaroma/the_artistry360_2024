@@ -1,415 +1,141 @@
+/* Campaign Organizer Sign Up */
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { NavLink } from "react-router-dom";
-import Icon from "@/components/ui/Icon";
-import { ArrowLeft, Banknote, Building2, Check, CircleCheck, Clock, Lock, Rocket, ShieldCheck, Vote } from "lucide-react";
+import { ArrowLeft, Banknote, Building2, Clock, Lock, Rocket, ShieldCheck, Vote } from "lucide-react";
 
-const OrganizerSignup = () => {
-  const [step, setStep] = useState(1); // 1 = form, 2 = submitted
-  const [agreed, setAgreed] = useState(false);
-  const [form, setForm] = useState({
-    orgName: "",
-    contactName: "",
-    email: "",
-    phone: "",
-    password: "",
-    confirmPassword: "",
-    campaignType: "",
-    description: "",
-  });
-  const [errors, setErrors] = useState({});
+import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import { applyAsOrganiser } from "@/services/voting/organisersApi";
+import OrganizerSubmitted from "./sections/organizer/OrganizerSubmitted";
+import { CAMPAIGN_TYPES, organizerSchema } from "./sections/organizer/organizerSchema";
 
-  const campaignTypes = [
-    "Beauty Pageant",
-    "Music Competition",
-    "Film Festival",
-    "Acting / Theater",
-    "School / Education",
-    "Sports",
-    "Other",
-  ];
+const CHIPS = [
+  { icon: ShieldCheck, text: "40% platform fee" },
+  { icon: Banknote, text: "PesaPal payouts" },
+  { icon: Clock, text: "Manual approval" },
+  { icon: Vote, text: "Up to 3 active campaigns" },
+];
 
-  const validate = () => {
-    const e = {};
-    if (!form.orgName.trim()) e.orgName = "Organization name is required";
-    if (!form.contactName.trim()) e.contactName = "Contact name is required";
-    if (!form.email.includes("@")) e.email = "Enter a valid email address";
-    if (!form.phone.trim()) e.phone = "Phone number is required";
-    if (form.password.length < 8)
-      e.password = "Password must be at least 8 characters";
-    if (form.password !== form.confirmPassword)
-      e.confirmPassword = "Passwords do not match";
-    if (!form.campaignType) e.campaignType = "Select a campaign type";
-    if (!agreed) e.agreed = "You must agree to the terms to proceed";
-    return e;
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const validationErrors = validate();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
-    setStep(2);
-  };
-
-  const fieldClass = (name) =>
-    `w-full bg-surface-primary/60 border ${
-      errors[name] ? "border-red-500/60" : "border-border-default"
-    } rounded-xl px-4 py-3 text-sm text-text-primary placeholder:text-text-disabled focus:outline-none focus:border-brand/60 transition-colors duration-200`;
-
-  const labelClass =
-    "block text-[11px] font-bold uppercase tracking-widest text-text-muted mb-1.5";
-
-  // ─── Success State ───
-  if (step === 2) {
-    return (
-      <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-28 pb-24 flex items-center justify-center px-4 relative overflow-hidden">
-        <div className="absolute inset-0 z-[-1] pointer-events-none">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-brand/8 rounded-full blur-[120px]"></div>
-        </div>
-        <div className="w-full max-w-md text-center flex flex-col items-center gap-6">
-          <div className="w-20 h-20 rounded-2xl bg-success/15 border border-success/30 flex items-center justify-center">
-            <Icon
-              icon={CircleCheck}
-              className="w-10 h-10 text-success"
-            />
-          </div>
-          <div>
-            <h1 className="text-2xl font-extrabold mb-2">
-              Application Submitted!
-            </h1>
-            <p className="text-text-secondary text-sm leading-relaxed max-w-sm mx-auto">
-              Thank you,{" "}
-              <span className="text-brand font-bold">{form.orgName}</span>! Your
-              Campaign Organizer application is under review. The Artistry360
-              team will respond within <strong>24–48 hours</strong> via{" "}
-              <span className="text-brand">{form.email}</span>.
-            </p>
-          </div>
-          <div className="w-full bg-surface-card/60 border border-border-default rounded-2xl p-5 text-left space-y-3">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-text-muted">
-              What happens next
-            </p>
-            {[
-              "Admin reviews your application",
-              "You receive email with approval decision",
-              "Login to your Organizer Dashboard",
-              "Create and launch your first campaign",
-            ].map((step, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <div className="w-5 h-5 rounded-full bg-brand/15 border border-brand/30 flex items-center justify-center text-brand text-[10px] font-bold shrink-0 mt-0.5">
-                  {i + 1}
-                </div>
-                <span className="text-text-secondary text-sm">{step}</span>
-              </div>
-            ))}
-          </div>
-          <NavLink
-            to="/voting"
-            className="flex items-center gap-2 px-6 py-2.5 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300"
-          >
-            <Icon icon={ArrowLeft} className="w-4 h-4" />
-            Back to Campaigns
-          </NavLink>
-        </div>
-      </div>
-    );
-  }
-
-  // ─── Signup Form ───
+function Section({ icon: Glyph, title, children }) {
   return (
-    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-28 pb-24 relative z-0 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/3 w-[500px] h-[500px] bg-brand/6 rounded-full blur-[130px]"></div>
-        <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] bg-brand/4 rounded-full blur-[100px]"></div>
+    <fieldset>
+      <legend className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-brand">
+        <Glyph className="h-4 w-4" aria-hidden="true" /> {title}
+      </legend>
+      {children}
+    </fieldset>
+  );
+}
+
+export default function OrganizerSignupPage() {
+  const [submitted, setSubmitted] = useState(null);
+  const [serverError, setServerError] = useState("");
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+    resolver: zodResolver(organizerSchema),
+    defaultValues: { campaignType: "", description: "", agreed: false },
+  });
+
+  const onSubmit = async (values) => {
+    setServerError("");
+    try {
+      await applyAsOrganiser(values);
+      setSubmitted({ orgName: values.orgName, email: values.email });
+    } catch (err) {
+      setServerError(err.message);
+    }
+  };
+
+  if (submitted) return <OrganizerSubmitted {...submitted} />;
+
+  return (
+    <div className="relative z-0 min-h-dvh w-full overflow-hidden bg-surface-primary pb-24 pt-28 text-text-primary">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute left-1/3 top-0 h-[500px] w-[500px] rounded-full bg-brand/6 blur-[130px]" />
+        <div className="absolute bottom-0 right-1/4 h-[300px] w-[300px] rounded-full bg-brand/4 blur-[100px]" />
       </div>
 
-      <div className="w-full max-w-2xl mx-auto px-4 sm:px-6">
-        {/* ─── Header ─── */}
-        <div className="text-center mb-10">
-          <div className="flex items-center gap-3 justify-center mb-4">
-            <span className="w-8 h-px bg-brand"></span>
-            <p className="text-brand text-xs font-bold tracking-widest uppercase">
-              Campaign Organizer
-            </p>
-            <span className="w-8 h-px bg-brand"></span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
-            Register Your{" "}
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-amber-300">
-              Organization
-            </span>
+      <div className="mx-auto w-full max-w-2xl px-4 sm:px-6">
+        {/* Header */}
+        <div className="mb-10 text-center">
+          <p className="mb-4 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-widest text-brand">
+            <span className="h-px w-8 bg-brand" /> Campaign Organizer <span className="h-px w-8 bg-brand" />
+          </p>
+          <h1 className="mb-3 text-3xl font-extrabold tracking-tight md:text-4xl">
+            Register Your <span className="bg-linear-to-r from-brand to-brand-light bg-clip-text text-transparent">Organization</span>
           </h1>
-          <p className="text-text-secondary text-sm leading-relaxed max-w-md mx-auto">
-            Create an organizer account to launch and manage voting campaigns on
-            the Artistry360 platform. All applications are reviewed within 24–48
-            hours.
+          <p className="mx-auto max-w-md text-sm leading-relaxed text-text-secondary">
+            Create an organizer account to run voting campaigns on The Artistry360. Every application is reviewed within 24–48 hours.
           </p>
         </div>
 
-        {/* ─── Platform Info Chips ─── */}
-        <div className="flex flex-wrap gap-3 justify-center mb-10">
-          {[
-            { icon: ShieldCheck, text: "40% platform fee" },
-            { icon: Banknote, text: "PesaPal payouts" },
-            { icon: Clock, text: "Manual approval" },
-            { icon: Vote, text: "Up to 3 active campaigns" },
-          ].map((chip) => (
-            <div
-              key={chip.text}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-card/60 border border-border-default rounded-full text-[11px] text-text-muted"
-            >
-              <Icon icon={chip.icon} className="w-3.5 h-3.5 text-brand" />
-              {chip.text}
-            </div>
+        <ul className="mb-10 flex flex-wrap justify-center gap-3">
+          {CHIPS.map(({ icon: Glyph, text }) => (
+            <li key={text} className="flex items-center gap-1.5 rounded-full border border-border-default bg-surface-card/60 px-3 py-1.5 text-[11px] text-text-muted">
+              <Glyph className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> {text}
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {/* ─── Form Card ─── */}
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="bg-surface-card/50 backdrop-blur-sm border border-border-default rounded-3xl p-7 md:p-10 flex flex-col gap-6"
-        >
-          {/* Organization Details */}
-          <div>
-            <p className="text-brand text-[11px] font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-              <Icon icon={Building2} className="w-4 h-4" />
-              Organization Details
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className={labelClass}>Organization Name *</label>
-                <input
-                  name="orgName"
-                  value={form.orgName}
-                  onChange={handleChange}
-                  placeholder="e.g. Miss Tourism Uganda"
-                  className={fieldClass("orgName")}
-                />
-                {errors.orgName && (
-                  <p className="text-red-400 text-[10px] mt-1">
-                    {errors.orgName}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className={labelClass}>Contact Person *</label>
-                <input
-                  name="contactName"
-                  value={form.contactName}
-                  onChange={handleChange}
-                  placeholder="Your full name"
-                  className={fieldClass("contactName")}
-                />
-                {errors.contactName && (
-                  <p className="text-red-400 text-[10px] mt-1">
-                    {errors.contactName}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className={labelClass}>Email Address *</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="you@organization.com"
-                  className={fieldClass("email")}
-                />
-                {errors.email && (
-                  <p className="text-red-400 text-[10px] mt-1">
-                    {errors.email}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className={labelClass}>Phone / WhatsApp *</label>
-                <input
-                  name="phone"
-                  value={form.phone}
-                  onChange={handleChange}
-                  placeholder="+256 700 000 000"
-                  className={fieldClass("phone")}
-                />
-                {errors.phone && (
-                  <p className="text-red-400 text-[10px] mt-1">
-                    {errors.phone}
-                  </p>
-                )}
-              </div>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-8 rounded-3xl border border-border-default bg-surface-card/50 p-7 backdrop-blur-sm md:p-10">
+          <Section icon={Building2} title="Organization Details">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Organization Name *" placeholder="e.g. Miss Tourism Uganda" input={register("orgName")} error={errors.orgName?.message} />
+              <Field label="Contact Person *" autoComplete="name" placeholder="Your full name" input={register("contactName")} error={errors.contactName?.message} />
+              <Field label="Email Address *" type="email" autoComplete="email" placeholder="you@organization.com" input={register("email")} error={errors.email?.message} />
+              <Field label="Phone / WhatsApp *" type="tel" autoComplete="tel" placeholder="+256 700 000 000" input={register("phone")} error={errors.phone?.message} />
             </div>
-          </div>
+          </Section>
 
-          {/* Account Setup */}
-          <div>
-            <p className="text-brand text-[11px] font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-              <Icon icon={Lock} className="w-4 h-4" />
-              Account Setup
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className={labelClass}>Password *</label>
-                <input
-                  type="password"
-                  name="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="Min. 8 characters"
-                  className={fieldClass("password")}
-                />
-                {errors.password && (
-                  <p className="text-red-400 text-[10px] mt-1">
-                    {errors.password}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className={labelClass}>Confirm Password *</label>
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={form.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Repeat password"
-                  className={fieldClass("confirmPassword")}
-                />
-                {errors.confirmPassword && (
-                  <p className="text-red-400 text-[10px] mt-1">
-                    {errors.confirmPassword}
-                  </p>
-                )}
-              </div>
+          <Section icon={Lock} title="Account Setup">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Password *" type="password" autoComplete="new-password" placeholder="Min. 8 characters" input={register("password")} error={errors.password?.message} />
+              <Field label="Confirm Password *" type="password" autoComplete="new-password" placeholder="Repeat password" input={register("confirmPassword")} error={errors.confirmPassword?.message} />
             </div>
-          </div>
+          </Section>
 
-          {/* Campaign Details */}
-          <div>
-            <p className="text-brand text-[11px] font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-              <Icon icon={Vote} className="w-4 h-4" />
-              Campaign Details
-            </p>
+          <Section icon={Vote} title="Campaign Details">
             <div className="flex flex-col gap-4">
-              <div>
-                <label className={labelClass}>Campaign Type *</label>
-                <select
-                  name="campaignType"
-                  value={form.campaignType}
-                  onChange={handleChange}
-                  className={fieldClass("campaignType")}
-                >
-                  <option value="">Select campaign type...</option>
-                  {campaignTypes.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-                {errors.campaignType && (
-                  <p className="text-red-400 text-[10px] mt-1">
-                    {errors.campaignType}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className={labelClass}>Brief Description</label>
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  rows={3}
-                  placeholder="Describe your organization and the type of campaigns you plan to run..."
-                  className={`${fieldClass("description")} resize-none`}
-                />
-              </div>
+              <Field
+                label="Campaign Type *"
+                options={[{ value: "", label: "Select campaign type..." }, ...CAMPAIGN_TYPES.map((t) => ({ value: t, label: t }))]}
+                input={register("campaignType")}
+                error={errors.campaignType?.message}
+              />
+              <Field label="Brief Description" as="textarea" rows={3} placeholder="Your organization and the campaigns you plan to run..." input={register("description")} error={errors.description?.message} />
             </div>
+          </Section>
+
+          {/* Terms */}
+          <div>
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border-default bg-surface-primary/40 p-4">
+              <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-(--color-brand)" aria-invalid={Boolean(errors.agreed) || undefined} {...register("agreed")} />
+              <span className="text-xs leading-relaxed text-text-secondary">
+                I agree to the{" "}
+                <NavLink to="/voting-terms" target="_blank" className="text-brand hover:underline">Voting Platform Terms &amp; Conditions</NavLink> and{" "}
+                <NavLink to="/user-agreement" target="_blank" className="text-brand hover:underline">User Agreement</NavLink>. I understand my organization account needs manual approval from The Artistry360 team.
+              </span>
+            </label>
+            {errors.agreed && <p role="alert" className="mt-2 text-xs font-semibold text-danger">{errors.agreed.message}</p>}
           </div>
 
-          {/* Terms Agreement */}
-          <div className="flex items-start gap-3 p-4 bg-surface-primary/40 border border-border-default rounded-xl">
-            <button
-              type="button"
-              onClick={() => {
-                setAgreed((a) => !a);
-                if (errors.agreed) setErrors((p) => ({ ...p, agreed: "" }));
-              }}
-              className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 mt-0.5 transition-all duration-200 cursor-pointer ${
-                agreed
-                  ? "bg-brand border-brand"
-                  : "border-border-default bg-surface-primary"
-              }`}
-            >
-              {agreed && (
-                <Icon
-                  icon={Check}
-                  className="w-3 h-3 text-surface-primary"
-                />
-              )}
-            </button>
-            <p className="text-text-secondary text-xs leading-relaxed">
-              I agree to the{" "}
-              <NavLink
-                to="/voting-terms"
-                target="_blank"
-                className="text-brand hover:underline"
-              >
-                Voting Platform Terms & Conditions
-              </NavLink>{" "}
-              and{" "}
-              <NavLink
-                to="/user-agreement"
-                target="_blank"
-                className="text-brand hover:underline"
-              >
-                User Agreement
-              </NavLink>
-              . I understand that my organization account requires manual
-              approval from the Artistry360 admin team.
-            </p>
-          </div>
-          {errors.agreed && (
-            <p className="text-red-400 text-[10px] -mt-4">{errors.agreed}</p>
-          )}
+          {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
+          <Button type="submit" loading={isSubmitting} className="w-full">
+            <Rocket className="h-4 w-4" aria-hidden="true" /> Submit Application
+          </Button>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center gap-2 py-4 bg-brand hover:bg-amber-500 text-surface-primary font-bold rounded-xl transition-all duration-300 hover:shadow-[0_8px_24px_rgba(246,125,18,0.4)] text-sm uppercase tracking-widest cursor-pointer"
-          >
-            <Icon icon={Rocket} className="w-4 h-4" />
-            Submit Application
-          </button>
-
-          <p className="text-center text-text-disabled text-[11px]">
-            Already have an account?{" "}
-            <NavLink to="/login" className="text-brand hover:underline">
-              Sign in
-            </NavLink>
+          <p className="text-center text-[11px] text-text-muted">
+            Already have an account? <NavLink to="/login" className="text-brand hover:underline">Sign in</NavLink>
           </p>
         </form>
 
-        {/* Back link */}
-        <div className="text-center mt-6">
-          <NavLink
-            to="/voting"
-            className="inline-flex items-center gap-2 text-text-muted hover:text-brand transition-colors text-xs uppercase tracking-widest"
-          >
-            <Icon icon={ArrowLeft} className="w-4 h-4" />
-            Back to Campaigns
+        <div className="mt-6 text-center">
+          <NavLink to="/voting" className="inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-widest text-text-muted transition-colors hover:text-brand">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Campaigns
           </NavLink>
         </div>
       </div>
     </div>
   );
-};
-
-export default OrganizerSignup;
+}

@@ -14,7 +14,7 @@ const VotingHeader = ({ onCreateCampaign }) => (
     </div>
     <button
       onClick={onCreateCampaign}
-      className="flex items-center gap-2 bg-success text-surface-primary px-6 py-3 rounded-xl font-bold text-sm tracking-wide hover:brightness-110 transition-all shadow-[0_0_15px_rgba(34,197,94,0.3)] cursor-pointer"
+      className="flex items-center gap-2 bg-success text-surface-primary px-6 py-3 rounded-xl font-bold text-sm tracking-wide hover:brightness-110 transition-all shadow-[0_0_15px_color-mix(in_oklab,var(--color-success)_30%,transparent)] cursor-pointer"
     >
       <Icon icon={Megaphone} className="w-5 h-5" />
       <span>Create Campaign</span>

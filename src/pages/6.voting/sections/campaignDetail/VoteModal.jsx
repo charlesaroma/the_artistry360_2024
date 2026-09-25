@@ -83,7 +83,7 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
             {/* Boost */}
             <button
               onClick={onBoost}
-              className="flex flex-col items-center justify-center gap-1 p-3 rounded-xl border border-transparent bg-brand text-surface-primary hover:bg-brand-light transition-all shadow-[0_8px_20px_rgba(246,125,18,0.3)] group shrink-0"
+              className="flex flex-col items-center justify-center gap-1 p-3 rounded-xl border border-transparent bg-brand text-surface-primary hover:bg-brand-light transition-all shadow-[0_8px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] group shrink-0"
             >
               <Icon
                 icon={Zap}

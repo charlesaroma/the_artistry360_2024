@@ -1,225 +1,74 @@
+/* Contact Form */
 import { useState } from "react";
-import { useFormik } from "formik";
-import * as Yup from "yup";
-import Icon from "@/components/ui/Icon";
-import { CircleAlert, CircleCheck, Send } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CircleCheck, Send } from "lucide-react";
 
-const ContactForm = () => {
-  const [isSubmitted, setIsSubmitted] = useState(false);
+import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import { sendMessage } from "@/services/contact/contactApi";
 
-  // ─── Formik Configuration ───
-  const formik = useFormik({
-    initialValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      subject: "",
-      message: "",
-    },
-    validationSchema: Yup.object({
-      firstName: Yup.string()
-        .max(20, "Must be 20 characters or less")
-        .required("First name is required"),
-      lastName: Yup.string()
-        .max(20, "Must be 20 characters or less")
-        .required("Last name is required"),
-      email: Yup.string()
-        .email("Invalid email address")
-        .required("Email is required"),
-      subject: Yup.string()
-        .max(50, "Must be 50 characters or less")
-        .required("Subject is required"),
-      message: Yup.string()
-        .min(10, "Message must be at least 10 characters")
-        .required("Message is required"),
-    }),
-    onSubmit: (values, { resetForm }) => {
-      console.log("Form Values:", values);
-      setIsSubmitted(true);
-      resetForm();
-      setTimeout(() => setIsSubmitted(false), 5000);
-    },
+const schema = z.object({
+  firstName: z.string().trim().min(1, "First name is required").max(40, "Keep it under 40 characters"),
+  lastName: z.string().trim().min(1, "Last name is required").max(40, "Keep it under 40 characters"),
+  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address"),
+  subject: z.string().trim().min(1, "Subject is required").max(80, "Keep it under 80 characters"),
+  message: z.string().trim().min(10, "Tell us a little more (10 characters or more)"),
+});
+
+const EMPTY = { firstName: "", lastName: "", email: "", subject: "", message: "" };
+
+export default function ContactForm() {
+  const [sent, setSent] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: EMPTY,
   });
 
-  // ─── Shared Input Classes ───
-  const inputBase =
-    "w-full bg-surface-primary/60 text-text-primary placeholder-text-muted border rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 transition-all duration-200";
-  const inputNormal =
-    "border-border-default focus:border-brand/60 focus:ring-brand/20";
-  const inputError =
-    "border-red-500/50 focus:border-red-500 focus:ring-red-500/20";
-
-  const getInputClass = (field) =>
-    `${inputBase} ${formik.touched[field] && formik.errors[field] ? inputError : inputNormal}`;
+  const onSubmit = async ({ firstName, lastName, ...rest }) => {
+    setServerError("");
+    try {
+      await sendMessage({ name: `${firstName} ${lastName}`, ...rest });
+      setSent(true);
+      reset(EMPTY);
+    } catch (err) {
+      setServerError(err.message);
+    }
+  };
 
   return (
-    <div className="w-full relative">
-      {/* ─── Success Banner ─── */}
-      {isSubmitted && (
-        <div className="w-full bg-brand/15 border border-brand/40 rounded-lg text-text-primary px-4 py-3 mb-5 flex items-center gap-3">
-          <Icon
-            icon={CircleCheck}
-            className="w-5 h-5 text-brand shrink-0"
-          />
+    <div className="relative w-full">
+      {/* Confirmation */}
+      {sent && (
+        <div role="status" className="mb-5 flex items-center gap-3 rounded-lg border border-brand/40 bg-brand/15 px-4 py-3 text-text-primary">
+          <CircleCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
           <div>
-            <p className="font-bold tracking-widest uppercase text-xs text-brand">
-              Message Sent
-            </p>
-            <p className="text-[11px] text-text-secondary mt-0.5">
-              We'll get back to you within 24 hours.
+            <p className="text-xs font-bold uppercase tracking-widest text-brand">Message received</p>
+            <p className="mt-0.5 text-[11px] text-text-secondary">
+              Online delivery is still being connected. For anything urgent, email theartistry360@gmail.com or call +256 773 897 080.
             </p>
           </div>
         </div>
       )}
 
-      {/* ─── Form ─── */}
-      <form
-        className="w-full flex flex-col gap-4"
-        onSubmit={formik.handleSubmit}
-      >
-        {/* ─── Row 1: First & Last Name ─── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col">
-            <label
-              htmlFor="firstName"
-              className="text-[11px] font-bold uppercase tracking-widest text-text-muted mb-1.5 pl-0.5"
-            >
-              First Name
-            </label>
-            <input
-              id="firstName"
-              name="firstName"
-              type="text"
-              placeholder="John"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.firstName}
-              className={getInputClass("firstName")}
-            />
-            {formik.touched.firstName && formik.errors.firstName && (
-              <div className="text-red-400 text-[11px] mt-1 font-semibold flex items-center gap-1 pl-0.5">
-                <Icon icon={CircleAlert} className="w-3 h-3" />
-                {formik.errors.firstName}
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col">
-            <label
-              htmlFor="lastName"
-              className="text-[11px] font-bold uppercase tracking-widest text-text-muted mb-1.5 pl-0.5"
-            >
-              Last Name
-            </label>
-            <input
-              id="lastName"
-              name="lastName"
-              type="text"
-              placeholder="Doe"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.lastName}
-              className={getInputClass("lastName")}
-            />
-            {formik.touched.lastName && formik.errors.lastName && (
-              <div className="text-red-400 text-[11px] mt-1 font-semibold flex items-center gap-1 pl-0.5">
-                <Icon icon={CircleAlert} className="w-3 h-3" />
-                {formik.errors.lastName}
-              </div>
-            )}
-          </div>
+      <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="First Name" autoComplete="given-name" placeholder="John" input={register("firstName")} error={errors.firstName?.message} />
+          <Field label="Last Name" autoComplete="family-name" placeholder="Doe" input={register("lastName")} error={errors.lastName?.message} />
         </div>
-
-        {/* ─── Row 2: Email & Subject side-by-side ─── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col">
-            <label
-              htmlFor="email"
-              className="text-[11px] font-bold uppercase tracking-widest text-text-muted mb-1.5 pl-0.5"
-            >
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="johndoe@example.com"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.email}
-              className={getInputClass("email")}
-            />
-            {formik.touched.email && formik.errors.email && (
-              <div className="text-red-400 text-[11px] mt-1 font-semibold flex items-center gap-1 pl-0.5">
-                <Icon icon={CircleAlert} className="w-3 h-3" />
-                {formik.errors.email}
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col">
-            <label
-              htmlFor="subject"
-              className="text-[11px] font-bold uppercase tracking-widest text-text-muted mb-1.5 pl-0.5"
-            >
-              Subject
-            </label>
-            <input
-              id="subject"
-              name="subject"
-              type="text"
-              placeholder="How can we help?"
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              value={formik.values.subject}
-              className={getInputClass("subject")}
-            />
-            {formik.touched.subject && formik.errors.subject && (
-              <div className="text-red-400 text-[11px] mt-1 font-semibold flex items-center gap-1 pl-0.5">
-                <Icon icon={CircleAlert} className="w-3 h-3" />
-                {formik.errors.subject}
-              </div>
-            )}
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Email" type="email" autoComplete="email" placeholder="johndoe@example.com" input={register("email")} error={errors.email?.message} />
+          <Field label="Subject" placeholder="How can we help?" input={register("subject")} error={errors.subject?.message} />
         </div>
+        <Field label="Your Message" as="textarea" rows={4} placeholder="Tell us what you're looking for..." input={register("message")} error={errors.message?.message} />
 
-        {/* ─── Row 3: Message ─── */}
-        <div className="flex flex-col">
-          <label
-            htmlFor="message"
-            className="text-[11px] font-bold uppercase tracking-widest text-text-muted mb-1.5 pl-0.5"
-          >
-            Your Message
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            placeholder="Tell us what you're looking for..."
-            rows="4"
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            value={formik.values.message}
-            className={`${getInputClass("message")} resize-y`}
-          ></textarea>
-          {formik.touched.message && formik.errors.message && (
-            <div className="text-red-400 text-[11px] mt-1 font-semibold flex items-center gap-1 pl-0.5">
-              <Icon icon={CircleAlert} className="w-3 h-3" />
-              {formik.errors.message}
-            </div>
-          )}
-        </div>
-
-        {/* ─── Submit Button ─── */}
-        <button
-          type="submit"
-          className="w-full flex items-center justify-center cursor-pointer gap-2 px-6 py-3 bg-brand hover:bg-brand-light text-surface-primary rounded-lg font-bold text-xs tracking-widest uppercase shadow-[0_4px_20px_rgba(246,125,18,0.3)] hover:shadow-[0_8px_30px_rgba(246,125,18,0.4)] transition-all duration-300 mt-1"
-        >
-          <span>Send Message</span>
-          <Icon icon={Send} className="w-4 h-4" />
-        </button>
+        {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
+        <Button type="submit" loading={isSubmitting} className="mt-1 w-full">
+          Send Message <Send className="h-4 w-4" aria-hidden="true" />
+        </Button>
       </form>
     </div>
   );
-};
-
-export default ContactForm;
+}

@@ -37,7 +37,7 @@ const ClassesHero = () => {
             </div>
 
             {/* Circular Image Container */}
-            <div className="relative z-10 w-32 h-32 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full overflow-hidden border-4 border-transparent group-hover:border-brand transition-all duration-500 mb-4 shadow-[0_0_30px_rgba(0,0,0,0.5)] group-hover:shadow-[0_0_30px_rgba(246,125,18,0.3)]">
+            <div className="relative z-10 w-32 h-32 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full overflow-hidden border-4 border-transparent group-hover:border-brand transition-all duration-500 mb-4 shadow-[0_0_30px_rgba(0,0,0,0.5)] group-hover:shadow-[0_0_30px_color-mix(in_oklab,var(--color-brand)_30%,transparent)]">
               <img
                 src={tier.image}
                 alt={tier.title}

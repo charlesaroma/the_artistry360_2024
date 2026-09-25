@@ -49,7 +49,7 @@ const Profiling = () => {
             <NavLink
               key={profile.id}
               to={`/profile/${profile.id}`}
-              className="group relative overflow-hidden rounded-2xl border border-border-default aspect-3/4 cursor-pointer hover:border-brand/40 transition-all duration-500 shadow-lg hover:shadow-[0_12px_40px_rgba(246,125,18,0.15)]"
+              className="group relative overflow-hidden rounded-2xl border border-border-default aspect-3/4 cursor-pointer hover:border-brand/40 transition-all duration-500 shadow-lg hover:shadow-[0_12px_40px_color-mix(in_oklab,var(--color-brand)_15%,transparent)]"
               style={{ textDecoration: "none" }}
             >
               {/* ─── Portrait Image ─── */}

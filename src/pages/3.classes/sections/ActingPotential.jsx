@@ -1,7 +1,5 @@
 import { NavLink } from "react-router-dom";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import Carousel from "@/components/ui/Carousel";
 
 // Importing Images (same pool as the home page slider)
 import image1 from "@/assets/images/img1.jpg";
@@ -25,28 +23,6 @@ const images = [
   { id: 8, title: "Actor 8", imageUrl: image8 },
   { id: 9, title: "Actor 9", imageUrl: image9 },
 ];
-
-const sliderSettings = {
-  dots: false,
-  infinite: true,
-  speed: 500,
-  slidesToShow: 4,
-  slidesToScroll: 1,
-  autoplay: true,
-  autoplaySpeed: 2000,
-  cssEase: "linear",
-  arrows: false,
-  responsive: [
-    {
-      breakpoint: 1200,
-      settings: { slidesToShow: 3, slidesToScroll: 1 },
-    },
-    {
-      breakpoint: 768,
-      settings: { slidesToShow: 2, slidesToScroll: 1 },
-    },
-  ],
-};
 
 const ActingPotential = () => {
   return (
@@ -73,17 +49,22 @@ const ActingPotential = () => {
 
       {/* ─── Full-width Image Slider ─── */}
       <div className="w-full mb-16 relative z-10">
-        <Slider {...sliderSettings}>
-          {images.map((image) => (
-            <div key={image.id} className="outline-none px-2">
+        <Carousel
+          label="Artistry360 actors"
+          items={images}
+          autoplay={2500}
+          slideClassName="basis-1/2 lg:basis-1/3 xl:basis-1/4"
+          renderItem={(image) => (
+            <div className="px-2">
               <img
                 src={image.imageUrl}
                 alt={image.title}
-                className="rounded-2xl w-full h-[260px] md:h-[320px] object-cover"
+                loading="lazy"
+                className="h-[260px] w-full rounded-2xl object-cover md:h-[320px]"
               />
             </div>
-          ))}
-        </Slider>
+          )}
+        />
       </div>
 
       {/* ─── Description Text ─── */}

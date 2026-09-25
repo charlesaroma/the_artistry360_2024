@@ -11,7 +11,7 @@ const TabSwitcher = ({ active, onChange }) => {
           onClick={() => onChange(tab.id)}
           className={`px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300 ${
             active === tab.id
-              ? "bg-brand text-surface-primary shadow-[0_0_12px_rgba(246,125,18,0.4)]"
+              ? "bg-brand text-surface-primary shadow-[0_0_12px_color-mix(in_oklab,var(--color-brand)_40%,transparent)]"
               : "text-text-secondary hover:text-text-primary hover:bg-surface-primary/50"
           }`}
         >

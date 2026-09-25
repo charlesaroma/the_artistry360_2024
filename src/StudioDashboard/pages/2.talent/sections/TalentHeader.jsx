@@ -17,7 +17,7 @@ const TalentHeader = ({ onAdd }) => (
     </div>
     <button
       onClick={onAdd}
-      className="flex items-center gap-2 bg-brand text-surface-primary px-6 py-3 rounded-xl font-bold text-sm tracking-wide hover:bg-brand-light transition-colors shadow-[0_0_15px_rgba(246,125,18,0.3)] cursor-pointer"
+      className="flex items-center gap-2 bg-brand text-surface-primary px-6 py-3 rounded-xl font-bold text-sm tracking-wide hover:bg-brand-light transition-colors shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] cursor-pointer"
     >
       <Icon icon={UserPlus} className="w-5 h-5" />
       <span>Add New Talent</span>

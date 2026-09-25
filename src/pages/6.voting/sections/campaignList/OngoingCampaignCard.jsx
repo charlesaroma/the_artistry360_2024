@@ -10,7 +10,7 @@ const OngoingCampaignCard = ({ campaign }) => {
   return (
     <NavLink
       to={`/voting/${campaign.id}`}
-      className="group relative flex flex-col bg-surface-card/70 backdrop-blur-sm border border-border-default rounded-2xl overflow-hidden shadow-lg hover:border-brand/40 hover:shadow-[0_12px_40px_rgba(246,125,18,0.12)] hover:-translate-y-1 transition-all duration-300"
+      className="group relative flex flex-col bg-surface-card/70 backdrop-blur-sm border border-border-default rounded-2xl overflow-hidden shadow-lg hover:border-brand/40 hover:shadow-[0_12px_40px_color-mix(in_oklab,var(--color-brand)_12%,transparent)] hover:-translate-y-1 transition-all duration-300"
     >
       {/* ─── Image ─── */}
       <div className="w-full h-48 overflow-hidden relative">
@@ -23,7 +23,7 @@ const OngoingCampaignCard = ({ campaign }) => {
 
         {/* Live Badge */}
         <div className="absolute top-3 left-3 px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/40 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]"></div>
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_color-mix(in_oklab,var(--color-success)_80%,transparent)]"></div>
           <span className="text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
             Live
           </span>

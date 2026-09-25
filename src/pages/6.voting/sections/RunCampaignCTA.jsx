@@ -25,7 +25,7 @@ const RunCampaignCTA = () => {
       <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 p-10 md:p-14">
         {/* ─── Icon Cluster ─── */}
         <div className="shrink-0 flex flex-col items-center gap-3">
-          <div className="w-20 h-20 rounded-2xl bg-brand/15 border border-brand/30 flex items-center justify-center shadow-[0_0_40px_rgba(246,125,18,0.2)]">
+          <div className="w-20 h-20 rounded-2xl bg-brand/15 border border-brand/30 flex items-center justify-center shadow-[0_0_40px_color-mix(in_oklab,var(--color-brand)_20%,transparent)]">
             <Icon icon={Zap} className="w-10 h-10 text-brand" />
           </div>
           <div className="flex gap-2">
@@ -74,7 +74,7 @@ const RunCampaignCTA = () => {
         <div className="shrink-0 flex flex-col gap-3 items-center">
           <NavLink
             to="/organizer/signup"
-            className="flex items-center gap-2 px-7 py-3.5 bg-brand hover:bg-brand-light text-surface-primary font-bold rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(246,125,18,0.4)] text-sm uppercase tracking-widest whitespace-nowrap"
+            className="flex items-center gap-2 px-7 py-3.5 bg-brand hover:bg-brand-light text-surface-primary font-bold rounded-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] text-sm uppercase tracking-widest whitespace-nowrap"
           >
             <Icon icon={Rocket} className="w-4 h-4" />
             Start Now — Free

@@ -25,7 +25,7 @@ const VotingPage = () => {
             to="/voting/ongoing"
             className="group flex flex-col items-center gap-4 transition-transform hover:-translate-y-2"
           >
-            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-brand/40 flex items-center justify-center shadow-[0_0_30px_rgba(246,125,18,0.15)] group-hover:shadow-[0_0_40px_rgba(246,125,18,0.3)] group-hover:bg-brand/10 transition-all overflow-hidden relative">
+            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-brand/40 flex items-center justify-center shadow-[0_0_30px_color-mix(in_oklab,var(--color-brand)_15%,transparent)] group-hover:shadow-[0_0_40px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] group-hover:bg-brand/10 transition-all overflow-hidden relative">
               <Icon icon={Flame} className="w-12 h-12 text-brand absolute" />
             </div>
             <span className="text-white font-extrabold tracking-wide uppercase text-sm group-hover:text-brand transition-colors">

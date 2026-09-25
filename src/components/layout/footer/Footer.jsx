@@ -97,7 +97,7 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TikTok"
-              className="p-3 bg-surface-card border border-border-default rounded-full text-text-secondary hover:bg-brand hover:border-brand hover:text-surface-primary hover:shadow-[0_0_15px_rgba(246,125,18,0.4)] transition-all duration-300 transform hover:-translate-y-1"
+              className="p-3 bg-surface-card border border-border-default rounded-full text-text-secondary hover:bg-brand hover:border-brand hover:text-surface-primary hover:shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] transition-all duration-300 transform hover:-translate-y-1"
             >
               <Icon icon={TikTok} className="w-5 h-5" />
             </a>
@@ -106,7 +106,7 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
-              className="p-3 bg-surface-card border border-border-default rounded-full text-text-secondary hover:bg-brand hover:border-brand hover:text-surface-primary hover:shadow-[0_0_15px_rgba(246,125,18,0.4)] transition-all duration-300 transform hover:-translate-y-1"
+              className="p-3 bg-surface-card border border-border-default rounded-full text-text-secondary hover:bg-brand hover:border-brand hover:text-surface-primary hover:shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] transition-all duration-300 transform hover:-translate-y-1"
             >
               <Icon icon={Instagram} className="w-5 h-5" />
             </a>
@@ -115,7 +115,7 @@ const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube"
-              className="p-3 bg-surface-card border border-border-default rounded-full text-text-secondary hover:bg-brand hover:border-brand hover:text-surface-primary hover:shadow-[0_0_15px_rgba(246,125,18,0.4)] transition-all duration-300 transform hover:-translate-y-1"
+              className="p-3 bg-surface-card border border-border-default rounded-full text-text-secondary hover:bg-brand hover:border-brand hover:text-surface-primary hover:shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] transition-all duration-300 transform hover:-translate-y-1"
             >
               <Icon icon={YouTube} className="w-5 h-5" />
             </a>

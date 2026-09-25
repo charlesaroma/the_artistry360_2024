@@ -123,7 +123,7 @@ const ProfileDetail = () => {
           {/* ─── Book This Talent CTA ─── */}
           <NavLink
             to="/contact"
-            className="flex items-center justify-center gap-2 bg-brand hover:bg-brand-light text-surface-primary px-6 py-3 rounded-full font-bold text-xs tracking-widest uppercase transition-all duration-300 cursor-pointer shadow-[0_4px_20px_rgba(246,125,18,0.3)] hover:shadow-[0_8px_30px_rgba(246,125,18,0.4)]"
+            className="flex items-center justify-center gap-2 bg-brand hover:bg-brand-light text-surface-primary px-6 py-3 rounded-full font-bold text-xs tracking-widest uppercase transition-all duration-300 cursor-pointer shadow-[0_4px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-brand)_40%,transparent)]"
             style={{ textDecoration: "none" }}
           >
             <Icon icon={Send} className="w-4 h-4" />
@@ -193,7 +193,7 @@ const ProfileDetail = () => {
                         {project.description}
                       </p>
 
-                      <button className="flex items-center justify-center gap-3 bg-surface-card border border-border-default px-6 py-3 rounded-full text-text-primary font-bold text-xs tracking-widest uppercase hover:bg-brand hover:text-surface-primary hover:border-brand hover:shadow-[0_0_20px_rgba(246,125,18,0.4)] transition-all duration-300 cursor-pointer">
+                      <button className="flex items-center justify-center gap-3 bg-surface-card border border-border-default px-6 py-3 rounded-full text-text-primary font-bold text-xs tracking-widest uppercase hover:bg-brand hover:text-surface-primary hover:border-brand hover:shadow-[0_0_20px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] transition-all duration-300 cursor-pointer">
                         <Icon
                           icon={CirclePlay}
                           className="w-5 h-5"

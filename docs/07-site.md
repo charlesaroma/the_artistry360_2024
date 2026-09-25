@@ -1,0 +1,28 @@
+# 07 — Public Site
+
+**Rule:** a page folder's number is its place in the navbar. Page files are thin; sections do the work.
+
+| Folder | Route(s) | Data | Notes |
+|---|---|---|---|
+| `1.home` | `/` | `useEvents` | Hero video with TypingText; talent carousel; welcome; News & Events |
+| `2.about` | `/about` | `useProfile("alexon-audax")` | Hero, Train/Develop/Produce, Founder. **Content pending (MOU 8.1):** vision, mission, team, partners |
+| `3.classes` | `/classes` | `useClasses` | Tiers, curriculum, carousel, class-year photos. Enrolment enquiry form still to build (MOU 3A) |
+| `4.profiles` | `/profile`, `/profile/:id` | `useProfiles`, `useProfile` | Unknown id redirects to `/profile` |
+| `5.gallery` | `/gallery` | `useGallery` | Alumni carousel, filterable talent grid |
+| `6.voting` | `/voting`, `/voting/ongoing`, `/voting/finished`, `/voting/how-to-vote`, `/voting/:campaignId`, `/organizer/signup` | `useCampaigns`, `useCampaign` | See `10-voting.md` |
+| `7.contact` | `/contact` | `contactApi.sendMessage` | react-hook-form + zod; honest "queued" confirmation |
+| `auth/` | `/login`, `/signup`, `/forgot-password`, `/studio/login` | `useAuth` | Shared `AuthCard` and `schemas.js` |
+| `legal/` | `/voting-terms`, `/user-agreement` | static | Privacy Policy page still to add (MOU 3A) |
+
+## Still to build from the MOU (3A)
+
+- Productions page (films and stage plays), separate from the gallery.
+- Public events and news list and detail pages. Today they appear only on the home page.
+- Enrolment enquiry form on Classes.
+- Contact page map and WhatsApp link.
+- Privacy Policy page.
+- Per-page SEO (titles, descriptions, Open Graph, sitemap). belioras `docs/13-seo.md` is the model.
+
+## Known a11y gaps
+
+`/profile/:id` and `/gallery` render no `<h1>`. Fix these when their content is revised.

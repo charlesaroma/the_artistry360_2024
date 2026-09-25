@@ -5,7 +5,7 @@ import ClassYearPhotos from "@/pages/3.classes/sections/ClassYearPhotos";
 
 const Classes = () => {
   return (
-    <div className="w-full bg-[#1a1a1a] flex flex-col">
+    <div className="w-full bg-surface-card flex flex-col">
       <ClassesHero />
       <Curriculum />
       <ActingPotential />

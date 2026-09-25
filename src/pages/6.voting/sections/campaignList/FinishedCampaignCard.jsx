@@ -29,7 +29,7 @@ const FinishedCampaignCard = ({ campaign }) => {
       {/* ─── Details ─── */}
       <div className="p-5 flex flex-col flex-1 relative -mt-6">
         {/* Trophy / Winner Badge overriding the top border */}
-        <div className="self-start flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-full mb-3 shadow-[0_4px_12px_rgba(245,158,11,0.1)]">
+        <div className="self-start flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-full mb-3 shadow-[0_4px_12px_color-mix(in_oklab,var(--color-warning)_10%,transparent)]">
           <Icon icon={Trophy} className="w-3.5 h-3.5 text-amber-500" />
           <span className="text-amber-500 text-[10px] font-bold uppercase tracking-widest">
             Winner: <span className="text-amber-400">{campaign.winner}</span>

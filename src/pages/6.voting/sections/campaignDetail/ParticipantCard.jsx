@@ -12,20 +12,20 @@ const ParticipantCard = ({ participant, rank, onClick }) => {
     "bg-surface-primary text-text-secondary border-border-default";
 
   if (isGold) {
-    borderColor = "border-amber-400/50 shadow-[0_0_20px_rgba(251,191,36,0.15)]";
+    borderColor = "border-amber-400/50 shadow-[0_0_20px_color-mix(in_oklab,var(--color-warning)_15%,transparent)]";
     badgeColor = "bg-amber-500/20 text-amber-400 border-amber-400/50";
   } else if (isSilver) {
-    borderColor = "border-slate-300/40 shadow-[0_0_15px_rgba(203,213,225,0.1)]";
+    borderColor = "border-slate-300/40 shadow-[0_0_15px_color-mix(in_oklab,var(--color-text-secondary)_10%,transparent)]";
     badgeColor = "bg-slate-300/20 text-slate-300 border-slate-300/40";
   } else if (isBronze) {
-    borderColor = "border-orange-600/40 shadow-[0_0_15px_rgba(234,88,12,0.1)]";
+    borderColor = "border-orange-600/40 shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand-dark)_10%,transparent)]";
     badgeColor = "bg-orange-600/20 text-orange-400 border-orange-600/40";
   }
 
   return (
     <div
       onClick={onClick}
-      className={`group relative flex flex-col rounded-2xl overflow-hidden border ${borderColor} bg-surface-card/40 backdrop-blur-sm cursor-pointer hover:border-brand hover:shadow-[0_12px_40px_rgba(246,125,18,0.2)] transition-all duration-500 hover:-translate-y-1`}
+      className={`group relative flex flex-col rounded-2xl overflow-hidden border ${borderColor} bg-surface-card/40 backdrop-blur-sm cursor-pointer hover:border-brand hover:shadow-[0_12px_40px_color-mix(in_oklab,var(--color-brand)_20%,transparent)] transition-all duration-500 hover:-translate-y-1`}
     >
       {/* ─── Portrait Image ─── */}
       <div className="relative w-full aspect-square overflow-hidden">

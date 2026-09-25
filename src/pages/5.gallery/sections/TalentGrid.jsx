@@ -43,7 +43,7 @@ const TalentGrid = () => {
           <div
             key={item.id}
             onClick={() => setLightboxImage(item.image)}
-            className="relative group overflow-hidden rounded-xl shadow-lg border border-border-default aspect-3/4 hover:shadow-[0_8px_30px_rgba(246,125,18,0.15)] hover:border-brand/40 transition-all duration-500 cursor-pointer"
+            className="relative group overflow-hidden rounded-xl shadow-lg border border-border-default aspect-3/4 hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-brand)_15%,transparent)] hover:border-brand/40 transition-all duration-500 cursor-pointer"
           >
             <img
               src={item.image}

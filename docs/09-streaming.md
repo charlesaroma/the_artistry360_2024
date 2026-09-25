@@ -1,0 +1,111 @@
+# 09 — Studio Streaming
+
+**Rule:** a video upload must never be lost to a closed dialog, a page change or an unclear status. The Studio shows what is happening to every byte, from the file picker to "Ready to stream".
+
+This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, stage recordings, class replays, live class schedules and categories. The streaming front ends are separate repos and read the same API.
+
+## Where things live
+
+```
+StudioDashboard/
+├── pages/6.streaming/
+│   ├── streaming.jsx                 ← header, stats, tabs; lazy panels + lazy wizard
+│   └── sections/
+│       ├── StreamingStats.jsx
+│       ├── library/                  ← LibraryPanel, LibraryToolbar, libraryColumns, StatusChip
+│       ├── upload/                   ← UploadWizard (lazy), FileDropzone, WizardStepper
+│       ├── editor/                   ← TitleEditor (lazy)
+│       ├── titleForm/                ← titleSchema, DetailsFields, MediaFields, ImageDrop,
+│       │                               CreditsFields, AccessFields (shared by wizard + editor)
+│       ├── live/                     ← LivePanel, LiveClassForm, liveClassSchema, IngestDetails
+│       └── categories/               ← CategoriesPanel
+├── components/UploadProgress.jsx, UploadDock.jsx
+└── lib/uploads/ (UploadsProvider, UploadsContext, useUploads), lib/media.js
+services/streaming/  titlesApi, uploadsApi, liveClassesApi, categoriesApi
+data/                streamingTitles, liveClasses, streamingCategories
+utils/streaming.js   vocab: types, tiers, statuses, limits
+```
+
+## The title model
+
+| Field | Notes |
+|---|---|
+| `title`, `type` | `film`, `class`, `stage-play`, `short`, `documentary` |
+| `synopsis` (≤200) / `description` (≤5000) | Card text / title page text |
+| `categoryIds[]`, `language`, `ageRating`, `releaseYear` | |
+| `poster` (2:3), `backdrop` (16:9), `trailerUrl` | Images are downscaled in the browser before saving |
+| `cast[]`, `crew[]` | `{ name, role }`; crew roles suggest Director, Writer, … Instructor |
+| `video` | `{ status, assetId, fileName, size, duration, width, height }` |
+| `access` | `{ tier: free \| subscription \| ppv, priceUGX }` (PPV ≥ UGX 500) |
+| `publishStatus`, `releaseAt` | `draft`, `scheduled`, `published`, `archived` |
+| `featured`, `views`, `updatedAt` | |
+
+A title is visible on the streaming site only when `publishStatus` is `published` (or `scheduled` and past `releaseAt`) **and** `video.status` is `ready`. The Studio says so in the Access step.
+
+## The upload pipeline
+
+```
+pick file ─▶ validate ─▶ read metadata + 3 stills ─▶ create draft title ─▶ start transfer
+                                                                              │
+          uploading ⇄ paused ──▶ processing ──▶ ready            (or failed / cancelled)
+```
+
+1. **Validate in the browser** (`uploadsApi.validateVideo`): MP4, MOV, WebM or MKV, at most 20 GB, not empty.
+2. **Read before sending** (`lib/media.js`):
+   - `readVideoMeta` gives duration and resolution.
+   - `captureFrames` grabs three stills as poster and backdrop suggestions.
+   - Containers the browser cannot decode return zeros, and the provider fills them in later.
+3. **Create the draft first** (`titlesApi.createTitle`). The title comes from the file name (`kampala_nights-final.mp4` becomes "Kampala Nights Final"), with the middle still as artwork. The library shows it straight away.
+4. **Transfer in `UploadsProvider`**, which sits in the Studio shell, above every module:
+   - Closing the wizard, or moving to News, does not stop the upload.
+   - The **Upload Dock** (bottom right) lists every transfer with pause, resume and cancel.
+   - `beforeunload` warns while any transfer is running.
+   - Each status change is written onto the title's `video` block (`setTitleVideo`), so the library and the dock agree.
+5. **Processing**: after the last byte, the provider encodes HLS renditions. Status stays `processing` until the webhook (or the mock) reports `ready`.
+
+### The upload wizard (`UploadWizard.jsx`, lazy)
+
+Steps: **Video → Details → Media → Credits → Access**.
+
+- Upload starts at step 1. While it runs, the progress card sits at the top of every later step.
+- The progress card shows percent, bytes, speed and time left.
+- **Next** validates only that step's fields. **Save title** validates everything.
+- **Save draft & close** (or closing the dialog) keeps what was typed as a draft without validating it.
+- Stills from the video can be picked as backdrop or poster in one click.
+
+### Editing (`TitleEditor.jsx`, lazy)
+
+The same field groups, as tabs. The video summary sits on top. On a failed save, it jumps to the first tab with an error, and tabs with errors show a red dot.
+
+## Going live with a real provider
+
+`uploadsApi.js` is the only file that changes. Keep its interface:
+
+```js
+requestDirectUpload({ fileName, size })   // → { assetId, uploadUrl }
+createUpload(file, { onProgress, onSuccess, onError })  // → { start, pause, resume, abort }
+waitForProcessing(assetId)                 // → { status: "ready" } (or poll GET /streaming/assets/:id)
+```
+
+Real implementation (Cloudflare Stream, Mux or Bunny all support this; the provider is picked in Phase 1, MOU 4.3):
+
+1. `POST /api/v1/streaming/uploads` (staff only). The API asks the provider for a **one-time direct-upload URL** and creates the asset record.
+2. The browser uploads **straight to the provider with tus** (`tus-js-client`, 50 MB chunks, resumable via fingerprint). The gigabytes never pass through the Node server or the DigitalOcean droplet.
+3. The provider's webhook (`POST /api/v1/streaming/webhooks/<provider>`, signature verified) sets `video.status` to `ready` and stores duration and renditions.
+4. Playback on the streaming site uses **signed, expiring HLS URLs**, with no downloads (MOU 3D).
+
+## Live classes
+
+- Schedule a class: title, instructor, start, length, access tier (with price for PPV), and whether to record a replay. Replays land in the library as `class` titles.
+- **Streaming setup** shows the RTMP server and stream key for OBS. The key is hidden until revealed, never cached (`gcTime: 0`) and can be copied. The real key comes from the provider per class.
+- Reminders, chat or Q&A, and attendance live on the streaming site (MOU 3D).
+
+## Categories
+
+Add, rename or delete, with a count of titles per category. Deleting a category only removes the tag; titles stay.
+
+## Limits of the mock
+
+- Transfers are simulated (8–20 MB/s, capped at about 40 s), and nothing is sent anywhere.
+- The seed title "The Silent Echo" stays `processing` forever. It demonstrates the state.
+- Video files are not kept; only their metadata is.

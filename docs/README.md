@@ -1,0 +1,72 @@
+# The Artistry360 — Build Breakdown & Status Tracker
+
+The web home of The Artistry360 at **theartistry360.com**: the public site, the voting platform, and the **Studio Dashboard** (admin) at `/studio`. Vite + React 19 + Tailwind v4 + React Router 7 + React Query + Lucide. Everything still runs on mock data in `src/data/`, reached **only** through `src/services/`.
+
+The streaming site (stream.theartistry360.com) and the Flutter app are separate repos. This repo holds the Studio module that manages their content.
+
+Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2026). Where a doc cites "MOU 3D", that is clause 3, component D.
+
+## Golden Rules
+
+1. **Backend-ready.** UI never imports `src/data/` or `src/api/`. Always component → hook → service → api. ESLint enforces it (`eslint.config.js`).
+2. **Numbering starts at 1.** Page folders are `<n>.<name>` in nav or sidebar order. Docs are `NN-kebab.md`. Unnumbered folders (`auth/`, `legal/`) are pages that are not in the main nav.
+3. **Split rule.** Files stay under ~250 lines. A page's private parts go in its `sections/`; anything shared goes in `src/components/`.
+4. **Comment style.** `{/* Section Name */}` above blocks, title case, no decoration. A file-top `/* Name */` line. Explain *why*, not what.
+5. **Palette.** Tokens from `src/index.css` only (`brand`, `surface-*`, `text-*`, `border-*`, semantic colours). No hex in components. For glows, use `color-mix(in_oklab,var(--color-brand)_30%,transparent)`.
+6. **Accessibility.** Lucide icons, no emoji icons. Touch targets ≥ 44px. Visible focus. `prefers-reduced-motion` respected (CSS and `MotionConfig`). Every form field is labelled and its error is announced.
+7. **Code splitting.** Every page and Studio module is `React.lazy`. Heavy dialogs (the upload wizard, the title editor) load on open.
+8. **One branch.** Commit straight to `master`; Netlify deploys from it.
+
+## Build Order (Phases)
+
+| # | Phase | Doc | Status |
+|---|-------|-----|--------|
+| 0 | Config & dependencies | `02-dependencies.md` | done |
+| 1 | Foundations (api, services, hooks, utils, auth) | `03-data-layer.md` + `04-foundations.md` | done |
+| 2 | Layout (navbar, footer, route shells) | `05-layout.md` | done |
+| 3 | UI kit | `06-ui-kit.md` | done |
+| 4 | Public site | `07-site.md` | done (content pending from client) |
+| 5 | Studio Dashboard | `08-studio-dashboard.md` | done (mock data) |
+| 6 | Streaming module | `09-streaming.md` | done (mock upload transport) |
+| 7 | Voting platform | `10-voting.md` | UI done; backend pending |
+| 8 | Backend integration | `12-backend-integration.md` | pending |
+| 9 | QA & polish | `13-qa-polish.md` | in-progress |
+
+**Not done, and blocking launch.** All auth is mock and client-side: `data/staff.js` holds a development password, and nothing checks a caller on a server. Payments, OTP and uploads are simulated. These are backend work; see `12-backend-integration.md`.
+
+## Status Legend
+
+- `pending`: not started
+- `in-progress`: being worked on
+- `done`: complete and verified (lint, build and a browser run)
+
+## Docs
+
+| Doc | What it covers |
+|---|---|
+| `01-code-conventions.md` | Naming, splitting, comments, styling, forms |
+| `02-dependencies.md` | Every package and why it is here |
+| `03-data-layer.md` | `api/`, `services/`, mocks, the collection store |
+| `04-foundations.md` | Auth realms, hooks, utils, providers |
+| `05-layout.md` | Navbar, footer, route files, lazy loading |
+| `06-ui-kit.md` | Shared components |
+| `07-site.md` | Public pages and their data |
+| `08-studio-dashboard.md` | Studio shell, modules, adding a module |
+| `09-streaming.md` | Studio Streaming: uploads, library, live classes |
+| `10-voting.md` | Voting rules and the decisions already locked with the client |
+| `11-folder-structure.md` | Where everything lives |
+| `12-backend-integration.md` | Moving a service from mock to HTTP; API contract |
+| `13-qa-polish.md` | Checklist, known gaps |
+| `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
+| `artistry360-design.md` | Tokens and visual rules |
+
+## Verifier
+
+After every phase:
+
+```bash
+npm run lint      # 0 errors (one known TanStack Table compiler warning)
+npx vite build
+```
+
+For UI work, also click through the changed routes in `npm run dev`. The Studio demo login is `studio@theartistry360.com` / `studio360` (mock only).
