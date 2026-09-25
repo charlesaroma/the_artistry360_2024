@@ -26,7 +26,7 @@ const FinishedCampaigns = () => {
 
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-md">
-            Finished <span className="text-slate-400">Campaigns</span>
+            Finished <span className="text-text-secondary">Campaigns</span>
           </h1>
           <p className="text-text-secondary text-lg max-w-2xl mx-auto">
             Relive past glories and see who emerged victorious in our previous

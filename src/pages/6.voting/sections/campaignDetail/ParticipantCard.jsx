@@ -12,14 +12,14 @@ const ParticipantCard = ({ participant, rank, onClick }) => {
     "bg-surface-primary text-text-secondary border-border-default";
 
   if (isGold) {
-    borderColor = "border-amber-400/50 shadow-[0_0_20px_color-mix(in_oklab,var(--color-warning)_15%,transparent)]";
-    badgeColor = "bg-amber-500/20 text-amber-400 border-amber-400/50";
+    borderColor = "border-gold/50 shadow-[0_0_20px_color-mix(in_oklab,var(--color-warning)_15%,transparent)]";
+    badgeColor = "bg-gold/20 text-gold border-gold/50";
   } else if (isSilver) {
-    borderColor = "border-slate-300/40 shadow-[0_0_15px_color-mix(in_oklab,var(--color-text-secondary)_10%,transparent)]";
-    badgeColor = "bg-slate-300/20 text-slate-300 border-slate-300/40";
+    borderColor = "border-silver/40 shadow-[0_0_15px_color-mix(in_oklab,var(--color-text-secondary)_10%,transparent)]";
+    badgeColor = "bg-silver/20 text-silver border-silver/40";
   } else if (isBronze) {
-    borderColor = "border-orange-600/40 shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand-dark)_10%,transparent)]";
-    badgeColor = "bg-orange-600/20 text-orange-400 border-orange-600/40";
+    borderColor = "border-bronze/40 shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand-dark)_10%,transparent)]";
+    badgeColor = "bg-bronze/20 text-bronze border-bronze/40";
   }
 
   return (

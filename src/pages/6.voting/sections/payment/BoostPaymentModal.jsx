@@ -216,7 +216,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
               <span className="text-text-muted text-[10px] uppercase font-bold tracking-widest">
                 Secured by
               </span>
-              <div className="px-2 py-0.5 border border-white/20 rounded-md text-white text-[10px] font-black italic tracking-tighter bg-blue-600/20">
+              <div className="px-2 py-0.5 border border-white/20 rounded-md text-white text-[10px] font-black italic tracking-tighter bg-info/20">
                 Pesapal
               </div>
             </div>

@@ -147,16 +147,16 @@ const VotingCampaignDetail = () => {
             )}
 
             {isClosed && campaign.winner && (
-              <div className="p-6 md:p-8 rounded-3xl bg-amber-500/10 border border-amber-500/30 backdrop-blur-xl max-w-2xl">
+              <div className="p-6 md:p-8 rounded-3xl bg-gold/10 border border-gold/30 backdrop-blur-xl max-w-2xl">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-amber-500/20 flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center">
                     <Icon
                       icon={Trophy}
-                      className="w-8 h-8 text-amber-500"
+                      className="w-8 h-8 text-gold"
                     />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-amber-500 text-xs font-bold uppercase tracking-widest mb-1">
+                    <span className="text-gold text-xs font-bold uppercase tracking-widest mb-1">
                       Official Winner
                     </span>
                     <span className="text-3xl font-extrabold text-white tracking-tight">

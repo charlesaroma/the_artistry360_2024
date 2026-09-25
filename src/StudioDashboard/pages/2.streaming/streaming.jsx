@@ -1,5 +1,6 @@
 /* Studio Streaming */
 import { lazy, Suspense, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CloudUpload } from "lucide-react";
 
 import Button from "@/components/ui/Button";
@@ -28,8 +29,9 @@ const TABS = [
  * organise the catalogue (MOU 3C, 3D).
  */
 export default function StudioStreaming() {
-  const [tab, setTab] = useState("library");
-  const [uploading, setUploading] = useState(false);
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => (TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : "library"));
+  const [uploading, setUploading] = useState(() => params.get("upload") === "1");
   const titles = useCollection("streaming-titles", {
     list: titlesApi.listTitles,
     create: titlesApi.createTitle,

@@ -9,57 +9,81 @@
 
 @theme {
   /* ─── Typography ─── */
-  --font-quicksand: 'Quicksand', sans-serif;
-  --font-sans: 'Roboto', sans-serif;
-  --font-serif: 'Open Sans', serif;
+  /* Quicksand is the only face loaded; everything renders in it. */
+  --font-sans: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
+  --font-quicksand: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
 
-  /* ─── Brand Colors ─── */
-  --color-brand: #f67d12;
-  --color-brand-light: #ff9e44;
-  --color-brand-dark: #d96a0a;
+  /* ─── Brand: Artistry Orange ─── */
+  /* 500 is the logo orange. Aliases keep brand / brand-light / brand-dark. */
+  --color-brand-50: #fff6ec;
+  --color-brand-100: #ffe9d1;
+  --color-brand-200: #ffcf9f;
+  --color-brand-300: #ffb266;
+  --color-brand-400: #ff9e44;
+  --color-brand-500: #f67d12;
+  --color-brand-600: #d96a0a;
+  --color-brand-700: #b3540b;
+  --color-brand-800: #8f4310;
+  --color-brand-900: #743811;
+  --color-brand-950: #3f1a04;
+  --color-brand: var(--color-brand-500);
+  --color-brand-light: var(--color-brand-400);
+  --color-brand-dark: var(--color-brand-600);
 
-  /* ─── Surface / Background Colors ─── */
+  /* ─── Surfaces: Warm Black ─── */
+  /* A hint of warmth so orange sits in the same world, not on top of it. */
   --color-surface-primary: #000000;
-  --color-surface-secondary: #0a0a0a;
-  --color-surface-elevated: #111111;
-  --color-surface-card: #1a1a1a;
-  --color-surface-input: #020617;
+  --color-surface-secondary: #0b0a09;
+  --color-surface-elevated: #131110;
+  --color-surface-card: #1c1a17;
+  --color-surface-input: #0b0a09;
 
-  /* ─── Text Colors ─── */
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
-  --color-text-disabled: #334155;
+  /* ─── Text: Warm Neutrals ─── */
+  /* Contrast on black: primary 19:1, secondary 9:1, muted 4.9:1. */
+  --color-text-primary: #faf7f2;
+  --color-text-secondary: #b8b0a6;
+  --color-text-muted: #8a8279;
+  --color-text-disabled: #4a443e;
 
-  /* ─── Border Colors ─── */
-  --color-border-default: #1E293B;
-  --color-border-subtle: #333333;
-  --color-border-hover: #64748B;
+  /* ─── Borders ─── */
+  --color-border-default: #2a2622;
+  --color-border-subtle: #34302b;
+  --color-border-hover: #6b635a;
 
-  /* ─── Accent / Semantic Colors ─── */
-  --color-success: #22C55E;
-  --color-success-muted: rgba(34, 197, 94, 0.2);
-  --color-danger: #EF4444;
-  --color-danger-muted: rgba(239, 68, 68, 0.2);
-  --color-warning: #EAB308;
-  --color-warning-muted: rgba(234, 179, 8, 0.2);
-  --color-info: #3B82F6;
-  --color-info-muted: rgba(59, 130, 246, 0.2);
+  /* ─── Semantic ─── */
+  --color-success: #22c55e;
+  --color-success-muted: color-mix(in oklab, #22c55e 20%, transparent);
+  --color-danger: #ef4444;
+  --color-danger-muted: color-mix(in oklab, #ef4444 20%, transparent);
+  --color-warning: #eab308;
+  --color-warning-muted: color-mix(in oklab, #eab308 20%, transparent);
+  --color-info: #3b82f6;
+  --color-info-muted: color-mix(in oklab, #3b82f6 20%, transparent);
+
+  /* ─── Awards: VIP, Leaderboard Ranks ─── */
+  --color-gold: #f5b83d;
+  --color-silver: #cbd2d9;
+  --color-bronze: #c8733a;
 
   /* ─── Third-party Brand Colours (payment and share buttons only) ─── */
-  --color-mtn: #FFCC00;
-  --color-airtel: #FF0000;
-  --color-whatsapp: #25D366;
+  --color-mtn: #ffcc00;
+  --color-airtel: #ff0000;
+  --color-whatsapp: #25d366;
 
-  /* ─── Studio Dashboard Palette ─── */
-  --color-studio-bg: #0F172A;
-  --color-studio-sidebar: #111111;
-  --color-studio-header: #111111;
+  /* ─── Chart Series (validated for the dark Studio surface, dataviz check) ─── */
+  --color-viz-1: #d96a0a; /* subscriptions */
+  --color-viz-2: #3b82f6; /* pay-per-view */
+  --color-viz-3: #16a085; /* votes */
+
+  /* ─── Studio Dashboard ─── */
+  --color-studio-bg: #0b0a09;
+  --color-studio-sidebar: #131110;
+  --color-studio-header: #131110;
 }
 
 /* ─── Global Base Styles ─── */
 html, body {
-  font-family: 'Quicksand', sans-serif;
+  font-family: var(--font-sans);
   scroll-behavior: smooth;
   background-color: var(--color-surface-primary);
   color: var(--color-text-primary);

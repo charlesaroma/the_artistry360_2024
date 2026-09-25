@@ -1,32 +1,42 @@
-import { Flag, GraduationCap, ImagePlus, Images, Mail, MailCheck, Newspaper, Rocket, Star, UserPlus, UserStar, Vote } from "lucide-react";
-// ─── Dashboard Home Data ───
-// KPI Statistics, Quick Actions, Recent Activity, and Inquiries
+// Studio Overview seeds: the figures only the backend can know (money,
+// members, approvals). Streaming and voting numbers are computed live from
+// their own services in services/studio/overviewApi.js.
 
-export const dashboardStats = [
-  { title: "Active Students", value: "248", icon: GraduationCap, colorClass: "text-info", change: "+12%", changeType: "up" },
-  { title: "Signed Talent", value: "142", icon: UserStar, colorClass: "text-brand", change: "+3", changeType: "up" },
-  { title: "Live Campaigns", value: "3", icon: Vote, colorClass: "text-success", change: "2 ending soon", changeType: "neutral" },
-  { title: "Open Inquiries", value: "18", icon: Mail, colorClass: "text-warning", change: "5 unread", changeType: "neutral" },
+// Last six months, whole UGX, by revenue source (MOU 3B, 3D).
+export const revenueByMonth = [
+  { month: "2026-04", subscriptions: 1850000, payPerView: 420000, votes: 2150000 },
+  { month: "2026-05", subscriptions: 2100000, payPerView: 510000, votes: 3380000 },
+  { month: "2026-06", subscriptions: 2460000, payPerView: 890000, votes: 1920000 },
+  { month: "2026-07", subscriptions: 2720000, payPerView: 640000, votes: 2600000 },
+  { month: "2026-08", subscriptions: 3180000, payPerView: 1120000, votes: 4050000 },
+  { month: "2026-09", subscriptions: 3540000, payPerView: 980000, votes: 3710000 },
 ];
 
-export const quickActions = [
-  { label: "Add Talent", icon: UserPlus, route: "/studio/talent", color: "text-brand" },
-  { label: "New Campaign", icon: Rocket, route: "/studio/voting", color: "text-success" },
-  { label: "Write Article", icon: Newspaper, route: "/studio/news", color: "text-info" },
-  { label: "Upload Photos", icon: ImagePlus, route: "/studio/gallery", color: "text-warning" },
-];
+export const members = {
+  subscribers: 612,
+  subscribersChange: 48, // this month
+  freeMembers: 2140,
+  activeStudents: 248,
+};
+
+export const queues = {
+  organisersPending: 2,
+  campaignsPendingReview: 1,
+  enquiriesUnread: 5,
+  payoutsDue: 1,
+};
 
 export const recentActivity = [
-  { action: "New talent added", detail: "Talent T-011 was added to the roster", time: "5 mins ago", icon: UserPlus, color: "text-brand" },
-  { action: "Campaign ended", detail: "\"Actor of the Month\" concluded with 2,340 votes", time: "1 hour ago", icon: Flag, color: "text-success" },
-  { action: "Premium vote purchased", detail: "50 boost votes for T-003 — UGX 25,000", time: "3 hours ago", icon: Star, color: "text-warning" },
-  { action: "Inquiry received", detail: "Patricia A. inquired about voice acting classes", time: "Yesterday", icon: MailCheck, color: "text-info" },
-  { action: "Gallery updated", detail: "12 new photos uploaded to the On Set collection", time: "2 days ago", icon: Images, color: "text-brand" },
+  { action: "New subscriber", detail: "Monthly plan paid through MTN MoMo", time: "5 mins ago", tone: "success" },
+  { action: "Campaign ended", detail: "\"Actor of the Month\" closed with 2,340 votes", time: "1 hour ago", tone: "info" },
+  { action: "Boost votes purchased", detail: "50 votes for T-003 — UGX 25,000", time: "3 hours ago", tone: "gold" },
+  { action: "Enquiry received", detail: "Patricia A. asked about screen acting classes", time: "Yesterday", tone: "info" },
+  { action: "Gallery updated", detail: "12 new photos in On Set", time: "2 days ago", tone: "brand" },
 ];
 
 export const recentInquiries = [
-  { name: "Nakamya Faith", email: "faith.nakamya@example.com", interest: "Acting Tier 1", interestColor: "bg-brand/20 text-brand", time: "2 mins ago" },
-  { name: "Mugisha Brian", email: "b.mugisha@artistry.ug", interest: "Photography", interestColor: "bg-info/20 text-info", time: "3 hours ago" },
-  { name: "Auma Patricia", email: "p.auma@domain.ug", interest: "General Inquiry", interestColor: "bg-purple-500/20 text-purple-400", time: "Yesterday" },
-  { name: "Kato Samuel", email: "s.kato@gmail.com", interest: "Voice Acting", interestColor: "bg-success/20 text-success", time: "2 days ago" },
+  { name: "Nakamya Faith", email: "faith.nakamya@example.com", interest: "Acting Tier 1", time: "2 mins ago" },
+  { name: "Mugisha Brian", email: "b.mugisha@example.com", interest: "Masterclass", time: "3 hours ago" },
+  { name: "Auma Patricia", email: "p.auma@example.com", interest: "General Inquiry", time: "Yesterday" },
+  { name: "Kato Samuel", email: "s.kato@example.com", interest: "Screen Acting", time: "2 days ago" },
 ];

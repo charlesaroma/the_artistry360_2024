@@ -14,10 +14,10 @@ const HowToVote = () => {
           <span>Back to Voting Hub</span>
         </NavLink>
 
-        <div className="w-20 h-20 bg-blue-500/10 rounded-full flex items-center justify-center border border-blue-500/30">
+        <div className="w-20 h-20 bg-info/10 rounded-full flex items-center justify-center border border-info/30">
           <Icon
             icon={CircleHelp}
-            className="w-10 h-10 text-blue-400"
+            className="w-10 h-10 text-info"
           />
         </div>
 

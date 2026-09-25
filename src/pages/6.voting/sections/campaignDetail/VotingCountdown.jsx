@@ -61,8 +61,8 @@ const VotingCountdown = ({ endDate }) => {
 
   if (timeLeft.isClosed) {
     return (
-      <div className="flex flex-col items-center justify-center p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
-        <span className="text-red-500 font-bold uppercase tracking-widest text-sm">
+      <div className="flex flex-col items-center justify-center p-4 bg-danger/10 border border-danger/30 rounded-xl">
+        <span className="text-danger font-bold uppercase tracking-widest text-sm">
           Voting Closed
         </span>
       </div>

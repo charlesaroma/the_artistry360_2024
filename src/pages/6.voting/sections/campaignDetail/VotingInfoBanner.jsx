@@ -16,10 +16,10 @@ const VotingInfoBanner = () => {
         {/* Info Items */}
         <div className="flex flex-col sm:flex-row gap-6 sm:gap-10 w-full md:w-auto relative z-10">
           <div className="flex items-center gap-4 group">
-            <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors">
+            <div className="w-10 h-10 rounded-full bg-success/10 border border-success/30 flex items-center justify-center group-hover:bg-success/20 transition-colors">
               <Icon
                 icon={Gift}
-                className="w-5 h-5 text-emerald-400"
+                className="w-5 h-5 text-success"
               />
             </div>
             <div>
@@ -46,10 +46,10 @@ const VotingInfoBanner = () => {
           </div>
 
           <div className="flex items-center gap-4 group">
-            <div className="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center group-hover:bg-amber-500/20 transition-colors">
+            <div className="w-10 h-10 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center group-hover:bg-gold/20 transition-colors">
               <Icon
                 icon={Crown}
-                className="w-5 h-5 text-amber-500"
+                className="w-5 h-5 text-gold"
               />
             </div>
             <div>

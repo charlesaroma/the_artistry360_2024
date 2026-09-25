@@ -38,10 +38,10 @@ const VotingPage = () => {
             to="/voting/finished"
             className="group flex flex-col items-center gap-4 transition-transform hover:-translate-y-2"
           >
-            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-border-default flex items-center justify-center group-hover:border-slate-400 group-hover:bg-slate-800/50 transition-all overflow-hidden relative">
+            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-border-default flex items-center justify-center group-hover:border-text-secondary group-hover:bg-surface-elevated transition-all overflow-hidden relative">
               <Icon
                 icon={History}
-                className="w-12 h-12 text-slate-400 absolute"
+                className="w-12 h-12 text-text-secondary absolute"
               />
             </div>
             <span className="text-text-secondary font-extrabold tracking-wide uppercase text-sm group-hover:text-white transition-colors">
@@ -54,13 +54,13 @@ const VotingPage = () => {
             to="/voting/how-to-vote"
             className="group flex flex-col items-center gap-4 transition-transform hover:-translate-y-2"
           >
-            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-blue-500/40 flex items-center justify-center group-hover:border-blue-500 group-hover:bg-blue-500/10 transition-all overflow-hidden relative">
+            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-info/40 flex items-center justify-center group-hover:border-info group-hover:bg-info/10 transition-all overflow-hidden relative">
               <Icon
                 icon={CircleHelp}
-                className="w-12 h-12 text-blue-400 absolute"
+                className="w-12 h-12 text-info absolute"
               />
             </div>
-            <span className="text-blue-100 font-extrabold tracking-wide uppercase text-sm group-hover:text-blue-400 transition-colors">
+            <span className="text-text-primary font-extrabold tracking-wide uppercase text-sm group-hover:text-info transition-colors">
               How to Vote
             </span>
           </NavLink>

@@ -22,9 +22,9 @@ const OngoingCampaignCard = ({ campaign }) => {
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-surface-card to-transparent pointer-events-none"></div>
 
         {/* Live Badge */}
-        <div className="absolute top-3 left-3 px-2.5 py-1 bg-emerald-500/20 border border-emerald-500/40 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_color-mix(in_oklab,var(--color-success)_80%,transparent)]"></div>
-          <span className="text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
+        <div className="absolute top-3 left-3 px-2.5 py-1 bg-success/20 border border-success/40 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
+          <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_8px_color-mix(in_oklab,var(--color-success)_80%,transparent)]"></div>
+          <span className="text-success text-[10px] font-bold uppercase tracking-widest">
             Live
           </span>
         </div>

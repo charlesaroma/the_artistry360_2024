@@ -97,13 +97,13 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
           </div>
 
           {/* VIP Banner */}
-          <div className="w-full flex items-center justify-between p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl cursor-pointer hover:bg-amber-500/20 transition-colors group shrink-0">
+          <div className="w-full flex items-center justify-between p-3 bg-gold/10 border border-gold/30 rounded-xl cursor-pointer hover:bg-gold/20 transition-colors group shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center">
-                <Icon icon={Crown} className="w-4 h-4 text-amber-500" />
+              <div className="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center">
+                <Icon icon={Crown} className="w-4 h-4 text-gold" />
               </div>
               <div className="flex flex-col">
-                <span className="text-amber-500 text-xs font-bold uppercase tracking-widest">
+                <span className="text-gold text-xs font-bold uppercase tracking-widest">
                   Become a VIP Voter
                 </span>
                 <span className="text-text-muted text-[10px]">
@@ -113,7 +113,7 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
             </div>
             <Icon
               icon={ArrowRight}
-              className="w-4 h-4 text-amber-500 group-hover:translate-x-1 transition-transform"
+              className="w-4 h-4 text-gold group-hover:translate-x-1 transition-transform"
             />
           </div>
 

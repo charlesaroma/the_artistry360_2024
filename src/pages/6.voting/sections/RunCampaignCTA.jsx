@@ -50,7 +50,7 @@ const RunCampaignCTA = () => {
           </div>
           <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-3">
             Run Your Own{" "}
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-amber-300">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-300">
               Voting Campaign
             </span>
           </h2>

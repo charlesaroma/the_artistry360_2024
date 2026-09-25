@@ -42,7 +42,7 @@ const GoogleSignInPrompt = ({ isOpen, onClose, onSignIn }) => {
 
           <button
             onClick={onSignIn}
-            className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-900 border border-gray-200 px-6 py-3.5 rounded-full font-bold text-[13px] tracking-wide transition-all shadow-md hover:shadow-lg"
+            className="w-full flex items-center justify-center gap-3 bg-white hover:bg-black/5 text-black border border-black/10 px-6 py-3.5 rounded-full font-bold text-[13px] tracking-wide transition-all shadow-md hover:shadow-lg"
           >
             <Icon icon="devicon:google" className="w-5 h-5" />
             Sign in with Google

@@ -12,7 +12,7 @@ export const BADGE_CONFIG = {
   verified: {
     label: "Verified",
     icon: BadgeCheck,
-    color: "text-blue-400 border-blue-400/40 bg-blue-400/10",
+    color: "text-info border-info/40 bg-info/10",
   },
 };
 
