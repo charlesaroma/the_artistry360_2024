@@ -7,14 +7,14 @@ import Panel from "@/StudioDashboard/components/Panel";
 /** Everything waiting on a person, most urgent first. Zero-count items hide. */
 export default function AttentionQueue({ queues, streaming }) {
   const items = [
-    { n: streaming.failed.length, label: "uploads failed", hint: "Re-upload the video", to: "/studio/streaming", tone: "bg-danger" },
-    { n: queues.organisersPending, label: "organisers awaiting approval", hint: "Review within 24–48 h", to: "/studio/voting", tone: "bg-warning" },
-    { n: queues.campaignsPendingReview, label: "campaigns pending review", hint: "Invisible until approved", to: "/studio/voting", tone: "bg-warning" },
-    { n: queues.payoutsDue, label: "organiser payouts due", hint: "Within 14 business days of close", to: "/studio/voting", tone: "bg-warning" },
-    { n: queues.enquiriesUnread, label: "unread enquiries", hint: "Inbox arrives with the backend", to: null, tone: "bg-info" },
-    { n: streaming.draftsWithoutVideo.length, label: "drafts with no video", hint: "Finish or delete them", to: "/studio/streaming", tone: "bg-text-muted" },
-    { n: streaming.inPipeline, label: "videos uploading or processing", hint: "They go live when ready", to: "/studio/streaming", tone: "bg-brand" },
-  ].filter((i) => i.n > 0);
+    { n: streaming.failed.length, label: ["upload failed", "uploads failed"], hint: "Re-upload the video", to: "/studio/streaming", tone: "bg-danger" },
+    { n: queues.organisersPending, label: ["organiser awaiting approval", "organisers awaiting approval"], hint: "Review within 24–48 h", to: "/studio/voting", tone: "bg-warning" },
+    { n: queues.campaignsPendingReview, label: ["campaign pending review", "campaigns pending review"], hint: "Invisible until approved", to: "/studio/voting", tone: "bg-warning" },
+    { n: queues.payoutsDue, label: ["organiser payout due", "organiser payouts due"], hint: "Within 14 business days of close", to: "/studio/voting", tone: "bg-warning" },
+    { n: queues.enquiriesUnread, label: ["unread enquiry", "unread enquiries"], hint: "Inbox arrives with the backend", to: null, tone: "bg-info" },
+    { n: streaming.draftsWithoutVideo.length, label: ["draft with no video", "drafts with no video"], hint: "Finish or delete them", to: "/studio/streaming", tone: "bg-text-muted" },
+    { n: streaming.inPipeline, label: ["video uploading or processing", "videos uploading or processing"], hint: "They go live when ready", to: "/studio/streaming", tone: "bg-brand" },
+  ].filter((i) => i.n > 0).map((i) => ({ ...i, label: i.n === 1 ? i.label[0] : i.label[1] }));
 
   return (
     <Panel title="Needs attention" className="h-full">

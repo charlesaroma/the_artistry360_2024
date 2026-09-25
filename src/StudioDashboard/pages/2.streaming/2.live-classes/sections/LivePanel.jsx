@@ -77,9 +77,7 @@ export default function LivePanel() {
   return (
     <>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-text-muted">
-          Live classes stream from OBS to the provider, with chat and attendance on the streaming site. Members get a reminder before each class.
-        </p>
+        <p className="text-sm text-text-muted">{classes.items.length} scheduled</p>
         <Button onClick={() => setForm("new")} className="shrink-0">
           <CalendarPlus className="h-4 w-4" aria-hidden="true" /> Schedule class
         </Button>

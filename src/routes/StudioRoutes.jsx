@@ -5,11 +5,16 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import {
   StudioLayout,
   StudioOverview,
+  StreamingLibrary,
+  StreamingLiveClasses,
+  StreamingCatalog,
+  StreamingSubscriptions,
+  StreamingAds,
+  StreamingSite,
   StudioTalent,
-  StudioVoting,
   StudioNews,
   StudioGallery,
-  StudioStreaming,
+  StudioVoting,
   StudioSettings,
 } from "@/StudioDashboard/StudioPages";
 
@@ -25,11 +30,21 @@ export default function studioRoutes() {
         }
       >
         <Route index element={<StudioOverview />} />
-        <Route path="streaming" element={<StudioStreaming />} />
+
+        {/* Streaming */}
+        <Route path="streaming" element={<StreamingLibrary />} />
+        <Route path="streaming/live" element={<StreamingLiveClasses />} />
+        <Route path="streaming/catalog" element={<StreamingCatalog />} />
+        <Route path="streaming/subscriptions" element={<StreamingSubscriptions />} />
+        <Route path="streaming/ads" element={<StreamingAds />} />
+        <Route path="streaming/site" element={<StreamingSite />} />
+
+        {/* Website */}
         <Route path="talent" element={<StudioTalent />} />
-        <Route path="voting" element={<StudioVoting />} />
         <Route path="news" element={<StudioNews />} />
         <Route path="gallery" element={<StudioGallery />} />
+
+        <Route path="voting" element={<StudioVoting />} />
         <Route path="settings" element={<StudioSettings />} />
       </Route>
 

@@ -21,7 +21,7 @@ export default function StreamingSnapshot({ streaming }) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-text-muted">Nothing scheduled. <Link to="/studio/streaming?tab=live" className="text-brand hover:underline">Schedule a class</Link></p>
+          <p className="text-sm text-text-muted">Nothing scheduled. <Link to="/studio/streaming/live" className="text-brand hover:underline">Schedule a class</Link></p>
         )}
       </div>
       <div>

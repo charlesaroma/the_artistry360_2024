@@ -35,7 +35,7 @@ component ──▶ hook (React Query) ──▶ service ──▶ api/mock.js  
 
 ### The collection store
 
-`createCollection(key, seed, { idPrefix })` gives a service `list / get / create / update / remove / reset` over rows seeded from `src/data` and persisted in localStorage under `a360:store:v2:<key>` (bump the version when seeds change shape). Studio edits therefore survive a reload.
+`createCollection(key, seed, { idPrefix })` gives a service `list / get / create / update / remove / reset` over rows seeded from `src/data` and persisted in localStorage under `a360:store:v3:<key>` (bump the version when seeds change shape). Studio edits therefore survive a reload.
 
 To start over, clear the site data in the browser, or run `localStorage.clear()` in the console.
 

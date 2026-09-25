@@ -34,13 +34,15 @@ the_artistry360_2024/
     │   └── legal/                ← voting-terms, user-agreement
     └── StudioDashboard/          ← directly in src/, never inside pages/
         ├── StudioLayout.jsx  StudioPages.jsx (lazy barrel)
-        ├── components/           ← header/, sidebar/, StudioTable, UploadProgress, UploadDock
-        ├── lib/                  ← constants (STUDIO_NAV), useCollection, useClickOutside, media, uploads/
+        ├── components/           ← header/, sidebar/, PageHeader, Panel, StudioTable, UploadProgress, UploadDock
+        ├── lib/                  ← constants (STUDIO_NAV groups), useCollection, useDocument, useClickOutside, media, uploads/
         └── pages/
             ├── 1.overview/
-            ├── 2.streaming/      ← library/, upload/, editor/, titleForm/, live/, catalog/
-            ├── 3.talent/  4.voting/  5.news/  6.gallery/
-            └── 7.settings/
+            ├── 2.streaming/      ← group: 1.library/ 2.live-classes/ 3.catalog/ 4.subscriptions/
+            │                       5.ads/ 6.stream-site/  + shared/
+            ├── 3.website/        ← group: 1.talent/ 2.news/ 3.gallery/
+            ├── 4.voting/
+            └── 5.settings/
 ```
 
 ## Inside a page folder
@@ -61,7 +63,7 @@ pages/6.voting/
 |---|---|
 | A page in the main nav | `pages/<next n>.<name>/` + `navbarMenu.js` + `SitePages.jsx` + `SiteRoutes.jsx` |
 | A page outside the nav | an unnumbered folder (`pages/legal/…`) |
-| A Studio module | `StudioDashboard/pages/<n>.<name>/`; see `08-studio-dashboard.md` |
+| A Studio module | `StudioDashboard/pages/<n>.<name>/`, or inside a group folder (`2.streaming/<n>.<name>/`); see `08-studio-dashboard.md` |
 | A component two pages use | `components/ui/` (generic) or `components/<area>/` |
 | A Studio-only component | `StudioDashboard/components/` |
 | Data access | `services/<area>/<thing>Api.js` (+ fixture in `data/`) |

@@ -4,7 +4,7 @@ import { useFormContext } from "react-hook-form";
 import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
 import { AGE_RATINGS, LANGUAGES } from "@/utils/streaming";
-import { useCategories, useTitleTypes } from "../useTaxonomy";
+import { useCategories, useTitleTypes } from "@/StudioDashboard/pages/2.streaming/shared/useTaxonomy";
 
 export default function DetailsFields() {
   const { register, watch, setValue, formState: { errors } } = useFormContext();

@@ -1,0 +1,93 @@
+/* Subscriptions */
+import { useCallback, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+
+import Button from "@/components/ui/Button";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import * as plansApi from "@/services/streaming/plansApi";
+import PageHeader from "@/StudioDashboard/components/PageHeader";
+import Panel from "@/StudioDashboard/components/Panel";
+import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { formatUGXCompact } from "@/utils/formatCurrency";
+import PlanCard from "./sections/PlanCard";
+import PlanForm from "./sections/PlanForm";
+import SubscribersTable from "./sections/SubscribersTable";
+
+const MONTHS = { month: 1, quarter: 3, year: 12 };
+
+/** Plans on sale, and who is paying for them (MOU 3D). Payments run through PesaPal. */
+export default function StreamingSubscriptions() {
+  const plans = useCollection("streaming-plans", {
+    list: plansApi.listPlans,
+    create: plansApi.createPlan,
+    update: plansApi.updatePlan,
+    remove: plansApi.deletePlan,
+  });
+  const { data: subscribers = [] } = useQuery({ queryKey: ["studio", "subscribers"], queryFn: plansApi.listSubscribers });
+  const [editing, setEditing] = useState(null); // null | "new" | plan
+  const [deleting, setDeleting] = useState(null);
+
+  const active = subscribers.filter((s) => s.status === "active");
+  const activeOn = (id) => active.filter((s) => s.planId === id).length;
+  const mrr = active.reduce((sum, s) => {
+    const p = plans.items.find((x) => x.id === s.planId);
+    return p ? sum + p.priceUGX / MONTHS[p.interval] : sum;
+  }, 0);
+  const planName = useCallback((id) => plans.items.find((p) => p.id === id)?.name ?? id, [plans.items]);
+
+  const stats = [
+    { label: "Active subscribers", value: active.length },
+    { label: "Monthly recurring", value: formatUGXCompact(mrr) },
+    { label: "Past due", value: subscribers.filter((s) => s.status === "past_due").length },
+    { label: "Plans on sale", value: plans.items.filter((p) => p.active).length },
+  ];
+
+  return (
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      <PageHeader eyebrow="Streaming" title="Subscriptions" description="Plans on the pricing page, and the members paying for them through PesaPal.">
+        <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" aria-hidden="true" /> New plan</Button>
+      </PageHeader>
+
+      <div className="-mt-2 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-2xl border border-border-default bg-surface-card/60 p-5">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-text-muted">{s.label}</p>
+            <p className="mt-3 text-2xl font-bold tabular-nums text-text-primary">{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <Panel title="Plans">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {plans.items.map((p) => (
+            <PlanCard key={p.id} plan={p} subscribers={activeOn(p.id)} onEdit={() => setEditing(p)} onDelete={() => setDeleting(p)} />
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-text-muted">
+          Pay-per-view prices are set on each title. In the mobile app, Apple and Google may require subscriptions through their own billing and take a commission (MOU 9.1).
+        </p>
+      </Panel>
+
+      <Panel title="Subscribers">
+        <SubscribersTable subscribers={subscribers} planName={planName} />
+      </Panel>
+
+      {editing && (
+        <PlanForm
+          plan={editing === "new" ? null : editing}
+          onClose={() => setEditing(null)}
+          onSave={(data) => (editing === "new" ? plans.create(data) : plans.update(editing.id, data))}
+        />
+      )}
+      <ConfirmDialog
+        isOpen={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        onConfirm={async () => { await plans.remove(deleting.id); setDeleting(null); }}
+        loading={plans.isRemoving}
+        itemName={deleting?.name}
+        itemDetail={deleting && activeOn(deleting.id) ? `${activeOn(deleting.id)} members are on it; turn it off sale instead` : ""}
+      />
+    </div>
+  );
+}

@@ -3,10 +3,10 @@ import * as newsApi from "@/services/content/newsApi";
 import { useCollection } from "@/StudioDashboard/lib/useCollection";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import NewsHeader from "@/StudioDashboard/pages/5.news/sections/NewsHeader";
-import NewsToolbar from "@/StudioDashboard/pages/5.news/sections/NewsToolbar";
-import ArticleCard from "@/StudioDashboard/pages/5.news/sections/ArticleCard";
-import ArticleForm from "@/StudioDashboard/pages/5.news/sections/ArticleForm";
+import NewsHeader from "@/StudioDashboard/pages/3.website/2.news/sections/NewsHeader";
+import NewsToolbar from "@/StudioDashboard/pages/3.website/2.news/sections/NewsToolbar";
+import ArticleCard from "@/StudioDashboard/pages/3.website/2.news/sections/ArticleCard";
+import ArticleForm from "@/StudioDashboard/pages/3.website/2.news/sections/ArticleForm";
 import Icon from "@/components/ui/Icon";
 import { List, Newspaper, Search } from "lucide-react";
 

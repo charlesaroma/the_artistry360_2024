@@ -5,9 +5,9 @@ import { downloadCsv } from "@/utils/csv";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import TalentHeader from "@/StudioDashboard/pages/3.talent/sections/TalentHeader";
-import TalentToolbar from "@/StudioDashboard/pages/3.talent/sections/TalentToolbar";
-import TalentForm from "@/StudioDashboard/pages/3.talent/sections/TalentForm";
+import TalentHeader from "@/StudioDashboard/pages/3.website/1.talent/sections/TalentHeader";
+import TalentToolbar from "@/StudioDashboard/pages/3.website/1.talent/sections/TalentToolbar";
+import TalentForm from "@/StudioDashboard/pages/3.website/1.talent/sections/TalentForm";
 import Icon from "@/components/ui/Icon";
 import { EyeOff, Link, Pencil, Trash2 } from "lucide-react";
 

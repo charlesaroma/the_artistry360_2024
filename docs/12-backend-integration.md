@@ -33,11 +33,14 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | boost / VIP | `POST payments/orders`, which returns the PesaPal redirect; `POST payments/pesapal/ipn` confirms it |
 | `organisers.applyAsOrganiser` | `POST organisers` → `pending` |
 | `contact.sendMessage` | `POST enquiries` |
-| `studio.getOverview` | `GET analytics/overview` |
+| `studio.getOverview` | `GET analytics/overview` (revenue by month and source, members, approval queues). Streaming and voting parts are already computed from their own services |
 | `streaming.titles*` | `GET/POST streaming/titles`, `PATCH/DELETE streaming/titles/:id` |
 | `streaming.requestDirectUpload` | `POST streaming/uploads`, which returns `{ assetId, uploadUrl }` (tus) |
 | `streaming.waitForProcessing` | `GET streaming/assets/:id` (updated by the provider webhook) |
 | `streaming.liveClasses*` / `getIngest` | `GET/POST streaming/live-classes`, `PATCH/DELETE …/:id`, `GET …/:id/ingest` (staff only, not cached) |
+| `streaming.plans*` / `listSubscribers` | `GET/POST streaming/plans`, `PATCH/DELETE …/:id`; `GET streaming/subscribers` (Finance role) |
+| `streaming.ads` | `GET/PATCH streaming/ads` |
+| `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (staff) |
 | `streaming.types*` | `GET/POST streaming/types`, `PATCH/DELETE …/:id` (409 while in use) |
 | `streaming.categories*` | `GET/POST streaming/categories`, `PATCH/DELETE …/:id` |
 

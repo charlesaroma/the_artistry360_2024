@@ -1,18 +1,54 @@
 /* Studio Constants */
-import { Clapperboard, Images, LayoutDashboard, Newspaper, Settings, UserStar, Vote } from "lucide-react";
+import {
+  Clapperboard,
+  CreditCard,
+  Film,
+  Globe,
+  Images,
+  LayoutDashboard,
+  Megaphone,
+  MonitorPlay,
+  Newspaper,
+  Radio,
+  Settings,
+  Tags,
+  UserStar,
+  Vote,
+} from "lucide-react";
 
 /**
- * Sidebar order. The page folder numbers under pages/ follow this list, so a
- * new module is added here and gets the next number.
+ * Sidebar order, in groups. Folder numbers under pages/ follow this list:
+ * a group is a numbered folder (2.streaming) holding numbered modules
+ * (1.library, 2.live-classes …). A group without a label renders as a
+ * plain link.
  */
 export const STUDIO_NAV = [
-  { to: "/studio", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/studio/streaming", label: "Streaming", icon: Clapperboard },
-  { to: "/studio/talent", label: "Talent", icon: UserStar },
-  { to: "/studio/voting", label: "Voting", icon: Vote },
-  { to: "/studio/news", label: "News & Events", icon: Newspaper },
-  { to: "/studio/gallery", label: "Gallery", icon: Images },
-  { to: "/studio/settings", label: "Settings", icon: Settings },
+  { id: "overview", items: [{ to: "/studio", label: "Overview", icon: LayoutDashboard, end: true }] },
+  {
+    id: "streaming",
+    label: "Streaming",
+    icon: Clapperboard,
+    items: [
+      { to: "/studio/streaming", label: "Library", icon: Film, end: true },
+      { to: "/studio/streaming/live", label: "Live Classes", icon: Radio },
+      { to: "/studio/streaming/catalog", label: "Types & Categories", icon: Tags },
+      { to: "/studio/streaming/subscriptions", label: "Subscriptions", icon: CreditCard },
+      { to: "/studio/streaming/ads", label: "Ads", icon: Megaphone },
+      { to: "/studio/streaming/site", label: "Stream Site", icon: MonitorPlay },
+    ],
+  },
+  {
+    id: "website",
+    label: "Website",
+    icon: Globe,
+    items: [
+      { to: "/studio/talent", label: "Talent", icon: UserStar },
+      { to: "/studio/news", label: "News & Events", icon: Newspaper },
+      { to: "/studio/gallery", label: "Gallery", icon: Images },
+    ],
+  },
+  { id: "voting", items: [{ to: "/studio/voting", label: "Voting", icon: Vote }] },
+  { id: "settings", items: [{ to: "/studio/settings", label: "Settings", icon: Settings }] },
 ];
 
 export const STUDIO_NOTIFICATIONS = [

@@ -18,22 +18,40 @@ The admin for everything on theartistry360.com and the streaming site (MOU 3C). 
 | `lib/uploads/` | `UploadsProvider`, `UploadsContext`, `useUploads` |
 | `StudioPages.jsx` | Lazy barrel for the shell and every module |
 
-## Modules (sidebar order)
+## Navigation: grouped, numbered
 
-| Folder | Route | What it manages |
-|---|---|---|
-| `1.overview` | `/studio` | KPIs, quick actions, activity, recent inquiries |
-| `2.streaming` | `/studio/streaming` | Streaming library, uploads, live classes, video types and categories |
-| `3.talent` | `/studio/talent` | Talent roster (public alias vs private real name), CSV export |
-| `4.voting` | `/studio/voting` | Campaigns: create, Live/Completed toggle, detail |
-| `5.news` | `/studio/news` | News & events articles |
-| `6.gallery` | `/studio/gallery` | Gallery items, visibility |
-| `7.settings` | `/studio/settings` | Profile, site and notification settings (local only) |
+The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` in `lib/constants.jsx` is the source of truth.
+
+- A **group** is a numbered folder that holds numbered modules.
+- A group without a label renders as a single link.
+- The group holding the current page opens itself. Anyone can open or close any group by hand.
+
+| Folder | Sidebar | Route | What it manages |
+|---|---|---|---|
+| `1.overview` | Overview | `/studio` | Analytics overview: revenue by source, members, needs-attention queue, streaming and voting snapshots, enquiries, activity |
+| `2.streaming/1.library` | Streaming › Library | `/studio/streaming` | Titles, uploads (wizard + dock), editor |
+| `2.streaming/2.live-classes` | Streaming › Live Classes | `/studio/streaming/live` | Timetable, OBS ingest |
+| `2.streaming/3.catalog` | Streaming › Types & Categories | `/studio/streaming/catalog` | Video types and categories |
+| `2.streaming/4.subscriptions` | Streaming › Subscriptions | `/studio/streaming/subscriptions` | Plans (price, interval, benefits, on sale, recommended), subscribers, MRR |
+| `2.streaming/5.ads` | Streaming › Ads | `/studio/streaming/ads` | Free-tier ads: Google Ad Manager (IMA) tag, pre/mid-roll, skip, frequency cap; AdMob IDs |
+| `2.streaming/6.stream-site` | Streaming › Stream Site | `/studio/streaming/site` | WhatsApp Channel + Group block, home hero, home rows, announcement bar |
+| `2.streaming/shared` | (not a page) | | `useTaxonomy`, `StatusChip` shared by the group |
+| `3.website/1.talent` | Website › Talent | `/studio/talent` | Talent roster, CSV export |
+| `3.website/2.news` | Website › News & Events | `/studio/news` | Articles |
+| `3.website/3.gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility |
+| `4.voting` | Voting | `/studio/voting` | Campaigns |
+| `5.settings` | Settings | `/studio/settings` | Profile, site, notifications (local only) |
+
+Shared building blocks:
+
+- `components/PageHeader.jsx`: eyebrow, title, one line of purpose, action.
+- `components/Panel.jsx`: the one card shape.
+- `lib/useCollection.js` for lists; `lib/useDocument.js` for single settings documents.
 
 ## Adding a module
 
-1. Create `pages/<n>.<name>/<name>.jsx` (default export) and its `sections/`.
-2. Add it to `STUDIO_NAV` in `lib/constants.jsx` at the matching position.
+1. Create `pages/<n>.<name>/<name>.jsx`, or `pages/<group>/<n>.<name>/` inside a group (default export), and its `sections/`.
+2. Add it to `STUDIO_NAV` in `lib/constants.jsx` at the matching position (inside the right group).
 3. Add it to `StudioPages.jsx` as `lazy(() => import(...))`.
 4. Add the route in `src/routes/StudioRoutes.jsx`.
 5. Back it with a service and `useCollection`.

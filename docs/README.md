@@ -26,8 +26,8 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | 2 | Layout (navbar, footer, route shells) | `05-layout.md` | done |
 | 3 | UI kit | `06-ui-kit.md` | done |
 | 4 | Public site | `07-site.md` | done (content pending from client) |
-| 5 | Studio Dashboard | `08-studio-dashboard.md` | done (mock data) |
-| 6 | Streaming module | `09-streaming.md` | done (mock upload transport) |
+| 5 | Studio Dashboard (grouped nav, analytics Overview) | `08-studio-dashboard.md` | done (mock data) |
+| 6 | Streaming group: library, live, catalog, subscriptions, ads, stream site | `09-streaming.md` | done (mock) |
 | 7 | Voting platform | `10-voting.md` | UI done; backend pending |
 | 8 | Backend integration | `12-backend-integration.md` | pending |
 | 9 | QA & polish | `13-qa-polish.md` | in-progress |

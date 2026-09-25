@@ -7,7 +7,7 @@
  */
 
 // Bump the version when seeds change shape, so stale browser copies are dropped.
-const PREFIX = "a360:store:v2:";
+const PREFIX = "a360:store:v3:";
 const memory = new Map();
 
 function load(key, seed) {
@@ -53,6 +53,27 @@ export function createCollection(key, seed, { idPrefix = "id" } = {}) {
       return updated;
     },
     remove: (id) => save(key, rows().filter((r) => String(r.id) !== String(id))),
+    reset: () => save(key, seed),
+  };
+}
+
+/**
+ * A single settings document (ads, stream site) instead of a table. `update`
+ * merges one level deep, so saving one section never wipes another.
+ */
+export function createDocument(key, seed) {
+  const read = () => load(key, seed);
+  return {
+    get: () => structuredClone(read()),
+    update: (patch) => {
+      const current = read();
+      const next = { ...current };
+      for (const [k, v] of Object.entries(patch)) {
+        next[k] = v && typeof v === "object" && !Array.isArray(v) ? { ...current[k], ...v } : v;
+      }
+      save(key, next);
+      return structuredClone(next);
+    },
     reset: () => save(key, seed),
   };
 }

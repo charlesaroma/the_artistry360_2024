@@ -3,10 +3,10 @@ import * as galleryApi from "@/services/content/galleryApi";
 import { useCollection } from "@/StudioDashboard/lib/useCollection";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import GalleryHeader from "@/StudioDashboard/pages/6.gallery/sections/GalleryHeader";
-import GalleryToolbar from "@/StudioDashboard/pages/6.gallery/sections/GalleryToolbar";
-import GalleryCard from "@/StudioDashboard/pages/6.gallery/sections/GalleryCard";
-import GalleryForm from "@/StudioDashboard/pages/6.gallery/sections/GalleryForm";
+import GalleryHeader from "@/StudioDashboard/pages/3.website/3.gallery/sections/GalleryHeader";
+import GalleryToolbar from "@/StudioDashboard/pages/3.website/3.gallery/sections/GalleryToolbar";
+import GalleryCard from "@/StudioDashboard/pages/3.website/3.gallery/sections/GalleryCard";
+import GalleryForm from "@/StudioDashboard/pages/3.website/3.gallery/sections/GalleryForm";
 
 const StudioGallery = () => {
   {/* State */}

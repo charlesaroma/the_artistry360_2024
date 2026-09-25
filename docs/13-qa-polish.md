@@ -27,3 +27,7 @@
 - The Studio Settings page saves nothing (local state only).
 - Some public copy is placeholder (Unsplash images, sample profiles), pending client content (MOU 8.1).
 - There is no automated test suite yet. The smoke run above was a one-off script; worth adding Playwright in Phase 4 QA.
+
+## Seed dates
+
+Campaign seeds end between October and December 2026. Mock dates go stale: when "0d left" or "Voting Closed" shows on a live campaign, move the seed dates forward and bump the store key in `collectionStore.js`.

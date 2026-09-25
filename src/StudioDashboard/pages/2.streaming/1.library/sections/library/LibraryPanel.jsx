@@ -4,7 +4,7 @@ import { Clapperboard } from "lucide-react";
 
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
-import { nameOf, useTitleTypes } from "../useTaxonomy";
+import { nameOf, useTitleTypes } from "@/StudioDashboard/pages/2.streaming/shared/useTaxonomy";
 import LibraryToolbar from "./LibraryToolbar";
 import { libraryColumns } from "./libraryColumns";
 
