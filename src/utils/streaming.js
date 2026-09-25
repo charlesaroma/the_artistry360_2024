@@ -1,0 +1,47 @@
+/* Streaming Constants */
+// Shared vocabulary for the Studio's Streaming module and, later, the
+// stream.theartistry360.com client. Labels and chip styles only; no data.
+
+export const TITLE_TYPES = [
+  { value: "film", label: "Film" },
+  { value: "class", label: "Class Replay" },
+  { value: "stage-play", label: "Stage Play" },
+  { value: "short", label: "Short" },
+  { value: "documentary", label: "Documentary" },
+];
+
+/** MOU 3D: subscription, pay-per-view, and a free ad-supported tier. */
+export const ACCESS_TIERS = [
+  { value: "free", label: "Free (ad-supported)", hint: "Anyone signed in; Google IMA video ads play." },
+  { value: "subscription", label: "Subscribers", hint: "Included in the monthly subscription." },
+  { value: "ppv", label: "Pay-per-view", hint: "Bought once through PesaPal." },
+];
+
+export const AGE_RATINGS = ["G", "PG", "13+", "16+", "18+"];
+
+export const LANGUAGES = ["English", "Luganda", "Swahili", "Runyankole", "Other"];
+
+export const PUBLISH_STATUS = {
+  draft: { label: "Draft", chip: "bg-white/5 text-text-secondary border-white/10" },
+  scheduled: { label: "Scheduled", chip: "bg-info-muted text-info border-info/20" },
+  published: { label: "Published", chip: "bg-success-muted text-success border-success/20" },
+  archived: { label: "Archived", chip: "bg-warning-muted text-warning border-warning/20" },
+};
+
+/** The video pipeline: bytes up, encoded into HLS renditions, then playable. */
+export const VIDEO_STATUS = {
+  none: { label: "No video", chip: "bg-white/5 text-text-muted border-white/10" },
+  uploading: { label: "Uploading", chip: "bg-brand/10 text-brand border-brand/20" },
+  processing: { label: "Processing", chip: "bg-info-muted text-info border-info/20" },
+  ready: { label: "Ready", chip: "bg-success-muted text-success border-success/20" },
+  failed: { label: "Failed", chip: "bg-danger-muted text-danger border-danger/20" },
+};
+
+export const CREW_ROLES = ["Director", "Writer", "Producer", "Cinematographer", "Editor", "Sound", "Instructor"];
+
+/** Upload limits, checked in the browser before a byte is sent. */
+export const VIDEO_ACCEPT = ["video/mp4", "video/quicktime", "video/webm", "video/x-matroska"];
+export const VIDEO_EXTENSIONS = ".mp4,.mov,.webm,.mkv";
+export const MAX_VIDEO_BYTES = 20 * 1024 ** 3; // 20 GB
+
+export const labelOf = (list, value) => list.find((i) => i.value === value)?.label ?? value;

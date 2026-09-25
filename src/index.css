@@ -46,10 +46,10 @@
   --color-info: #3B82F6;
   --color-info-muted: rgba(59, 130, 246, 0.2);
 
-  /* ─── Admin Dashboard Palette ─── */
-  --color-admin-bg: #0F172A;
-  --color-admin-sidebar: #111111;
-  --color-admin-header: #111111;
+  /* ─── Studio Dashboard Palette ─── */
+  --color-studio-bg: #0F172A;
+  --color-studio-sidebar: #111111;
+  --color-studio-header: #111111;
 }
 
 /* ─── Global Base Styles ─── */
@@ -73,4 +73,30 @@ html, body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
+}
+/* ─── Components ─── */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-bold uppercase tracking-widest transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand text-black hover:bg-white;
+  }
+  .btn-ghost {
+    @apply border border-border-subtle bg-transparent text-text-primary hover:border-brand hover:text-brand;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-danger/80;
+  }
+  .input {
+    @apply w-full rounded-sm border border-border-subtle bg-surface-primary px-4 py-3 text-text-primary placeholder:text-text-muted transition-colors focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,69 +1,66 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { getCurrentUser } from "../services/authService";
+/* Auth Context */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+import { onTokenChange } from "@/api/tokens";
+import {
+  currentUser,
+  logout as logoutRealm,
+  memberLogin,
+  memberSignup,
+  studioLogin,
+} from "@/services/auth/authApi";
 
 const AuthContext = createContext(null);
 
 /**
- * AuthProvider wraps the app and provides user session state.
- *
- * Usage:
- *   <AuthProvider>
- *     <App />
- *   </AuthProvider>
- *
- *   const { user, isAuthenticated, isLoading, login, logout } = useAuth();
+ * One provider, two realms. `member` is a voter, student or organiser on the
+ * site; `staff` is a Studio user. Each is restored on boot and dropped the
+ * moment its token is cleared anywhere (a 401, a logout in another view).
  */
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function AuthProvider({ children }) {
+  const [users, setUsers] = useState({ member: null, staff: null });
+  const [loading, setLoading] = useState(true);
 
-  // On mount, check for existing session token
   useEffect(() => {
-    const token = localStorage.getItem("auth_token");
-    if (!token) {
-      setIsLoading(false);
-      return;
-    }
+    let alive = true;
+    Promise.all([currentUser("member"), currentUser("staff")])
+      .then(([member, staff]) => alive && setUsers({ member, staff }))
+      .finally(() => alive && setLoading(false));
 
-    getCurrentUser()
-      .then((userData) => setUser(userData))
-      .catch(() => {
-        localStorage.removeItem("auth_token");
-        setUser(null);
-      })
-      .finally(() => setIsLoading(false));
+    const off = onTokenChange((realm, token) => {
+      if (!token) setUsers((u) => ({ ...u, [realm]: null }));
+    });
+    return () => {
+      alive = false;
+      off();
+    };
   }, []);
 
-  const login = (token, userData) => {
-    localStorage.setItem("auth_token", token);
-    setUser(userData);
-  };
+  const signIn = useCallback(async (realm, credentials) => {
+    const user = await (realm === "staff" ? studioLogin(credentials) : memberLogin(credentials));
+    setUsers((u) => ({ ...u, [realm]: user }));
+    return user;
+  }, []);
 
-  const logout = () => {
-    localStorage.removeItem("auth_token");
-    setUser(null);
-  };
+  const signUp = useCallback(async (details) => {
+    const user = await memberSignup(details);
+    setUsers((u) => ({ ...u, member: user }));
+    return user;
+  }, []);
 
-  const value = {
-    user,
-    isAuthenticated: !!user,
-    isLoading,
-    login,
-    logout,
-  };
+  const signOut = useCallback((realm) => logoutRealm(realm), []);
+
+  const value = useMemo(
+    () => ({ member: users.member, staff: users.staff, loading, signIn, signUp, signOut }),
+    [users, loading, signIn, signUp, signOut],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+}
 
-/**
- * Hook to access auth state from any component.
- */
-export const useAuth = () => {
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
-};
-
-export default AuthContext;
+}

@@ -1,0 +1,50 @@
+/* Studio Shell */
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+
+import PageLoader from "@/components/ui/PageLoader";
+import { useAuth } from "@/context/AuthContext";
+import StudioHeader from "./components/header/StudioHeader";
+import StudioSidebar from "./components/sidebar/StudioSidebar";
+import UploadDock from "./components/UploadDock";
+import UploadsProvider from "./lib/uploads/UploadsProvider";
+
+export default function StudioLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  const mainRef = useRef(null);
+  const { pathname } = useLocation();
+
+  // The main pane scrolls, not the window, so reset it per module.
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await signOut("staff");
+    navigate("/studio/login", { replace: true });
+  };
+
+  return (
+    <UploadsProvider>
+    <div className="flex h-dvh overflow-hidden bg-surface-secondary text-text-primary">
+      <StudioSidebar mobileOpen={menuOpen} onClose={() => setMenuOpen(false)} onLogout={handleLogout} />
+
+      <main ref={mainRef} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
+        <StudioHeader onOpenMenu={() => setMenuOpen(true)} onLogout={handleLogout} />
+        <div className="min-w-0 flex-1 p-4 sm:p-6 md:p-10">
+          {/* Each module is its own chunk; the shell stays put while one loads */}
+          <Suspense fallback={<PageLoader className="min-h-[60vh]" />}>
+            <Outlet />
+          </Suspense>
+        </div>
+      </main>
+
+      {/* Transfers keep running while you move between modules */}
+      <UploadDock />
+    </div>
+    </UploadsProvider>
+  );
+}
