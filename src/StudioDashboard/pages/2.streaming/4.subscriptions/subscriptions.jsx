@@ -52,7 +52,7 @@ export default function StreamingSubscriptions() {
       <div className="-mt-2 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-border-default bg-surface-card/60 p-5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-text-muted">{s.label}</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-text-muted">{s.label}</p>
             <p className="mt-3 text-2xl font-bold tabular-nums text-text-primary">{s.value}</p>
           </div>
         ))}

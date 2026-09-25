@@ -1,12 +1,12 @@
 /* About Hero */
 export default function AboutHero() {
   return (
-    <section className="relative overflow-hidden px-4 pb-16 pt-36 text-center sm:px-6 lg:px-8">
+    <section className="shell relative overflow-hidden page-top pb-[clamp(2rem,5vw,4rem)] text-center">
       <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-brand/10 blur-[120px]" />
       <p className="mb-4 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-widest text-brand">
         <span className="h-px w-8 bg-brand" /> About Us <span className="h-px w-8 bg-brand" />
       </p>
-      <h1 className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-text-primary md:text-6xl">
+      <h1 className="text-title mx-auto max-w-3xl text-text-primary">
         We train, develop and showcase{" "}
         <span className="bg-linear-to-r from-brand to-brand-light bg-clip-text text-transparent">performing artists</span>
       </h1>

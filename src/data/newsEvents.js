@@ -36,14 +36,14 @@ export const eventsData = [
   },
   {
     id: 6,
-    image: "https://images.unsplash.com/photo-1516280440502-c923364f9bf2?auto=format&fit=crop&q=80&w=1000",
+    image: "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=80&w=1000",
     title: "Registration for New Acting Intake",
     date: "February 1-15, 2026",
     description: "Register now for our latest acting program intake. This is your opportunity to embark on a transformative journey and develop your craft under the guidance of our esteemed faculty.",
   },
   {
     id: 7,
-    image: "https://images.unsplash.com/photo-1603204077800-0e1cebbacbd6?auto=format&fit=crop&q=80&w=1000",
+    image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=1000",
     title: "Actors Profiling at The Artistry360",
     date: "October 20-27, 2025",
     description: "Explore the depth of your artistry at our comprehensive actor profiling event. Our team of industry experts will assess your unique talents and provide personalized guidance.",

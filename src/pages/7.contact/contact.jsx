@@ -3,7 +3,7 @@ import ContactForm from "@/pages/7.contact/sections/ContactForm";
 
 const Contact = () => {
   return (
-    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-24 pb-24 z-0 overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
       {/* ─── Ambient Background ─── */}
       <div className="absolute inset-0 w-full h-full z-[-1] overflow-hidden">
         <img
@@ -18,7 +18,7 @@ const Contact = () => {
       <div className="absolute top-20 right-1/4 w-[400px] h-[400px] bg-brand/5 rounded-full blur-[100px] pointer-events-none"></div>
 
       {/* ─── Main Content ─── */}
-      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col z-10">
+      <div className="w-full shell [--shell-max:64rem] flex flex-col z-10">
         {/* ─── Header Section (compact) ─── */}
         <div className="w-full flex flex-col items-center text-center mb-10">
           <div className="flex items-center gap-3 mb-3">
@@ -28,7 +28,7 @@ const Contact = () => {
             </p>
             <span className="w-8 h-px bg-brand"></span>
           </div>
-          <h1 className="text-text-primary text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3">
+          <h1 className="text-title text-text-primary mb-3">
             Get In{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
               Touch

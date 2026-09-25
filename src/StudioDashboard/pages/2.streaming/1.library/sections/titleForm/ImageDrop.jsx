@@ -50,8 +50,8 @@ export default function ImageDrop({ label, hint, value, onChange, aspect = "aspe
           <>
             <img src={value} alt="" className="h-full w-full object-cover" />
             <div className="absolute inset-0 flex items-end justify-center gap-2 bg-linear-to-t from-black/80 to-transparent p-3 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-              <button type="button" onClick={() => inputRef.current?.click()} className="btn btn-ghost min-h-9 px-3 py-1.5 text-[10px]">Replace</button>
-              <button type="button" onClick={() => onChange("")} aria-label={`Remove ${label}`} className="btn btn-danger min-h-9 px-3 py-1.5 text-[10px]">
+              <button type="button" onClick={() => inputRef.current?.click()} className="btn btn-ghost min-h-9 px-3 py-1.5 text-xs">Replace</button>
+              <button type="button" onClick={() => onChange("")} aria-label={`Remove ${label}`} className="btn btn-danger min-h-9 px-3 py-1.5 text-xs">
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -65,7 +65,7 @@ export default function ImageDrop({ label, hint, value, onChange, aspect = "aspe
           >
             {busy ? <LoaderCircle className="h-7 w-7 animate-spin" aria-hidden="true" /> : <ImagePlus className="h-7 w-7" aria-hidden="true" />}
             <span className="text-xs font-bold">Drop an image or click to choose</span>
-            {hint && <span className="text-[11px]">{hint}</span>}
+            {hint && <span className="text-xs">{hint}</span>}
           </button>
         )}
       </div>

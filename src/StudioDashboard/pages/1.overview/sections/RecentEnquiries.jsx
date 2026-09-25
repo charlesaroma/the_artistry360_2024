@@ -7,7 +7,7 @@ export default function RecentEnquiries({ items }) {
       <div className="-mx-5 overflow-x-auto md:-mx-6">
         <table className="w-full min-w-120 text-left">
           <thead>
-            <tr className="text-[11px] font-bold uppercase tracking-widest text-text-muted">
+            <tr className="text-xs font-bold uppercase tracking-widest text-text-muted">
               <th className="px-5 pb-3 md:px-6">Name</th>
               <th className="px-3 pb-3">Interest</th>
               <th className="px-5 pb-3 text-right md:px-6">Received</th>

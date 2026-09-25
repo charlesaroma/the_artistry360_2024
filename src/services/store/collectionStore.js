@@ -7,7 +7,7 @@
  */
 
 // Bump the version when seeds change shape, so stale browser copies are dropped.
-const PREFIX = "a360:store:v3:";
+const PREFIX = "a360:store:v4:";
 const memory = new Map();
 
 function load(key, seed) {

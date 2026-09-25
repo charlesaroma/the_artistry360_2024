@@ -28,10 +28,10 @@ const SliderSection = () => {
   return (
     <div
       id="slider-section"
-      className="w-full flex flex-col bg-surface-primary py-24 px-4 sm:px-8 lg:px-16 overflow-hidden"
+      className="w-full flex flex-col bg-surface-primary section-y overflow-hidden"
     >
       {/* ─── Main Content Wrapper ─── */}
-      <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16">
+      <div className="shell flex flex-col lg:flex-row items-center gap-16">
         {/* ─── Text & Call to Action ─── */}
         <div className="w-full lg:w-[40%] flex flex-col justify-center gap-6">
           <div className="flex items-center gap-3 mb-2">
@@ -41,7 +41,7 @@ const SliderSection = () => {
             </span>
           </div>
 
-          <h2 className="text-text-primary text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+          <h2 className="text-title text-text-primary">
             Transforming Aspiring Actors into{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
               Professionals.

@@ -18,17 +18,17 @@ export default function OrganizerSubmitted({ orgName, email }) {
           <CircleCheck className="h-10 w-10 text-success" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="mb-2 text-2xl font-extrabold">Application received</h1>
+          <h1 className="text-heading mb-2">Application received</h1>
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-text-secondary">
             Thank you, <span className="font-bold text-brand">{orgName}</span>. Your Campaign Organizer application is waiting for review.
             We will reply to <span className="text-brand">{email}</span> within 24–48 hours.
           </p>
         </div>
         <ol className="w-full space-y-3 rounded-2xl border border-border-default bg-surface-card/60 p-5 text-left">
-          <li className="text-[11px] font-bold uppercase tracking-widest text-text-muted">What happens next</li>
+          <li className="text-xs font-bold uppercase tracking-widest text-text-muted">What happens next</li>
           {NEXT_STEPS.map((text, i) => (
             <li key={text} className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-brand/30 bg-brand/15 text-[10px] font-bold text-brand">{i + 1}</span>
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-brand/30 bg-brand/15 text-xs font-bold text-brand">{i + 1}</span>
               <span className="text-sm text-text-secondary">{text}</span>
             </li>
           ))}

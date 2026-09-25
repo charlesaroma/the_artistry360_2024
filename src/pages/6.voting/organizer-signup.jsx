@@ -21,7 +21,7 @@ const CHIPS = [
 function Section({ icon: Glyph, title, children }) {
   return (
     <fieldset>
-      <legend className="mb-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-brand">
+      <legend className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand">
         <Glyph className="h-4 w-4" aria-hidden="true" /> {title}
       </legend>
       {children}
@@ -50,19 +50,19 @@ export default function OrganizerSignupPage() {
   if (submitted) return <OrganizerSubmitted {...submitted} />;
 
   return (
-    <div className="relative z-0 min-h-dvh w-full overflow-hidden bg-surface-primary pb-24 pt-28 text-text-primary">
+    <div className="relative z-0 min-h-dvh w-full overflow-hidden bg-surface-primary section-b page-top text-text-primary">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute left-1/3 top-0 h-[500px] w-[500px] rounded-full bg-brand/6 blur-[130px]" />
         <div className="absolute bottom-0 right-1/4 h-[300px] w-[300px] rounded-full bg-brand/4 blur-[100px]" />
       </div>
 
-      <div className="mx-auto w-full max-w-2xl px-4 sm:px-6">
+      <div className="shell [--shell-max:44rem]">
         {/* Header */}
         <div className="mb-10 text-center">
           <p className="mb-4 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-widest text-brand">
             <span className="h-px w-8 bg-brand" /> Campaign Organizer <span className="h-px w-8 bg-brand" />
           </p>
-          <h1 className="mb-3 text-3xl font-extrabold tracking-tight md:text-4xl">
+          <h1 className="text-title mb-3">
             Register Your <span className="bg-linear-to-r from-brand to-brand-light bg-clip-text text-transparent">Organization</span>
           </h1>
           <p className="mx-auto max-w-md text-sm leading-relaxed text-text-secondary">
@@ -72,7 +72,7 @@ export default function OrganizerSignupPage() {
 
         <ul className="mb-10 flex flex-wrap justify-center gap-3">
           {CHIPS.map(({ icon: Glyph, text }) => (
-            <li key={text} className="flex items-center gap-1.5 rounded-full border border-border-default bg-surface-card/60 px-3 py-1.5 text-[11px] text-text-muted">
+            <li key={text} className="flex items-center gap-1.5 rounded-full border border-border-default bg-surface-card/60 px-3 py-1.5 text-xs text-text-muted">
               <Glyph className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> {text}
             </li>
           ))}
@@ -125,7 +125,7 @@ export default function OrganizerSignupPage() {
             <Rocket className="h-4 w-4" aria-hidden="true" /> Submit Application
           </Button>
 
-          <p className="text-center text-[11px] text-text-muted">
+          <p className="text-center text-xs text-text-muted">
             Already have an account? <NavLink to="/login" className="text-brand hover:underline">Sign in</NavLink>
           </p>
         </form>

@@ -61,7 +61,7 @@ const VotingCampaignDetail = () => {
   const isClosed = campaign.status === "finished";
 
   return (
-    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-24 pb-24 z-0 overflow-hidden font-sans">
+    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden font-sans">
       {/* ─── Ambient Glows ─── */}
       <div className="absolute inset-0 w-full h-full z-[-1] overflow-hidden pointer-events-none">
         <img
@@ -73,11 +73,11 @@ const VotingCampaignDetail = () => {
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/10 rounded-full blur-[150px]"></div>
       </div>
 
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+      <div className="shell z-10">
         {/* Back Button */}
         <NavLink
           to="/voting"
-          className="flex items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-10 transition-colors w-fit"
+          className="flex min-h-11 items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-10 transition-colors w-fit"
         >
           <Icon icon={ArrowLeft} className="w-4 h-4" />
           <span>Back to Campaigns</span>
@@ -110,16 +110,16 @@ const VotingCampaignDetail = () => {
           {/* Details */}
           <div className="w-full lg:w-2/3 xl:w-3/4 flex flex-col">
             <div className="flex flex-wrap gap-2 mb-4">
-              <span className="px-3 py-1 bg-brand/20 border border-brand/40 text-brand rounded-full text-[10px] font-bold uppercase tracking-widest">
+              <span className="px-3 py-1 bg-brand/20 border border-brand/40 text-brand rounded-full text-xs font-bold uppercase tracking-widest">
                 {campaign.category}
               </span>
-              <span className="px-3 py-1 bg-surface-elevated/80 border border-white/10 text-text-muted rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
+              <span className="px-3 py-1 bg-surface-elevated/80 border border-white/10 text-text-muted rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
                 <Icon icon={Users} className="w-3 h-3" />
                 {campaign.participants} Contestants
               </span>
             </div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight mb-6 leading-tight drop-shadow-lg">
+            <h1 className="text-title text-white mb-6 drop-shadow-lg">
               {campaign.title}
             </h1>
 
@@ -133,10 +133,10 @@ const VotingCampaignDetail = () => {
                 <div className="absolute inset-0 bg-linear-to-r from-brand/5 to-transparent"></div>
                 <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                   <div className="flex flex-col">
-                    <span className="text-text-muted text-[10px] font-bold uppercase tracking-widest mb-1">
+                    <span className="text-text-muted text-xs font-bold uppercase tracking-widest mb-1">
                       Total Network Votes
                     </span>
-                    <span className="text-4xl font-extrabold text-white font-mono flex items-center gap-2">
+                    <span className="text-4xl font-bold text-white font-mono flex items-center gap-2">
                       {campaign.totalVotes.toLocaleString()}
                     </span>
                   </div>
@@ -159,7 +159,7 @@ const VotingCampaignDetail = () => {
                     <span className="text-gold text-xs font-bold uppercase tracking-widest mb-1">
                       Official Winner
                     </span>
-                    <span className="text-3xl font-extrabold text-white tracking-tight">
+                    <span className="text-3xl font-bold text-white tracking-tight">
                       {campaign.winner}
                     </span>
                   </div>
@@ -174,7 +174,7 @@ const VotingCampaignDetail = () => {
 
         {/* ─── Participant Grid ─── */}
         <div className="flex items-center justify-between border-b border-border-default pb-4 mb-10 mt-10">
-          <h2 className="text-2xl font-bold text-white tracking-wide">
+          <h2 className="text-heading text-white tracking-wide">
             {isClosed ? "Final Standings" : "Live Leaderboard"}
           </h2>
           <span className="text-text-muted text-xs font-bold uppercase tracking-widest hidden sm:block">

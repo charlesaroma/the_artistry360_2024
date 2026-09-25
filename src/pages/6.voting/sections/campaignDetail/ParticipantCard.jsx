@@ -38,7 +38,7 @@ const ParticipantCard = ({ participant, rank, onClick }) => {
 
         {/* Hover Overlay: "Click to Vote" */}
         <div className="absolute inset-0 bg-brand/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
-          <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-300 flex items-center gap-2 bg-brand text-surface-primary px-4 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest shadow-xl">
+          <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-300 flex items-center gap-2 bg-brand text-surface-primary px-4 py-2 rounded-full font-bold text-xs uppercase tracking-widest shadow-xl">
             <Icon icon={Vote} className="w-4 h-4" />
             Vote Now
           </div>
@@ -61,7 +61,7 @@ const ParticipantCard = ({ participant, rank, onClick }) => {
 
       {/* ─── Details ─── */}
       <div className="p-3 flex flex-col relative z-10 -mt-6">
-        <h3 className="text-sm font-extrabold text-white tracking-wide mb-0.5 drop-shadow-md truncate">
+        <h3 className="text-sm font-bold text-white tracking-wide mb-0.5 drop-shadow-md truncate">
           {participant.fullName}
         </h3>
 
@@ -72,13 +72,13 @@ const ParticipantCard = ({ participant, rank, onClick }) => {
               {participant.votes.toLocaleString()}
             </span>
           </div>
-          <span className="text-text-muted text-[9px] uppercase tracking-widest">
+          <span className="text-text-muted text-xs uppercase tracking-widest">
             Votes
           </span>
         </div>
 
         {/* Action Button (Visual only, whole card is clickable) */}
-        <div className="w-full py-2 rounded-lg border border-border-default/50 text-center text-[10px] font-bold text-text-secondary uppercase tracking-widest group-hover:bg-brand/10 group-hover:border-brand/40 group-hover:text-brand transition-colors">
+        <div className="w-full py-2 rounded-lg border border-border-default/50 text-center text-xs font-bold text-text-secondary uppercase tracking-widest group-hover:bg-brand/10 group-hover:border-brand/40 group-hover:text-brand transition-colors">
           View & Vote
         </div>
       </div>

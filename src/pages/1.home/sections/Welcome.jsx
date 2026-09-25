@@ -2,12 +2,12 @@ import { NavLink } from "react-router-dom";
 
 const Welcome = () => {
   return (
-    <div className="w-full relative bg-surface-primary py-24 overflow-hidden">
+    <div className="w-full relative bg-surface-primary section-y overflow-hidden">
       {/* ─── Background Elements ─── */}
       <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-brand/5 rounded-full blur-[100px] pointer-events-none"></div>
 
       {/* ─── Main Content Wrapper ─── */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="shell">
         <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-24 relative z-10">
           {/* ─── Left Selection: Titles ─── */}
           <div className="w-full lg:w-1/2 flex flex-col gap-4">
@@ -18,12 +18,12 @@ const Welcome = () => {
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl text-text-primary font-extrabold tracking-tight leading-tight">
+            <h2 className="text-title text-text-primary">
               Welcome to{" "}
               <span className="block mt-2 text-transparent bg-clip-text bg-linear-to-r from-text-primary to-text-muted">
                 The Artistry360
               </span>
-            </h1>
+            </h2>
           </div>
 
           {/* ─── Right Section: Body & CTA ─── */}
@@ -42,7 +42,7 @@ const Welcome = () => {
 
             <NavLink
               to="/classes"
-              className="group flex items-center gap-3 w-fit"
+              className="group flex min-h-11 items-center gap-3 w-fit"
             >
               <span className="text-text-primary font-bold text-sm uppercase tracking-widest group-hover:text-brand transition-colors duration-300">
                 Learn More

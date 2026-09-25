@@ -61,10 +61,10 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
               className="w-14 h-14 rounded-full object-cover border-2 border-brand/50"
             />
             <div>
-              <p className="text-text-muted text-[10px] uppercase font-bold tracking-widest">
+              <p className="text-text-muted text-xs uppercase font-bold tracking-widest">
                 Boosting Votes for
               </p>
-              <h3 className="text-lg font-extrabold text-white">
+              <h3 className="text-lg font-bold text-white">
                 {participant.fullName}
               </h3>
             </div>
@@ -89,7 +89,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
                     key={cur}
                     type="button"
                     onClick={() => setCurrency(cur)}
-                    className={`px-3 py-1 rounded text-[10px] font-bold tracking-wider transition-colors ${
+                    className={`px-3 py-1 rounded text-xs font-bold tracking-wider transition-colors ${
                       currency === cur
                         ? "bg-brand text-surface-primary"
                         : "text-text-muted hover:text-white"
@@ -150,7 +150,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
                 }`}
               >
                 <Icon icon={SmartphoneNfc} className="w-5 h-5" />
-                <span className="text-[9px] font-bold uppercase tracking-wider">
+                <span className="text-xs font-bold uppercase tracking-wider">
                   MTN MoMo
                 </span>
               </button>
@@ -164,7 +164,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
                 }`}
               >
                 <Icon icon={Smartphone} className="w-5 h-5" />
-                <span className="text-[9px] font-bold uppercase tracking-wider">
+                <span className="text-xs font-bold uppercase tracking-wider">
                   Airtel
                 </span>
               </button>
@@ -178,7 +178,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
                 }`}
               >
                 <Icon icon={CreditCard} className="w-5 h-5" />
-                <span className="text-[9px] font-bold uppercase tracking-wider">
+                <span className="text-xs font-bold uppercase tracking-wider">
                   Card
                 </span>
               </button>
@@ -204,7 +204,7 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
           <div className="flex flex-col gap-3 mt-4">
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-brand/90 hover:bg-brand text-surface-primary py-4 rounded-xl font-extrabold text-sm uppercase tracking-widest shadow-[0_8px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] transition-all"
+              className="w-full flex items-center justify-center gap-2 bg-brand/90 hover:bg-brand text-surface-primary py-4 rounded-xl font-bold text-sm uppercase tracking-widest shadow-[0_8px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] transition-all"
             >
               <Icon icon={Lock} className="w-4 h-4" />
               Pay {rateMap[currency].symbol}{" "}
@@ -213,14 +213,14 @@ const BoostPaymentModal = ({ isOpen, onClose, participant, campaign }) => {
                 : totalAmount.toFixed(2)}
             </button>
             <div className="flex justify-center items-center gap-2 opacity-60">
-              <span className="text-text-muted text-[10px] uppercase font-bold tracking-widest">
+              <span className="text-text-muted text-xs uppercase font-bold tracking-widest">
                 Secured by
               </span>
-              <div className="px-2 py-0.5 border border-white/20 rounded-md text-white text-[10px] font-black italic tracking-tighter bg-info/20">
+              <div className="px-2 py-0.5 border border-white/20 rounded-md text-white text-xs font-black italic tracking-tighter bg-info/20">
                 Pesapal
               </div>
             </div>
-            <p className="text-center text-text-muted text-[9px] mt-1">
+            <p className="text-center text-text-muted text-xs mt-1">
               A 40% platform commission applies to all paid votes.
             </p>
           </div>

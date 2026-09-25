@@ -26,8 +26,8 @@ export default function PlanCard({ plan, subscribers, onEdit, onDelete }) {
         ))}
       </ul>
       <div className="mt-4 flex gap-2 pt-2">
-        {plan.highlight && <span className="rounded-full bg-brand px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-black">Recommended</span>}
-        {!plan.active && <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-text-muted">Off sale</span>}
+        {plan.highlight && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-bold uppercase tracking-widest text-black">Recommended</span>}
+        {!plan.active && <span className="rounded-full border border-white/10 px-2.5 py-1 text-xs font-bold uppercase tracking-widest text-text-muted">Off sale</span>}
       </div>
     </article>
   );

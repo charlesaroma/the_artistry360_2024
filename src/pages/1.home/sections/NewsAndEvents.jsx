@@ -21,7 +21,7 @@ const NewAndEvents = () => {
       <div className="absolute inset-0 bg-linear-to-t from-surface-primary via-transparent to-surface-primary z-0"></div>
 
       {/* ─── Main Content Wrapper ─── */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <div className="relative z-10 shell section-y">
         <div className="flex flex-col items-center gap-6 mb-16 text-center max-w-3xl mx-auto">
           {/* Header */}
           <div className="flex flex-col items-center gap-3 text-center">
@@ -33,7 +33,7 @@ const NewAndEvents = () => {
               <span className="w-8 h-px bg-brand"></span>
             </div>
 
-            <h1 className="text-4xl lg:text-5xl text-text-primary font-extrabold tracking-tight">
+            <h1 className="text-title text-text-primary">
               What Is New!?
             </h1>
           </div>
@@ -53,7 +53,7 @@ const NewAndEvents = () => {
 
         {/* ─── Events Grid ─── */}
         <div className="w-full">
-          <h2 className="text-2xl font-bold mb-10 text-center uppercase tracking-widest text-text-primary">
+          <h2 className="text-heading mb-10 text-center uppercase tracking-widest text-text-primary">
             Ongoing & Upcoming
           </h2>
 
@@ -71,7 +71,7 @@ const NewAndEvents = () => {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 bg-surface-primary/80 backdrop-blur-sm text-brand rounded-full text-[10px] font-bold uppercase tracking-widest border border-border-subtle">
+                    <span className="px-3 py-1 bg-surface-primary/80 backdrop-blur-sm text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-border-subtle">
                       Event
                     </span>
                   </div>
@@ -79,7 +79,7 @@ const NewAndEvents = () => {
 
                 {/* Event Content */}
                 <div className="p-6 flex flex-col grow">
-                  <h3 className="text-text-primary text-xl font-bold mb-2 group-hover:text-brand transition-colors">
+                  <h3 className="text-subheading text-text-primary mb-2 group-hover:text-brand transition-colors">
                     {event.title}
                   </h3>
                   <p className="text-brand/80 text-sm font-bold tracking-wider mb-4">

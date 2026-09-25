@@ -131,7 +131,7 @@ const StudioNews = () => {
                 <h4 className="text-sm font-black text-text-primary uppercase tracking-widest italic">
                   Live News Archive
                 </h4>
-                <p className="text-[10px] text-text-muted font-bold uppercase tracking-[0.2em] mt-0.5">
+                <p className="text-xs text-text-muted font-bold uppercase tracking-[0.2em] mt-0.5">
                   System ID: <span className="text-brand">ARCH-26-CORE</span>
                 </p>
               </div>
@@ -139,7 +139,7 @@ const StudioNews = () => {
 
             <div className="flex items-center gap-6">
               <div className="text-right">
-                <span className="text-[9px] text-text-disabled uppercase font-black block mb-0.5">
+                <span className="text-xs text-text-muted uppercase font-black block mb-0.5">
                   Total Live
                 </span>
                 <span className="text-xl font-mono text-brand font-bold leading-none">
@@ -148,7 +148,7 @@ const StudioNews = () => {
               </div>
               <div className="h-8 w-px bg-white/10"></div>
               <div className="text-right">
-                <span className="text-[9px] text-text-disabled uppercase font-black block mb-0.5">
+                <span className="text-xs text-text-muted uppercase font-black block mb-0.5">
                   Active Filters
                 </span>
                 <span className="text-xl font-mono text-text-primary font-bold leading-none">
@@ -174,7 +174,7 @@ const StudioNews = () => {
                 <div className="w-20 h-20 bg-white/5 rounded-3xl flex items-center justify-center mb-6 border border-white/10">
                   <Icon
                     icon={Search}
-                    className="w-10 h-10 text-text-disabled"
+                    className="w-10 h-10 text-text-muted"
                   />
                 </div>
                 <h5 className="text-text-primary font-bold mb-1">
@@ -188,7 +188,7 @@ const StudioNews = () => {
                     setSearchTerm("");
                     setFilterCategory("All");
                   }}
-                  className="mt-6 px-6 py-2 bg-brand/10 hover:bg-brand/20 text-brand text-[10px] font-black uppercase tracking-widest rounded-full border border-brand/20 transition-all cursor-pointer"
+                  className="mt-6 px-6 py-2 bg-brand/10 hover:bg-brand/20 text-brand text-xs font-black uppercase tracking-widest rounded-full border border-brand/20 transition-all cursor-pointer"
                 >
                   Reset Core Filters
                 </button>
@@ -197,7 +197,7 @@ const StudioNews = () => {
           </div>
 
           {/* Footer Bar */}
-          <div className="px-6 py-4 bg-black/20 border-t border-white/5 flex items-center justify-between text-[9px] text-text-disabled font-black uppercase tracking-widest">
+          <div className="px-6 py-4 bg-black/20 border-t border-white/5 flex items-center justify-between text-xs text-text-muted font-black uppercase tracking-widest">
             <span>Control Center v2.4.0</span>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1">

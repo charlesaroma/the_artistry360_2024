@@ -24,21 +24,21 @@ const OngoingCampaignCard = ({ campaign }) => {
         {/* Live Badge */}
         <div className="absolute top-3 left-3 px-2.5 py-1 bg-success/20 border border-success/40 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
           <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_8px_color-mix(in_oklab,var(--color-success)_80%,transparent)]"></div>
-          <span className="text-success text-[10px] font-bold uppercase tracking-widest">
+          <span className="text-success text-xs font-bold uppercase tracking-widest">
             Live
           </span>
         </div>
 
         {/* Days left */}
         <div className="absolute top-3 right-3 px-2.5 py-1 bg-surface-primary/80 backdrop-blur-sm border border-white/10 rounded-full">
-          <span className="text-text-secondary text-[10px] font-bold tracking-widest uppercase">
+          <span className="text-text-secondary text-xs font-bold tracking-widest uppercase">
             {days}d left
           </span>
         </div>
 
         {/* Category chip */}
         <div className="absolute bottom-3 left-3 px-2 py-0.5 bg-surface-primary/80 border border-border-default rounded-lg backdrop-blur-sm">
-          <span className="text-text-muted text-[9px] font-bold uppercase tracking-widest">
+          <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
             {campaign.category}
           </span>
         </div>
@@ -48,7 +48,7 @@ const OngoingCampaignCard = ({ campaign }) => {
       <div className="p-5 flex flex-col flex-1">
         {badge && (
           <div
-            className={`inline-flex items-center gap-1 self-start px-2 py-0.5 border rounded-md text-[9px] font-bold uppercase tracking-widest mb-2 ${badge.color}`}
+            className={`inline-flex items-center gap-1 self-start px-2 py-0.5 border rounded-md text-xs font-bold uppercase tracking-widest mb-2 ${badge.color}`}
           >
             <Icon icon={badge.icon} className="w-2.5 h-2.5" />
             {campaign.organizer}
@@ -64,7 +64,7 @@ const OngoingCampaignCard = ({ campaign }) => {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5 text-text-muted">
               <Icon icon={Users} className="w-3.5 h-3.5" />
-              <span className="text-[11px] font-bold tracking-widest uppercase">
+              <span className="text-xs font-bold tracking-widest uppercase">
                 <span className="text-text-primary text-xs mr-1">
                   {campaign.participants}
                 </span>

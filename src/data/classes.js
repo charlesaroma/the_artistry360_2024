@@ -43,7 +43,7 @@ export const classesData = {
       icon: Hourglass,
     }
   ],
-  centerImage: "https://images.unsplash.com/photo-1514361517452-fbc95c721b06?auto=format&fit=crop&q=80&w=600&h=1200", // Tall vertical image
+  centerImage: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600&h=1200", // Tall vertical image
 
   // Acting Potential Gallery
   potentialImages: [

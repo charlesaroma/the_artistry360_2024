@@ -7,7 +7,7 @@ const AlumniSlider = () => {
   return (
     <div className="w-full flex justify-center items-center py-6 bg-surface-primary">
       {/* ─── Slider Container ─── */}
-      <div className="w-[95%] max-w-[1600px]">
+      <div className="shell">
         <Carousel
           label="Artistry360 alumni"
           items={galleryData?.alumniImages ?? []}

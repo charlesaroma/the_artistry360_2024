@@ -48,7 +48,7 @@ export default function Modal({ isOpen, onClose, title, size = "md", dismissable
         <div className="relative z-10 flex items-center justify-between border-b border-white/5 p-6 md:px-8">
           <div className="flex items-center gap-3">
             <span className="h-6 w-2 rounded-full bg-brand" />
-            <h3 id={titleId} className="text-xl font-bold tracking-tight text-text-primary">{title}</h3>
+            <h3 id={titleId} className="text-subheading text-text-primary">{title}</h3>
           </div>
           <button
             type="button"

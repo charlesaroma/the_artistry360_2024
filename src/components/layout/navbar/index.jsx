@@ -25,7 +25,8 @@ export default function Navbar() {
       {/* Floating Glass Bar */}
       <nav
         aria-label="Main"
-        className="fixed left-3 right-3 top-3 z-50 flex h-14 items-center justify-between rounded-2xl border border-white/8 bg-surface-primary/60 px-5 shadow-[0_4px_24px_rgba(0,0,0,0.25)] backdrop-blur-xl md:left-6 md:right-6 md:top-4 lg:left-10 lg:right-10 lg:px-8"
+        data-glass=""
+        className="molten-glass fixed inset-x-[max(0.5rem,calc(clamp(1rem,4vw,3.5rem)-1.25rem))] top-3 z-50 mx-auto flex h-14 max-w-[calc(80rem-2*clamp(1rem,4vw,3.5rem)+2.5rem)] items-center justify-between rounded-2xl px-5 md:top-4"
       >
         <Logo onClick={() => setOpen(false)} />
         <NavLinks />

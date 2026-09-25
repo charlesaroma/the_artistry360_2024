@@ -16,7 +16,7 @@ const ProfileDetail = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col pt-24 pb-24 z-0 overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
       {/* ─── Dynamic Blurred Background ─── */}
       <div className="absolute inset-0 w-full h-[800px] z-[-1] overflow-hidden pointer-events-none">
         <img
@@ -28,7 +28,7 @@ const ProfileDetail = () => {
       </div>
 
       {/* ─── Top Hero Section ─── */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-8 mb-24 lg:h-[600px] items-stretch z-10">
+      <div className="shell flex flex-col lg:flex-row gap-8 mb-24 lg:h-[600px] items-stretch z-10">
         {/* ─── Left Side: 2 stacked images ─── */}
         <div className="w-full lg:w-[25%] flex flex-row lg:flex-col gap-4">
           <div className="w-1/2 lg:w-full flex-1 overflow-hidden bg-surface-card rounded-2xl shadow-xl border border-border-default">
@@ -62,7 +62,7 @@ const ProfileDetail = () => {
           {/* ─── Back Link ─── */}
           <NavLink
             to="/profile"
-            className="flex items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-6 transition-colors w-fit cursor-pointer"
+            className="flex min-h-11 items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-6 transition-colors w-fit cursor-pointer"
             style={{ textDecoration: "none" }}
           >
             <Icon icon={ArrowLeft} className="w-4 h-4" />
@@ -71,15 +71,15 @@ const ProfileDetail = () => {
 
           {/* ─── Talent ID — Identity Protected ─── */}
           <div className="flex flex-col gap-2 mb-6">
-            <span className="text-text-muted text-[10px] font-bold uppercase tracking-widest">
+            <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
               Talent Reference
             </span>
             <div className="flex items-center gap-3">
-              <span className="px-4 py-2 bg-brand/15 border border-brand/40 rounded-full text-brand text-lg font-extrabold tracking-widest uppercase font-mono">
+              <span className="px-4 py-2 bg-brand/15 border border-brand/40 rounded-full text-brand text-lg font-bold tracking-widest uppercase font-mono">
                 {profile.talentId}
               </span>
             </div>
-            <p className="text-text-muted text-[11px] tracking-widest uppercase">
+            <p className="text-text-muted text-xs tracking-widest uppercase">
               Identity protected · Available for booking
             </p>
           </div>
@@ -134,7 +134,7 @@ const ProfileDetail = () => {
 
       {/* ─── Featured Works Header ─── */}
       {profile.projects && profile.projects.length > 0 && (
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center mb-20 z-10">
+        <div className="shell flex flex-col items-center justify-center text-center mb-20 z-10">
           <div className="flex items-center gap-3 mb-3">
             <span className="w-8 h-px bg-brand"></span>
             <p className="text-brand text-xs font-bold uppercase tracking-widest">
@@ -142,7 +142,7 @@ const ProfileDetail = () => {
             </p>
             <span className="w-8 h-px bg-brand"></span>
           </div>
-          <h3 className="text-text-primary text-3xl md:text-4xl font-extrabold tracking-tight">
+          <h3 className="text-title text-text-primary">
             Featured{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
               Works
@@ -153,7 +153,7 @@ const ProfileDetail = () => {
       )}
 
       {/* ─── Projects Timeline ─── */}
-      <div className="flex flex-col gap-24 lg:gap-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+      <div className="flex flex-col gap-24 lg:gap-32 shell z-10">
         {profile.projects &&
           profile.projects.map((project, index) => {
             const isEven = index % 2 === 0;
@@ -184,7 +184,7 @@ const ProfileDetail = () => {
                     ></div>
 
                     <div className="relative z-10">
-                      <h3 className="text-text-primary text-2xl md:text-3xl font-extrabold mb-4 drop-shadow-md tracking-tight">
+                      <h3 className="text-heading text-text-primary mb-4 drop-shadow-md">
                         {project.title}
                       </h3>
                       <div className="w-12 h-[2px] bg-linear-to-r from-brand to-transparent mb-6"></div>

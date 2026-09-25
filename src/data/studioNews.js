@@ -15,7 +15,7 @@ export const newsEventsData = [
     excerpt: "We're thrilled to announce our partnership with renowned acting coaches from London's RADA to bring a 6-week intensive masterclass to our students.",
     category: "Announcement",
     date: "2026-02-15",
-    image: "https://images.unsplash.com/photo-1503091315625-2cb3f2e3a0ee?auto=format&fit=crop&q=80&w=800",
+    image: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=800",
     status: "Published",
   },
   {
@@ -33,7 +33,7 @@ export const newsEventsData = [
     excerpt: "Our agency has been recognized for excellence in talent management and development at the prestigious Africa Performing & Visual Arts awards ceremony.",
     category: "News",
     date: "2026-01-28",
-    image: "https://images.unsplash.com/photo-1516280440502-d27e2a9b3a0e?auto=format&fit=crop&q=80&w=800",
+    image: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&q=80&w=800",
     status: "Published",
   },
 ];

@@ -39,12 +39,12 @@ export default function CommunitySection({ value, onSave }) {
           <Field label="WhatsApp Group link" type="url" placeholder="https://chat.whatsapp.com/…" input={register("groupUrl")} error={errors.groupUrl?.message} hint="The conversation space for members." />
         </form>
         <div>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-text-muted">Preview on a film page</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-text-muted">Preview on a film page</p>
           <div className={live.enabled ? "" : "opacity-40"}>
             <CommunityCardPreview {...live} />
           </div>
           {!live.channelUrl && !live.groupUrl && (
-            <p className="mt-3 text-xs text-text-muted">A button without a link stays hidden on the site.</p>
+            <p className="mt-3 text-xs text-text-muted">A button without a link shows as "Soon" on the site until you add it.</p>
           )}
         </div>
       </div>

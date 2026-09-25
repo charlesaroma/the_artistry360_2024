@@ -8,8 +8,8 @@ const Curriculum = () => {
   return (
     <div className="w-full bg-surface-secondary flex flex-col lg:flex-row min-h-screen">
       {/* ─── Left Text Block ─── */}
-      <div className="w-full lg:w-[30%] p-10 md:p-14 lg:p-16 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-border-default">
-        <h2 className="text-brand text-3xl md:text-4xl font-extrabold mb-6 uppercase tracking-tight leading-tight">
+      <div className="w-full lg:w-[30%] pl-shell pr-[clamp(1rem,4vw,3.5rem)] py-[clamp(2.5rem,6vw,4rem)] flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-border-default">
+        <h2 className="text-title text-brand mb-6 uppercase">
           Classes
         </h2>
         <div className="flex items-center gap-3 mb-5 border-b border-border-default pb-5">
@@ -48,7 +48,7 @@ const Curriculum = () => {
               <div className="w-16 h-16 rounded-full bg-surface-card border border-border-subtle flex items-center justify-center shrink-0 shadow-lg group-hover:border-brand group-hover:bg-brand/5 transition-all duration-300 z-10">
                 <Icon icon={item.icon} className="w-7 h-7 text-brand" />
               </div>
-              <h3 className="text-text-primary text-lg md:text-xl font-bold uppercase tracking-wider group-hover:text-brand transition-colors duration-300">
+              <h3 className="text-subheading text-text-primary text-lg uppercase tracking-wider group-hover:text-brand transition-colors duration-300">
                 {item.title}
               </h3>
             </div>

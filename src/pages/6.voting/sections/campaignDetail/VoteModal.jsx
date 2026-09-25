@@ -35,11 +35,11 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
 
           <div className="absolute bottom-4 left-6 right-6">
             <div className="inline-block px-2.5 py-1 bg-surface-primary/80 backdrop-blur-md border border-white/10 rounded-lg mb-2">
-              <span className="text-white text-[10px] font-mono font-bold">
+              <span className="text-white text-xs font-mono font-bold">
                 #{participant.contestantNumber}
               </span>
             </div>
-            <h2 className="text-3xl font-extrabold text-white tracking-tight drop-shadow-lg leading-tight">
+            <h2 className="text-heading text-white drop-shadow-lg">
               {participant.fullName}
             </h2>
             <p className="text-brand text-xs font-bold uppercase tracking-widest mt-1">
@@ -75,7 +75,7 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
                 className="w-5 h-5 group-hover:scale-110 transition-transform"
               />
               <span className="font-bold text-xs tracking-wide">Free Vote</span>
-              <span className="text-[9px] uppercase tracking-widest opacity-80 mt-0.5">
+              <span className="text-xs uppercase tracking-widest opacity-80 mt-0.5">
                 1 per day
               </span>
             </button>
@@ -90,7 +90,7 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
                 className="w-5 h-5 group-hover:scale-110 transition-transform"
               />
               <span className="font-bold text-xs tracking-wide">Boost</span>
-              <span className="text-[9px] uppercase tracking-widest opacity-90 mt-0.5">
+              <span className="text-xs uppercase tracking-widest opacity-90 mt-0.5">
                 Buy votes
               </span>
             </button>
@@ -106,7 +106,7 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
                 <span className="text-gold text-xs font-bold uppercase tracking-widest">
                   Become a VIP Voter
                 </span>
-                <span className="text-text-muted text-[10px]">
+                <span className="text-text-muted text-xs">
                   Unlimited votes + Free event ticket
                 </span>
               </div>

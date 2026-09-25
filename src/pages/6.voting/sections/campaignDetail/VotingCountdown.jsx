@@ -5,11 +5,11 @@ const TimeBlock = ({ value, label }) => (
     <div className="w-14 h-16 sm:w-16 sm:h-20 bg-surface-elevated border border-border-default/50 rounded-xl flex items-center justify-center shadow-inner relative overflow-hidden">
       {/* Glow effect */}
       <div className="absolute top-0 inset-x-0 h-1/2 bg-linear-to-b from-white/5 to-transparent"></div>
-      <span className="text-2xl sm:text-3xl font-extrabold text-white font-mono drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]">
+      <span className="text-2xl sm:text-3xl font-bold text-white font-mono drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]">
         {value.toString().padStart(2, "0")}
       </span>
     </div>
-    <span className="text-[10px] sm:text-xs text-text-muted uppercase tracking-widest font-bold mt-2">
+    <span className="text-xs sm:text-xs text-text-muted uppercase tracking-widest font-bold mt-2">
       {label}
     </span>
   </div>

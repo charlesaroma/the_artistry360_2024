@@ -4,19 +4,19 @@ const ClassesHero = () => {
   const { data: classesData } = useClasses();
   if (!classesData) return null;
   return (
-    <div className="w-full h-screen px-4 sm:px-6 lg:px-8 bg-surface-primary flex flex-col justify-center pt-24 relative overflow-hidden">
+    <div className="shell relative flex flex-col overflow-hidden page-top section-b">
       {/* ─── Background Glows ─── */}
       <div className="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-brand/10 rounded-full blur-[100px] pointer-events-none"></div>
 
       {/* ─── Header Text ─── */}
-      <div className="flex flex-col mb-10 md:mb-14 relative z-10 max-w-7xl mx-auto w-full">
+      <div className="flex flex-col mb-10 md:mb-14 relative z-10 w-full">
         <div className="flex items-center gap-3 mb-3">
           <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
             Unlocking Potential
           </p>
         </div>
-        <h1 className="text-text-primary text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight">
+        <h1 className="text-title text-text-primary">
           Progressing from{" "}
           <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
             Novice to Expert
@@ -25,7 +25,7 @@ const ClassesHero = () => {
       </div>
 
       {/* ─── Tiers Grid ─── */}
-      <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 relative z-10">
+      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 relative z-10">
         {classesData.tiers.map((tier) => (
           <div
             key={tier.id}
@@ -46,7 +46,7 @@ const ClassesHero = () => {
             </div>
 
             {/* Tier Title */}
-            <h3 className="relative z-10 text-text-primary font-bold text-base md:text-lg lg:text-xl tracking-[0.15em] uppercase drop-shadow-lg group-hover:text-brand transition-colors duration-300">
+            <h3 className="text-subheading relative z-10 text-text-primary text-base md:text-lg tracking-[0.15em] uppercase drop-shadow-lg group-hover:text-brand transition-colors duration-300">
               {tier.title}
             </h3>
           </div>

@@ -13,6 +13,32 @@
   --font-sans: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
   --font-quicksand: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
 
+  /* One type scale, shared with stream.theartistry360.com. Fluid sizes, so
+     headings need no per-breakpoint overrides. Nothing renders below 12px. */
+  --text-display: clamp(2.5rem, 1.35rem + 4.8vw, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 700;
+  --text-title: clamp(1.875rem, 1.35rem + 2.2vw, 3.25rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 700;
+  --text-heading: clamp(1.25rem, 1.08rem + 0.7vw, 1.75rem);
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 700;
+  --text-subheading: 1.125rem;
+  --text-subheading--line-height: 1.35;
+  --text-subheading--font-weight: 700;
+  --text-lead: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  --text-lead--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+
   /* ─── Brand: Artistry Orange ─── */
   /* 500 is the logo orange. Aliases keep brand / brand-light / brand-dark. */
   --color-brand-50: #fff6ec;
@@ -103,9 +129,163 @@ html, body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
 }
+/* ─── Layout Rhythm ───
+   One gutter (matches the stream site) and one vertical rhythm for sections.
+   Narrow a shell with [--shell-max:56rem]. */
+@utility shell {
+  width: 100%;
+  margin-inline: auto;
+  max-width: var(--shell-max, 80rem);
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+/* For full-bleed split layouts: pads the left edge so content still starts on
+   the shell's gutter, however wide the screen. */
+@utility pl-shell {
+  padding-left: max(clamp(1rem, 4vw, 3.5rem), calc((100vw - 80rem) / 2 + clamp(1rem, 4vw, 3.5rem)));
+}
+@utility section-y {
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+@utility section-b {
+  padding-bottom: clamp(3rem, 6vw, 6rem);
+}
+/* Page tops clear the floating navbar, then breathe the same amount everywhere. */
+@utility page-top {
+  padding-top: calc(5rem + clamp(2rem, 5vw, 4rem));
+}
+@utility eyebrow {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+/* ═══════════════════════════════════════════════
+   MOTION LANGUAGE: "LIGHT & LENS" (shared with stream.theartistry360.com)
+   ═══════════════════════════════════════════════ */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* ─── Molten Glass ───
+   Frosted body, a specular highlight that follows the pointer (--mx/--my set
+   by MotionRoot on any [data-glass]), and a warm caustic that travels the rim. */
+@property --caustic {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@utility molten-glass {
+  /* No position here: callers set relative or absolute, so a floating glass
+     control is never pushed back into the flow. */
+  isolation: isolate;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.025) 45%, rgb(255 255 255 / 0.05));
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(0 0 0 / 0.35),
+    0 12px 40px rgb(0 0 0 / 0.45);
+
+  /* Specular: a soft light where the pointer is */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(360px circle at var(--mx, 30%) var(--my, 0%), rgb(255 236 214 / 0.16), transparent 55%);
+    opacity: var(--glass-lit, 0.6);
+    transition: opacity 400ms var(--ease-out-soft);
+    pointer-events: none;
+  }
+  /* Caustic rim: warm light circling the edge, masked to a 1px ring */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--caustic),
+      rgb(255 255 255 / 0.1),
+      color-mix(in oklab, var(--color-brand) 70%, transparent) 12%,
+      rgb(255 255 255 / 0.12) 24%,
+      rgb(255 255 255 / 0.06) 50%,
+      color-mix(in oklab, var(--color-gold) 45%, transparent) 64%,
+      rgb(255 255 255 / 0.1) 78%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: caustic-drift 12s linear infinite;
+    pointer-events: none;
+  }
+  &:hover {
+    --glass-lit: 1;
+  }
+}
+@keyframes caustic-drift {
+  to { --caustic: 360deg; }
+}
+
+/* ─── Ember Press ───
+   On press the control sinks (no squash), and a molten drop blooms from the
+   exact contact point, splitting into droplets through the SVG goo filter
+   (#ember-goo in MotionRoot). Added by the global EmberPress listener. */
+@layer components {
+  /* In the components layer so position utilities (absolute) still win. */
+  .ember {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 180ms var(--ease-out-soft), box-shadow 180ms var(--ease-out-soft), filter 180ms;
+  }
+  .ember.is-pressing {
+    transform: translate3d(0, 1px, 0) scale(0.985);
+    box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.35);
+    filter: brightness(1.06);
+  }
+}
+.ember-layer {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  filter: url(#ember-goo);
+  pointer-events: none;
+}
+.ember-drop {
+  position: absolute;
+  width: var(--ember-size);
+  height: var(--ember-size);
+  margin: calc(var(--ember-size) / -2) 0 0 calc(var(--ember-size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ember-core, #ffd9a8) 0%, var(--ember-color, var(--color-brand)) 55%, transparent 72%);
+  animation: ember-bloom 720ms var(--ease-out-soft) forwards;
+}
+.ember-drop.is-satellite {
+  --ember-size: 28px !important;
+  animation: ember-fling 720ms var(--ease-out-soft) forwards;
+}
+@keyframes ember-bloom {
+  0% { transform: scale(0.1); opacity: 0.95; }
+  55% { opacity: 0.55; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes ember-fling {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0.9; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+
 /* ─── Components ─── */
 @layer components {
   .btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-bold uppercase tracking-widest transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {

@@ -9,7 +9,7 @@ function Tile({ label, value, detail, trend, icon: Glyph, to }) {
   const body = (
     <>
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-text-muted">{label}</span>
+        <span className="text-xs font-bold uppercase tracking-widest text-text-muted">{label}</span>
         <Glyph className="h-4 w-4 text-brand" aria-hidden="true" />
       </div>
       <p className="mt-3 text-2xl font-bold tabular-nums text-text-primary">{value}</p>

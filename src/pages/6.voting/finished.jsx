@@ -13,19 +13,19 @@ const FinishedCampaigns = () => {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-24 pb-24 relative z-0 overflow-hidden">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b relative z-0 overflow-hidden">
+      <div className="shell relative z-10">
         {/* Back Button */}
         <NavLink
           to="/voting"
-          className="flex items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-10 transition-colors w-fit"
+          className="flex min-h-11 items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-10 transition-colors w-fit"
         >
           <Icon icon={ArrowLeft} className="w-4 h-4" />
           <span>Back to Voting Hub</span>
         </NavLink>
 
         <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-md">
+          <h1 className="text-title text-white mb-4 drop-shadow-md">
             Finished <span className="text-text-secondary">Campaigns</span>
           </h1>
           <p className="text-text-secondary text-lg max-w-2xl mx-auto">
@@ -39,7 +39,7 @@ const FinishedCampaigns = () => {
             <FinishedCampaignCard key={camp.id} campaign={camp} />
           ))}
           {finishedCampaigns.length === 0 && (
-            <div className="col-span-full flex flex-col items-center py-20 text-text-muted gap-3">
+            <div className="col-span-full flex flex-col items-center section-y text-text-muted gap-3">
               <Icon icon={History} className="w-10 h-10 opacity-40" />
               <p className="text-sm uppercase tracking-widest font-bold">
                 No past campaigns

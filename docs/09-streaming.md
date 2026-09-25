@@ -11,9 +11,9 @@ It is the second sidebar group, straight after the Overview (`pages/2.streaming/
 - **Subscriptions** (`4.subscriptions`): plans with price in UGX, billing interval, benefits (one per line), on-sale and recommended flags. The page also shows subscribers with status (active, past due, cancelled), payment method and renewal date, plus active count, MRR and past-due. Subscribers are read-only because PesaPal payments create them. Plan prices are placeholders until the Client confirms them (MOU 8.1).
 - **Ads** (`5.ads`): the free tier only. Web settings are the Google Ad Manager VAST tag for IMA, pre-roll, mid-roll interval and skip delay. App settings are the AdMob app and video-unit IDs, with format checks. There is also a frequency cap. The accounts are the Client's, so revenue goes to them directly (MOU 8.5).
 - **Stream Site** (`6.stream-site`) is one document (`services/streaming/streamSiteApi.js`) that the stream site reads:
-  - `community`: the WhatsApp **Channel** (`https://whatsapp.com/channel/…`) and **Group** (`https://chat.whatsapp.com/…`) links shown on every film page, with a live preview. A button without a link is hidden.
+  - `community`: the WhatsApp **Channel** (`https://whatsapp.com/channel/…`) and **Group** (`https://chat.whatsapp.com/…`) links shown on every film page, with a live preview. A button without a link shows as "Soon" on the site.
   - `hero.featuredIds`: the rotating home hero, in order. It warns when a title has no backdrop.
-  - `rows`: the home rows with show/hide, rename and reorder. Add a row for any type or category. Built-in sources are `continue`, `new`, `live` and `tier:free`.
+  - `rows`: the home rows with show/hide, rename and reorder. Add a row for any type or category. Built-in sources are `trending` (ranked by views), `continue`, `new` and `tier:free`.
   - `announcement`: an optional one-line bar with a link. The streaming front ends are separate repos and read the same API.
 
 ## Where things live
@@ -130,5 +130,5 @@ Both lists support add, rename (Enter saves, Escape cancels) and delete, show a 
 
 - Transfers are simulated (8–20 MB/s, capped at about 40 s), and nothing is sent anywhere.
 - The seed title "The Silent Echo" stays `processing` forever. It demonstrates the state.
-- The mock store key is versioned (`a360:store:v3:`). Bump it when seeds change shape, so stale browser copies are dropped.
+- The mock store key is versioned (`a360:store:v4:`). Bump it when seeds change shape, so stale browser copies are dropped.
 - Video files are not kept; only their metadata is.

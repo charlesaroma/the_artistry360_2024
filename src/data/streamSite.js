@@ -12,9 +12,9 @@ export const streamSiteSeed = {
   },
   // Home page rows, top to bottom. `source` tells the stream site what to list.
   rows: [
+    { id: "trending", label: "Most Watched", source: "trending", enabled: true },
     { id: "continue", label: "Continue Watching", source: "continue", enabled: true },
     { id: "new", label: "New Releases", source: "new", enabled: true },
-    { id: "live", label: "Live Classes This Week", source: "live", enabled: true },
     { id: "free", label: "Free to Watch", source: "tier:free", enabled: true },
     { id: "classes", label: "Class Replays", source: "type:class", enabled: true },
     { id: "films", label: "Films", source: "type:film", enabled: true },

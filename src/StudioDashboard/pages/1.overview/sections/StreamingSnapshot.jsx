@@ -9,7 +9,7 @@ export default function StreamingSnapshot({ streaming }) {
   return (
     <Panel title="Streaming" action={{ label: "Open", to: "/studio/streaming" }} className="h-full" bodyClassName="flex flex-col gap-6">
       <div>
-        <h3 className="mb-2 text-[11px] font-bold uppercase tracking-widest text-text-muted">Next live classes</h3>
+        <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-text-muted">Next live classes</h3>
         {streaming.upcomingClasses.length ? (
           <ul className="flex flex-col gap-2">
             {streaming.upcomingClasses.map((c) => (
@@ -25,7 +25,7 @@ export default function StreamingSnapshot({ streaming }) {
         )}
       </div>
       <div>
-        <h3 className="mb-2 text-[11px] font-bold uppercase tracking-widest text-text-muted">Most watched</h3>
+        <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-text-muted">Most watched</h3>
         <ol className="flex flex-col gap-2">
           {streaming.topTitles.map((t, i) => (
             <li key={t.id} className="flex items-center gap-3">

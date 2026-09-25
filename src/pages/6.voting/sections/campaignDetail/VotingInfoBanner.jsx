@@ -24,7 +24,7 @@ const VotingInfoBanner = () => {
             </div>
             <div>
               <p className="text-white text-sm font-bold">1 Free Vote</p>
-              <p className="text-text-muted text-[11px] uppercase tracking-wider">
+              <p className="text-text-muted text-xs uppercase tracking-wider">
                 Per user, per day
               </p>
             </div>
@@ -39,7 +39,7 @@ const VotingInfoBanner = () => {
             </div>
             <div>
               <p className="text-white text-sm font-bold">Boost to Win</p>
-              <p className="text-text-muted text-[11px] uppercase tracking-wider">
+              <p className="text-text-muted text-xs uppercase tracking-wider">
                 Buy unlimited extra votes
               </p>
             </div>
@@ -54,7 +54,7 @@ const VotingInfoBanner = () => {
             </div>
             <div>
               <p className="text-white text-sm font-bold">VIP Voter</p>
-              <p className="text-text-muted text-[11px] uppercase tracking-wider">
+              <p className="text-text-muted text-xs uppercase tracking-wider">
                 Get a free event ticket
               </p>
             </div>
@@ -64,7 +64,7 @@ const VotingInfoBanner = () => {
         {/* Close Button */}
         <button
           onClick={() => setIsVisible(false)}
-          className="absolute top-4 right-4 md:relative w-8 h-8 flex items-center justify-center rounded-full bg-surface-primary/50 text-text-muted hover:text-white hover:bg-surface-primary transition-colors z-10"
+          className="absolute top-4 right-4 md:relative w-11 h-11 flex items-center justify-center rounded-full bg-surface-primary/50 text-text-muted hover:text-white hover:bg-surface-primary transition-colors z-10"
           aria-label="Dismiss banner"
         >
           <Icon icon={X} className="w-4 h-4" />

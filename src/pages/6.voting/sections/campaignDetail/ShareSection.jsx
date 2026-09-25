@@ -36,7 +36,7 @@ const ShareSection = ({ url, name }) => {
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-text-muted text-[10px] font-bold uppercase tracking-widest">
+      <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
         Share full profile
       </span>
       <div className="flex items-center gap-2">
@@ -54,7 +54,7 @@ const ShareSection = ({ url, name }) => {
           />
           <button
             onClick={copyToClipboard}
-            className="ml-2 text-brand text-[10px] font-bold uppercase hover:text-brand-light transition-colors whitespace-nowrap"
+            className="ml-2 text-brand text-xs font-bold uppercase hover:text-brand-light transition-colors whitespace-nowrap"
           >
             {copied ? "Copied!" : "Copy"}
           </button>

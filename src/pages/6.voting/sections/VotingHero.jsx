@@ -40,7 +40,7 @@ const VotingHero = () => {
       </div>
 
       {/* Headline */}
-      <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5 leading-tight">
+      <h1 className="text-title mb-5">
         Project{" "}
         <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-300">
           Campaigns
@@ -65,7 +65,7 @@ const VotingHero = () => {
               <div className="text-text-primary font-bold text-base leading-none">
                 {stat.value}
               </div>
-              <div className="text-text-muted text-[10px] uppercase tracking-widest">
+              <div className="text-text-muted text-xs uppercase tracking-widest">
                 {stat.label}
               </div>
             </div>

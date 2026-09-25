@@ -44,11 +44,11 @@ const RunCampaignCTA = () => {
         <div className="flex-1 text-center md:text-left">
           <div className="flex items-center gap-2 justify-center md:justify-start mb-3">
             <span className="w-5 h-px bg-brand"></span>
-            <p className="text-brand text-[11px] font-bold uppercase tracking-widest">
+            <p className="text-brand text-xs font-bold uppercase tracking-widest">
               For Organizations
             </p>
           </div>
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-3">
+          <h2 className="text-heading mb-3">
             Run Your Own{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-300">
               Voting Campaign
@@ -60,7 +60,7 @@ const RunCampaignCTA = () => {
             vote pricing, manage participants, and share a unique link with your
             audience.
           </p>
-          <div className="flex flex-wrap gap-4 justify-center md:justify-start text-[11px] text-text-muted">
+          <div className="flex flex-wrap gap-4 justify-center md:justify-start text-xs text-text-muted">
             {featureChips.map((item) => (
               <span key={item.text} className="flex items-center gap-1.5">
                 <Icon icon={item.icon} className="w-3.5 h-3.5 text-success" />
@@ -81,7 +81,7 @@ const RunCampaignCTA = () => {
           </NavLink>
           <NavLink
             to="/voting-terms"
-            className="text-text-muted text-[10px] hover:text-brand transition-colors underline underline-offset-2 uppercase tracking-widest"
+            className="text-text-muted text-xs hover:text-brand transition-colors underline underline-offset-2 uppercase tracking-widest"
           >
             View Platform Terms
           </NavLink>

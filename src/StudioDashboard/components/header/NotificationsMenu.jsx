@@ -26,7 +26,7 @@ export default function NotificationsMenu() {
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-surface-primary">
+          <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-xs font-bold text-surface-primary">
             {unread}
           </span>
         )}

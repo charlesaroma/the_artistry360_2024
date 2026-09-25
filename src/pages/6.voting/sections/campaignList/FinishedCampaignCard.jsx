@@ -20,7 +20,7 @@ const FinishedCampaignCard = ({ campaign }) => {
             icon={CircleCheck}
             className="w-3.5 h-3.5 text-text-muted"
           />
-          <span className="text-text-muted text-[10px] font-bold uppercase tracking-widest">
+          <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
             Ended
           </span>
         </div>
@@ -31,7 +31,7 @@ const FinishedCampaignCard = ({ campaign }) => {
         {/* Trophy / Winner Badge overriding the top border */}
         <div className="self-start flex items-center gap-2 px-3 py-1.5 bg-gold/10 border border-gold/30 rounded-full mb-3 shadow-[0_4px_12px_color-mix(in_oklab,var(--color-warning)_10%,transparent)]">
           <Icon icon={Trophy} className="w-3.5 h-3.5 text-gold" />
-          <span className="text-gold text-[10px] font-bold uppercase tracking-widest">
+          <span className="text-gold text-xs font-bold uppercase tracking-widest">
             Winner: <span className="text-gold">{campaign.winner}</span>
           </span>
         </div>
@@ -47,7 +47,7 @@ const FinishedCampaignCard = ({ campaign }) => {
         <div className="flex items-center justify-between border-t border-border-default/50 pt-3">
           <div className="flex items-center gap-1.5 text-text-muted">
             <Icon icon={Vote} className="w-3.5 h-3.5" />
-            <span className="text-[11px] font-bold tracking-widest uppercase">
+            <span className="text-xs font-bold tracking-widest uppercase">
               <span className="text-text-primary text-xs mr-1">
                 {campaign.totalVotes.toLocaleString()}
               </span>

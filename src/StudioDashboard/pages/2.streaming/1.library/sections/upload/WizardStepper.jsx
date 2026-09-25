@@ -25,7 +25,7 @@ export default function WizardStepper({ steps, current, onJump, canJump }) {
                 clickable ? "cursor-pointer hover:border-white/30" : "cursor-default",
               )}
             >
-              <span className={cn("grid h-5 w-5 place-items-center rounded-full text-[10px]", active ? "bg-brand text-black" : done ? "bg-success/20" : "bg-white/5")}>
+              <span className={cn("grid h-5 w-5 place-items-center rounded-full text-xs", active ? "bg-brand text-black" : done ? "bg-success/20" : "bg-white/5")}>
                 {done ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}
               </span>
               {label}

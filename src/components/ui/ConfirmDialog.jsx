@@ -23,7 +23,7 @@ export default function ConfirmDialog({
         <p className="mb-8 text-sm leading-relaxed text-text-secondary">
           Remove <span className="font-bold text-danger">{itemName || "this item"}</span>?
           {itemDetail && (
-            <span className="mt-1 block text-[10px] font-bold uppercase tracking-widest text-text-muted">({itemDetail})</span>
+            <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-text-muted">({itemDetail})</span>
           )}
           <br />
           This cannot be undone.

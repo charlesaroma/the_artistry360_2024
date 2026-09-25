@@ -15,48 +15,48 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
     {/* Content Info */}
     <div className="flex-1 min-w-0 flex flex-col justify-center">
       <div className="flex items-center gap-2 mb-0.5">
-        <span className="text-[10px] font-mono text-brand/80 font-bold bg-brand/5 px-1.5 py-0.5 rounded border border-brand/20 uppercase">
+        <span className="text-xs font-mono text-brand/80 font-bold bg-brand/5 px-1.5 py-0.5 rounded border border-brand/20 uppercase">
           {article.id}
         </span>
         <h3 className="text-sm font-bold text-text-primary truncate group-hover:text-brand transition-colors">
           {article.title}
         </h3>
       </div>
-      <p className="text-[11px] text-text-disabled truncate max-w-md opacity-70">
+      <p className="text-xs text-text-muted truncate max-w-md opacity-70">
         {article.excerpt}
       </p>
     </div>
 
     {/* Metadata Columns */}
     <div className="hidden lg:flex flex-col items-start w-32 shrink-0">
-      <span className="text-[9px] text-text-disabled uppercase font-black tracking-widest mb-1">
+      <span className="text-xs text-text-muted uppercase font-black tracking-widest mb-1">
         Category
       </span>
       <div className="flex items-center gap-1.5 px-2 py-0.5 bg-white/5 rounded-full border border-white/10">
         <Icon icon={Tag} className="w-3 h-3 text-brand" />
-        <span className="text-[10px] text-text-secondary font-bold uppercase">
+        <span className="text-xs text-text-secondary font-bold uppercase">
           {article.category}
         </span>
       </div>
     </div>
 
     <div className="hidden md:flex flex-col items-start w-28 shrink-0">
-      <span className="text-[9px] text-text-disabled uppercase font-black tracking-widest mb-1">
+      <span className="text-xs text-text-muted uppercase font-black tracking-widest mb-1">
         Date
       </span>
       <div className="flex items-center gap-1.5 text-text-secondary">
         <Icon icon={Calendar} className="w-3.5 h-3.5 opacity-40" />
-        <span className="text-[10px] font-medium">{article.date}</span>
+        <span className="text-xs font-medium">{article.date}</span>
       </div>
     </div>
 
     {/* Status Indicator */}
     <div className="flex flex-col items-center w-24 shrink-0">
-      <span className="text-[9px] text-text-disabled uppercase font-black tracking-widest mb-1">
+      <span className="text-xs text-text-muted uppercase font-black tracking-widest mb-1">
         Status
       </span>
       <div
-        className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-tighter ${
+        className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-tighter ${
           article.status === "Published" ? "text-success" : "text-warning"
         }`}
       >

@@ -46,7 +46,7 @@ export default function ContactForm() {
           <CircleCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-brand">Message received</p>
-            <p className="mt-0.5 text-[11px] text-text-secondary">
+            <p className="mt-0.5 text-xs text-text-secondary">
               Online delivery is still being connected. For anything urgent, email theartistry360@gmail.com or call +256 773 897 080.
             </p>
           </div>

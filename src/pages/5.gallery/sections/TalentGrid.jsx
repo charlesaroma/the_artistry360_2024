@@ -19,13 +19,13 @@ const TalentGrid = () => {
   return (
     <div className="w-full pb-24 bg-surface-primary">
       {/* ─── Filter Tabs ─── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+      <div className="shell mb-10">
         <div className="flex flex-wrap gap-2">
           {GALLERY_CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveFilter(cat)}
-              className={`px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all duration-200 cursor-pointer border ${
+              className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-200 cursor-pointer border ${
                 activeFilter === cat
                   ? "bg-brand/10 text-brand border-brand/30"
                   : "bg-transparent text-text-muted border-border-default hover:text-text-primary hover:border-border-hover"
@@ -38,7 +38,7 @@ const TalentGrid = () => {
       </div>
 
       {/* ─── Image Grid ─── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 lg:gap-4 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 lg:gap-4 shell">
         {filteredImages.map((item) => (
           <div
             key={item.id}
@@ -52,7 +52,7 @@ const TalentGrid = () => {
             />
             {/* ─── Category Badge ─── */}
             <div className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-surface-primary/60 backdrop-blur-sm border border-white/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-400">
-              <span className="text-text-secondary text-[9px] font-bold tracking-widest uppercase">
+              <span className="text-text-secondary text-xs font-bold tracking-widest uppercase">
                 {item.category}
               </span>
             </div>

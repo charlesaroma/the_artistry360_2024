@@ -5,7 +5,7 @@ import Panel from "@/StudioDashboard/components/Panel";
 import OrderList from "./OrderList";
 import SaveBar from "./SaveBar";
 
-const BUILT_IN = { continue: "Member's own progress", new: "Newest published", live: "Upcoming live classes", "tier:free": "Free (ad-supported) titles" };
+const BUILT_IN = { trending: "Most viewed titles, ranked", continue: "Member's own progress", new: "Newest published", "tier:free": "Free (ad-supported) titles" };
 
 /** The rows under the hero: show, hide, rename, reorder, or add one per type or category. */
 export default function RowsSection({ value, types, categories, onSave }) {

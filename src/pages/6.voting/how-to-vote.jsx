@@ -4,11 +4,11 @@ import { ArrowLeft, CircleHelp, Hash } from "lucide-react";
 
 const HowToVote = () => {
   return (
-    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-24 pb-24 flex items-center justify-center">
+    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b flex items-center justify-center">
       <div className="max-w-3xl w-full px-6 text-center flex flex-col items-center gap-6">
         <NavLink
           to="/voting"
-          className="flex items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-6 transition-colors w-fit self-start"
+          className="flex min-h-11 items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-6 transition-colors w-fit self-start"
         >
           <Icon icon={ArrowLeft} className="w-4 h-4" />
           <span>Back to Voting Hub</span>
@@ -21,7 +21,7 @@ const HowToVote = () => {
           />
         </div>
 
-        <h1 className="text-4xl font-black text-white">How To Vote</h1>
+        <h1 className="text-title text-white">How To Vote</h1>
 
         <div className="text-left bg-surface-card border border-border-default rounded-3xl p-8 mt-6">
           <ul className="space-y-6 text-text-secondary text-lg">

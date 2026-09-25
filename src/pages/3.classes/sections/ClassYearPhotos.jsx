@@ -5,7 +5,7 @@ const ClassYearPhotos = () => {
   const { data: classesData } = useClasses();
   if (!classesData) return null;
   return (
-    <div className="w-full py-24 bg-surface-primary flex flex-col px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div className="shell section-y flex flex-col">
       {/* ─── Header ─── */}
       <div className="flex flex-col items-center gap-3 mb-20 text-center">
         <div className="flex items-center gap-3">
@@ -15,7 +15,7 @@ const ClassYearPhotos = () => {
           </p>
           <span className="w-8 h-px bg-brand"></span>
         </div>
-        <h2 className="text-4xl lg:text-5xl text-text-primary font-extrabold tracking-tight">
+        <h2 className="text-title text-text-primary">
           Class Year Photos
         </h2>
       </div>
@@ -48,7 +48,7 @@ const ClassYearPhotos = () => {
                 <p className="text-text-secondary text-xs font-bold uppercase tracking-widest mb-3">
                   {yearClass.label}
                 </p>
-                <h3 className="text-text-primary text-5xl md:text-7xl font-extrabold mb-6 tracking-tighter">
+                <h3 className="text-title text-text-primary mb-6">
                   {yearClass.year}
                 </h3>
 

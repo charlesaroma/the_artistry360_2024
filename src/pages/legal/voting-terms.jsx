@@ -96,14 +96,14 @@ const VotingTerms = () => {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-28 pb-24 relative z-0 overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b relative z-0 overflow-hidden">
       {/* ─── Background ─── */}
       <div className="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/3 w-[400px] h-[400px] bg-brand/6 rounded-full blur-[120px]"></div>
         <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] bg-brand/4 rounded-full blur-[100px]"></div>
       </div>
 
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full shell [--shell-max:56rem]">
         {/* ─── Header ─── */}
         <div className="flex flex-col items-center text-center mb-16">
           <div className="flex items-center gap-3 mb-4">
@@ -113,7 +113,7 @@ const VotingTerms = () => {
             </p>
             <span className="w-8 h-px bg-brand"></span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
+          <h1 className="text-title mb-4">
             Voting Platform{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
               Terms & Conditions
@@ -124,7 +124,7 @@ const VotingTerms = () => {
             organizer, or participant — you agree to abide by these terms.
           </p>
           <div className="mt-6 px-4 py-2 bg-surface-card/60 border border-border-default rounded-xl">
-            <span className="text-text-muted text-[11px] font-bold uppercase tracking-widest">
+            <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
               Last Updated: March 1, 2026
             </span>
           </div>

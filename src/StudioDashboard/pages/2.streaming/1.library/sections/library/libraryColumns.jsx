@@ -47,7 +47,7 @@ export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) 
         <div className="flex flex-col gap-1">
           <StatusChip map={PUBLISH_STATUS} value={row.original.publishStatus} />
           {row.original.publishStatus === "scheduled" && (
-            <span className="text-[11px] text-text-muted">{formatDateTime(row.original.releaseAt)}</span>
+            <span className="text-xs text-text-muted">{formatDateTime(row.original.releaseAt)}</span>
           )}
         </div>
       ),

@@ -7,14 +7,14 @@ import { CircleHelp, Flame, History } from "lucide-react";
 
 const VotingPage = () => {
   return (
-    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans pt-24 pb-24 relative z-0 overflow-hidden">
+    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b relative z-0 overflow-hidden">
       {/* ─── Ambient Glows ─── */}
       <div className="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
         <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-brand/7 rounded-full blur-[140px]"></div>
         <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-brand/4 rounded-full blur-[100px]"></div>
       </div>
 
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="shell relative z-10">
         {/* 1. Header Area */}
         <VotingHero />
 
@@ -28,7 +28,7 @@ const VotingPage = () => {
             <div className="w-24 h-24 rounded-2xl bg-surface-card border border-brand/40 flex items-center justify-center shadow-[0_0_30px_color-mix(in_oklab,var(--color-brand)_15%,transparent)] group-hover:shadow-[0_0_40px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] group-hover:bg-brand/10 transition-all overflow-hidden relative">
               <Icon icon={Flame} className="w-12 h-12 text-brand absolute" />
             </div>
-            <span className="text-white font-extrabold tracking-wide uppercase text-sm group-hover:text-brand transition-colors">
+            <span className="text-white font-bold tracking-wide uppercase text-sm group-hover:text-brand transition-colors">
               Ongoing Campaigns
             </span>
           </NavLink>
@@ -44,7 +44,7 @@ const VotingPage = () => {
                 className="w-12 h-12 text-text-secondary absolute"
               />
             </div>
-            <span className="text-text-secondary font-extrabold tracking-wide uppercase text-sm group-hover:text-white transition-colors">
+            <span className="text-text-secondary font-bold tracking-wide uppercase text-sm group-hover:text-white transition-colors">
               Finished Campaigns
             </span>
           </NavLink>
@@ -60,7 +60,7 @@ const VotingPage = () => {
                 className="w-12 h-12 text-info absolute"
               />
             </div>
-            <span className="text-text-primary font-extrabold tracking-wide uppercase text-sm group-hover:text-info transition-colors">
+            <span className="text-text-primary font-bold tracking-wide uppercase text-sm group-hover:text-info transition-colors">
               How to Vote
             </span>
           </NavLink>

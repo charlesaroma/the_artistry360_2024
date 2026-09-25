@@ -26,12 +26,12 @@ const images = [
 
 const ActingPotential = () => {
   return (
-    <div className="w-full py-24 bg-surface-primary flex flex-col items-center justify-center text-center relative overflow-hidden">
+    <div className="w-full section-y bg-surface-primary flex flex-col items-center justify-center text-center relative overflow-hidden">
       {/* ─── Background Accents ─── */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[120px] pointer-events-none"></div>
 
       {/* ─── Title ─── */}
-      <div className="flex flex-col items-center gap-4 mb-16 relative z-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <div className="flex flex-col items-center gap-4 mb-16 relative z-10 shell [--shell-max:56rem]">
         <div className="flex items-center gap-3">
           <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
@@ -39,7 +39,7 @@ const ActingPotential = () => {
           </p>
           <span className="w-8 h-px bg-brand"></span>
         </div>
-        <h2 className="text-text-primary text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight">
+        <h2 className="text-title text-text-primary">
           Unleash Your{" "}
           <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
             Acting Potential
@@ -68,7 +68,7 @@ const ActingPotential = () => {
       </div>
 
       {/* ─── Description Text ─── */}
-      <div className="relative z-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto mb-12">
+      <div className="relative z-10 shell [--shell-max:56rem] mb-12">
         <p className="text-text-secondary text-base lg:text-lg leading-relaxed">
           The Artistry360 Academy cultivates raw talent. This program features
           specialized acting methodology tracks dedicated to mastering specific

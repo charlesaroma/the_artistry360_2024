@@ -52,7 +52,7 @@ const StudioTable = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className={`px-6 py-5 text-[10px] font-bold uppercase tracking-[0.2em] ${
+                    className={`px-6 py-5 text-xs font-bold uppercase tracking-[0.2em] ${
                       header.column.columnDef.meta?.headerClass ||
                       "text-text-muted"
                     } ${header.column.getCanSort() ? "cursor-pointer select-none hover:text-brand" : ""} transition-colors`}
@@ -128,12 +128,12 @@ const StudioTable = ({
       {enablePagination && (
         <div className="bg-black/20 border-t border-white/5 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted">
+            <span className="text-xs font-bold uppercase tracking-widest text-text-muted">
               Page {table.getState().pagination.pageIndex + 1} of{" "}
               {table.getPageCount()}
             </span>
             <div className="w-px h-3 bg-white/10"></div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-brand">
+            <span className="text-xs font-bold uppercase tracking-widest text-brand">
               {table.getFilteredRowModel().rows.length} Records
             </span>
           </div>
@@ -145,7 +145,7 @@ const StudioTable = ({
               className={`p-2 rounded-xl border transition-all duration-300 cursor-pointer ${
                 table.getCanPreviousPage()
                   ? "border-white/10 text-text-primary hover:bg-brand hover:text-surface-primary hover:border-brand shadow-lg"
-                  : "border-white/5 text-text-disabled cursor-not-allowed opacity-30"
+                  : "border-white/5 text-text-muted cursor-not-allowed opacity-30"
               }`}
             >
               <Icon
@@ -159,7 +159,7 @@ const StudioTable = ({
               className={`p-2 rounded-xl border transition-all duration-300 cursor-pointer ${
                 table.getCanNextPage()
                   ? "border-white/10 text-text-primary hover:bg-brand hover:text-surface-primary hover:border-brand shadow-lg"
-                  : "border-white/5 text-text-disabled cursor-not-allowed opacity-30"
+                  : "border-white/5 text-text-muted cursor-not-allowed opacity-30"
               }`}
             >
               <Icon

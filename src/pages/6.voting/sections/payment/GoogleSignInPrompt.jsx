@@ -32,7 +32,7 @@ const GoogleSignInPrompt = ({ isOpen, onClose, onSignIn }) => {
             />
           </div>
 
-          <h3 className="text-2xl font-extrabold text-white mb-2 tracking-tight">
+          <h3 className="text-heading text-white mb-2">
             Sign In Required
           </h3>
           <p className="text-text-secondary text-sm mb-8 leading-relaxed">
@@ -48,7 +48,7 @@ const GoogleSignInPrompt = ({ isOpen, onClose, onSignIn }) => {
             Sign in with Google
           </button>
 
-          <p className="text-text-muted text-[10px] mt-6 max-w-xs mx-auto text-center">
+          <p className="text-text-muted text-xs mt-6 max-w-xs mx-auto text-center">
             By signing in, you agree to our Voting Terms and Privacy Policy.
             Secure authentication provided by Auth0.
           </p>

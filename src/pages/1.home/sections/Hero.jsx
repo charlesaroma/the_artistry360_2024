@@ -44,7 +44,7 @@ const Hero = () => {
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative z-20 w-full h-full flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 text-center"
+        className="relative z-20 w-full h-full flex flex-col items-center justify-center shell text-center"
       >
         {/* Dynamic Highlight Badge */}
         <div className="mb-6 px-4 py-1.5 rounded-full border border-brand/30 bg-brand/10 backdrop-blur-md shadow-[0_0_20px_color-mix(in_oklab,var(--color-brand)_15%,transparent)] flex items-center justify-center">
@@ -55,7 +55,7 @@ const Hero = () => {
         </div>
 
         {/* Title */}
-        <h1 className="text-5xl lg:text-7xl xl:text-8xl text-text-primary font-extrabold tracking-tight mb-4 drop-shadow-2xl">
+        <h1 className="text-display text-text-primary mb-4 drop-shadow-2xl">
           Strong, Bold &{" "}
           <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
             Confident
@@ -63,7 +63,7 @@ const Hero = () => {
         </h1>
 
         {/* Typed Text */}
-        <h2 className="w-full text-text-secondary text-lg sm:text-2xl lg:text-3xl font-medium mb-10 max-w-3xl mx-auto h-[40px] flex items-center justify-center">
+        <h2 className="text-heading w-full text-text-secondary text-lg font-medium mb-10 max-w-3xl mx-auto h-[40px] flex items-center justify-center">
           <TypingText phrases={PHRASES} />
         </h2>
 
