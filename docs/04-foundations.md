@@ -17,7 +17,7 @@ There are two **realms**, and a session in one never stands in for the other:
 
 `useAuth()` returns `{ member, staff, loading, signIn(realm, creds), signUp(details), signOut(realm) }`. Both realms are restored on boot. When a token is cleared (a 401, or a logout elsewhere) the matching user drops at once.
 
-**Mock only:** `data/staff.js` holds a development account (`studio@theartistry360.com` / `studio360`), and member login accepts any email and password. Both are removed when `identity` is live. The MOU (3C) roles are Super Admin, Content Manager, Finance and Moderator; today every staff user is `super-admin` and nothing is role-gated yet.
+**Mock only:** `data/staff.js` holds a development account (`studio@theartistry360.com` / `StudioDashboard360`), and member login accepts any email and password. Both are removed when `identity` is live. The MOU (3C) roles are Super Admin, Content Manager, Finance and Moderator; today every staff user is `super-admin` and nothing is role-gated yet.
 
 ## Hooks (`src/hooks/`)
 

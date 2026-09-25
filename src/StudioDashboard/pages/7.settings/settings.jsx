@@ -9,7 +9,7 @@ const StudioSettings = () => {
     /* ─── State Management ─── */
   }
   const [profile, setProfile] = useState({
-    name: "Studio Admin",
+    name: "Studio Manager",
     email: "studio@theartistry360.com",
     phone: "+256 700 000 000",
   });
@@ -54,7 +54,7 @@ const StudioSettings = () => {
             Settings
           </h1>
           <p className="text-text-muted text-sm">
-            Manage your admin profile, site configuration, and notification
+            Manage your Studio profile, site configuration, and notification
             preferences.
           </p>
         </div>

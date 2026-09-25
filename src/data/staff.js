@@ -3,9 +3,9 @@
 export const staffSeed = [
   {
     id: "staff_001",
-    name: "Studio Admin",
+    name: "Studio Manager",
     email: "studio@theartistry360.com",
-    password: "studio360",
+    password: "StudioDashboard360",
     role: "super-admin",
   },
 ];

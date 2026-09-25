@@ -116,7 +116,7 @@ const StudioVoting = () => {
       },
       {
         id: "actions",
-        header: "Admin",
+        header: "Actions",
         meta: {
           headerClass: "text-text-muted text-right",
           cellClass: "text-right",
