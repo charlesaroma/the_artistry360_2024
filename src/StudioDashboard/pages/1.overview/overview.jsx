@@ -5,6 +5,7 @@ import PageLoader from "@/components/ui/PageLoader";
 import { getOverview } from "@/services/studio/overviewApi";
 import ActivityFeed from "./sections/ActivityFeed";
 import AttentionQueue from "./sections/AttentionQueue";
+import ClassesSnapshot from "./sections/ClassesSnapshot";
 import KpiGrid from "./sections/KpiGrid";
 import OverviewHeader from "./sections/OverviewHeader";
 import RecentEnquiries from "./sections/RecentEnquiries";
@@ -30,8 +31,9 @@ export default function StudioOverview() {
         <AttentionQueue queues={data.queues} streaming={data.streaming} />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <StreamingSnapshot streaming={data.streaming} />
+        <ClassesSnapshot academy={data.academy} />
         <VotingSnapshot voting={data.voting} />
       </div>
 

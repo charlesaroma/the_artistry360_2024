@@ -4,7 +4,7 @@ import { CalendarPlus, KeyRound, Pencil, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import * as liveApi from "@/services/streaming/liveClassesApi";
+import * as liveApi from "@/services/academy/liveClassesApi";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import { useCollection } from "@/StudioDashboard/lib/useCollection";
 import { formatDateTime } from "@/utils/format";

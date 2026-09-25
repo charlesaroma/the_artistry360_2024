@@ -7,6 +7,14 @@ const classes = createCollection("live-classes", liveClassesSeed, { idPrefix: "l
 
 export const listLiveClasses = () =>
   mockApi(() => classes.list().sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt)));
+/** Public timetable: upcoming only, soonest first. */
+export const listUpcomingClasses = () =>
+  mockApi(() =>
+    classes
+      .list()
+      .filter((c) => new Date(c.startsAt).getTime() + c.durationMinutes * 60_000 > Date.now())
+      .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt)),
+  );
 export const createLiveClass = (data) => mockApi(() => classes.create({ status: "scheduled", ...data }));
 export const updateLiveClass = (id, data) => mockApi(() => classes.update(id, data));
 export const deleteLiveClass = (id) => mockApi(() => classes.remove(id));

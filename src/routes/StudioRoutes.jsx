@@ -6,7 +6,6 @@ import {
   StudioLayout,
   StudioOverview,
   StreamingLibrary,
-  StreamingLiveClasses,
   StreamingCatalog,
   StreamingSubscriptions,
   StreamingAds,
@@ -14,6 +13,7 @@ import {
   StudioTalent,
   StudioNews,
   StudioGallery,
+  StudioLiveClasses,
   StudioVoting,
   StudioSettings,
 } from "@/StudioDashboard/StudioPages";
@@ -33,7 +33,6 @@ export default function studioRoutes() {
 
         {/* Streaming */}
         <Route path="streaming" element={<StreamingLibrary />} />
-        <Route path="streaming/live" element={<StreamingLiveClasses />} />
         <Route path="streaming/catalog" element={<StreamingCatalog />} />
         <Route path="streaming/subscriptions" element={<StreamingSubscriptions />} />
         <Route path="streaming/ads" element={<StreamingAds />} />
@@ -43,6 +42,9 @@ export default function studioRoutes() {
         <Route path="talent" element={<StudioTalent />} />
         <Route path="news" element={<StudioNews />} />
         <Route path="gallery" element={<StudioGallery />} />
+        <Route path="live-classes" element={<StudioLiveClasses />} />
+        {/* Old address from when live classes sat under Streaming */}
+        <Route path="streaming/live" element={<Navigate to="/studio/live-classes" replace />} />
 
         <Route path="voting" element={<StudioVoting />} />
         <Route path="settings" element={<StudioSettings />} />

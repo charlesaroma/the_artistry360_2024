@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `1.home` | `/` | `useEvents` | Hero video with TypingText; talent carousel; welcome; News & Events |
 | `2.about` | `/about` | `useProfile("alexon-audax")` | Hero, Train/Develop/Produce, Founder. **Content pending (MOU 8.1):** vision, mission, team, partners |
-| `3.classes` | `/classes` | `useClasses` | Tiers, curriculum, carousel, class-year photos. Enrolment enquiry form still to build (MOU 3A) |
+| `3.classes` | `/classes` | `useClasses`, `useUpcomingClasses` | Tiers, curriculum, **live-class timetable** (from Studio › Website › Live Classes), carousel, class-year photos. Enrolment enquiry form still to build (MOU 3A) |
 | `4.profiles` | `/profile`, `/profile/:id` | `useProfiles`, `useProfile` | Unknown id redirects to `/profile` |
 | `5.gallery` | `/gallery` | `useGallery` | Alumni carousel, filterable talent grid |
 | `6.voting` | `/voting`, `/voting/ongoing`, `/voting/finished`, `/voting/how-to-vote`, `/voting/:campaignId`, `/organizer/signup` | `useCampaigns`, `useCampaign` | See `10-voting.md` |

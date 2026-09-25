@@ -28,17 +28,17 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 
 | Folder | Sidebar | Route | What it manages |
 |---|---|---|---|
-| `1.overview` | Overview | `/studio` | Analytics overview: revenue by source, members, needs-attention queue, streaming and voting snapshots, enquiries, activity |
+| `1.overview` | Overview | `/studio` | Analytics overview: revenue by source, members, needs-attention queue, streaming, live-class and voting snapshots, enquiries, activity |
 | `2.streaming/1.library` | Streaming › Library | `/studio/streaming` | Titles, uploads (wizard + dock), editor |
-| `2.streaming/2.live-classes` | Streaming › Live Classes | `/studio/streaming/live` | Timetable, OBS ingest |
-| `2.streaming/3.catalog` | Streaming › Types & Categories | `/studio/streaming/catalog` | Video types and categories |
-| `2.streaming/4.subscriptions` | Streaming › Subscriptions | `/studio/streaming/subscriptions` | Plans (price, interval, benefits, on sale, recommended), subscribers, MRR |
-| `2.streaming/5.ads` | Streaming › Ads | `/studio/streaming/ads` | Free-tier ads: Google Ad Manager (IMA) tag, pre/mid-roll, skip, frequency cap; AdMob IDs |
-| `2.streaming/6.stream-site` | Streaming › Stream Site | `/studio/streaming/site` | WhatsApp Channel + Group block, home hero, home rows, announcement bar |
+| `2.streaming/2.catalog` | Streaming › Types & Categories | `/studio/streaming/catalog` | Video types and categories |
+| `2.streaming/3.subscriptions` | Streaming › Subscriptions | `/studio/streaming/subscriptions` | Plans (price, interval, benefits, on sale, recommended), subscribers, MRR |
+| `2.streaming/4.ads` | Streaming › Ads | `/studio/streaming/ads` | Free-tier ads: Google Ad Manager (IMA) tag, pre/mid-roll, skip, frequency cap; AdMob IDs |
+| `2.streaming/5.stream-site` | Streaming › Stream Site | `/studio/streaming/site` | WhatsApp Channel + Group block, home hero, home rows, announcement bar |
 | `2.streaming/shared` | (not a page) | | `useTaxonomy`, `StatusChip` shared by the group |
 | `3.website/1.talent` | Website › Talent | `/studio/talent` | Talent roster, CSV export |
 | `3.website/2.news` | Website › News & Events | `/studio/news` | Articles |
 | `3.website/3.gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility |
+| `3.website/4.live-classes` | Website › Live Classes | `/studio/live-classes` | Academy timetable shown on theartistry360.com/classes; OBS ingest |
 | `4.voting` | Voting | `/studio/voting` | Campaigns |
 | `5.settings` | Settings | `/studio/settings` | Profile, site, notifications (local only) |
 

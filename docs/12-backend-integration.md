@@ -37,7 +37,7 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | `streaming.titles*` | `GET/POST streaming/titles`, `PATCH/DELETE streaming/titles/:id` |
 | `streaming.requestDirectUpload` | `POST streaming/uploads`, which returns `{ assetId, uploadUrl }` (tus) |
 | `streaming.waitForProcessing` | `GET streaming/assets/:id` (updated by the provider webhook) |
-| `streaming.liveClasses*` / `getIngest` | `GET/POST streaming/live-classes`, `PATCH/DELETE …/:id`, `GET …/:id/ingest` (staff only, not cached) |
+| `academy.liveClasses*` / `getIngest` | `GET academy/live-classes?upcoming=true` (public timetable), `POST/PATCH/DELETE …/:id`, `GET …/:id/ingest` (staff only, not cached) |
 | `streaming.plans*` / `listSubscribers` | `GET/POST streaming/plans`, `PATCH/DELETE …/:id`; `GET streaming/subscribers` (Finance role) |
 | `streaming.ads` | `GET/PATCH streaming/ads` |
 | `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (staff) |

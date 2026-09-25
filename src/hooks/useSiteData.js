@@ -2,6 +2,7 @@
 // One query per public resource; sections that share a key share the cache.
 import { useQuery } from "@tanstack/react-query";
 
+import { listUpcomingClasses } from "@/services/academy/liveClassesApi";
 import { getClasses } from "@/services/content/classesApi";
 import { listEvents } from "@/services/content/eventsApi";
 import { getGallery } from "@/services/content/galleryApi";
@@ -18,3 +19,4 @@ export const useCampaigns = () => useQuery({ queryKey: ["campaigns"], queryFn: l
 export const usePastCampaigns = () => useQuery({ queryKey: ["campaigns", "past"], queryFn: listPastCampaigns });
 export const useCampaign = (id) =>
   useQuery({ queryKey: ["campaigns", id], queryFn: () => getCampaign(id), enabled: Boolean(id), retry: false });
+export const useUpcomingClasses = () => useQuery({ queryKey: ["live-classes", "upcoming"], queryFn: listUpcomingClasses });

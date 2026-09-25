@@ -1,6 +1,6 @@
 /* Studio Overview Service */
 import { mockApi } from "@/api/mock";
-import { listLiveClasses } from "@/services/streaming/liveClassesApi";
+import { listLiveClasses } from "@/services/academy/liveClassesApi";
 import { listTitles } from "@/services/streaming/titlesApi";
 import { listStudioCampaigns } from "@/services/voting/studioCampaignsApi";
 import { members, queues, recentActivity, recentInquiries, revenueByMonth } from "@/data/studioOverview";
@@ -21,9 +21,10 @@ export async function getOverview() {
     failed: titles.filter((t) => t.video?.status === "failed"),
     draftsWithoutVideo: titles.filter((t) => t.publishStatus === "draft" && (t.video?.status ?? "none") === "none"),
     views: titles.reduce((s, t) => s + (t.views ?? 0), 0),
-    topTitles: [...titles].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 4),
-    upcomingClasses: liveClasses.filter((c) => new Date(c.startsAt).getTime() > now).slice(0, 3),
+    topTitles: [...titles].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5),
   };
+
+  const academy = { upcomingClasses: liveClasses.filter((c) => new Date(c.startsAt).getTime() > now).slice(0, 4) };
 
   const live = campaigns.filter((c) => c.status === "Live");
   const voting = {
@@ -40,6 +41,7 @@ export async function getOverview() {
     members,
     queues,
     streaming,
+    academy,
     voting,
     recentActivity,
     recentInquiries,

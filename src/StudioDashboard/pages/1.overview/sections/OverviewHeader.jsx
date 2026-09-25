@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const ACTIONS = [
   { label: "Upload video", to: "/studio/streaming?upload=1", icon: CloudUpload, primary: true },
-  { label: "Schedule class", to: "/studio/streaming/live", icon: CalendarPlus },
+  { label: "Schedule class", to: "/studio/live-classes", icon: CalendarPlus },
   { label: "New campaign", to: "/studio/voting", icon: Rocket },
   { label: "Write article", to: "/studio/news", icon: Newspaper },
 ];

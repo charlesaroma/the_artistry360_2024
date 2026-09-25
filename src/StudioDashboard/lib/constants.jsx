@@ -19,7 +19,7 @@ import {
 /**
  * Sidebar order, in groups. Folder numbers under pages/ follow this list:
  * a group is a numbered folder (2.streaming) holding numbered modules
- * (1.library, 2.live-classes …). A group without a label renders as a
+ * (1.library, 2.catalog …). A group without a label renders as a
  * plain link.
  */
 export const STUDIO_NAV = [
@@ -30,7 +30,6 @@ export const STUDIO_NAV = [
     icon: Clapperboard,
     items: [
       { to: "/studio/streaming", label: "Library", icon: Film, end: true },
-      { to: "/studio/streaming/live", label: "Live Classes", icon: Radio },
       { to: "/studio/streaming/catalog", label: "Types & Categories", icon: Tags },
       { to: "/studio/streaming/subscriptions", label: "Subscriptions", icon: CreditCard },
       { to: "/studio/streaming/ads", label: "Ads", icon: Megaphone },
@@ -45,6 +44,7 @@ export const STUDIO_NAV = [
       { to: "/studio/talent", label: "Talent", icon: UserStar },
       { to: "/studio/news", label: "News & Events", icon: Newspaper },
       { to: "/studio/gallery", label: "Gallery", icon: Images },
+      { to: "/studio/live-classes", label: "Live Classes", icon: Radio },
     ],
   },
   { id: "voting", items: [{ to: "/studio/voting", label: "Voting", icon: Vote }] },

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, Copy, Eye, EyeOff } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
-import { getIngest } from "@/services/streaming/liveClassesApi";
+import { getIngest } from "@/services/academy/liveClassesApi";
 
 /** The OBS settings for a class: server URL and a stream key kept hidden by default. */
 export default function IngestDetails({ liveClass, onClose }) {

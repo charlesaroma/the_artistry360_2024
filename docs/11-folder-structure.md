@@ -38,9 +38,8 @@ the_artistry360_2024/
         ├── lib/                  ← constants (STUDIO_NAV groups), useCollection, useDocument, useClickOutside, media, uploads/
         └── pages/
             ├── 1.overview/
-            ├── 2.streaming/      ← group: 1.library/ 2.live-classes/ 3.catalog/ 4.subscriptions/
-            │                       5.ads/ 6.stream-site/  + shared/
-            ├── 3.website/        ← group: 1.talent/ 2.news/ 3.gallery/
+            ├── 2.streaming/      ← group: 1.library/ 2.catalog/ 3.subscriptions/ 4.ads/ 5.stream-site/ + shared/
+            ├── 3.website/        ← group: 1.talent/ 2.news/ 3.gallery/ 4.live-classes/
             ├── 4.voting/
             └── 5.settings/
 ```
