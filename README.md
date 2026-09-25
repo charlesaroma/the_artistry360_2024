@@ -18,7 +18,7 @@ npm run lint
 npm run build
 ```
 
-- **Studio:** open `/studio`. The mock sign-in is `studio@theartistry360.com` / `StudioDashboard360`.
+- **Studio:** open `/studio`. The mock sign-in is `studio@theartistry360.com` / `demo123`.
 
 ## Docs
 

@@ -69,4 +69,4 @@ npm run lint      # 0 errors (one known TanStack Table compiler warning)
 npx vite build
 ```
 
-For UI work, also click through the changed routes in `npm run dev`. The Studio demo login is `studio@theartistry360.com` / `StudioDashboard360` (mock only).
+For UI work, also click through the changed routes in `npm run dev`. The Studio demo login is `studio@theartistry360.com` / `demo123` (mock only).
