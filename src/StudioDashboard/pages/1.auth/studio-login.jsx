@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import AuthCard from "@/StudioDashboard/components/auth/AuthCard";
+import StudioSplash from "@/StudioDashboard/components/auth/StudioSplash";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { useAuth } from "@/store/context/AuthContext";
@@ -17,18 +18,27 @@ export default function StudioLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState("");
+  // Holds the page through the welcome, which starts before the redirect.
+  const [entering, setEntering] = useState(false);
+  const [welcome, setWelcome] = useState(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(studioLoginSchema),
   });
 
-  if (admin) return <Navigate to="/studio" replace />;
+  if (welcome) return <StudioSplash motion="turn" message={welcome.name ? `Welcome, ${welcome.name}` : "Welcome"} />;
+  if (admin && !entering) return <Navigate to="/studio" replace />;
 
   const onSubmit = async (values) => {
     setServerError("");
+    setEntering(true);
     try {
-      await signIn(values);
-      navigate(location.state?.from?.pathname ?? "/studio", { replace: true });
+      const user = await signIn(values);
+      // A short welcome: the orbit turns once, then the Studio opens.
+      setWelcome(user);
+      const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => navigate(location.state?.from?.pathname ?? "/studio", { replace: true }), still ? 300 : 1300);
     } catch (err) {
+      setEntering(false);
       setServerError(err.message);
     }
   };

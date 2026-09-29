@@ -126,6 +126,17 @@ Moved to the academy: Studio › Website › Live Classes, shown on theartistry3
 
 Both lists support add, rename (Enter saves, Escape cancels) and delete, show a live title count, and reject duplicate names. Edits refresh the upload wizard, the editor, the library filter and the table at once, because they share the same React Query keys (`useTaxonomy.js`).
 
+## Reels (not in the Studio yet)
+
+stream.theartistry360.com has a Reels page and a vertical feed (see that repo's `docs/05-pages.md`). A reel is a **scene**: a start and end on a title's own video, plus a caption, category and talent. The stream site's "Scene from …" then opens the full title at that second. The shape is `Reel` in `store/tanstackStore/services/types.ts`, and the same in both repos.
+
+**To build: Streaming › Reels.** Pick a title, scrub its video to mark `clip.start` and `clip.end` (at most 60 s), then add a poster frame (reuse `lib/media.js` frame capture), caption, category and talent. Publish or unpublish. It needs:
+- a `reelsApi.ts` service over `createCollection`;
+- a `reelQueries` / `reelsResource` in `queries/admin/streaming.ts`;
+- `GET/POST streaming/reels`, `PATCH/DELETE streaming/reels/:id` on the API, which emits `["site","reels"]`.
+
+Until then, reels come from the stream site's own seed.
+
 ## Limits of the mock
 
 - Transfers are simulated (8–20 MB/s, capped at about 40 s), and nothing is sent anywhere.

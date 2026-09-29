@@ -155,6 +155,30 @@ export interface StreamSite {
   announcement: { enabled: boolean; text: string; linkLabel: string; linkUrl: string };
 }
 
+export type ReelCategory = "monologue" | "highlight" | "bts" | "audition" | "teaser";
+
+/**
+ * A reel is a scene: a window of its title's own stream, so the stream site's
+ * "Scene from …" opens the title at clip.start. Read by the stream site today;
+ * the Studio module that writes it (Streaming › Reels) is still to build.
+ */
+export interface Reel {
+  id: Id;
+  title: string;
+  category: ReelCategory;
+  caption: string;
+  /** Seconds; clip.end - clip.start. */
+  duration: number;
+  playbackUrl: string;
+  clip: { start: number; end: number };
+  poster: string;
+  views: number;
+  likes: number;
+  talent?: { name: string; role: string; avatar?: string };
+  titleId?: Id;
+  titleName?: string;
+}
+
 export interface AdSettings {
   general: { enabled: boolean; frequencyCapPerHour: number };
   web: { adTagUrl: string; preroll: boolean; midrollEveryMinutes: number; skippableAfterSeconds: number };
