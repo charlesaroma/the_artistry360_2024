@@ -64,10 +64,10 @@ export default function ReelForm({ reel, titles, onClose, onSave }) {
           placeholder="https://…"
           hint="A frame from the scene, not a portrait: headshots belong on talent profiles. Empty uses the title's own backdrop."
         />
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        {/* Names only: every reel is The Artistry360's own, so no creator photo */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Field label="Who's In It" input={register("talentName")} placeholder="Brian O." />
           <Field label="Role" input={register("talentRole")} placeholder="as Tendo" />
-          <Field label="Avatar Image" input={register("talentAvatar")} error={errors.talentAvatar?.message} placeholder="https://…" />
         </div>
         <div className="flex flex-col gap-3">
           <label className="flex min-h-11 cursor-pointer items-center gap-3">

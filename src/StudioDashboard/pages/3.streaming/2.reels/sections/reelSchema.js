@@ -36,7 +36,6 @@ export const reelSchema = z
     poster: optionalHttpsUrl("Paste an image link, or leave it empty to use the title's poster."),
     talentName: z.string().trim(),
     talentRole: z.string().trim(),
-    talentAvatar: optionalHttpsUrl("Paste an image link."),
     published: z.boolean(),
     featured: z.boolean(),
   })
@@ -58,7 +57,6 @@ export const toReelForm = (r) => ({
   poster: r?.poster ?? "",
   talentName: r?.talent?.name ?? "",
   talentRole: r?.talent?.role ?? "",
-  talentAvatar: r?.talent?.avatar ?? "",
   published: (r?.status ?? "draft") === "published",
   featured: Boolean(r?.featured),
 });
@@ -76,7 +74,7 @@ export function fromReelForm(v, film) {
     clip: { start, end },
     duration: end - start,
     poster: v.poster || film?.backdrop || film?.poster || "",
-    talent: v.talentName ? { name: v.talentName, role: v.talentRole, ...(v.talentAvatar ? { avatar: v.talentAvatar } : {}) } : undefined,
+    talent: v.talentName ? { name: v.talentName, role: v.talentRole } : undefined,
     status: v.published ? "published" : "draft",
     featured: v.published && v.featured,
   };
