@@ -9,11 +9,9 @@ const ClassYearPhotos = () => {
       {/* ─── Header ─── */}
       <div className="flex flex-col items-center gap-3 mb-20 text-center">
         <div className="flex items-center gap-3">
-          <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
             Our Legacy
           </p>
-          <span className="w-8 h-px bg-brand"></span>
         </div>
         <h2 className="text-title text-text-primary">
           Class Year Photos
@@ -61,7 +59,6 @@ const ClassYearPhotos = () => {
                   className="text-text-secondary text-base hover:text-brand transition-colors duration-300 inline-flex items-center gap-3 group/link w-fit"
                 >
                   <span className="font-semibold">{yearClass.subLabel}</span>
-                  <div className="w-8 h-px bg-border-subtle group-hover/link:w-12 group-hover/link:bg-brand transition-all duration-300"></div>
                   <span className="group-hover/link:translate-x-2 transition-transform duration-300 text-brand font-bold text-lg">
                     →
                   </span>

@@ -35,7 +35,6 @@ const SliderSection = () => {
         {/* ─── Text & Call to Action ─── */}
         <div className="w-full lg:w-[40%] flex flex-col justify-center gap-6">
           <div className="flex items-center gap-3 mb-2">
-            <span className="w-8 h-px bg-brand"></span>
             <span className="text-brand font-bold uppercase tracking-widest text-xs">
               Our Talent
             </span>

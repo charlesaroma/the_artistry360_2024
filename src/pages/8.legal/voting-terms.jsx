@@ -107,11 +107,9 @@ const VotingTerms = () => {
         {/* ─── Header ─── */}
         <div className="flex flex-col items-center text-center mb-16">
           <div className="flex items-center gap-3 mb-4">
-            <span className="w-8 h-px bg-brand"></span>
             <p className="text-brand text-xs font-bold tracking-widest uppercase">
               Legal
             </p>
-            <span className="w-8 h-px bg-brand"></span>
           </div>
           <h1 className="text-title mb-4">
             Voting Platform{" "}

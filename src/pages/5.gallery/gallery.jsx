@@ -11,7 +11,6 @@ const Gallery = () => {
       {/* ─── Alumni Section Header ─── */}
       <div className="shell mb-8 relative z-10">
         <div className="flex items-center gap-3 mb-3">
-          <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
             Meet Our Alumni
           </p>
@@ -33,7 +32,6 @@ const Gallery = () => {
       {/* ─── Talent Gallery Section Header ─── */}
       <div className="shell mt-28 mb-8 relative z-10">
         <div className="flex items-center gap-3 mb-3">
-          <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
             The Agency
           </p>

@@ -37,7 +37,6 @@ const Footer = () => {
                   to={link.to}
                   className="hover:text-brand transition-colors flex min-h-11 items-center gap-2 group"
                 >
-                  <span className="w-0 h-px bg-brand group-hover:w-4 transition-all duration-300"></span>
                   {link.label}
                 </NavLink>
               </li>
@@ -56,7 +55,6 @@ const Footer = () => {
                 to="/user-agreement"
                 className="hover:text-brand transition-colors flex min-h-11 items-center gap-2 group"
               >
-                <span className="w-0 h-px bg-brand group-hover:w-4 transition-all duration-300"></span>
                 User Agreement
               </NavLink>
             </li>
@@ -65,7 +63,6 @@ const Footer = () => {
                 to="/voting-terms"
                 className="hover:text-brand transition-colors flex min-h-11 items-center gap-2 group"
               >
-                <span className="w-0 h-px bg-brand group-hover:w-4 transition-all duration-300"></span>
                 Voting Platform Terms
               </NavLink>
             </li>

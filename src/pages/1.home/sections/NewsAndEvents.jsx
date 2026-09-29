@@ -26,11 +26,9 @@ const NewAndEvents = () => {
           {/* Header */}
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="flex items-center gap-3">
-              <span className="w-8 h-px bg-brand"></span>
               <span className="text-brand font-bold uppercase tracking-widest text-xs">
                 News & Events
               </span>
-              <span className="w-8 h-px bg-brand"></span>
             </div>
 
             <h1 className="text-title text-text-primary">

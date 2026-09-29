@@ -33,11 +33,9 @@ const ActingPotential = () => {
       {/* ─── Title ─── */}
       <div className="flex flex-col items-center gap-4 mb-16 relative z-10 shell [--shell-max:56rem]">
         <div className="flex items-center gap-3">
-          <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
             Transform Your Talent
           </p>
-          <span className="w-8 h-px bg-brand"></span>
         </div>
         <h2 className="text-title text-text-primary">
           Unleash Your{" "}

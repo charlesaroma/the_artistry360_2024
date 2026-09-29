@@ -44,7 +44,6 @@ const RunCampaignCTA = () => {
         {/* ─── Text Content ─── */}
         <div className="flex-1 text-center md:text-left">
           <div className="flex items-center gap-2 justify-center md:justify-start mb-3">
-            <span className="w-5 h-px bg-brand"></span>
             <p className="text-brand text-xs font-bold uppercase tracking-widest">
               For Organizations
             </p>

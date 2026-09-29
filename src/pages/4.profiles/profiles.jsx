@@ -24,11 +24,9 @@ const Profiling = () => {
       {/* ─── Section Header ─── */}
       <div className="shell mb-16 flex flex-col items-center text-center z-10">
         <div className="flex items-center gap-3 mb-4">
-          <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
             Our Roster
           </p>
-          <span className="w-8 h-px bg-brand"></span>
         </div>
         <h1 className="text-title text-text-primary mb-4">
           Featured{" "}
@@ -59,46 +57,20 @@ const Profiling = () => {
                 className="w-full h-full object-cover brightness-[0.7] group-hover:brightness-90 group-hover:scale-105 transition-all duration-700"
               />
 
-              {/* ─── Talent ID Badge (always visible) ─── */}
-              <div className="absolute top-3 left-3 px-2.5 py-1 bg-surface-primary/70 backdrop-blur-sm border border-white/10 rounded-full z-20">
-                <span className="text-text-secondary text-xs font-bold tracking-widest uppercase">
+              {/* ─── Details: always visible, since touch screens have no hover ─── */}
+              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-surface-primary via-surface-primary/75 to-transparent p-3 pt-16 sm:p-4 sm:pt-20">
+                {/* Talent ID only: names stay private (identity protected) */}
+                <span className="w-fit rounded-full border border-brand/40 bg-brand/20 px-2.5 py-0.5 font-mono text-xs font-bold tracking-widest text-brand">
                   {profile.talentId}
                 </span>
+                <p className="truncate text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                  {profile.features.slice(0, 2).join(" · ")}
+                </p>
+                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-text-primary transition-colors group-hover:text-brand">
+                  View profile
+                  <Icon icon={ArrowRight} className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
               </div>
-
-              {/* ─── Hover Overlay ─── */}
-              <div className="absolute inset-0 bg-linear-to-t from-surface-primary via-surface-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-4 z-10">
-                {/* Talent ID (no name — identity protected) */}
-                <div className="flex items-center gap-2 mb-2 translate-y-3 group-hover:translate-y-0 transition-transform duration-500">
-                  <span className="px-2.5 py-1 bg-brand/20 border border-brand/40 rounded-full text-brand text-xs font-bold tracking-widest uppercase">
-                    {profile.talentId}
-                  </span>
-                </div>
-
-                {/* Feature Tags */}
-                <div className="flex flex-wrap gap-1.5 mb-3 translate-y-3 group-hover:translate-y-0 transition-transform duration-500 delay-75">
-                  {profile.features.slice(0, 2).map((feat, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2 py-0.5 bg-white/10 border border-white/10 rounded-full text-xs text-text-secondary font-bold uppercase tracking-wider"
-                    >
-                      {feat}
-                    </span>
-                  ))}
-                </div>
-
-                {/* View Prompt */}
-                <div className="flex items-center gap-1.5 text-brand text-xs font-bold uppercase tracking-widest translate-y-3 group-hover:translate-y-0 transition-transform duration-500 delay-100">
-                  <span>View Profile</span>
-                  <Icon
-                    icon={ArrowRight}
-                    className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300"
-                  />
-                </div>
-              </div>
-
-              {/* ─── Persistent Bottom Gradient (subtle) ─── */}
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-surface-primary/60 to-transparent pointer-events-none z-5"></div>
             </NavLink>
           ))}
         </div>

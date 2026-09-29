@@ -28,7 +28,8 @@ const ProfileDetail = () => {
       </div>
 
       {/* ─── Top Hero Section ─── */}
-      <div className="shell flex flex-col lg:flex-row gap-8 mb-24 lg:h-[600px] items-stretch z-10">
+      {/* min-h, not h: the info panel grows with its content instead of spilling out */}
+      <div className="shell flex flex-col lg:flex-row gap-8 mb-24 lg:min-h-[600px] items-stretch z-10">
         {/* ─── Left Side: 2 stacked images ─── */}
         <div className="w-full lg:w-[25%] flex flex-row lg:flex-col gap-4">
           <div className="w-1/2 lg:w-full flex-1 overflow-hidden bg-surface-card rounded-2xl shadow-xl border border-border-default">
@@ -48,21 +49,21 @@ const ProfileDetail = () => {
         </div>
 
         {/* ─── Center: Large Profile Image ─── */}
-        <div className="w-full lg:w-[45%] flex-1 relative overflow-hidden rounded-2xl shadow-2xl group border border-border-default">
+        <div className="w-full lg:w-[45%] flex-1 relative min-h-[420px] overflow-hidden rounded-2xl shadow-2xl group border border-border-default">
           <img
             src={profile.headerImage}
             alt={`Talent ${profile.talentId}`}
-            className="w-full h-full object-cover transform transition-transform duration-[2s] group-hover:scale-105"
+            className="absolute inset-0 w-full h-full object-cover transform transition-transform duration-[2s] group-hover:scale-105"
           />
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-surface-primary/80 via-surface-primary/30 to-transparent"></div>
         </div>
 
         {/* ─── Right Side: Info Panel (Glassmorphic) ─── */}
-        <div className="w-full lg:w-[30%] flex flex-col justify-center bg-surface-card/60 backdrop-blur-xl border border-border-default rounded-2xl p-6 lg:p-8 shadow-2xl">
+        <div className="w-full lg:w-[30%] flex flex-col justify-center gap-6 bg-surface-card/60 backdrop-blur-xl border border-border-default rounded-2xl p-6 sm:p-8 shadow-2xl">
           {/* ─── Back Link ─── */}
           <NavLink
             to="/profile"
-            className="flex min-h-11 items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-6 transition-colors w-fit cursor-pointer"
+            className="-ml-1 flex min-h-11 items-center gap-2 px-1 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest transition-colors w-fit cursor-pointer"
             style={{ textDecoration: "none" }}
           >
             <Icon icon={ArrowLeft} className="w-4 h-4" />
@@ -70,33 +71,25 @@ const ProfileDetail = () => {
           </NavLink>
 
           {/* ─── Talent ID — Identity Protected ─── */}
-          <div className="flex flex-col gap-2 mb-6">
+          <div className="flex flex-col items-start gap-3">
             <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
               Talent Reference
             </span>
-            <div className="flex items-center gap-3">
-              <span className="px-4 py-2 bg-brand/15 border border-brand/40 rounded-full text-brand text-lg font-bold tracking-widest uppercase font-mono">
-                {profile.talentId}
-              </span>
-            </div>
-            <p className="text-text-muted text-xs tracking-widest uppercase">
+            <span className="px-4 py-1.5 bg-brand/15 border border-brand/40 rounded-full text-brand text-lg font-bold tracking-widest uppercase font-mono">
+              {profile.talentId}
+            </span>
+            <p className="text-text-muted text-xs leading-relaxed tracking-widest uppercase">
               Identity protected · Available for booking
             </p>
           </div>
 
-          {/* ─── Decorative Divider ─── */}
-          <div className="flex gap-2 items-center mb-6">
-            <div className="w-16 h-[2px] bg-linear-to-r from-brand to-brand-light"></div>
-            <div className="w-3 h-3 rounded-full bg-brand/30 border border-brand"></div>
-          </div>
-
           {/* ─── Short Bio ─── */}
-          <p className="text-text-secondary text-sm leading-relaxed mb-8 font-medium">
-            {profile.shortBio.substring(0, 180)}...
+          <p className="line-clamp-4 border-t border-border-default pt-6 text-text-secondary text-sm leading-relaxed font-medium">
+            {profile.shortBio}
           </p>
 
           {/* ─── Expertise List ─── */}
-          <div className="flex flex-col gap-3 mb-8">
+          <div className="flex flex-col gap-3">
             <h4 className="text-text-primary text-xs font-bold tracking-widest uppercase">
               Expertise
             </h4>
@@ -123,7 +116,7 @@ const ProfileDetail = () => {
           {/* ─── Book This Talent CTA ─── */}
           <NavLink
             to="/contact"
-            className="flex items-center justify-center gap-2 bg-brand hover:bg-brand-light text-surface-primary px-6 py-3 rounded-full font-bold text-xs tracking-widest uppercase transition-all duration-300 cursor-pointer shadow-[0_4px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-brand)_40%,transparent)]"
+            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 bg-brand hover:bg-brand-light text-surface-primary px-6 rounded-full font-bold text-xs tracking-widest uppercase transition-all duration-300 cursor-pointer shadow-[0_4px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-brand)_40%,transparent)]"
             style={{ textDecoration: "none" }}
           >
             <Icon icon={Send} className="w-4 h-4" />
@@ -136,11 +129,9 @@ const ProfileDetail = () => {
       {profile.projects && profile.projects.length > 0 && (
         <div className="shell flex flex-col items-center justify-center text-center mb-20 z-10">
           <div className="flex items-center gap-3 mb-3">
-            <span className="w-8 h-px bg-brand"></span>
             <p className="text-brand text-xs font-bold uppercase tracking-widest">
               Curated Portfolio
             </p>
-            <span className="w-8 h-px bg-brand"></span>
           </div>
           <h3 className="text-title text-text-primary">
             Featured{" "}
@@ -148,7 +139,6 @@ const ProfileDetail = () => {
               Works
             </span>
           </h3>
-          <div className="mt-4 w-24 h-px bg-linear-to-r from-transparent via-border-default to-transparent"></div>
         </div>
       )}
 
@@ -184,10 +174,9 @@ const ProfileDetail = () => {
                     ></div>
 
                     <div className="relative z-10">
-                      <h3 className="text-heading text-text-primary mb-4 drop-shadow-md">
+                      <h3 className="text-heading text-text-primary mb-5 drop-shadow-md">
                         {project.title}
                       </h3>
-                      <div className="w-12 h-[2px] bg-linear-to-r from-brand to-transparent mb-6"></div>
 
                       <p className="text-text-secondary text-sm md:text-base leading-relaxed mb-8">
                         {project.description}

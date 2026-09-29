@@ -12,7 +12,6 @@ const Welcome = () => {
           {/* ─── Left Selection: Titles ─── */}
           <div className="w-full lg:w-1/2 flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <span className="w-8 h-px bg-brand"></span>
               <span className="text-brand font-bold uppercase tracking-widest text-xs">
                 About The Artistry360
               </span>
@@ -47,7 +46,6 @@ const Welcome = () => {
               <span className="text-text-primary font-bold text-sm uppercase tracking-widest group-hover:text-brand transition-colors duration-300">
                 Learn More
               </span>
-              <div className="w-10 h-px bg-border-subtle group-hover:bg-brand group-hover:w-16 transition-all duration-300"></div>
             </NavLink>
           </div>
         </div>

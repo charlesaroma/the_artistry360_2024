@@ -22,11 +22,9 @@ const Contact = () => {
         {/* ─── Header Section (compact) ─── */}
         <div className="w-full flex flex-col items-center text-center mb-10">
           <div className="flex items-center gap-3 mb-3">
-            <span className="w-8 h-px bg-brand"></span>
             <p className="text-brand text-xs font-bold tracking-widest uppercase">
               Reach Out
             </p>
-            <span className="w-8 h-px bg-brand"></span>
           </div>
           <h1 className="text-title text-text-primary mb-3">
             Get In{" "}

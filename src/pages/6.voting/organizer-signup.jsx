@@ -61,8 +61,7 @@ export default function OrganizerSignupPage() {
         {/* Header */}
         <div className="mb-10 text-center">
           <p className="mb-4 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-widest text-brand">
-            <span className="h-px w-8 bg-brand" /> Campaign Organizer <span className="h-px w-8 bg-brand" />
-          </p>
+            Campaign Organizer</p>
           <h1 className="text-title mb-3">
             Register Your <span className="bg-linear-to-r from-brand to-brand-light bg-clip-text text-transparent">Organization</span>
           </h1>

@@ -13,7 +13,6 @@ const Curriculum = () => {
           Classes
         </h2>
         <div className="flex items-center gap-3 mb-5 border-b border-border-default pb-5">
-          <span className="w-8 h-px bg-brand"></span>
           <p className="text-text-secondary text-xs font-bold uppercase tracking-widest">
             What We Offer
           </p>

@@ -11,7 +11,6 @@ const ClassesHero = () => {
       {/* ─── Header Text ─── */}
       <div className="flex flex-col mb-10 md:mb-14 relative z-10 w-full">
         <div className="flex items-center gap-3 mb-3">
-          <span className="w-8 h-px bg-brand"></span>
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
             Unlocking Potential
           </p>
