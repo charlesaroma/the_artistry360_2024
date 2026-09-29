@@ -31,7 +31,7 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | `bookings.list/update/delete/setStatus` | `GET talent/bookings`, `PATCH talent/bookings/:id`, `PATCH talent/bookings` (bulk status), `DELETE talent/bookings` (bulk) (admin only; guest contact details) |
 | `monologues.listMonologues` | `GET talent/:talentId/monologues` (public) |
 | `monologues.*` (Studio) | `GET/POST talent/monologues`, `PATCH/DELETE talent/monologues/:id` (admin; YouTube links must carry a valid video ID; uploads go to the video provider, store its https playback URL) |
-| `talent.*` (Studio roster) | `GET/POST talent`, `PATCH/DELETE talent/:id` (admin only; carries real names) |
+| `talent.*` (Studio; one list for Studio and site) | `GET/POST talent`, `PATCH/DELETE talent/:id` (admin only; carries surname, phone, email). The server assigns `talentId` (T-NNN, never reused); `GET talent/profiles` returns published talent through the allowlist only |
 | `campaigns.listCampaigns` / `getCampaign` | `GET voting/campaigns`, `GET voting/campaigns/:id` (includes leaderboard) |
 | free vote | `POST voting/campaigns/:id/votes` with the OTP token; fingerprint and IP are checked on the server |
 | boost / VIP | `POST payments/orders`, which returns the PesaPal redirect; `POST payments/pesapal/ipn` confirms it |

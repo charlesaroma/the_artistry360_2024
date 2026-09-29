@@ -8,7 +8,7 @@ import * as talent from "../../services/talent/talentApi";
 import * as bookings from "../../services/talent/bookingsApi";
 import * as monologues from "../../services/talent/monologuesApi";
 import { listProfiles } from "../../services/talent/profilesApi";
-import type { Article, Booking, GalleryItem, LiveClass, Monologue, Talent } from "../../services/types";
+import type { Article, Booking, GalleryItem, LiveClass, Monologue, Talent, TalentInput } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
@@ -16,12 +16,17 @@ import { academyQueries } from "../site/academy";
 import { profileQueries } from "../site/talent";
 import { collectionQueries, type CollectionResource } from "./collection";
 
+const publicTalentKey = [...adminRoot, "public-talent"] as const;
+
 export const talentQueries = collectionQueries<Talent>("talent", talent.listTalent, { label: "the talent roster" });
-export const talentResource: CollectionResource<Talent, NewRow<Talent>, Partial<Talent>> = {
+// A talent edit changes the public roster and profile pages too.
+export const talentResource: CollectionResource<Talent, TalentInput, Partial<Talent>> = {
   queries: talentQueries,
   create: talent.createTalent,
   update: talent.updateTalent,
   remove: talent.deleteTalent,
+  alsoInvalidates: [profileQueries.all(), publicTalentKey],
+  handlesErrors: true,
 };
 
 export const newsQueries = collectionQueries<Article>("news", news.listArticles, { label: "news" });
@@ -89,7 +94,7 @@ export const monologuesResource: CollectionResource<Monologue, NewRow<Monologue>
 
 /** Every public talent (ID, first name, photo) for pickers and the booking views. */
 export const publicTalentQueries = {
-  all: () => [...adminRoot, "public-talent"] as const,
+  all: () => publicTalentKey,
   list: () =>
     queryOptions({
       queryKey: [...adminRoot, "public-talent", "list"] as const,

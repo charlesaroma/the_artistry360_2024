@@ -6,6 +6,7 @@ import { ArrowLeft, Check, CirclePlay, Plus, Send, Sparkles } from "lucide-react
 import { shortlist, useShortlist } from "@/store/context/shortlist";
 import Monologues from "./sections/Monologues";
 import ShortlistBar from "./sections/ShortlistBar";
+import { availabilityOf } from "@/utils/talent";
 
 const ProfileDetail = () => {
   const { id } = useParams();
@@ -84,7 +85,7 @@ const ProfileDetail = () => {
               {profile.talentId}
             </span>
             <p className="text-text-muted text-xs leading-relaxed tracking-widest uppercase">
-              Identity protected · Available for booking
+              Identity protected · {availabilityOf(profile.availability).label}
             </p>
           </div>
 
@@ -93,30 +94,34 @@ const ProfileDetail = () => {
             {profile.shortBio}
           </p>
 
-          {/* ─── Expertise List ─── */}
+          {/* ─── Roles, skills and the facts a producer asks first ─── */}
           <div className="flex flex-col gap-3">
-            <h4 className="text-text-primary text-xs font-bold tracking-widest uppercase">
-              Expertise
-            </h4>
-            <ul className="flex flex-col gap-2.5">
-              {profile.features.map((feature, index) => (
-                <li
-                  key={index}
-                  className="flex items-center gap-3 text-text-secondary group/feat"
-                >
-                  <div className="w-7 h-7 rounded-full bg-surface-primary/60 border border-border-default flex items-center justify-center group-hover/feat:bg-brand/20 group-hover/feat:border-brand/50 transition-colors">
-                    <Icon
-                      icon={Sparkles}
-                      className="w-3.5 h-3.5 text-brand"
-                    />
-                  </div>
-                  <span className="text-sm font-semibold tracking-wide group-hover/feat:text-text-primary transition-colors">
-                    {feature}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <h4 className="text-text-primary text-xs font-bold tracking-widest uppercase">Disciplines</h4>
+            <p className="text-sm font-semibold text-text-primary">{[profile.primaryRole, ...profile.otherRoles].join(" · ")}</p>
+            {profile.skills.length > 0 && (
+              <ul className="flex flex-wrap gap-2" aria-label="Skills">
+                {profile.skills.map((skill) => (
+                  <li key={skill} className="flex items-center gap-1.5 rounded-full border border-border-default bg-surface-primary/60 px-3 py-1 text-xs font-semibold text-text-secondary">
+                    <Icon icon={Sparkles} className="h-3 w-3 text-brand" />
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
+          <dl className="grid grid-cols-2 gap-4 border-t border-border-default pt-6 text-sm">
+            {[
+              ["Experience", profile.experience],
+              ["Based in", profile.base],
+              ["Languages", profile.languages.join(", ")],
+              ["Availability", availabilityOf(profile.availability).label],
+            ].map(([term, value]) => value && (
+              <div key={term}>
+                <dt className="text-xs font-bold uppercase tracking-widest text-text-muted">{term}</dt>
+                <dd className="mt-1 font-semibold text-text-primary">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           {/* ─── Book: add to the shortlist and go to the request form ─── */}
           <div className="mt-2 flex flex-col gap-3">

@@ -9,13 +9,11 @@
  * their fixtures for now; write each one out when its backend module lands,
  * since the fixture will be deleted then.
  */
-import type { talentRoster } from "@/data/studioTalent";
 import type { newsEventsData } from "@/data/studioNews";
 import type { galleryItems } from "@/data/studioGallery";
 import type { votingCampaigns, votingGlobalStats } from "@/data/studioCampaigns";
 import type { allCampaigns } from "@/data/votingCampaigns";
 import type { votingParticipants } from "@/data/votingParticipants";
-import type { profilesData } from "@/data/profiles";
 import type { classesData } from "@/data/classes";
 import type { eventsData } from "@/data/newsEvents";
 import type { galleryData } from "@/data/gallery";
@@ -195,14 +193,44 @@ export interface AdSettings {
 
 type Row<T extends readonly unknown[]> = T[number];
 
-export type Talent = Row<typeof talentRoster>;
 export type Article = Row<typeof newsEventsData>;
 export type GalleryItem = Row<typeof galleryItems>;
 export type StudioCampaign = Row<typeof votingCampaigns>;
 export type VotingStat = Row<typeof votingGlobalStats>;
 export type Campaign = Row<typeof allCampaigns>;
 export type Participant = Row<(typeof votingParticipants)[keyof typeof votingParticipants]>;
-export type Profile = Row<typeof profilesData>;
+
+/* Talent: one list. The Studio sees every field; the public site only the
+   allowlist in profilesApi (never lastName, phone or email). */
+export type Availability = "available" | "on-project" | "unavailable";
+export interface TalentProject {
+  id: Id | number;
+  title: string;
+  description: string;
+  image: string;
+}
+export interface Talent {
+  id: string; // URL slug, "t-001"
+  talentId: string; // public reference, "T-001"
+  firstName: string;
+  lastName: string; // private
+  primaryRole: string;
+  otherRoles: string[];
+  skills: string[];
+  experience: string;
+  base: string;
+  languages: string[];
+  availability: Availability;
+  published: boolean;
+  phone: string; // private
+  email: string; // private
+  shortBio: string;
+  profileImg: string;
+  headerImage: string;
+  projects: TalentProject[];
+}
+/** What the Studio sends; the server assigns id and talentId. */
+export type TalentInput = Omit<Talent, "id" | "talentId" | "projects"> & { projects?: TalentProject[] };
 export type Classes = typeof classesData;
 export type NewsEvent = Row<typeof eventsData>;
 export type PublicGallery = typeof galleryData & { categories: readonly string[] };

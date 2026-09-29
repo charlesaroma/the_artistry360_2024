@@ -4,6 +4,7 @@ import { ArrowRight, Check, Plus } from "lucide-react";
 
 import { shortlist, useShortlist } from "@/store/context/shortlist";
 import { cn } from "@/utils/cn";
+import { rolesLine } from "@/utils/talent";
 
 /**
  * A roster card. The whole card opens the profile (an arrow shows on hover,
@@ -15,7 +16,7 @@ export default function TalentCard({ profile }) {
   const picked = useShortlist().includes(profile.talentId);
   return (
     <div className="group relative aspect-3/4 overflow-hidden rounded-2xl border border-border-default shadow-lg transition-all duration-500 hover:border-brand/40 hover:shadow-[0_12px_40px_color-mix(in_oklab,var(--color-brand)_15%,transparent)]">
-      <NavLink to={`/profile/${profile.id}`} aria-label={`Talent ${profile.talentId}: ${profile.features.slice(0, 2).join(", ")}`} className="absolute inset-0">
+      <NavLink to={`/profile/${profile.id}`} aria-label={`Talent ${profile.talentId}: ${rolesLine(profile)}`} className="absolute inset-0">
         <img
           src={profile.profileImg}
           alt=""
@@ -32,7 +33,7 @@ export default function TalentCard({ profile }) {
             <ArrowRight className="h-4 w-4 -translate-x-1 text-brand opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
           </span>
           <span className="truncate text-xs font-semibold uppercase tracking-wider text-text-secondary">
-            {profile.features.slice(0, 2).join(" · ")}
+            {rolesLine(profile)}
           </span>
         </span>
       </NavLink>

@@ -36,7 +36,7 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 | `3.streaming/5.ads` | Streaming › Ads | `/studio/streaming/ads` | Free-tier ads: Google Ad Manager (IMA) tag, pre/mid-roll, skip, frequency cap; AdMob IDs |
 | `3.streaming/6.stream-site` | Streaming › Stream Site | `/studio/streaming/site` | WhatsApp Channel + Group block, home hero, home rows, announcement bar |
 | `3.streaming/7.shared` | (not a page) | | `useTaxonomy`, `StatusChip` shared by the group |
-| `4.website/1.talent` | Website › Talent | `/studio/talent` | Talent roster, CSV export; Monologues panel (YouTube link or video upload per public talent ID) |
+| `4.website/1.talent` | Website › Talent | `/studio/talent` | **The one talent list** (drives the public roster). Add/edit form: first name (public), surname (private), main discipline (grouped film dropdown), other disciplines, skills (list or custom), experience, base, languages, availability, bio, photos (upload or https), private phone/email, show-on-website. Table: filters (discipline, availability, visibility), publish switch, public page link, delete, CSV. Monologues panel. Options live in `utils/talent.js` |
 | `4.website/2.bookings` | Website › Bookings | `/studio/bookings` | Guest booking requests: status tabs, search, detail view (mailto/tel), bulk select → set status, delete, Export PDF (print sheet → Save as PDF; no library, data stays in the browser) |
 | `4.website/3.news` | Website › News & Events | `/studio/news` | Articles |
 | `4.website/4.gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility |

@@ -7,15 +7,15 @@ import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/type
 import { createCollection } from "../store/collectionStore";
 import type { Booking, BookingRequest, BookingStatus } from "../types";
 import { bookingsSeed } from "@/data/bookings";
-import { profilesData } from "@/data/profiles";
+import { talentStore } from "./talentApi";
 
 const bookings = createCollection<Booking>("bookings", bookingsSeed as Booking[], { idPrefix: "bk" });
-const knownTalent = new Set(profilesData.map((p) => p.talentId));
 
 /* Public: a guest's request for one or more talents (POST talent/bookings) */
 export function requestBooking(request: BookingRequest) {
   return mockApi(() => {
-    const talentIds = [...new Set(request.talentIds)].filter((id) => knownTalent.has(id));
+    const bookable = new Set(talentStore.list().filter((t) => t.published).map((t) => t.talentId));
+    const talentIds = [...new Set(request.talentIds)].filter((id) => bookable.has(id));
     if (!talentIds.length) throw new ApiError("Choose at least one talent.", 422);
     if (!request.name?.trim()) throw new ApiError("Enter your name.", 422);
     if (!request.email?.trim() && !request.phone?.trim()) throw new ApiError("Leave an email or a phone number so we can reach you.", 422);

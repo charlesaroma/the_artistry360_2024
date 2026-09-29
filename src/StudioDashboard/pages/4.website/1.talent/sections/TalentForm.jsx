@@ -1,68 +1,109 @@
+/* Talent Form */
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { EyeOff, Globe } from "lucide-react";
 
-const inputClass =
-  "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
-const labelClass =
-  "text-text-secondary text-xs font-bold uppercase tracking-widest mb-1";
+import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import MultiSelect from "@/StudioDashboard/components/MultiSelect";
+import PhotoField from "@/StudioDashboard/components/PhotoField";
+import { AVAILABILITY, BASES, DISCIPLINE_GROUPS, EXPERIENCE, LANGUAGES, SKILL_SUGGESTIONS, groupOf } from "@/utils/talent";
+import { EMPTY_TALENT, talentSchema, toFormValues } from "./talentSchema";
+
+const asOptions = (list) => list.map((v) => ({ value: v, label: v }));
+const roleGroups = DISCIPLINE_GROUPS.map((g) => ({ label: g.label, options: asOptions(g.roles) }));
+
+function Section({ title, note, children }) {
+  return (
+    <fieldset className="flex flex-col gap-5 border-t border-border-default pt-6 first:border-0 first:pt-0">
+      <legend className="float-left mb-1 w-full">
+        <span className="block text-sm font-bold text-text-primary">{title}</span>
+        {note && <span className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted">{note}</span>}
+      </legend>
+      {children}
+    </fieldset>
+  );
+}
 
 /**
- * Shared form for Add / Edit Talent modals.
+ * Add or edit one talent. Grouped dropdowns for disciplines, skills and
+ * languages; photos by upload or link. Public and private fields are marked,
+ * and the private ones never leave the Studio.
  */
-const TalentForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
-  <form onSubmit={onSubmit} className="flex flex-col gap-5">
-    <div className="flex flex-col">
-      <label className={labelClass}>Public Alias</label>
-      <input
-        className={inputClass}
-        value={formData.publicName}
-        onChange={(e) =>
-          setFormData((p) => ({ ...p, publicName: e.target.value }))
-        }
-        required
-        placeholder="e.g. Namu K."
-      />
-    </div>
-    <div className="flex flex-col">
-      <label className={labelClass}>Real Name (Private)</label>
-      <input
-        className={inputClass}
-        value={formData.realName}
-        onChange={(e) =>
-          setFormData((p) => ({ ...p, realName: e.target.value }))
-        }
-        required
-        placeholder="e.g. Namubiru Ketty"
-      />
-    </div>
-    <div className="flex flex-col">
-      <label className={labelClass}>Status</label>
-      <select
-        className={inputClass + " cursor-pointer"}
-        value={formData.status}
-        onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
-      >
-        <option value="Active">Active</option>
-        <option value="Inactive">Inactive</option>
-        <option value="Pending">Pending</option>
-      </select>
-    </div>
-    <div className="flex flex-col">
-      <label className={labelClass}>Recent Project</label>
-      <input
-        className={inputClass}
-        value={formData.recentProject}
-        onChange={(e) =>
-          setFormData((p) => ({ ...p, recentProject: e.target.value }))
-        }
-        placeholder="e.g. Neon Nights"
-      />
-    </div>
-    <button
-      type="submit"
-      className="w-full bg-brand text-surface-primary py-3 rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-brand-light transition-colors cursor-pointer mt-2"
-    >
-      {submitLabel}
-    </button>
-  </form>
-);
+export default function TalentForm({ talent, onSubmit, saving, serverError }) {
+  const { register, control, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(talentSchema),
+    defaultValues: talent ? toFormValues(talent) : EMPTY_TALENT,
+  });
+  const primaryRole = useWatch({ control, name: "primaryRole" });
+  const bioLength = useWatch({ control, name: "shortBio" })?.length ?? 0;
 
-export default TalentForm;
+  // The main discipline's skills come first in the list.
+  const own = groupOf(primaryRole);
+  const skillGroups = Object.entries(SKILL_SUGGESTIONS)
+    .sort(([a], [b]) => (a === own ? -1 : b === own ? 1 : 0))
+    .map(([label, options]) => ({ label, options }));
+
+  const multi = (name, props) => (
+    <Controller name={name} control={control} render={({ field }) => (
+      <MultiSelect value={field.value} onChange={field.onChange} error={errors[name]?.message} {...props} />
+    )} />
+  );
+  const photo = (name, props) => (
+    <Controller name={name} control={control} render={({ field }) => (
+      <PhotoField value={field.value} onChange={field.onChange} error={errors[name]?.message} {...props} />
+    )} />
+  );
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+      <Section title="Identity" note={<><EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> Only the first name and talent ID appear on the website.</>}>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field label="First name (public)" autoComplete="off" input={register("firstName")} error={errors.firstName?.message} />
+          <Field label="Surname (private)" autoComplete="off" input={register("lastName")} error={errors.lastName?.message} />
+        </div>
+      </Section>
+
+      <Section title="Craft">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field label="Main discipline" groups={roleGroups} input={register("primaryRole")} error={errors.primaryRole?.message} />
+          <Field label="Experience" options={asOptions(EXPERIENCE)} input={register("experience")} error={errors.experience?.message} />
+        </div>
+        {multi("otherRoles", { label: "Other disciplines", groups: DISCIPLINE_GROUPS.map((g) => ({ label: g.label, options: g.roles.filter((r) => r !== primaryRole) })), max: 4, placeholder: "Add a discipline…" })}
+        {multi("skills", { label: "Skills", groups: skillGroups, max: 10, allowCustom: true, placeholder: "Add a skill…", hint: "Pick from the list or type your own." })}
+      </Section>
+
+      <Section title="Details">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field label="Based in" options={asOptions(BASES)} input={register("base")} error={errors.base?.message} />
+          <Field label="Availability" options={AVAILABILITY} input={register("availability")} error={errors.availability?.message} />
+        </div>
+        {multi("languages", { label: "Languages", options: LANGUAGES, max: 6, placeholder: "Add a language…" })}
+      </Section>
+
+      <Section title="Profile">
+        <Field label="Bio" as="textarea" rows={5} input={register("shortBio")} error={errors.shortBio?.message} hint={`${bioLength}/700. Use the first name only.`} />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {photo("profileImg", { label: "Profile photo", aspect: "aspect-square", maxWidth: 600 })}
+          {photo("headerImage", { label: "Header photo", aspect: "aspect-[4/5]", maxWidth: 1000, hint: "Portrait. Optional." })}
+        </div>
+      </Section>
+
+      <Section title="Private contact" note={<><EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> For the agency only; guests book through the website.</>}>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field label="Phone" type="tel" autoComplete="off" input={register("phone")} error={errors.phone?.message} />
+          <Field label="Email" type="email" autoComplete="off" input={register("email")} error={errors.email?.message} />
+        </div>
+      </Section>
+
+      <div className="flex flex-col gap-4 border-t border-border-default pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <label className="flex items-center gap-3 text-sm text-text-primary">
+          <input type="checkbox" {...register("published")} className="h-5 w-5 accent-(--color-brand)" />
+          <Globe className="h-4 w-4 text-brand" aria-hidden="true" /> Show on the website roster
+        </label>
+        <Button type="submit" loading={saving}>{talent ? "Save changes" : "Add talent"}</Button>
+      </div>
+      {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
+    </form>
+  );
+}
