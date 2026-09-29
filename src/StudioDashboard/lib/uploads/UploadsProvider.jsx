@@ -2,8 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { setTitleVideo } from "@/store/tanstackStore/services/streaming/titlesApi";
-import { createUpload, requestDirectUpload, waitForProcessing } from "@/store/tanstackStore/services/streaming/uploadsApi";
+import { createUpload, requestDirectUpload, setTitleVideo, titleQueries, waitForProcessing } from "@/store/tanstackStore/queries/staff";
 import { UploadsContext } from "./UploadsContext";
 
 /**
@@ -25,7 +24,7 @@ export default function UploadsProvider({ children }) {
   }, []);
 
   const refreshTitles = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: ["studio", "streaming-titles"] }),
+    () => queryClient.invalidateQueries({ queryKey: titleQueries.all() }),
     [queryClient],
   );
 

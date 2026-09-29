@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import PageLoader from "@/components/ui/PageLoader";
-import { getOverview } from "@/store/tanstackStore/services/studio/overviewApi";
+import { overviewQueries } from "@/store/tanstackStore/queries/staff";
 import ActivityFeed from "./sections/ActivityFeed";
 import AttentionQueue from "./sections/AttentionQueue";
 import ClassesSnapshot from "./sections/ClassesSnapshot";
@@ -18,7 +18,7 @@ import VotingSnapshot from "./sections/VotingSnapshot";
  * live snapshots of streaming and voting. One 24px rhythm between blocks.
  */
 export default function StudioOverview() {
-  const { data, isLoading } = useQuery({ queryKey: ["studio", "overview"], queryFn: getOverview, staleTime: 0 });
+  const { data, isLoading } = useQuery(overviewQueries.summary());
   if (isLoading || !data) return <PageLoader className="min-h-[60vh]" />;
 
   return (

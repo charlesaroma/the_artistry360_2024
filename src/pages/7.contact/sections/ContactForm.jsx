@@ -7,7 +7,7 @@ import { CircleCheck, Send } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { sendMessage } from "@/store/tanstackStore/services/contact/contactApi";
+import { useSendMessage } from "@/store/tanstackStore/queries/site";
 
 const schema = z.object({
   firstName: z.string().trim().min(1, "First name is required").max(40, "Keep it under 40 characters"),
@@ -20,6 +20,7 @@ const schema = z.object({
 const EMPTY = { firstName: "", lastName: "", email: "", subject: "", message: "" };
 
 export default function ContactForm() {
+  const sendMessage = useSendMessage();
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState("");
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
@@ -30,7 +31,7 @@ export default function ContactForm() {
   const onSubmit = async ({ firstName, lastName, ...rest }) => {
     setServerError("");
     try {
-      await sendMessage({ name: `${firstName} ${lastName}`, ...rest });
+      await sendMessage.mutateAsync({ name: `${firstName} ${lastName}`, ...rest });
       setSent(true);
       reset(EMPTY);
     } catch (err) {

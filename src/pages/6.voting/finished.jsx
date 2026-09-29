@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useCampaigns, usePastCampaigns } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useCampaigns, usePastCampaigns } from "@/store/tanstackStore/queries/site";
 import FinishedCampaignCard from "@/pages/6.voting/sections/campaignList/FinishedCampaignCard";
 import Icon from "@/components/ui/Icon";
 import { ArrowLeft, History } from "lucide-react";

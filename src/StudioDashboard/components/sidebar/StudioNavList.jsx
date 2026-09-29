@@ -2,9 +2,11 @@
 import { useState } from "react";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown, LogOut } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { cn } from "@/utils/cn";
 import { STUDIO_NAV } from "@/StudioDashboard/lib/constants";
+import { prefetchStudioPath } from "@/store/tanstackStore/queries/staff";
 
 const linkClass = (nested) => ({ isActive }) =>
   cn(
@@ -19,8 +21,11 @@ const linkClass = (nested) => ({ isActive }) =>
 
 function Link({ item, nested, onNavigate }) {
   const { icon: Glyph } = item;
+  const queryClient = useQueryClient();
+  // Hover or focus warms the module's data while its chunk loads.
+  const warm = () => prefetchStudioPath(queryClient, item.to);
   return (
-    <NavLink to={item.to} end={item.end} className={linkClass(nested)} onClick={onNavigate}>
+    <NavLink to={item.to} end={item.end} className={linkClass(nested)} onClick={onNavigate} onMouseEnter={warm} onFocus={warm}>
       <Glyph className={cn("shrink-0", nested ? "h-4 w-4" : "h-5 w-5")} aria-hidden="true" />
       <span className="truncate">{item.label}</span>
     </NavLink>

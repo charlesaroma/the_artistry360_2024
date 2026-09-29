@@ -1,6 +1,5 @@
 import { useState } from "react";
-import * as newsApi from "@/store/tanstackStore/services/content/newsApi";
-import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { useCollection, newsResource } from "@/store/tanstackStore/queries/staff";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import NewsHeader from "@/StudioDashboard/pages/4.website/2.news/sections/NewsHeader";
@@ -12,12 +11,7 @@ import { List, Newspaper, Search } from "lucide-react";
 
 const StudioNews = () => {
   {/* State */}
-  const news = useCollection("news", {
-    list: newsApi.listArticles,
-    create: newsApi.createArticle,
-    update: newsApi.updateArticle,
-    remove: newsApi.deleteArticle,
-  });
+  const news = useCollection(newsResource);
   const articles = news.items;
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");

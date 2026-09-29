@@ -1,4 +1,4 @@
-import { useClasses } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useClasses } from "@/store/tanstackStore/queries/site";
 
 const ClassesHero = () => {
   const { data: classesData } = useClasses();

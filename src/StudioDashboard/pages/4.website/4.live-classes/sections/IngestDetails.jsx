@@ -4,17 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, Copy, Eye, EyeOff } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
-import { getIngest } from "@/store/tanstackStore/services/academy/liveClassesApi";
+import { liveClassQueries } from "@/store/tanstackStore/queries/staff";
 
 /** The OBS settings for a class: server URL and a stream key kept hidden by default. */
 export default function IngestDetails({ liveClass, onClose }) {
   // Not cached: a key is fetched fresh each time the dialog opens.
-  const { data: ingest } = useQuery({
-    queryKey: ["studio", "ingest", liveClass.id],
-    queryFn: () => getIngest(liveClass.id),
-    gcTime: 0,
-    staleTime: 0,
-  });
+  const { data: ingest } = useQuery(liveClassQueries.ingest(liveClass.id));
   const [reveal, setReveal] = useState(false);
   const [copied, setCopied] = useState("");
 

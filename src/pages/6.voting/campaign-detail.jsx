@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, NavLink, Navigate } from "react-router-dom";
 
-import { useCampaign } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useCampaign } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
 
 // Detail Sub-Components

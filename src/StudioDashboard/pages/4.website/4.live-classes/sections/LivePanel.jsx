@@ -4,9 +4,8 @@ import { CalendarPlus, KeyRound, Pencil, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import * as liveApi from "@/store/tanstackStore/services/academy/liveClassesApi";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
-import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { useCollection, liveClassesResource } from "@/store/tanstackStore/queries/staff";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
 import { ACCESS_TIERS, labelOf } from "@/utils/streaming";
@@ -16,12 +15,7 @@ import LiveClassForm from "./LiveClassForm";
 const action = "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors";
 
 export default function LivePanel() {
-  const classes = useCollection("live-classes", {
-    list: liveApi.listLiveClasses,
-    create: liveApi.createLiveClass,
-    update: liveApi.updateLiveClass,
-    remove: liveApi.deleteLiveClass,
-  });
+  const classes = useCollection(liveClassesResource);
   const [form, setForm] = useState(null); // null | "new" | liveClass
   const [ingestFor, setIngestFor] = useState(null);
   const [deleting, setDeleting] = useState(null);

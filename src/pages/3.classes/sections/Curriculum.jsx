@@ -1,4 +1,4 @@
-import { useClasses } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useClasses } from "@/store/tanstackStore/queries/site";
 import CenterImage from "@/assets/images/img2.jpg";
 import Icon from "@/components/ui/Icon";
 

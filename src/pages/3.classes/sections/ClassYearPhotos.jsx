@@ -1,4 +1,4 @@
-import { useClasses } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useClasses } from "@/store/tanstackStore/queries/site";
 import { NavLink } from "react-router-dom";
 
 const ClassYearPhotos = () => {

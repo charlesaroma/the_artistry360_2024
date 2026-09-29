@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
-import * as talentApi from "@/store/tanstackStore/services/talent/talentApi";
-import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { useCollection, talentResource } from "@/store/tanstackStore/queries/staff";
 import { downloadCsv } from "@/utils/csv";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";
@@ -14,12 +13,7 @@ import { EyeOff, Link, Pencil, Trash2 } from "lucide-react";
 const StudioTalent = () => {
   {/* State */}
   const [globalFilter, setGlobalFilter] = useState("");
-  const talent = useCollection("talent", {
-    list: talentApi.listTalent,
-    create: talentApi.createTalent,
-    update: talentApi.updateTalent,
-    remove: talentApi.deleteTalent,
-  });
+  const talent = useCollection(talentResource);
   const talents = talent.items;
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);

@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { CalendarClock, Clock, Radio } from "lucide-react";
 
-import { useUpcomingClasses } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useUpcomingClasses } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
 
 const day = new Intl.DateTimeFormat("en-UG", { weekday: "short", day: "numeric", month: "short" });

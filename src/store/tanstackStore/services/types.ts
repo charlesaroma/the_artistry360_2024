@@ -1,0 +1,160 @@
+/* Domain Types */
+
+/**
+ * The records the API serves, one type per resource. The streaming types are
+ * written out because stream.theartistry360.com reads the same shapes; keep
+ * them in step with that repo's services/types.ts. The rest are derived from
+ * their fixtures for now; write each one out when its backend module lands,
+ * since the fixture will be deleted then.
+ */
+import type { talentRoster } from "@/data/studioTalent";
+import type { newsEventsData } from "@/data/studioNews";
+import type { galleryItems } from "@/data/studioGallery";
+import type { votingCampaigns, votingGlobalStats } from "@/data/studioCampaigns";
+import type { allCampaigns } from "@/data/votingCampaigns";
+import type { votingParticipants } from "@/data/votingParticipants";
+import type { profilesData } from "@/data/profiles";
+import type { classesData } from "@/data/classes";
+import type { eventsData } from "@/data/newsEvents";
+import type { galleryData } from "@/data/gallery";
+import type { staffSeed } from "@/data/staff";
+
+import type { Id } from "./api/types";
+
+/* Streaming (shared with the stream site) */
+
+export type VideoStatus = "none" | "uploading" | "processing" | "ready" | "failed";
+export type AccessTier = "free" | "subscription" | "ppv";
+export type PublishStatus = "draft" | "scheduled" | "published" | "unpublished";
+
+export interface Credit {
+  name: string;
+  role: string;
+}
+
+export interface TitleVideo {
+  status: VideoStatus;
+  assetId?: string;
+  duration?: number;
+  width?: number;
+  height?: number;
+  fileName?: string;
+  size?: number;
+  error?: string;
+}
+
+export interface Title {
+  id: Id;
+  title: string;
+  /** A VideoType id. */
+  type: string;
+  synopsis: string;
+  description: string;
+  categoryIds: Id[];
+  language: string;
+  ageRating: string;
+  releaseYear: number;
+  cast: Credit[];
+  crew: Credit[];
+  poster: string;
+  backdrop: string;
+  trailerUrl: string;
+  video: TitleVideo;
+  access: { tier: AccessTier; priceUGX: number };
+  publishStatus: PublishStatus;
+  releaseAt: string | null;
+  featured: boolean;
+  views: number;
+  updatedAt?: string;
+}
+
+export interface VideoType {
+  id: Id;
+  name: string;
+  slug: string;
+}
+
+export type Category = VideoType;
+
+export interface Plan {
+  id: Id;
+  name: string;
+  priceUGX: number;
+  interval: "month" | "quarter" | "year";
+  benefits: string[];
+  active: boolean;
+  highlight: boolean;
+}
+
+export interface Subscriber {
+  id: Id;
+  name: string;
+  email: string;
+  planId: Id;
+  status: "active" | "past_due" | "cancelled";
+  method: string;
+  renewsAt: string;
+}
+
+export interface LiveClass {
+  id: Id;
+  title: string;
+  instructor: string;
+  startsAt: string;
+  durationMinutes: number;
+  tier: AccessTier;
+  priceUGX: number;
+  description: string;
+  status: "scheduled" | "live" | "ended" | "cancelled";
+  recordReplay: boolean;
+}
+
+export interface Ingest {
+  server: string;
+  streamKey: string;
+}
+
+export interface HomeRow {
+  id: string;
+  label: string;
+  /** `trending`, `continue`, `new`, `tier:<tier>`, `type:<id>` or `category:<id>`. */
+  source: string;
+  enabled: boolean;
+}
+
+export interface StreamSite {
+  community: { enabled: boolean; heading: string; body: string; channelUrl: string; groupUrl: string };
+  hero: { featuredIds: Id[] };
+  rows: HomeRow[];
+  announcement: { enabled: boolean; text: string; linkLabel: string; linkUrl: string };
+}
+
+export interface AdSettings {
+  general: { enabled: boolean; frequencyCapPerHour: number };
+  web: { adTagUrl: string; preroll: boolean; midrollEveryMinutes: number; skippableAfterSeconds: number };
+  app: { admobAppIdAndroid: string; admobAppIdIos: string; videoUnitAndroid: string; videoUnitIos: string };
+}
+
+/* Everything else (from fixtures until the module is live) */
+
+type Row<T extends readonly unknown[]> = T[number];
+
+export type Talent = Row<typeof talentRoster>;
+export type Article = Row<typeof newsEventsData>;
+export type GalleryItem = Row<typeof galleryItems>;
+export type StudioCampaign = Row<typeof votingCampaigns>;
+export type VotingStat = Row<typeof votingGlobalStats>;
+export type Campaign = Row<typeof allCampaigns>;
+export type Participant = Row<(typeof votingParticipants)[keyof typeof votingParticipants]>;
+export type Profile = Row<typeof profilesData>;
+export type Classes = typeof classesData;
+export type NewsEvent = Row<typeof eventsData>;
+export type PublicGallery = typeof galleryData & { categories: readonly string[] };
+export type StaffUser = Omit<Row<typeof staffSeed>, "password">;
+
+export interface MemberUser {
+  id: Id;
+  email: string;
+  name?: string;
+  role: "member";
+}

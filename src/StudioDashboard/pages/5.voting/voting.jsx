@@ -1,7 +1,6 @@
 import { useCallback, useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import * as campaignsApi from "@/store/tanstackStore/services/voting/studioCampaignsApi";
-import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { campaignQueries, campaignsResource, useCollection } from "@/store/tanstackStore/queries/staff";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";
 import VotingHeader from "@/StudioDashboard/pages/5.voting/sections/VotingHeader";
@@ -13,16 +12,9 @@ import { CirclePause, CirclePlay } from "lucide-react";
 
 const StudioVoting = () => {
   {/* State */}
-  const collection = useCollection("campaigns", {
-    list: campaignsApi.listStudioCampaigns,
-    create: campaignsApi.createStudioCampaign,
-    update: campaignsApi.updateStudioCampaign,
-  });
+  const collection = useCollection(campaignsResource);
   const campaigns = collection.items;
-  const { data: votingGlobalStats = [] } = useQuery({
-    queryKey: ["studio", "voting-stats"],
-    queryFn: campaignsApi.getVotingStats,
-  });
+  const { data: votingGlobalStats = [] } = useQuery(campaignQueries.stats());
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedCampaign, setSelectedCampaign] = useState(null);

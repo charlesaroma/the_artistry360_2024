@@ -7,7 +7,7 @@ import { ArrowLeft, Banknote, Building2, Clock, Lock, Rocket, ShieldCheck, Vote 
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { applyAsOrganiser } from "@/store/tanstackStore/services/voting/organisersApi";
+import { useApplyAsOrganiser } from "@/store/tanstackStore/queries/site";
 import OrganizerSubmitted from "./sections/organizer/OrganizerSubmitted";
 import { CAMPAIGN_TYPES, organizerSchema } from "./sections/organizer/organizerSchema";
 
@@ -30,6 +30,7 @@ function Section({ icon: Glyph, title, children }) {
 }
 
 export default function OrganizerSignupPage() {
+  const applyAsOrganiser = useApplyAsOrganiser();
   const [submitted, setSubmitted] = useState(null);
   const [serverError, setServerError] = useState("");
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
@@ -40,7 +41,7 @@ export default function OrganizerSignupPage() {
   const onSubmit = async (values) => {
     setServerError("");
     try {
-      await applyAsOrganiser(values);
+      await applyAsOrganiser.mutateAsync(values);
       setSubmitted({ orgName: values.orgName, email: values.email });
     } catch (err) {
       setServerError(err.message);

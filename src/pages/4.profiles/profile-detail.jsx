@@ -1,5 +1,5 @@
 import { useParams, Navigate, NavLink } from "react-router-dom";
-import { useProfile } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useProfile } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
 import Icon from "@/components/ui/Icon";
 import { ArrowLeft, CirclePlay, Send, Sparkles } from "lucide-react";

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import * as galleryApi from "@/store/tanstackStore/services/content/galleryApi";
-import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { useCollection, galleryResource } from "@/store/tanstackStore/queries/staff";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import GalleryHeader from "@/StudioDashboard/pages/4.website/3.gallery/sections/GalleryHeader";
@@ -10,12 +9,7 @@ import GalleryForm from "@/StudioDashboard/pages/4.website/3.gallery/sections/Ga
 
 const StudioGallery = () => {
   {/* State */}
-  const gallery = useCollection("gallery", {
-    list: galleryApi.listGalleryItems,
-    create: galleryApi.createGalleryItem,
-    update: galleryApi.updateGalleryItem,
-    remove: galleryApi.deleteGalleryItem,
-  });
+  const gallery = useCollection(galleryResource);
   const items = gallery.items;
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");

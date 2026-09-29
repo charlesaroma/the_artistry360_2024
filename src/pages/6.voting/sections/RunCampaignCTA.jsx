@@ -29,9 +29,10 @@ const RunCampaignCTA = () => {
             <Icon icon={Zap} className="w-10 h-10 text-brand" />
           </div>
           <div className="flex gap-2">
-            {subIcons.map((ic) => (
+            {/* A static list; an icon component is not a usable key */}
+            {subIcons.map((ic, i) => (
               <div
-                key={ic}
+                key={i}
                 className="w-8 h-8 rounded-lg bg-surface-card/80 border border-border-default flex items-center justify-center"
               >
                 <Icon icon={ic} className="w-4 h-4 text-text-muted" />

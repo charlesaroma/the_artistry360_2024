@@ -2,7 +2,30 @@ import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import pluginQuery from '@tanstack/eslint-plugin-query'
+import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
+
+/**
+ * Layering, enforced rather than described.
+ *
+ * component → query hook → service → api. Each layer knows the one below it
+ * and nothing above. Hooks, services and api all live in src/store/
+ * (docs/14-state-management.md); fixtures in src/data are read by services
+ * only.
+ */
+const TRANSPORT = {
+  group: ['@/store/tanstackStore/services/api/**', '**/api/client', '**/api/mock', '**/api/tokens'],
+  message: 'UI talks to a query hook, never to the transport.',
+}
+const SERVICES = {
+  group: ['@/store/tanstackStore/services/**'],
+  message: 'UI reads and writes through src/store/tanstackStore/queries/ (site or staff), never a service directly.',
+}
+const DATA = {
+  group: ['@/data/*', '**/data/*'],
+  message: 'Fixtures are read through src/store/tanstackStore/services/, never imported by UI.',
+}
 
 export default defineConfig([
   globalIgnores(['dist', '.agents']),
@@ -19,30 +42,27 @@ export default defineConfig([
     },
   },
 
-  /**
-   * Layering, enforced rather than described.
-   *
-   * component → hook → service → api. Each layer knows the one below it and
-   * nothing above. Fixtures in src/data are read by services only. Hooks,
-   * services and api all live in src/store/ (docs/14-state-management.md).
-   */
+  // The store layer is TypeScript (docs/14-state-management.md, section 14).
   {
-    files: ['src/pages/**/*.{js,jsx}', 'src/components/**/*.{js,jsx}',
-            'src/StudioDashboard/**/*.{js,jsx}'],
+    files: ['**/*.ts'],
+    extends: [js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended],
+    languageOptions: { globals: globals.browser },
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [
-          {
-            group: ['@/store/tanstackStore/services/api/**', '**/api/client', '**/api/mock', '**/api/tokens'],
-            message:
-              'UI talks to a service, never to the transport. Add or reuse a function in src/store/tanstackStore/services/ and call that.',
-          },
-          {
-            group: ['@/data/*', '**/data/*'],
-            message: 'Fixtures are read through src/store/tanstackStore/services/, never imported by UI.',
-          },
-        ],
-      }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+
+  // TanStack Query's own rules: stable clients, exhaustive keys, no rest
+  // destructuring of query results.
+  pluginQuery.configs['flat/recommended'],
+
+  { files: ['vite.config.js'], languageOptions: { globals: globals.node } },
+
+  // UI: pages, shared components and the Studio.
+  {
+    files: ['src/pages/**/*.{js,jsx}', 'src/components/**/*.{js,jsx}', 'src/StudioDashboard/**/*.{js,jsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [TRANSPORT, SERVICES, DATA] }],
     },
   },
 
@@ -52,12 +72,8 @@ export default defineConfig([
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [
-          { group: ['@/store/tanstackStore/services/api/**', '**/api/client', '**/api/mock', '**/api/tokens'],
-            message: 'UI talks to a service, never to the transport.' },
-          { group: ['@/data/*', '**/data/*'],
-            message: 'Fixtures are read through src/store/tanstackStore/services/, never imported by UI.' },
-          { group: ['@/pages/**'],
-            message: 'StudioDashboard must not import public site pages.' },
+          TRANSPORT, SERVICES, DATA,
+          { group: ['@/pages/**'], message: 'StudioDashboard must not import public site pages.' },
         ],
       }],
     },
@@ -70,12 +86,22 @@ export default defineConfig([
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [
-          { group: ['@/store/tanstackStore/services/api/**', '**/api/client', '**/api/mock', '**/api/tokens'],
-            message: 'UI talks to a service, never to the transport.' },
-          { group: ['@/data/*', '**/data/*'],
-            message: 'Fixtures are read through src/store/tanstackStore/services/, never imported by UI.' },
-          { group: ['@/StudioDashboard/**'],
-            message: 'Site pages and shared components must not import the Studio.' },
+          TRANSPORT, SERVICES, DATA,
+          { group: ['@/StudioDashboard/**'], message: 'Site pages and shared components must not import the Studio.' },
+        ],
+      }],
+    },
+  },
+
+  // Query factories sit above services and below every screen.
+  {
+    files: ['src/store/tanstackStore/queries/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [
+          DATA,
+          { group: ['@/pages/**', '@/components/**', '@/StudioDashboard/**'],
+            message: 'Queries know services, never screens.' },
         ],
       }],
     },
@@ -83,7 +109,7 @@ export default defineConfig([
 
   // The transport must stay ignorant of the domain and of React.
   {
-    files: ['src/store/tanstackStore/services/api/**/*.js'],
+    files: ['src/store/tanstackStore/services/api/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{

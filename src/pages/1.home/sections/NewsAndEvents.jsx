@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useEvents } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useEvents } from "@/store/tanstackStore/queries/site";
 import backgroundImage from "@/assets/images/background.jpg"; // Keep the background image
 
 const NewAndEvents = () => {

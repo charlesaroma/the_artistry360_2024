@@ -3,10 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 
 import PageLoader from "@/components/ui/PageLoader";
-import { getStreamSite, updateStreamSite } from "@/store/tanstackStore/services/streaming/streamSiteApi";
-import { listTitles } from "@/store/tanstackStore/services/streaming/titlesApi";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
-import { useDocument } from "@/StudioDashboard/lib/useDocument";
+import { streamSiteResource, titleQueries, useDocument } from "@/store/tanstackStore/queries/staff";
 import { useCategories, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/6.shared/useTaxonomy";
 import AnnouncementSection from "./sections/AnnouncementSection";
 import CommunitySection from "./sections/CommunitySection";
@@ -15,8 +13,8 @@ import RowsSection from "./sections/RowsSection";
 
 /** What stream.theartistry360.com shows: community links, hero, home rows, announcement. */
 export default function StreamingSite() {
-  const doc = useDocument("stream-site", { get: getStreamSite, update: updateStreamSite });
-  const { data: titles = [] } = useQuery({ queryKey: ["studio", "streaming-titles"], queryFn: listTitles });
+  const doc = useDocument(streamSiteResource);
+  const { data: titles = [] } = useQuery(titleQueries.list());
   const { data: types = [] } = useTitleTypes();
   const { data: categories = [] } = useCategories();
 

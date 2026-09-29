@@ -1,7 +1,7 @@
 import Icon from "@/components/ui/Icon";
 import { ArrowRight } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import { useProfiles } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useProfiles } from "@/store/tanstackStore/queries/site";
 
 const Profiling = () => {
   const { data: profilesData = [] } = useProfiles();

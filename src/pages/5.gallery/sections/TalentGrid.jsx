@@ -1,6 +1,6 @@
 import { useState } from "react";
 import ReactDOM from "react-dom";
-import { useGallery } from "@/store/tanstackStore/queries/site/useSiteData";
+import { useGallery } from "@/store/tanstackStore/queries/site";
 import Icon from "@/components/ui/Icon";
 import { Expand, X } from "lucide-react";
 

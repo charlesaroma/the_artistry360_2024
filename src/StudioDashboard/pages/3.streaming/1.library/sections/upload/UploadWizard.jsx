@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import { createTitle, updateTitle } from "@/store/tanstackStore/services/streaming/titlesApi";
+import { titleQueries, titlesResource } from "@/store/tanstackStore/queries/staff";
 import UploadProgress from "@/StudioDashboard/components/UploadProgress";
 import { captureFrames, readVideoMeta } from "@/StudioDashboard/lib/media";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
@@ -43,13 +43,13 @@ export default function UploadWizard({ isOpen, onClose }) {
 
   const form = useForm({ resolver: zodResolver(titleSchema), defaultValues: toFormValues({}), mode: "onTouched" });
   const upload = titleId ? uploads.uploads[titleId] : null;
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["studio", "streaming-titles"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: titleQueries.all() });
 
   const handleFile = async (file) => {
     setReading(true);
     const [meta, stills] = await Promise.all([readVideoMeta(file), captureFrames(file)]);
     const name = titleFromFile(file.name);
-    const draft = await createTitle({ title: name, poster: stills[1] ?? "", backdrop: stills[1] ?? "" });
+    const draft = await titlesResource.create({ title: name, poster: stills[1] ?? "", backdrop: stills[1] ?? "" });
     form.reset(toFormValues(draft));
     setFrames(stills);
     setTitleId(draft.id);
@@ -65,7 +65,7 @@ export default function UploadWizard({ isOpen, onClose }) {
 
   const save = form.handleSubmit(async (values) => {
     setSaving(true);
-    await updateTitle(titleId, fromFormValues(values));
+    await titlesResource.update(titleId, fromFormValues(values));
     refresh();
     setSaving(false);
     finish();
@@ -75,7 +75,7 @@ export default function UploadWizard({ isOpen, onClose }) {
   const close = async () => {
     if (titleId && form.formState.isDirty) {
       const values = form.getValues();
-      await updateTitle(titleId, { ...fromFormValues(values), title: values.title || "Untitled", publishStatus: "draft" });
+      await titlesResource.update(titleId, { ...fromFormValues(values), title: values.title || "Untitled", publishStatus: "draft" });
       refresh();
     }
     finish();

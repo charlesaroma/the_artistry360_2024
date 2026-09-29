@@ -1,0 +1,9 @@
+/* Studio Queries */
+// The Studio's only door to data. Pages import from here, never from services.
+export { useCollection, useDocument } from "./collection";
+export * from "./overview";
+export * from "./streaming";
+export * from "./website";
+export * from "./voting";
+export * from "./uploads";
+export { prefetchStudioPath } from "./prefetch";

@@ -5,9 +5,8 @@ import { CloudUpload } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import PageLoader from "@/components/ui/PageLoader";
-import * as titlesApi from "@/store/tanstackStore/services/streaming/titlesApi";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
-import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { useCollection, titlesResource } from "@/store/tanstackStore/queries/staff";
 import StreamingStats from "./sections/StreamingStats";
 
 const LibraryPanel = lazy(() => import("./sections/library/LibraryPanel"));
@@ -18,12 +17,7 @@ const UploadWizard = lazy(() => import("./sections/upload/UploadWizard"));
 export default function StreamingLibrary() {
   const [params] = useSearchParams();
   const [uploading, setUploading] = useState(() => params.get("upload") === "1");
-  const titles = useCollection("streaming-titles", {
-    list: titlesApi.listTitles,
-    create: titlesApi.createTitle,
-    update: titlesApi.updateTitle,
-    remove: titlesApi.deleteTitle,
-  });
+  const titles = useCollection(titlesResource);
 
   return (
     <div className="mx-auto w-full max-w-7xl">

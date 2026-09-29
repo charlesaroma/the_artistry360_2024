@@ -1,10 +1,15 @@
 /* Desktop Nav Links */
 import { NavLink } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { cn } from "@/utils/cn";
+import { prefetchSitePath } from "@/store/tanstackStore/queries/site";
 import { NAV_CTA, NAV_ITEMS } from "./navbarMenu";
 
 export default function NavLinks() {
+  const queryClient = useQueryClient();
+  // Hover or focus warms the page's data while its chunk loads.
+  const warm = (path) => () => prefetchSitePath(queryClient, path);
   return (
     <>
       <ul className="hidden items-center gap-1 lg:flex">
@@ -13,6 +18,8 @@ export default function NavLinks() {
             <NavLink
               to={item.path}
               end={item.path === "/"}
+              onMouseEnter={warm(item.path)}
+              onFocus={warm(item.path)}
               className={({ isActive }) =>
                 cn(
                   "relative inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold uppercase tracking-[0.15em] transition-colors duration-200",

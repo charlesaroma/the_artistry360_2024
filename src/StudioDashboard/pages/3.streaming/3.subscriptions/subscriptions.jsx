@@ -5,10 +5,9 @@ import { Plus } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import * as plansApi from "@/store/tanstackStore/services/streaming/plansApi";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
-import { useCollection } from "@/StudioDashboard/lib/useCollection";
+import { planQueries, plansResource, useCollection } from "@/store/tanstackStore/queries/staff";
 import { formatUGXCompact } from "@/utils/formatCurrency";
 import PlanCard from "./sections/PlanCard";
 import PlanForm from "./sections/PlanForm";
@@ -18,13 +17,8 @@ const MONTHS = { month: 1, quarter: 3, year: 12 };
 
 /** Plans on sale, and who is paying for them (MOU 3D). Payments run through PesaPal. */
 export default function StreamingSubscriptions() {
-  const plans = useCollection("streaming-plans", {
-    list: plansApi.listPlans,
-    create: plansApi.createPlan,
-    update: plansApi.updatePlan,
-    remove: plansApi.deletePlan,
-  });
-  const { data: subscribers = [] } = useQuery({ queryKey: ["studio", "subscribers"], queryFn: plansApi.listSubscribers });
+  const plans = useCollection(plansResource);
+  const { data: subscribers = [] } = useQuery(planQueries.subscribers());
   const [editing, setEditing] = useState(null); // null | "new" | plan
   const [deleting, setDeleting] = useState(null);
 

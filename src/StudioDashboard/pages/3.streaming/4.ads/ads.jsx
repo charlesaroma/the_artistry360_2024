@@ -6,10 +6,9 @@ import { CircleCheck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import PageLoader from "@/components/ui/PageLoader";
-import { getAdSettings, updateAdSettings } from "@/store/tanstackStore/services/streaming/adsApi";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
-import { useDocument } from "@/StudioDashboard/lib/useDocument";
+import { adsResource, useDocument } from "@/store/tanstackStore/queries/staff";
 import { adsSchema } from "./sections/adsSchema";
 
 function Toggle({ label, hint, input }) {
@@ -73,7 +72,7 @@ function AdsForm({ initial, onSave }) {
 
 /** Free-tier advertising on the web player and the app (MOU 3D, 3E). */
 export default function StreamingAds() {
-  const doc = useDocument("ad-settings", { get: getAdSettings, update: updateAdSettings });
+  const doc = useDocument(adsResource);
   return (
     <div className="mx-auto w-full max-w-5xl">
       <PageHeader eyebrow="Streaming" title="Ads" description="Video ads for free members. The ad accounts are The Artistry360's own, so the revenue is paid to you directly." />

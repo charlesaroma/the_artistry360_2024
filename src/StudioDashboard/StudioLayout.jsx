@@ -2,8 +2,10 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
+import QueryErrorBoundary from "@/components/layout/QueryErrorBoundary";
 import PageLoader from "@/components/ui/PageLoader";
 import { useAuth } from "@/store/context/AuthContext";
+import { useLiveInvalidation } from "@/store/tanstackStore/realtime/useLiveInvalidation";
 import StudioHeader from "./components/header/StudioHeader";
 import StudioSidebar from "./components/sidebar/StudioSidebar";
 import UploadDock from "./components/UploadDock";
@@ -15,6 +17,8 @@ export default function StudioLayout() {
   const navigate = useNavigate();
   const mainRef = useRef(null);
   const { pathname } = useLocation();
+  // Staff change events (another editor's save, an upload finishing encoding).
+  useLiveInvalidation("staff");
 
   // The main pane scrolls, not the window, so reset it per module.
   useEffect(() => {
@@ -36,9 +40,11 @@ export default function StudioLayout() {
         <StudioHeader onOpenMenu={() => setMenuOpen(true)} onLogout={handleLogout} />
         <div className="min-w-0 flex-1 p-4 sm:p-6 md:p-10">
           {/* Each module is its own chunk; the shell stays put while one loads */}
-          <Suspense fallback={<PageLoader className="min-h-[60vh]" />}>
-            <Outlet />
-          </Suspense>
+          <QueryErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<PageLoader className="min-h-[60vh]" />}>
+              <Outlet />
+            </Suspense>
+          </QueryErrorBoundary>
         </div>
       </main>
 

@@ -1,8 +1,10 @@
 /* Auth Context */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { onTokenChange } from "@/store/tanstackStore/services/api/tokens";
 import { currentUser, logout as logoutRealm, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
+import { realmRoot } from "@/store/tanstackStore/queries/keys";
 
 const AuthContext = createContext(null);
 
@@ -16,6 +18,11 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [users, setUsers] = useState({ member: null, staff: null });
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // A realm that signs out, or whose token is rejected, leaves nothing behind
+  // in the cache: no Studio rows linger in memory after a staff logout.
+  const forget = useCallback((realm) => queryClient.removeQueries({ queryKey: realmRoot(realm) }), [queryClient]);
 
   useEffect(() => {
     let alive = true;
@@ -24,13 +31,15 @@ export function AuthProvider({ children }) {
       .finally(() => alive && setLoading(false));
 
     const off = onTokenChange((realm, token) => {
-      if (!token) setUsers((u) => ({ ...u, [realm]: null }));
+      if (token) return;
+      setUsers((u) => ({ ...u, [realm]: null }));
+      forget(realm);
     });
     return () => {
       alive = false;
       off();
     };
-  }, []);
+  }, [forget]);
 
   // Staff only: the Studio door.
   const signIn = useCallback(async (credentials) => {
@@ -39,7 +48,10 @@ export function AuthProvider({ children }) {
     return user;
   }, []);
 
-  const signOut = useCallback((realm) => logoutRealm(realm), []);
+  const signOut = useCallback(async (realm) => {
+    await logoutRealm(realm);
+    forget(realm);
+  }, [forget]);
 
   const value = useMemo(
     () => ({ member: users.member, staff: users.staff, loading, signIn, signOut }),
