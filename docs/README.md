@@ -32,6 +32,8 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | 8 | Backend integration | `12-backend-integration.md` | pending |
 | 8a | State layer: `src/store/`, TanStack query factories, TypeScript, realtime | `14-state-management.md` | done (realtime waits on the backend socket) |
 | 9 | QA & polish | `13-qa-polish.md` | in-progress |
+| 10 | API server (one Node server for every client) | `17-api-server.md` | design |
+| 11 | Flutter app (Android, iOS; reader app) | `16-mobile-app.md` | design |
 
 **Not done, and blocking launch.** All auth is mock and client-side: `data/admins.js` holds a development password, and nothing checks a caller on a server. Payments, OTP and uploads are simulated. These are backend work; see `12-backend-integration.md`.
 
@@ -60,6 +62,8 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | `13-qa-polish.md` | Checklist, known gaps |
 | `14-state-management.md` | TanStack Query plan: `src/store/`, keys and realms, caching, mutations, Studio → stream realtime, TS |
 | `15-legal.md` | Legal pages; the Privacy Policy shared with the stream site; pre-launch legal checklist |
+| `16-mobile-app.md` | The Flutter app: reader-app rules, stack, folders, Riverpod state, sign-in, player, phases |
+| `17-api-server.md` | The one Node server for every client: realms and sessions, payments, playback, realtime, push, build order |
 | `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
 | `artistry360-design.md` | Tokens and visual rules and the logo |
 | `brand/README.md` | The Orbit A logo: variations, colours, clear space, animation (`BrandLogo`), web icons. Files are in `public/brand/` |
