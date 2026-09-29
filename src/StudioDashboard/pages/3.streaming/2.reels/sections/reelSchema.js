@@ -1,5 +1,6 @@
 /* Reel Form Schema */
 import { z } from "zod";
+import { optionalHttpsUrl } from "@/utils/links";
 
 export const REEL_CATEGORIES = [
   { value: "highlight", label: "Scene cut" },
@@ -32,10 +33,10 @@ export const reelSchema = z
     caption: z.string().trim().min(1, "Say what happens in the scene.").max(220, "Keep it under 220 characters."),
     start: clock,
     end: clock,
-    poster: z.union([z.literal(""), z.string().trim().url("Paste an image link, or leave it empty to use the title's poster.")]),
+    poster: optionalHttpsUrl("Paste an image link, or leave it empty to use the title's poster."),
     talentName: z.string().trim(),
     talentRole: z.string().trim(),
-    talentAvatar: z.union([z.literal(""), z.string().trim().url("Paste an image link.")]),
+    talentAvatar: optionalHttpsUrl("Paste an image link."),
     published: z.boolean(),
     featured: z.boolean(),
   })

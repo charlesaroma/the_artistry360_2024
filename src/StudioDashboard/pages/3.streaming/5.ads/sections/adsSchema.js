@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { optionalHttpsUrl } from "@/utils/links";
 
-const optionalUrl = z.union([z.literal(""), z.string().trim().url("Paste the full ad tag URL from Ad Manager.")]);
+const optionalUrl = optionalHttpsUrl("Paste the full ad tag URL from Ad Manager.");
 const admobApp = z.union([z.literal(""), z.string().trim().regex(/^ca-app-pub-\d{16}~\d{10}$/, "Looks like ca-app-pub-0000000000000000~0000000000")]);
 const admobUnit = z.union([z.literal(""), z.string().trim().regex(/^ca-app-pub-\d{16}\/\d{10}$/, "Looks like ca-app-pub-0000000000000000/0000000000")]);
 

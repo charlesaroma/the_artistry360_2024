@@ -6,13 +6,14 @@ import { z } from "zod";
 import Field from "@/components/ui/Field";
 import Panel from "@/StudioDashboard/components/Panel";
 import SaveBar from "./SaveBar";
+import { optionalLink } from "@/utils/links";
 
 const schema = z
   .object({
     enabled: z.boolean(),
     text: z.string().trim().max(120, "Keep it to one line (120 characters)."),
     linkLabel: z.string().trim().max(30),
-    linkUrl: z.union([z.literal(""), z.string().trim().url("Paste a full link.")]),
+    linkUrl: optionalLink("Use a full https:// link, or a page on the stream site such as /films."),
   })
   .refine((v) => !v.enabled || v.text, { path: ["text"], message: "Write the announcement, or switch it off." });
 
@@ -33,7 +34,7 @@ export default function AnnouncementSection({ value, onSave }) {
         <Field label="Message" placeholder="New masterclass every Saturday at 6pm" input={register("text")} error={errors.text?.message} />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label="Link text (optional)" placeholder="See the timetable" input={register("linkLabel")} error={errors.linkLabel?.message} />
-          <Field label="Link (optional)" type="url" input={register("linkUrl")} error={errors.linkUrl?.message} />
+          <Field label="Link (optional)" inputMode="url" placeholder="https://… or /films" input={register("linkUrl")} error={errors.linkUrl?.message} />
         </div>
       </form>
       <SaveBar dirty={isDirty} saving={isSubmitting} saved={isSubmitSuccessful} onSave={save} label="Save announcement" />
