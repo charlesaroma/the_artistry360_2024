@@ -13,6 +13,16 @@ export const ACCESS_TIERS = [
 ];
 
 export const AGE_RATINGS = ["G", "PG", "13+", "16+", "18+"];
+/** What each rating tells a parent (shown beside the picker and on the stream site). */
+export const AGE_RATING_MEANING = {
+  G: "General: suitable for all ages.",
+  PG: "Parental guidance: some scenes may not suit young children.",
+  "13+": "Suitable for ages 13 and over.",
+  "16+": "Suitable for ages 16 and over.",
+  "18+": "Adults only.",
+};
+/** Content warnings a title can carry; same list as the stream site's utils/ageRatings.js. */
+export const ADVISORIES = ["Violence", "Language", "Sexual content", "Nudity", "Drug use", "Alcohol", "Smoking", "Frightening scenes", "Discrimination", "Self-harm"];
 
 export const LANGUAGES = ["English", "Luganda", "Swahili", "Runyankole", "Other"];
 

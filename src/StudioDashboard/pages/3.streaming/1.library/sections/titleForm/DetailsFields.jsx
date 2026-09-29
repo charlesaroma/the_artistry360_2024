@@ -3,7 +3,7 @@ import { useFormContext } from "react-hook-form";
 
 import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
-import { AGE_RATINGS, LANGUAGES } from "@/utils/streaming";
+import { ADVISORIES, AGE_RATINGS, AGE_RATING_MEANING, LANGUAGES } from "@/utils/streaming";
 import { useCategories, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/6.shared/useTaxonomy";
 
 export default function DetailsFields() {
@@ -12,6 +12,10 @@ export default function DetailsFields() {
   const { data: types = [] } = useTitleTypes();
   const selected = watch("categoryIds") ?? [];
   const synopsis = watch("synopsis") ?? "";
+  const rating = watch("ageRating");
+  const advisories = watch("advisories") ?? [];
+  const toggleAdvisory = (a) =>
+    setValue("advisories", advisories.includes(a) ? advisories.filter((x) => x !== a) : [...advisories, a], { shouldDirty: true });
 
   const toggleCategory = (id) =>
     setValue("categoryIds", selected.includes(id) ? selected.filter((c) => c !== id) : [...selected, id], { shouldDirty: true });
@@ -49,8 +53,35 @@ export default function DetailsFields() {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <SelectField label="Language" name="language" options={LANGUAGES.map((l) => ({ value: l, label: l }))} />
-        <SelectField label="Age Rating" name="ageRating" options={AGE_RATINGS.map((r) => ({ value: r, label: r }))} />
+        <div>
+          <SelectField label="Age Rating" name="ageRating" options={AGE_RATINGS.map((r) => ({ value: r, label: r }))} />
+          <p className="mt-2 text-xs text-text-muted">{AGE_RATING_MEANING[rating]}</p>
+        </div>
       </div>
+
+      <fieldset>
+        <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Content warnings</legend>
+        <p className="mb-3 text-xs text-text-muted">Shown with the rating on the title page and when the film starts, so parents can decide.</p>
+        <div className="flex flex-wrap gap-2">
+          {ADVISORIES.map((a) => {
+            const on = advisories.includes(a);
+            return (
+              <button
+                key={a}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleAdvisory(a)}
+                className={cn(
+                  "min-h-9 cursor-pointer rounded-full border px-4 text-xs font-bold transition-colors",
+                  on ? "border-warning bg-warning-muted text-warning" : "border-white/10 text-text-muted hover:border-white/30 hover:text-text-primary",
+                )}
+              >
+                {a}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <fieldset>
         <legend className="mb-2 text-xs font-bold uppercase tracking-widest text-text-secondary">Categories</legend>
