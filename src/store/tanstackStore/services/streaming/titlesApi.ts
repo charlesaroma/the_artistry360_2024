@@ -2,7 +2,7 @@
 import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
 import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
 import { createCollection } from "../store/collectionStore";
-import type { Title, TitleVideo } from "../types";
+import type { Episode, Season, Title, TitleVideo } from "../types";
 import { streamingTitlesSeed } from "@/data/streamingTitles";
 
 const titles = createCollection<Title>("streaming-titles", streamingTitlesSeed as Title[], { idPrefix: "ttl" });
@@ -62,5 +62,119 @@ export function setTitleVideo(id: Id, video: Partial<TitleVideo>) {
     const current = titles.get(id);
     if (!current) return null;
     return titles.update(id, stamp({ video: { ...current.video, ...video } }));
+  }, 0);
+}
+
+/* Series: seasons of episodes, each episode with its own upload.
+   Real API: POST/PATCH/DELETE streaming/titles/:id/seasons[/:n] and
+   streaming/titles/:id/episodes[/:episodeId]. */
+
+// Stands in for the provider's signed HLS URL until the API hands one out.
+const DEMO_HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+
+/** A new series: no video of its own, one empty season to start. */
+export const createSeries = (data: Partial<Title> & { title: string }) =>
+  createTitle({ type: "series", format: "series", seasons: [{ number: 1, title: "Season 1", episodes: [] }], ...data });
+
+/** Runs `change` on a copy of the series' seasons and saves the result. */
+function withSeasons(titleId: Id, change: (seasons: Season[]) => Season[] | void) {
+  const current = titles.get(titleId);
+  if (!current) throw new ApiError("Series not found.", 404);
+  if (current.format !== "series") throw new ApiError("That title is a film, not a series.", 409);
+  const seasons: Season[] = structuredClone(current.seasons ?? []);
+  const next = change(seasons) ?? seasons;
+  next.sort((a, b) => a.number - b.number).forEach((season) => season.episodes.sort((a, b) => a.number - b.number));
+  return titles.update(titleId, stamp({ seasons: next }));
+}
+
+const findEpisode = (seasons: Season[], episodeId: Id) => {
+  for (const season of seasons) {
+    const episode = season.episodes.find((e) => e.id === episodeId);
+    if (episode) return { season, episode };
+  }
+  throw new ApiError("Episode not found.", 404);
+};
+
+export const addSeason = (titleId: Id) =>
+  mockApi(() =>
+    withSeasons(titleId, (seasons) => {
+      const number = Math.max(0, ...seasons.map((s) => s.number)) + 1;
+      seasons.push({ number, title: `Season ${number}`, episodes: [] });
+    }),
+  );
+
+export const renameSeason = (titleId: Id, number: number, title: string) =>
+  mockApi(() =>
+    withSeasons(titleId, (seasons) => {
+      const season = seasons.find((s) => s.number === number);
+      if (season) season.title = title.trim() || `Season ${number}`;
+    }),
+  );
+
+/** Only an empty season can go, so episodes are never lost by accident. */
+export const removeSeason = (titleId: Id, number: number) =>
+  mockApi(() =>
+    withSeasons(titleId, (seasons) => {
+      const season = seasons.find((s) => s.number === number);
+      if (season?.episodes.length) throw new ApiError("Delete or move this season's episodes first.", 409);
+      return seasons.filter((s) => s.number !== number);
+    }),
+  );
+
+export type EpisodeInput = Pick<Episode, "number" | "title" | "synopsis" | "still"> & Partial<Pick<Episode, "intro" | "releaseAt">>;
+
+function checkEpisode(season: Season, data: Partial<EpisodeInput>, ownId?: Id) {
+  if (data.title !== undefined && !data.title.trim()) throw new ApiError("Give the episode a title.", 422);
+  if (data.number !== undefined && season.episodes.some((e) => e.number === data.number && e.id !== ownId)) {
+    throw new ApiError(`Season ${season.number} already has an episode ${data.number}.`, 409);
+  }
+  if (data.intro && data.intro.end <= data.intro.start) throw new ApiError("The intro must end after it starts.", 422);
+}
+
+/** Adds an episode (no video yet; the upload attaches it). */
+export const addEpisode = (titleId: Id, seasonNo: number, data: EpisodeInput) =>
+  mockApi(() => {
+    const id = `ep_${Date.now().toString(36)}`;
+    const updated = withSeasons(titleId, (seasons) => {
+      const season = seasons.find((s) => s.number === seasonNo);
+      if (!season) throw new ApiError("Season not found.", 404);
+      checkEpisode(season, data);
+      season.episodes.push({ id, video: { status: "none" }, playbackUrl: "", intro: null, releaseAt: null, ...data, title: data.title.trim() });
+    });
+    return { title: updated, episodeId: id };
+  });
+
+export const updateEpisode = (titleId: Id, episodeId: Id, data: Partial<EpisodeInput>) =>
+  mockApi(() =>
+    withSeasons(titleId, (seasons) => {
+      const { season, episode } = findEpisode(seasons, episodeId);
+      checkEpisode(season, data, episodeId);
+      Object.assign(episode, data);
+    }),
+  );
+
+export const deleteEpisode = (titleId: Id, episodeId: Id) =>
+  mockApi(() =>
+    withSeasons(titleId, (seasons) => {
+      const { season } = findEpisode(seasons, episodeId);
+      season.episodes = season.episodes.filter((e) => e.id !== episodeId);
+    }),
+  );
+
+/**
+ * Patches one episode's video block (the uploads dock calls this at each
+ * step). A ready episode gets its playback URL; the mock uses the demo stream.
+ */
+export function setEpisodeVideo(titleId: Id, episodeId: Id, video: Partial<TitleVideo>) {
+  return mockApi(() => {
+    try {
+      return withSeasons(titleId, (seasons) => {
+        const { episode } = findEpisode(seasons, episodeId);
+        episode.video = { ...episode.video, ...video };
+        if (video.status === "ready" && !episode.playbackUrl) episode.playbackUrl = DEMO_HLS;
+      });
+    } catch {
+      return null; // deleted while uploading: nothing to patch
+    }
   }, 0);
 }

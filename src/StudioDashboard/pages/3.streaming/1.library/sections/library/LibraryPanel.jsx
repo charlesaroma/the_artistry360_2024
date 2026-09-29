@@ -11,11 +11,10 @@ import { libraryColumns } from "./libraryColumns";
 // The editor pulls in the whole form stack; load it on first edit only.
 const TitleEditor = lazy(() => import("../editor/TitleEditor"));
 
-export default function LibraryPanel({ titles, onUpload }) {
+export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
-  const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const { data: types = [] } = useTitleTypes();
 
@@ -35,7 +34,7 @@ export default function LibraryPanel({ titles, onUpload }) {
     () =>
       libraryColumns({
         typeName: (id) => nameOf(types, id),
-        onEdit: setEditing,
+        onEdit: (t) => onEdit({ title: t, tab: "details" }),
         onDelete: setDeleting,
         onTogglePublish: (t) =>
           update(t.id, {
@@ -43,7 +42,7 @@ export default function LibraryPanel({ titles, onUpload }) {
             releaseAt: t.publishStatus === "published" ? t.releaseAt : t.releaseAt ?? new Date().toISOString(),
           }),
       }),
-    [update, types],
+    [update, types, onEdit],
   );
 
   const handleDelete = async () => {
@@ -69,7 +68,7 @@ export default function LibraryPanel({ titles, onUpload }) {
 
       {editing && (
         <Suspense fallback={null}>
-          <TitleEditor title={editing} onClose={() => setEditing(null)} onSave={titles.update} />
+          <TitleEditor key={editing.title.id} title={editing.title} initialTab={editing.tab} onClose={() => onEdit(null)} onSave={titles.update} />
         </Suspense>
       )}
       <ConfirmDialog

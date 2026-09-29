@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { createUpload, requestDirectUpload, setTitleVideo, titleQueries, waitForProcessing } from "@/store/tanstackStore/queries/admin";
+import { createUpload, requestDirectUpload, setEpisodeVideo, setTitleVideo, titleQueries, waitForProcessing } from "@/store/tanstackStore/queries/admin";
 import { UploadsContext } from "./UploadsContext";
 
 /**
@@ -11,8 +11,8 @@ import { UploadsContext } from "./UploadsContext";
  * the wizard, go edit a news post, and the dock keeps counting.
  *
  * Each upload moves: uploading <-> paused -> processing -> ready, or failed /
- * cancelled. The title record is patched at each step, so the library shows
- * the same state as the dock.
+ * cancelled. The title record (or, for a series, the episode) is patched at
+ * each step, so the library shows the same state as the dock.
  */
 export default function UploadsProvider({ children }) {
   const [uploads, setUploads] = useState({});
@@ -29,15 +29,17 @@ export default function UploadsProvider({ children }) {
   );
 
   const start = useCallback(
-    async ({ file, titleId, title, meta = {} }) => {
-      const id = titleId;
+    // `episodeId` targets one episode of a series; `title` is the dock's label.
+    async ({ file, titleId, episodeId = null, title, meta = {} }) => {
+      const id = episodeId ?? titleId;
+      const setVideo = (video) => (episodeId ? setEpisodeVideo(titleId, episodeId, video) : setTitleVideo(titleId, video));
       setUploads((all) => ({
         ...all,
-        [id]: { id, titleId, title, fileName: file.name, total: file.size, loaded: 0, speed: 0, status: "uploading", error: null },
+        [id]: { id, titleId, episodeId, title, fileName: file.name, total: file.size, loaded: 0, speed: 0, status: "uploading", error: null },
       }));
 
       const { assetId } = await requestDirectUpload({ fileName: file.name, size: file.size });
-      await setTitleVideo(titleId, {
+      await setVideo({
         status: "uploading",
         assetId,
         fileName: file.name,
@@ -53,20 +55,20 @@ export default function UploadsProvider({ children }) {
         onError: async (err) => {
           const cancelled = err.code === "ABORTED";
           patch(id, { status: cancelled ? "cancelled" : "failed", error: err.message });
-          await setTitleVideo(titleId, { status: cancelled ? "none" : "failed" });
+          await setVideo({ status: cancelled ? "none" : "failed" });
           refreshTitles();
         },
         onSuccess: async () => {
           patch(id, { status: "processing", loaded: file.size });
-          await setTitleVideo(titleId, { status: "processing" });
+          await setVideo({ status: "processing" });
           refreshTitles();
           try {
             await waitForProcessing(assetId);
             patch(id, { status: "ready" });
-            await setTitleVideo(titleId, { status: "ready" });
+            await setVideo({ status: "ready" });
           } catch {
             patch(id, { status: "failed", error: "Encoding failed." });
-            await setTitleVideo(titleId, { status: "failed" });
+            await setVideo({ status: "failed" });
           }
           refreshTitles();
         },

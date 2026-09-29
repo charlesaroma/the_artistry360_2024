@@ -5,6 +5,7 @@ import { formatDuration, formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
 import { ACCESS_TIERS, PUBLISH_STATUS, VIDEO_STATUS, labelOf } from "@/utils/streaming";
 import StatusChip from "@/StudioDashboard/pages/3.streaming/6.shared/StatusChip";
+import { seriesSummary } from "../series/seriesSummary";
 
 const action =
   "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors";
@@ -27,7 +28,7 @@ export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) 
                 {t.featured && <Star className="h-3.5 w-3.5 shrink-0 fill-brand text-brand" aria-label="Featured" />}
               </p>
               <p className="text-xs text-text-muted">
-                {typeName(t.type)} · {t.releaseYear} · {formatDuration(t.video?.duration)}
+                {typeName(t.type)} · {t.releaseYear} · {t.format === "series" ? seriesSummary(t).text.split(" · ").slice(0, 2).join(" · ") : formatDuration(t.video?.duration)}
               </p>
             </div>
           </div>
@@ -36,9 +37,14 @@ export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) 
     },
     {
       id: "video",
-      accessorFn: (t) => t.video?.status ?? "none",
+      accessorFn: (t) => (t.format === "series" ? seriesSummary(t).status : t.video?.status ?? "none"),
       header: "Video",
-      cell: ({ getValue }) => <StatusChip map={VIDEO_STATUS} value={getValue()} />,
+      cell: ({ getValue, row }) => (
+        <div className="flex flex-col gap-1">
+          <StatusChip map={VIDEO_STATUS} value={getValue()} />
+          {row.original.format === "series" && <span className="text-xs text-text-muted">{seriesSummary(row.original).ready} of {seriesSummary(row.original).total} episodes ready</span>}
+        </div>
+      ),
     },
     {
       accessorKey: "publishStatus",

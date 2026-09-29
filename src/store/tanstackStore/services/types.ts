@@ -55,10 +55,19 @@ export interface Episode {
   title: string;
   synopsis: string;
   still: string;
-  video: { status: VideoStatus; duration?: number };
+  /** The episode's own upload: same states as a film's. */
+  video: TitleVideo;
   playbackUrl: string;
-  intro?: { start: number; end: number };
-  releaseAt?: string;
+  /** Where the intro runs, for "Skip intro". Seconds. */
+  intro?: { start: number; end: number } | null;
+  /** Scheduled drop; empty means out as soon as the video is ready. */
+  releaseAt?: string | null;
+}
+
+export interface Season {
+  number: number;
+  title: string;
+  episodes: Episode[];
 }
 
 export interface Title {
@@ -66,8 +75,9 @@ export interface Title {
   title: string;
   /** A VideoType id. */
   type: string;
-  format?: "series";
-  seasons?: { number: number; title: string; episodes: Episode[] }[];
+  /** A series has seasons of episodes, each with its own video; a film has one video. */
+  format?: "film" | "series";
+  seasons?: Season[];
   trailer?: { status: VideoStatus; playbackUrl: string; autoplay?: boolean };
   playbackUrl?: string;
   captions?: Caption[];

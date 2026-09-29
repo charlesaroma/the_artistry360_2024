@@ -1,4 +1,7 @@
-// Streaming library seed: films, shorts and class replays.
+// Streaming library seed: films, shorts, class replays and a series.
+// Stands in for the provider's signed HLS URL until the API hands one out.
+const DEMO_HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+
 export const streamingTitlesSeed = [
   {
     id: "ttl_001",
@@ -68,5 +71,48 @@ export const streamingTitlesSeed = [
     featured: false,
     views: 0,
     updatedAt: "2026-09-20T10:00:00.000Z",
+  },
+  {
+    id: "ttl_020",
+    title: "Campus Lights",
+    type: "series",
+    format: "series",
+    synopsis: "One intake of Artistry360 students, two years, and the cameras that never switch off.",
+    description: "Campus Lights follows a single cohort from their first audition to their first festival. Shot entirely by students, on and off camera.",
+    categoryIds: ["cat_drama"],
+    language: "English",
+    ageRating: "13+",
+    releaseYear: 2026,
+    cast: [{ name: "Grace K.", role: "Naki" }, { name: "Brian O.", role: "Tendo" }],
+    crew: [{ name: "Alexon Audax", role: "Executive Producer" }],
+    poster: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&q=80&w=480",
+    backdrop: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&q=80&w=1280",
+    trailerUrl: "",
+    video: { status: "none" },
+    seasons: [
+      {
+        number: 1,
+        title: "Season 1",
+        episodes: [
+          { id: "cl_s1e1", number: 1, title: "Auditions", synopsis: "Fresh faces fill the hall on the first day of the new intake.", still: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&q=80&w=640&h=360", video: { status: "ready", assetId: "ast_cl_s1e1", duration: 1620, fileName: "cl_s1e1.mp4" }, playbackUrl: DEMO_HLS, intro: { start: 4, end: 32 }, releaseAt: "2026-07-01T17:00:00.000Z" },
+          { id: "cl_s1e2", number: 2, title: "The Cold Read", synopsis: "A surprise script lands on the table, and nobody is ready.", still: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&q=80&w=640&h=360", video: { status: "ready", assetId: "ast_cl_s1e2", duration: 1740, fileName: "cl_s1e2.mp4" }, playbackUrl: DEMO_HLS, intro: { start: 4, end: 32 }, releaseAt: "2026-07-08T17:00:00.000Z" },
+          { id: "cl_s1e3", number: 3, title: "First Night", synopsis: "The showcase goes up, and not everything goes to plan.", still: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&q=80&w=640&h=360", video: { status: "ready", assetId: "ast_cl_s1e3", duration: 1800, fileName: "cl_s1e3.mp4" }, playbackUrl: DEMO_HLS, intro: { start: 4, end: 32 }, releaseAt: "2026-07-15T17:00:00.000Z" },
+        ],
+      },
+      {
+        number: 2,
+        title: "Season 2",
+        episodes: [
+          { id: "cl_s2e1", number: 1, title: "Second Year", synopsis: "The survivors return with bigger ambitions and smaller budgets.", still: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=640&h=360", video: { status: "ready", assetId: "ast_cl_s2e1", duration: 1680, fileName: "cl_s2e1.mp4" }, playbackUrl: DEMO_HLS, intro: { start: 4, end: 32 }, releaseAt: "2026-09-01T17:00:00.000Z" },
+          { id: "cl_s2e2", number: 2, title: "Festival Cut", synopsis: "Twelve minutes, one edit suite and a deadline at midnight.", still: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=640&h=360", video: { status: "ready", assetId: "ast_cl_s2e2", duration: 1710, fileName: "cl_s2e2.mp4" }, playbackUrl: DEMO_HLS, intro: { start: 4, end: 32 }, releaseAt: "2026-11-05T17:00:00.000Z" },
+        ],
+      },
+    ],
+    access: { tier: "subscription", priceUGX: 0 },
+    publishStatus: "published",
+    releaseAt: "2026-07-01T17:00:00.000Z",
+    featured: false,
+    views: 2860,
+    updatedAt: "2026-09-01T17:00:00.000Z",
   },
 ];

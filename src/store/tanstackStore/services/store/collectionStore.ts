@@ -8,7 +8,7 @@ import type { Id } from "../api/types";
  */
 
 // Bump the version when seeds change shape, so stale browser copies are dropped.
-const PREFIX = "a360:store:v5:";
+const PREFIX = "a360:store:v6:";
 const memory = new Map<string, unknown>();
 
 function load<T>(key: string, seed: T): T {

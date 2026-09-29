@@ -9,4 +9,4 @@ export {
   type UploadCallbacks,
   type UploadProgress,
 } from "../../services/streaming/uploadsApi";
-export { setTitleVideo } from "../../services/streaming/titlesApi";
+export { setEpisodeVideo, setTitleVideo } from "../../services/streaming/titlesApi";
