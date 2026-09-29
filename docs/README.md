@@ -59,6 +59,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | `12-backend-integration.md` | Moving a service from mock to HTTP; API contract |
 | `13-qa-polish.md` | Checklist, known gaps |
 | `14-state-management.md` | TanStack Query plan: `src/store/`, keys and realms, caching, mutations, Studio → stream realtime, TS |
+| `15-legal.md` | Legal pages; the Privacy Policy shared with the stream site; pre-launch legal checklist |
 | `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
 | `artistry360-design.md` | Tokens and visual rules and the logo |
 | `brand/README.md` | The Orbit A logo: variations, colours, clear space, animation (`BrandLogo`), web icons. Files are in `public/brand/` |

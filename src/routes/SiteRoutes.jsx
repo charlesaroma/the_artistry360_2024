@@ -19,6 +19,7 @@ import {
   ContactPage,
   VotingTermsPage,
   UserAgreementPage,
+  PrivacyPage,
 } from "./SitePages";
 
 // Returned as a fragment so App keeps one <Routes>.
@@ -46,6 +47,7 @@ export default function siteRoutes() {
       {/* Legal */}
       <Route path="voting-terms" element={<VotingTermsPage />} />
       <Route path="user-agreement" element={<UserAgreementPage />} />
+      <Route path="privacy" element={<PrivacyPage />} />
     </Route>
   );
 }

@@ -20,3 +20,4 @@ export const OrganizerSignupPage = lazy(() => import("@/pages/6.voting/organizer
 export const ContactPage = lazy(() => import("@/pages/7.contact/contact"));
 export const VotingTermsPage = lazy(() => import("@/pages/8.legal/voting-terms"));
 export const UserAgreementPage = lazy(() => import("@/pages/8.legal/user-agreement"));
+export const PrivacyPage = lazy(() => import("@/pages/8.legal/privacy"));

@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { CircleCheck, Send } from "lucide-react";
 
+import { Link } from "react-router-dom";
+
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { useSendMessage } from "@/store/tanstackStore/queries/site";
@@ -66,6 +68,7 @@ export default function ContactForm() {
         <Field label="Your Message" as="textarea" rows={4} placeholder="Tell us what you're looking for..." input={register("message")} error={errors.message?.message} />
 
         {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
+        <p className="text-xs text-text-muted">We use your details only to reply. See our <Link to="/privacy" className="font-semibold text-text-secondary underline hover:text-brand">Privacy Policy</Link>.</p>
         <Button type="submit" loading={isSubmitting} className="mt-1 w-full">
           Send Message <Send className="h-4 w-4" aria-hidden="true" />
         </Button>

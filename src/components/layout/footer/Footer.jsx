@@ -66,6 +66,14 @@ const Footer = () => {
                 Voting Platform Terms
               </NavLink>
             </li>
+            <li>
+              <NavLink
+                to="/privacy"
+                className="hover:text-brand transition-colors flex min-h-11 items-center gap-2 group"
+              >
+                Privacy Policy
+              </NavLink>
+            </li>
           </ul>
 
           {/* Run a Campaign CTA */}
@@ -140,6 +148,13 @@ const Footer = () => {
             className="inline-flex min-h-11 items-center hover:text-brand transition-colors"
           >
             Voting Terms
+          </NavLink>
+          <span className="opacity-30">|</span>
+          <NavLink
+            to="/privacy"
+            className="inline-flex min-h-11 items-center hover:text-brand transition-colors"
+          >
+            Privacy
           </NavLink>
         </div>
 

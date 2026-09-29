@@ -1,5 +1,6 @@
 /* Booking Request Form */
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send } from "lucide-react";
@@ -52,7 +53,8 @@ export default function BookingForm({ talentIds, onSent }) {
       <label className="flex cursor-pointer items-start gap-3 text-sm text-text-secondary">
         <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-(--color-brand)" {...register("consent")} />
         <span>
-          The Artistry360 may contact me about this request. My details are used only for this, never shared, and deleted when no longer needed.
+          The Artistry360 may contact me about this request. My details are used only for this, never sold, and handled as the{" "}
+          <Link to="/privacy" className="font-semibold text-brand underline">Privacy Policy</Link> explains.
         </span>
       </label>
       {errors.consent && <p role="alert" className="-mt-3 text-xs font-semibold text-danger">{errors.consent.message}</p>}
