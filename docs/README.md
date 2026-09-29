@@ -28,7 +28,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | 4 | Public site | `07-site.md` | done (content pending from client) |
 | 5 | Studio Dashboard (grouped nav, analytics Overview) | `08-studio-dashboard.md` | done (mock data) |
 | 6 | Streaming group: library, live, catalog, subscriptions, ads, stream site | `09-streaming.md` | done (mock) |
-| 6a | Streaming › Reels (scenes for the stream site's feed) | `09-streaming.md` | pending |
+| 6a | Streaming › Reels (scenes for the stream site's feed) | `09-streaming.md` | done (mock) |
 | 7 | Voting platform | `10-voting.md` | UI done; backend pending |
 | 8 | Backend integration | `12-backend-integration.md` | pending |
 | 8a | State layer: `src/store/`, TanStack query factories, TypeScript, realtime | `14-state-management.md` | done (realtime waits on the backend socket) |

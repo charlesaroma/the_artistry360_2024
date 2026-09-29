@@ -162,7 +162,7 @@ An admin's upload or edit in `StudioDashboard/` has to show up on stream.thearti
 | Streaming › Subscriptions | `["site","plans"]` | plans page, paywall |
 | Streaming › Ads | `["site","ads"]` | the player's pre-roll |
 | Streaming › Stream Site | `["site","stream-site"]` | hero, row order, announcement, WhatsApp links |
-| Streaming › Reels (module to build; `09-streaming.md`) | `["site","reels"]` | the reels page, the home strip, the feed |
+| Streaming › Reels | `["site","reels"]` | the reels page, the home strip, the feed |
 
 **Until the backend exists, a Studio edit does not reach the stream site.** Each app reads its own mock copy, on different origins. The two `services/types.ts` files hold the shared shapes, and the stream's is the superset (series seasons, trailers, captions and public ratings are read there but not yet editable in the Studio).
 

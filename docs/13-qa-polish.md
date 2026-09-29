@@ -37,7 +37,8 @@
 - The Studio Settings page saves nothing (local state only).
 - Some public copy is placeholder (Unsplash images, sample profiles), pending client content (MOU 8.1).
 - There is no automated test suite yet. The smoke runs above were one-off Playwright scripts; worth committing them as a suite in Phase 4 QA.
-- Streaming › Reels does not exist yet (`09-streaming.md`); the stream site's reels are seed data.
+- Studio › Reels edits do not reach the stream site until the API exists; each side reads its own seed.
+- Many seed posters are headshots; replace them with frames or proper artwork for the flagship films (`09-streaming.md`, Posters).
 
 ## Seed dates
 

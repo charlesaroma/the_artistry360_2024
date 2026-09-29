@@ -4,7 +4,7 @@
 
 This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, shorts, class replays, live class schedules, and the video types and categories that organise them. The Artistry360 works in screen film, not theatre, so there are no stage-play types.
 
-It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has five sub-pages: **Library**, **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**.
+It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has six sub-pages: **Library**, **Reels**, **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**.
 
 **The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/4.live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
 
@@ -24,6 +24,7 @@ It is the second sidebar group, straight after the Overview (`pages/3.streaming/
 StudioDashboard/
 ├── pages/3.streaming/                 ← a sidebar group; sub-pages below
 │   ├── 1.library/library.jsx          ← header, stats, lazy LibraryPanel + lazy wizard
+│   ├── 2.reels/                       ← reels.jsx + sections/ (ReelTile, ReelForm, reelSchema)
 │   ├── 3.catalog/  4.subscriptions/  5.ads/  6.stream-site/
 │   ├── 7.shared/                      ← useTaxonomy, StatusChip
 │   └── (1.library/)sections/
@@ -126,16 +127,23 @@ Moved to the academy: Studio › Website › Live Classes, shown on theartistry3
 
 Both lists support add, rename (Enter saves, Escape cancels) and delete, show a live title count, and reject duplicate names. Edits refresh the upload wizard, the editor, the library filter and the table at once, because they share the same React Query keys (`useTaxonomy.js`).
 
-## Reels (not in the Studio yet)
+## Reels (`pages/3.streaming/2.reels`)
 
-stream.theartistry360.com has a Reels page and a vertical feed (see that repo's `docs/05-pages.md`). A reel is a **scene**: a start and end on a title's own video, plus a caption, category and talent. The stream site's "Scene from …" then opens the full title at that second. The shape is `Reel` in `store/tanstackStore/services/types.ts`, and the same in both repos.
+stream.theartistry360.com has a Reels page and a vertical feed (see that repo's `docs/05-pages.md`). A reel is a **scene**: a start and end on one of our titles, with a headline, caption, category and talent. On the stream site, "Watch the film" opens the title at that second. The shape is `Reel` in `store/tanstackStore/services/types.ts`, and the same in both repos.
 
-**To build: Streaming › Reels.** Pick a title, scrub its video to mark `clip.start` and `clip.end` (at most 60 s), then add a poster frame (reuse `lib/media.js` frame capture), caption, category and talent. Publish or unpublish. It needs:
-- a `reelsApi.ts` service over `createCollection`;
-- a `reelQueries` / `reelsResource` in `queries/admin/streaming.ts`;
-- `GET/POST streaming/reels`, `PATCH/DELETE streaming/reels/:id` on the API, which emits `["site","reels"]`.
+- **Form** (`sections/ReelForm.jsx`, `reelSchema.js`):
+  - Pick the title, then enter the scene's start and end as m:ss. The scene must be 5–60 s and fit within the title.
+  - The poster is a frame, never a portrait. An empty poster uses the title's backdrop.
+  - Draft or published.
+- **Featured:** one reel leads the stream site's /reels page. Featuring one un-features the rest (in the service, so it holds for the API too). Only published reels can be featured.
+- **Service:** `services/streaming/reelsApi.ts` over `createCollection("streaming-reels")`; `reelQueries` / `reelsResource` in `queries/admin/streaming.ts`.
+- **API to build:** `GET/POST streaming/reels`, `PATCH/DELETE streaming/reels/:id`, emitting `["site","reels"]`. The stream is derived from the title's video asset; the mock stores the demo HLS.
 
-Until then, reels come from the stream site's own seed.
+Until the API exists, the stream site reads its own copy of the same seed, so edits here do not reach it yet.
+
+## Posters
+
+A poster is a frame from the film, not a portrait: headshots belong on talent profiles. The title form says so beside the Poster field, and offers stills from the uploaded video as one-click posters. On the stream site, a wall of faces reads like a talent directory and nobody can tell what the film is.
 
 ## Limits of the mock
 
