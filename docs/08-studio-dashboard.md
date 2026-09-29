@@ -12,7 +12,6 @@ The admin for everything on theartistry360.com and the streaming site (MOU 3C). 
 | `components/StudioTable.jsx` | TanStack table: sorting, global filter, pagination |
 | `components/UploadProgress.jsx`, `UploadDock.jsx` | See `09-streaming.md` |
 | `lib/constants.jsx` | `STUDIO_NAV` (sidebar order = folder numbers), notifications seed |
-| `lib/useCollection.js` | List + create/update/remove over React Query with stable callbacks |
 | `lib/useClickOutside.js` | Menus close on outside click or Escape |
 | `lib/media.js` | Browser-side video metadata, frame capture, image downscale |
 | `lib/uploads/` | `UploadsProvider`, `UploadsContext`, `useUploads` |
@@ -47,7 +46,8 @@ Shared building blocks:
 
 - `components/PageHeader.jsx`: eyebrow, title, one line of purpose, action.
 - `components/Panel.jsx`: the one card shape.
-- `lib/useCollection.js` for lists; `lib/useDocument.js` for single settings documents.
+- `useCollection(resource)` for lists and `useDocument(resource)` for single settings documents, from `@/store/tanstackStore/queries/staff` (`03-data-layer.md`).
+- Sidebar links prefetch their module's queries on hover or focus (`prefetchStudioPath`).
 
 ## Adding a module
 

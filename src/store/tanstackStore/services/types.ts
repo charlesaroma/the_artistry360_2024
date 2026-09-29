@@ -3,7 +3,9 @@
 /**
  * The records the API serves, one type per resource. The streaming types are
  * written out because stream.theartistry360.com reads the same shapes; keep
- * them in step with that repo's services/types.ts. The rest are derived from
+ * them in step with that repo's store/tanstackStore/services/types.ts, which
+ * is the superset (the optional fields below are ones the stream site reads
+ * but the Studio cannot edit yet: series, trailers, captions, ratings). The rest are derived from
  * their fixtures for now; write each one out when its backend module lands,
  * since the fixture will be deleted then.
  */
@@ -43,11 +45,35 @@ export interface TitleVideo {
   error?: string;
 }
 
+export interface Caption {
+  lang: string;
+  label: string;
+  src: string;
+}
+
+export interface Episode {
+  id: Id;
+  number: number;
+  title: string;
+  synopsis: string;
+  still: string;
+  video: { status: VideoStatus; duration?: number };
+  playbackUrl: string;
+  intro?: { start: number; end: number };
+  releaseAt?: string;
+}
+
 export interface Title {
   id: Id;
   title: string;
   /** A VideoType id. */
   type: string;
+  format?: "series";
+  seasons?: { number: number; title: string; episodes: Episode[] }[];
+  trailer?: { status: VideoStatus; playbackUrl: string; autoplay?: boolean };
+  playbackUrl?: string;
+  captions?: Caption[];
+  ratings?: Record<"meh" | "like" | "love", number>;
   synopsis: string;
   description: string;
   categoryIds: Id[];
@@ -124,7 +150,7 @@ export interface HomeRow {
 
 export interface StreamSite {
   community: { enabled: boolean; heading: string; body: string; channelUrl: string; groupUrl: string };
-  hero: { featuredIds: Id[] };
+  hero: { featuredIds: Id[]; autoplayTrailers?: boolean };
   rows: HomeRow[];
   announcement: { enabled: boolean; text: string; linkLabel: string; linkUrl: string };
 }

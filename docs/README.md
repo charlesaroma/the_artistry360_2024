@@ -1,6 +1,6 @@
 # The Artistry360 — Build Breakdown & Status Tracker
 
-The web home of The Artistry360 at **theartistry360.com**: the public site, the voting platform, and the **Studio Dashboard** (admin) at `/studio`. Vite + React 19 + Tailwind v4 + React Router 7 + React Query + Lucide. Everything still runs on mock data in `src/data/`, reached **only** through `src/services/`.
+The web home of The Artistry360 at **theartistry360.com**: the public site, the voting platform, and the **Studio Dashboard** (admin) at `/studio`. Vite + React 19 + Tailwind v4 + React Router 7 + TanStack Query + Lucide, with a TypeScript store layer. Everything still runs on mock data in `src/data/`, reached **only** through `src/store/tanstackStore/services/`.
 
 The streaming site (stream.theartistry360.com) and the Flutter app are separate repos. This repo holds the Studio module that manages their content.
 
@@ -8,7 +8,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 
 ## Golden Rules
 
-1. **Backend-ready.** UI never imports `src/data/` or `src/api/`. Always component → hook → service → api. ESLint enforces it (`eslint.config.js`).
+1. **Backend-ready.** UI never imports `src/data/`, a service or the transport. Always component → query hook → service → api, all under `src/store/` (`03-data-layer.md`, `14-state-management.md`). ESLint enforces it (`eslint.config.js`).
 2. **Numbering starts at 1, and every page folder is numbered.** Nav or sidebar order first, then pages outside the nav (`8.legal`). Where a section has auth it is always `1.auth`, and only the Studio does: the public site has no login (voters sign in with Google inside voting). Docs are `NN-kebab.md`. Anything the Studio owns, its staff login included, lives under `StudioDashboard/`.
 3. **Split rule.** Files stay under ~250 lines. A page's private parts go in its `sections/`; anything shared goes in `src/components/`.
 4. **Comment style.** `{/* Section Name */}` above blocks, title case, no decoration. A file-top `/* Name */` line. Explain *why*, not what.
@@ -30,7 +30,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | 6 | Streaming group: library, live, catalog, subscriptions, ads, stream site | `09-streaming.md` | done (mock) |
 | 7 | Voting platform | `10-voting.md` | UI done; backend pending |
 | 8 | Backend integration | `12-backend-integration.md` | pending |
-| 8a | State layer: `src/store/`, TanStack query factories, TypeScript, realtime | `14-state-management.md` | pending |
+| 8a | State layer: `src/store/`, TanStack query factories, TypeScript, realtime | `14-state-management.md` | done (realtime waits on the backend socket) |
 | 9 | QA & polish | `13-qa-polish.md` | in-progress |
 
 **Not done, and blocking launch.** All auth is mock and client-side: `data/staff.js` holds a development password, and nothing checks a caller on a server. Payments, OTP and uploads are simulated. These are backend work; see `12-backend-integration.md`.
@@ -67,6 +67,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 After every phase:
 
 ```bash
+npm run typecheck # 0 errors (the store layer is TypeScript)
 npm run lint      # 0 errors (one known TanStack Table compiler warning)
 npx vite build
 ```

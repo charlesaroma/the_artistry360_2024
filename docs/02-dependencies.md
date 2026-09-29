@@ -8,7 +8,8 @@
 |---|---|---|
 | `react`, `react-dom` | ^19.2.8 | UI |
 | `react-router-dom` | ^7.18.2 | Routing, `lazy` pages |
-| `@tanstack/react-query` | ^5.103.2 | Server state: caching, refetch after mutations |
+| `@tanstack/react-query` | ^5.104.0 | Server state: caching, invalidation, prefetch (`14-state-management.md`) |
+| `@tanstack/react-query-persist-client`, `@tanstack/query-async-storage-persister` | ^5.104.0 | Public (`["site", …]`) queries survive a reload; keep on the same version as `react-query` so there is one query core |
 | `@tanstack/react-table` | ^8.21.3 | Studio tables (`StudioTable`) |
 | `react-hook-form` | ^7.85.0 | Forms |
 | `@hookform/resolvers`, `zod` | ^5.9.1, ^4.6.5 | Schema validation |
@@ -19,7 +20,7 @@
 
 ## Dev
 
-`vite` ^8.2.0, `@vitejs/plugin-react` ^6.0.4, `eslint` ^10.8.0 with `@eslint/js`, `eslint-plugin-react-hooks` ^7.1.1, `eslint-plugin-react-refresh` ^0.5.3, `@tanstack/eslint-plugin-query`, `@tanstack/react-query-devtools` (renders nothing in production), `globals`, `@types/react*`.
+`vite` ^8.2.0, `@vitejs/plugin-react` ^6.0.4, `eslint` ^10.8.0 with `@eslint/js`, `eslint-plugin-react-hooks` ^7.1.1, `eslint-plugin-react-refresh` ^0.5.3, `@tanstack/eslint-plugin-query` (enabled, `flat/recommended`), `@tanstack/react-query-devtools` (renders nothing in production), `typescript` and `typescript-eslint` (the store layer), `globals`, `@types/react*`.
 
 ## Removed in the restructure (Sept 2026)
 
@@ -34,9 +35,9 @@
 
 ## Config
 
-- `vite.config.js`: `@` points to `src`, and the dev proxy sends `/api` to `http://localhost:5000`.
-- `jsconfig.json`: the same alias, for the editor.
-- `.env.example`: copy it to `.env.local`. It sets `VITE_API_BASE_URL` (empty means same-origin `/api`), `VITE_API_VERSION`, `VITE_API_TIMEOUT` and `VITE_API_MOCKS`.
+- `vite.config.js`: `@` points to `src`, the dev proxy sends `/api` to `http://localhost:5000`, and `__APP_BUILD__` (Netlify's `COMMIT_REF`) busts the persisted cache per deploy.
+- `tsconfig.json`: the same alias, `strict` for `.ts`, `allowJs` for the `.jsx` UI; `npm run typecheck`. `src/vite-env.d.ts` types the env and `__APP_BUILD__`.
+- `.env.example`: copy it to `.env.local`. It sets `VITE_API_BASE_URL` (empty means same-origin `/api`), `VITE_API_VERSION`, `VITE_API_TIMEOUT`, `VITE_API_MOCKS` and `VITE_REALTIME_URL` (empty keeps realtime off).
 - `public/_redirects`: SPA fallback. Add `/api/*  https://api.theartistry360.com/api/:splat  200!` when the API is live.
 
 ## Still to add, with the backend

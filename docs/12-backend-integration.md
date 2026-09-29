@@ -13,7 +13,7 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
   - Short-lived bearer access token per realm.
   - httpOnly, SameSite=strict refresh cookie scoped per realm.
   - The staff realm gets 2FA and rate limiting on `/auth/studio/login`.
-  - Tokens move from sessionStorage to memory, as in belioras `src/api/tokens.js`.
+  - Tokens move from sessionStorage to memory, as in belioras `src/api/tokens.js` (here `src/store/tanstackStore/services/api/tokens.ts`).
 
 ## Endpoints the frontend already expects
 
@@ -46,14 +46,18 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 
 ## Swapping a service
 
-```js
-// services/content/newsApi.js
-import { http } from "@/api/client";
-import { useMockApi } from "@/api/config";
+```ts
+// store/tanstackStore/services/content/newsApi.ts
+import { http } from "@/store/tanstackStore/services/api/client";
+import { useMockApi } from "@/store/tanstackStore/services/api/config";
 
-export const listArticles = () =>
-  useMockApi ? mockApi(articles.list) : http.get("content/news", { realm: "staff" });
+export const listArticles = ({ signal }: RequestOptions = {}) =>
+  useMockApi
+    ? mockApi(articles.list, 250, signal)
+    : http.get<Article[]>("content/news", { realm: "staff", signal });
 ```
+
+The query factory, the hook and the page do not change.
 
 Or drop the mock branch entirely once the route is stable. Then remove the fixture from `src/data/` if nothing else reads it.
 

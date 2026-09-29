@@ -8,32 +8,35 @@ the_artistry360_2024/
 ├── public/                       ← favicons, manifest, _redirects (Netlify SPA fallback)
 ├── index.html
 ├── vite.config.js                ← @ alias, /api dev proxy → :5000
-├── jsconfig.json  eslint.config.js  .env.example  package.json
+├── tsconfig.json  eslint.config.js  .env.example  package.json
 └── src/
-    ├── main.jsx  App.jsx  AppProviders.jsx  index.css (tokens + .btn/.input)
+    ├── main.jsx  App.jsx  AppProviders.jsx  index.css (tokens + .btn/.input)  vite-env.d.ts
     ├── routes/
     │   ├── SiteRoutes.jsx  StudioRoutes.jsx
-    │   ├── SiteLayout.jsx        ← navbar + Suspense(Outlet) + footer
-    │   └── SitePages.jsx         ← lazy barrel for site and member auth pages
-    ├── api/                      ← transport: config, client, tokens, error, mock, routes, index
-    ├── services/                 ← auth, content, talent, voting, streaming, contact, studio, store
+    │   ├── SiteLayout.jsx        ← navbar + QueryErrorBoundary(Suspense(Outlet)) + footer
+    │   └── SitePages.jsx         ← lazy barrel for site pages
+    ├── store/                    ← all data access; see 03-data-layer.md and 14-state-management.md
+    │   ├── context/AuthContext.jsx     ← staff + voter realms
+    │   └── tanstackStore/
+    │       ├── queryClient.ts  persist.ts  notices.ts
+    │       ├── queries/        ← keys.ts, site/, staff/ (the UI's only door to data)
+    │       ├── realtime/       ← useLiveInvalidation.ts
+    │       └── services/       ← api/ (transport), types.ts, store/ (mock tables), <area>/<thing>Api.ts
     ├── data/                     ← fixtures; only services import these
-    ├── context/AuthContext.jsx   ← member + staff realms
-    ├── hooks/useSiteData.js
     ├── utils/                    ← cn, format, formatCurrency, csv, voting, streaming
     ├── assets/images/  assets/videos/
     ├── components/
     │   ├── layout/               ← navbar/ (index, NavLinks, MobileMenu, Logo, navbarMenu), footer/,
-    │   │                           ScrollToTop, NotFound
+    │   │                           ScrollToTop, NotFound, QueryErrorBoundary
     │   └── ui/                   ← Button, Field, Modal, ConfirmDialog, Carousel, TypingText,
-    │                               PageLoader, Icon, BrandIcons
+    │                               PageLoader, Icon, BrandIcons, NetworkStatus
     ├── pages/
     │   ├── 1.home/  2.about/  3.classes/  4.profiles/  5.gallery/  6.voting/  7.contact/
     │   └── 8.legal/              ← voting-terms, user-agreement
     └── StudioDashboard/          ← directly in src/, never inside pages/
         ├── StudioLayout.jsx  StudioPages.jsx (lazy barrel)
         ├── components/           ← auth/ (AuthCard, RequireAuth), header/, sidebar/, PageHeader, Panel, StudioTable, UploadProgress, UploadDock
-        ├── lib/                  ← constants (STUDIO_NAV groups), useCollection, useDocument, useClickOutside, media, uploads/
+        ├── lib/                  ← constants (STUDIO_NAV groups), useClickOutside, media, uploads/
         └── pages/
             ├── 1.auth/           ← studio-login (staff door, /studio/login), schemas
             ├── 2.overview/
@@ -41,18 +44,6 @@ the_artistry360_2024/
             ├── 4.website/        ← group: 1.talent/ 2.news/ 3.gallery/ 4.live-classes/
             ├── 5.voting/
             └── 6.settings/
-```
-
-## Target: `src/store/` (after `14-state-management.md`, phase S1)
-
-```
-src/store/
-├── context/AuthContext.jsx
-└── tanstackStore/
-    ├── queryClient.ts
-    ├── services/   ← api/ (was src/api), store/, <area>/<thing>Api.ts (was src/services)
-    ├── queries/    ← site/, member/, staff/ query factories (replace hooks/useSiteData.js and inline keys)
-    └── realtime/   ← useLiveInvalidation.ts
 ```
 
 ## Inside a page folder
@@ -76,7 +67,7 @@ pages/6.voting/
 | A Studio module | `StudioDashboard/pages/<n>.<name>/`, or inside a group folder (`3.streaming/<n>.<name>/`); see `08-studio-dashboard.md` |
 | A component two pages use | `components/ui/` (generic) or `components/<area>/` |
 | A Studio-only component | `StudioDashboard/components/` |
-| Data access | `services/<area>/<thing>Api.js` (+ fixture in `data/`) |
+| Data access | `store/tanstackStore/services/<area>/<thing>Api.ts` (+ fixture in `data/`), then a query factory in `store/tanstackStore/queries/site` or `staff`; see `03-data-layer.md` |
 | A pure helper | `utils/` |
 | A doc | `docs/NN-kebab.md`, next free number, and list it in `docs/README.md` |
 
