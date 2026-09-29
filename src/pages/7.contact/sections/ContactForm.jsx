@@ -7,7 +7,7 @@ import { CircleCheck, Send } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { sendMessage } from "@/services/contact/contactApi";
+import { sendMessage } from "@/store/tanstackStore/services/contact/contactApi";
 
 const schema = z.object({
   firstName: z.string().trim().min(1, "First name is required").max(40, "Keep it under 40 characters"),

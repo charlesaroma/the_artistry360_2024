@@ -12,12 +12,12 @@ There are two **realms**, and a session in one never stands in for the other:
 
 | Realm | Who | Door | Guard |
 |---|---|---|---|
-| `member` | Voters, students, organisers | `/login`, `/signup` | `<RequireAuth>` sends to `/login` |
-| `staff` | Studio users | `/studio/login` | `<RequireAuth staff>` sends to `/studio/login` |
+| `staff` | Studio users (staff and admins) | `/studio/login` | `<RequireAuth>` (Studio) sends to `/studio/login` |
+| `member` | Voters | Google sign-in from the vote prompt (with the backend) | none; the public site has no login pages |
 
-`useAuth()` returns `{ member, staff, loading, signIn(realm, creds), signUp(details), signOut(realm) }`. Both realms are restored on boot. When a token is cleared (a 401, or a logout elsewhere) the matching user drops at once.
+`useAuth()` returns `{ member, staff, loading, signIn(creds), signOut(realm) }`. `signIn` is the Studio door only. Both realms are restored on boot. When a token is cleared (a 401, or a logout elsewhere) the matching user drops at once.
 
-**Mock only:** `data/staff.js` holds a development account (`studio@theartistry360.com` / `demo123`), and member login accepts any email and password. Both are removed when `identity` is live. The MOU (3C) roles are Super Admin, Content Manager, Finance and Moderator; today every staff user is `super-admin` and nothing is role-gated yet.
+**Mock only:** `data/staff.js` holds a development account (`studio@theartistry360.com` / `demo123`). It is removed when `identity` is live. The MOU (3C) roles are Super Admin, Content Manager, Finance and Moderator; today every staff user is `super-admin` and nothing is role-gated yet.
 
 ## Hooks (`src/hooks/`)
 

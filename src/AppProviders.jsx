@@ -1,15 +1,10 @@
 /* Application Providers */
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { MotionConfig } from "motion/react";
 
-import { AuthProvider } from "@/context/AuthContext";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 60_000, refetchOnWindowFocus: false, retry: 1 },
-  },
-});
+import { AuthProvider } from "@/store/context/AuthContext";
+import { queryClient } from "@/store/tanstackStore/queryClient";
 
 export default function AppProviders({ children }) {
   return (

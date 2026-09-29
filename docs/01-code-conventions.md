@@ -6,8 +6,8 @@
 
 | Thing | Convention | Example |
 |---|---|---|
-| Numbered page folder | `<n>.<lowercase>`, from 1, nav or sidebar order | `pages/3.classes/`, `StudioDashboard/pages/2.streaming/` |
-| Unnumbered page folder | lowercase, for pages outside the main nav | `pages/auth/`, `pages/legal/` |
+| Numbered page folder | `<n>.<lowercase>`, from 1: nav or sidebar order, then off-nav pages | `pages/3.classes/`, `StudioDashboard/pages/3.streaming/` |
+| Auth and off-nav pages | numbered too: auth, where a section has it, is always `1.`; off-nav pages follow the nav | `StudioDashboard/pages/1.auth/`, `pages/8.legal/` |
 | Page file | lowercase / kebab-case, default export | `profile-detail.jsx`, `streaming.jsx` |
 | Page-private parts | `sections/`, PascalCase components, camelCase helpers | `sections/library/libraryColumns.jsx` |
 | Feature group inside sections | camelCase folder | `sections/campaignDetail/`, `sections/titleForm/` |
@@ -26,7 +26,7 @@ Renumbering: the number is the position in the nav. A new module takes the next 
 
 - About 250 lines at most per file. Split by responsibility: a table's columns go in `xColumns.jsx`, a form's schema in `xSchema.js`.
 - Something shared by two pages moves to `src/components/`. Code shared inside the Studio goes to `StudioDashboard/components/` or `lib/`.
-- A component file exports components only (fast refresh). Constants go in a sibling `.js` file; see `7.settings/sections/settingsStyles.js`.
+- A component file exports components only (fast refresh). Constants go in a sibling `.js` file; see `6.settings/sections/settingsStyles.js`.
 
 ## 3. Imports
 

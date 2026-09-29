@@ -1,0 +1,136 @@
+/* Upload Wizard */
+import { useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
+import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
+import { createTitle, updateTitle } from "@/store/tanstackStore/services/streaming/titlesApi";
+import UploadProgress from "@/StudioDashboard/components/UploadProgress";
+import { captureFrames, readVideoMeta } from "@/StudioDashboard/lib/media";
+import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
+import AccessFields from "../titleForm/AccessFields";
+import CreditsFields from "../titleForm/CreditsFields";
+import DetailsFields from "../titleForm/DetailsFields";
+import MediaFields from "../titleForm/MediaFields";
+import { fromFormValues, titleSchema, toFormValues } from "../titleForm/titleSchema";
+import FileDropzone from "./FileDropzone";
+import WizardStepper from "./WizardStepper";
+
+const STEPS = ["Video", "Details", "Media", "Credits", "Access"];
+
+// Fields checked before leaving each step; the last step checks everything.
+const STEP_FIELDS = [[], ["title", "type", "synopsis", "description", "releaseYear"], ["trailerUrl"], ["cast", "crew"], []];
+
+const titleFromFile = (name) =>
+  name.replace(/\.[^.]+$/, "").replace(/[-_.]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
+
+/**
+ * Pick a file and the transfer starts at once, in the Studio-wide uploads
+ * provider; the remaining steps fill in the title while the bytes move.
+ * Closing the wizard keeps the draft and leaves the upload running in the dock.
+ */
+export default function UploadWizard({ isOpen, onClose }) {
+  const uploads = useUploads();
+  const queryClient = useQueryClient();
+  const [step, setStep] = useState(0);
+  const [titleId, setTitleId] = useState(null);
+  const [frames, setFrames] = useState([]);
+  const [reading, setReading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const form = useForm({ resolver: zodResolver(titleSchema), defaultValues: toFormValues({}), mode: "onTouched" });
+  const upload = titleId ? uploads.uploads[titleId] : null;
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["studio", "streaming-titles"] });
+
+  const handleFile = async (file) => {
+    setReading(true);
+    const [meta, stills] = await Promise.all([readVideoMeta(file), captureFrames(file)]);
+    const name = titleFromFile(file.name);
+    const draft = await createTitle({ title: name, poster: stills[1] ?? "", backdrop: stills[1] ?? "" });
+    form.reset(toFormValues(draft));
+    setFrames(stills);
+    setTitleId(draft.id);
+    uploads.start({ file, titleId: draft.id, title: name, meta });
+    refresh();
+    setReading(false);
+    setStep(1);
+  };
+
+  const next = async () => {
+    if (await form.trigger(STEP_FIELDS[step])) setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  };
+
+  const save = form.handleSubmit(async (values) => {
+    setSaving(true);
+    await updateTitle(titleId, fromFormValues(values));
+    refresh();
+    setSaving(false);
+    finish();
+  });
+
+  // Closing early keeps what was typed, as a draft, without validating it.
+  const close = async () => {
+    if (titleId && form.formState.isDirty) {
+      const values = form.getValues();
+      await updateTitle(titleId, { ...fromFormValues(values), title: values.title || "Untitled", publishStatus: "draft" });
+      refresh();
+    }
+    finish();
+  };
+
+  const finish = () => {
+    setStep(0);
+    setTitleId(null);
+    setFrames([]);
+    form.reset(toFormValues({}));
+    onClose();
+  };
+
+  const footer = step > 0 && (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Button variant="ghost" onClick={() => setStep((s) => s - 1)} disabled={step === 1}>
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
+      </Button>
+      <div className="flex gap-3">
+        <Button variant="ghost" onClick={close}>Save draft &amp; close</Button>
+        {step < STEPS.length - 1 ? (
+          <Button onClick={next}>Next <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+        ) : (
+          <Button onClick={save} loading={saving}>Save title</Button>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <Modal isOpen={isOpen} onClose={close} title="Upload to Streaming" size="lg" dismissable={!reading} footer={footer}>
+      <WizardStepper steps={STEPS} current={step} canJump={Boolean(titleId)} onJump={setStep} />
+
+      {step === 0 && <FileDropzone onFile={handleFile} busy={reading} />}
+
+      {step > 0 && (
+        <FormProvider {...form}>
+          {upload && (
+            <div className="mb-8">
+              <UploadProgress
+                upload={upload}
+                onPause={() => uploads.pause(titleId)}
+                onResume={() => uploads.resume(titleId)}
+                onCancel={() => uploads.cancel(titleId)}
+              />
+            </div>
+          )}
+          <form onSubmit={save} noValidate>
+            {step === 1 && <DetailsFields />}
+            {step === 2 && <MediaFields frames={frames} />}
+            {step === 3 && <CreditsFields />}
+            {step === 4 && <AccessFields videoReady={upload?.status === "ready"} />}
+          </form>
+        </FormProvider>
+      )}
+    </Modal>
+  );
+}

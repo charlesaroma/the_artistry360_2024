@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-import { useProfile } from "@/hooks/useSiteData";
+import { useProfile } from "@/store/tanstackStore/queries/site/useSiteData";
 
 const FOUNDER_PROFILE_ID = "alexon-audax";
 

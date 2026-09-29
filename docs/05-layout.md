@@ -2,12 +2,11 @@
 
 ## Route files (`src/routes/`)
 
-`App.jsx` holds one `<Routes>`, composed from three builders that each return `<Route>` fragments:
+`App.jsx` holds one `<Routes>`, composed from two builders that each return `<Route>` fragments:
 
 | File | Routes |
 |---|---|
-| `AuthRoutes.jsx` | `/login`, `/signup`, `/forgot-password` inside the site shell; `/studio/login` full screen |
-| `StudioRoutes.jsx` | `/studio/*` behind `<RequireAuth staff>`; `/admin/*` redirects to `/studio` |
+| `StudioRoutes.jsx` | `/studio/login` full screen (the staff door); `/studio/*` behind `<RequireAuth>`; `/admin/*` redirects to `/studio` |
 | `SiteRoutes.jsx` | Everything public, inside `SiteLayout` |
 
 `*` renders `components/layout/NotFound`.

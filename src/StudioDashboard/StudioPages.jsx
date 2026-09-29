@@ -2,26 +2,29 @@
 import { lazy } from "react";
 
 // Each module is its own chunk, so opening the Studio downloads only the
-// shell and the module in view. Order follows the sidebar (lib/constants.jsx);
-// folder numbers follow it too.
+// shell and the module in view. Folder 1 is the staff door; the rest follow
+// the sidebar order (lib/constants.jsx).
 
 // The shell is a chunk of its own; site visitors never download it.
 export const StudioLayout = lazy(() => import("./StudioLayout"));
 
-export const StudioOverview = lazy(() => import("./pages/1.overview/overview"));
+// Auth
+export const StudioLogin = lazy(() => import("./pages/1.auth/studio-login"));
+
+export const StudioOverview = lazy(() => import("./pages/2.overview/overview"));
 
 // Streaming
-export const StreamingLibrary = lazy(() => import("./pages/2.streaming/1.library/library"));
-export const StreamingCatalog = lazy(() => import("./pages/2.streaming/2.catalog/catalog"));
-export const StreamingSubscriptions = lazy(() => import("./pages/2.streaming/3.subscriptions/subscriptions"));
-export const StreamingAds = lazy(() => import("./pages/2.streaming/4.ads/ads"));
-export const StreamingSite = lazy(() => import("./pages/2.streaming/5.stream-site/stream-site"));
+export const StreamingLibrary = lazy(() => import("./pages/3.streaming/1.library/library"));
+export const StreamingCatalog = lazy(() => import("./pages/3.streaming/2.catalog/catalog"));
+export const StreamingSubscriptions = lazy(() => import("./pages/3.streaming/3.subscriptions/subscriptions"));
+export const StreamingAds = lazy(() => import("./pages/3.streaming/4.ads/ads"));
+export const StreamingSite = lazy(() => import("./pages/3.streaming/5.stream-site/stream-site"));
 
 // Website
-export const StudioTalent = lazy(() => import("./pages/3.website/1.talent/talent"));
-export const StudioNews = lazy(() => import("./pages/3.website/2.news/news"));
-export const StudioGallery = lazy(() => import("./pages/3.website/3.gallery/gallery"));
-export const StudioLiveClasses = lazy(() => import("./pages/3.website/4.live-classes/live-classes"));
+export const StudioTalent = lazy(() => import("./pages/4.website/1.talent/talent"));
+export const StudioNews = lazy(() => import("./pages/4.website/2.news/news"));
+export const StudioGallery = lazy(() => import("./pages/4.website/3.gallery/gallery"));
+export const StudioLiveClasses = lazy(() => import("./pages/4.website/4.live-classes/live-classes"));
 
-export const StudioVoting = lazy(() => import("./pages/4.voting/voting"));
-export const StudioSettings = lazy(() => import("./pages/5.settings/settings"));
+export const StudioVoting = lazy(() => import("./pages/5.voting/voting"));
+export const StudioSettings = lazy(() => import("./pages/6.settings/settings"));

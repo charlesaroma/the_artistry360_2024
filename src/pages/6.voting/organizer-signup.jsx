@@ -7,7 +7,7 @@ import { ArrowLeft, Banknote, Building2, Clock, Lock, Rocket, ShieldCheck, Vote 
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { applyAsOrganiser } from "@/services/voting/organisersApi";
+import { applyAsOrganiser } from "@/store/tanstackStore/services/voting/organisersApi";
 import OrganizerSubmitted from "./sections/organizer/OrganizerSubmitted";
 import { CAMPAIGN_TYPES, organizerSchema } from "./sections/organizer/organizerSchema";
 
@@ -124,10 +124,6 @@ export default function OrganizerSignupPage() {
           <Button type="submit" loading={isSubmitting} className="w-full">
             <Rocket className="h-4 w-4" aria-hidden="true" /> Submit Application
           </Button>
-
-          <p className="text-center text-xs text-text-muted">
-            Already have an account? <NavLink to="/login" className="text-brand hover:underline">Sign in</NavLink>
-          </p>
         </form>
 
         <div className="mt-6 text-center">

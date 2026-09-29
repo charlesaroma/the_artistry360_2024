@@ -1,6 +1,6 @@
 # 07 — Public Site
 
-**Rule:** a page folder's number is its place in the navbar. Page files are thin; sections do the work.
+**Rule:** folders follow the navbar (`1.home` … `7.contact`), then pages outside the nav (`8.legal`). The public site has no login: the only sign-in is Google, inside voting, to claim a free vote or boost. Page files are thin; sections do the work.
 
 | Folder | Route(s) | Data | Notes |
 |---|---|---|---|
@@ -11,8 +11,7 @@
 | `5.gallery` | `/gallery` | `useGallery` | Alumni carousel, filterable talent grid |
 | `6.voting` | `/voting`, `/voting/ongoing`, `/voting/finished`, `/voting/how-to-vote`, `/voting/:campaignId`, `/organizer/signup` | `useCampaigns`, `useCampaign` | See `10-voting.md` |
 | `7.contact` | `/contact` | `contactApi.sendMessage` | react-hook-form + zod; honest "queued" confirmation |
-| `auth/` | `/login`, `/signup`, `/forgot-password`, `/studio/login` | `useAuth` | Shared `AuthCard` and `schemas.js` |
-| `legal/` | `/voting-terms`, `/user-agreement` | static | Privacy Policy page still to add (MOU 3A) |
+| `8.legal` | `/voting-terms`, `/user-agreement` | static | Privacy Policy page still to add (MOU 3A) |
 
 ## Still to build from the MOU (3A)
 

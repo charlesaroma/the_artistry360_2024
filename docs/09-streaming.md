@@ -4,9 +4,9 @@
 
 This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, shorts, class replays, live class schedules, and the video types and categories that organise them. The Artistry360 works in screen film, not theatre, so there are no stage-play types.
 
-It is the second sidebar group, straight after the Overview (`pages/2.streaming/`). It has five sub-pages: **Library**, **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**.
+It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has five sub-pages: **Library**, **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**.
 
-**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/3.website/4.live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
+**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/4.live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
 
 ## Subscriptions, Ads, Stream Site
 
@@ -22,10 +22,10 @@ It is the second sidebar group, straight after the Overview (`pages/2.streaming/
 
 ```
 StudioDashboard/
-├── pages/2.streaming/                 ← a sidebar group; sub-pages below
+├── pages/3.streaming/                 ← a sidebar group; sub-pages below
 │   ├── 1.library/library.jsx          ← header, stats, lazy LibraryPanel + lazy wizard
 │   ├── 2.catalog/  3.subscriptions/  4.ads/  5.stream-site/
-│   ├── shared/                        ← useTaxonomy, StatusChip
+│   ├── 6.shared/                      ← useTaxonomy, StatusChip
 │   └── (1.library/)sections/
 │       ├── StreamingStats.jsx
 │       ├── library/                  ← LibraryPanel, LibraryToolbar, libraryColumns, StatusChip

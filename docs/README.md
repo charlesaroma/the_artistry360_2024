@@ -9,7 +9,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 ## Golden Rules
 
 1. **Backend-ready.** UI never imports `src/data/` or `src/api/`. Always component → hook → service → api. ESLint enforces it (`eslint.config.js`).
-2. **Numbering starts at 1.** Page folders are `<n>.<name>` in nav or sidebar order. Docs are `NN-kebab.md`. Unnumbered folders (`auth/`, `legal/`) are pages that are not in the main nav.
+2. **Numbering starts at 1, and every page folder is numbered.** Nav or sidebar order first, then pages outside the nav (`8.legal`). Where a section has auth it is always `1.auth`, and only the Studio does: the public site has no login (voters sign in with Google inside voting). Docs are `NN-kebab.md`. Anything the Studio owns, its staff login included, lives under `StudioDashboard/`.
 3. **Split rule.** Files stay under ~250 lines. A page's private parts go in its `sections/`; anything shared goes in `src/components/`.
 4. **Comment style.** `{/* Section Name */}` above blocks, title case, no decoration. A file-top `/* Name */` line. Explain *why*, not what.
 5. **Palette.** Tokens from `src/index.css` only (`brand`, `surface-*`, `text-*`, `border-*`, semantic colours). No hex in components. For glows, use `color-mix(in_oklab,var(--color-brand)_30%,transparent)`.
@@ -30,6 +30,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | 6 | Streaming group: library, live, catalog, subscriptions, ads, stream site | `09-streaming.md` | done (mock) |
 | 7 | Voting platform | `10-voting.md` | UI done; backend pending |
 | 8 | Backend integration | `12-backend-integration.md` | pending |
+| 8a | State layer: `src/store/`, TanStack query factories, TypeScript, realtime | `14-state-management.md` | pending |
 | 9 | QA & polish | `13-qa-polish.md` | in-progress |
 
 **Not done, and blocking launch.** All auth is mock and client-side: `data/staff.js` holds a development password, and nothing checks a caller on a server. Payments, OTP and uploads are simulated. These are backend work; see `12-backend-integration.md`.
@@ -57,6 +58,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | `11-folder-structure.md` | Where everything lives |
 | `12-backend-integration.md` | Moving a service from mock to HTTP; API contract |
 | `13-qa-polish.md` | Checklist, known gaps |
+| `14-state-management.md` | TanStack Query plan: `src/store/`, keys and realms, caching, mutations, Studio → stream realtime, TS |
 | `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
 | `artistry360-design.md` | Tokens and visual rules |
 

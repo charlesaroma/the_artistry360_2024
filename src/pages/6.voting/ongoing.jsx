@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useCampaigns } from "@/hooks/useSiteData";
+import { useCampaigns } from "@/store/tanstackStore/queries/site/useSiteData";
 import OngoingCampaignCard from "@/pages/6.voting/sections/campaignList/OngoingCampaignCard";
 import RunCampaignCTA from "@/pages/6.voting/sections/RunCampaignCTA";
 import Icon from "@/components/ui/Icon";

@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LayoutDashboard, LogOut, Settings } from "lucide-react";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/store/context/AuthContext";
 import { useClickOutside } from "@/StudioDashboard/lib/useClickOutside";
 
 const itemClass =

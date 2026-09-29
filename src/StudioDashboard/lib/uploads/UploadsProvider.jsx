@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { setTitleVideo } from "@/services/streaming/titlesApi";
-import { createUpload, requestDirectUpload, waitForProcessing } from "@/services/streaming/uploadsApi";
+import { setTitleVideo } from "@/store/tanstackStore/services/streaming/titlesApi";
+import { createUpload, requestDirectUpload, waitForProcessing } from "@/store/tanstackStore/services/streaming/uploadsApi";
 import { UploadsContext } from "./UploadsContext";
 
 /**

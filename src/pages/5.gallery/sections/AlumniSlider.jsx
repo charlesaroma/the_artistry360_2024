@@ -1,4 +1,4 @@
-import { useGallery } from "@/hooks/useSiteData";
+import { useGallery } from "@/store/tanstackStore/queries/site/useSiteData";
 import Carousel from "@/components/ui/Carousel";
 
 const AlumniSlider = () => {

@@ -1,4 +1,4 @@
-import { useCampaigns } from "@/hooks/useSiteData";
+import { useCampaigns } from "@/store/tanstackStore/queries/site/useSiteData";
 import Icon from "@/components/ui/Icon";
 import { Flame, Users, Vote } from "lucide-react";
 

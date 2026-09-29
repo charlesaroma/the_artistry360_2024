@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import PageLoader from "@/components/ui/PageLoader";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/store/context/AuthContext";
 import StudioHeader from "./components/header/StudioHeader";
 import StudioSidebar from "./components/sidebar/StudioSidebar";
 import UploadDock from "./components/UploadDock";

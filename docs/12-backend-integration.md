@@ -19,9 +19,9 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 
 | Service function | Method + path |
 |---|---|
-| `auth.studioLogin` / `memberLogin` / `memberSignup` | `POST auth/studio/login`, `POST auth/login`, `POST auth/register` |
+| `auth.studioLogin` | `POST auth/studio/login` |
+| voter Google sign-in (vote prompt) | `POST auth/google` (verifies the Google ID token and issues a `member`-realm token) |
 | `auth.currentUser(realm)` / `logout` | `GET auth/me`, `POST auth/logout` |
-| `auth.requestPasswordReset` | `POST auth/forgot-password` (same answer either way) |
 | `content.getClasses` | `GET content/programmes` |
 | `content.listEvents` | `GET content/events?upcoming=true` |
 | `news.*` | `GET/POST content/news`, `PATCH/DELETE content/news/:id` |

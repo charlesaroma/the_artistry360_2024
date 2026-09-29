@@ -1,5 +1,7 @@
 # 03 — Data Layer
 
+> This page describes the layout as it is today. The target, `src/store/` with query factories and TypeScript, is in `14-state-management.md`.
+
 **Rule:** the UI asks a service. The service decides whether the answer comes from a fixture or the API. Swapping one for the other changes the service file only.
 
 ## Layers
@@ -24,7 +26,7 @@ component ──▶ hook (React Query) ──▶ service ──▶ api/mock.js  
 
 | Area | Files | Notes |
 |---|---|---|
-| `auth/` | `authApi.js` | `studioLogin`, `memberLogin`, `memberSignup`, `requestPasswordReset`, `currentUser(realm)`, `logout(realm)` |
+| `auth/` | `authApi.js` | `studioLogin`, `currentUser(realm)`, `logout(realm)`. The voter's Google sign-in arrives with the backend |
 | `content/` | `classesApi`, `eventsApi`, `newsApi`, `galleryApi` | Public reads, plus Studio CRUD for news and gallery |
 | `talent/` | `profilesApi` (public), `talentApi` (Studio roster) | Public profiles show first name + talent ID only |
 | `voting/` | `campaignsApi` (public), `studioCampaignsApi`, `organisersApi` | `getCampaign(id)` returns `{ campaign, participants }` sorted by votes |

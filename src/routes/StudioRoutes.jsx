@@ -1,9 +1,10 @@
 /* Studio Routes */
 import { Navigate, Route } from "react-router-dom";
 
-import RequireAuth from "@/components/auth/RequireAuth";
+import RequireAuth from "@/StudioDashboard/components/auth/RequireAuth";
 import {
   StudioLayout,
+  StudioLogin,
   StudioOverview,
   StreamingLibrary,
   StreamingCatalog,
@@ -21,10 +22,13 @@ import {
 export default function studioRoutes() {
   return (
     <>
+      {/* Staff door - full screen, outside the guard and the member login */}
+      <Route path="studio/login" element={<StudioLogin />} />
+
       <Route
         path="studio"
         element={
-          <RequireAuth staff>
+          <RequireAuth>
             <StudioLayout />
           </RequireAuth>
         }

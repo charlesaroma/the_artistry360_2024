@@ -17,8 +17,9 @@ import {
 } from "lucide-react";
 
 /**
- * Sidebar order, in groups. Folder numbers under pages/ follow this list:
- * a group is a numbered folder (2.streaming) holding numbered modules
+ * Sidebar order, in groups. Folder numbers under pages/ follow this list,
+ * one past the sidebar position because 1.auth comes first: a group is a
+ * numbered folder (3.streaming) holding numbered modules
  * (1.library, 2.catalog …). A group without a label renders as a
  * plain link.
  */

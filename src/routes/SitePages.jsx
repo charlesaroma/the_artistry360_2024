@@ -17,11 +17,5 @@ export const HowToVotePage = lazy(() => import("@/pages/6.voting/how-to-vote"));
 export const CampaignDetailPage = lazy(() => import("@/pages/6.voting/campaign-detail"));
 export const OrganizerSignupPage = lazy(() => import("@/pages/6.voting/organizer-signup"));
 export const ContactPage = lazy(() => import("@/pages/7.contact/contact"));
-export const VotingTermsPage = lazy(() => import("@/pages/legal/voting-terms"));
-export const UserAgreementPage = lazy(() => import("@/pages/legal/user-agreement"));
-
-// Auth
-export const LoginPage = lazy(() => import("@/pages/auth/login"));
-export const SignupPage = lazy(() => import("@/pages/auth/signup"));
-export const ForgotPasswordPage = lazy(() => import("@/pages/auth/forgot-password"));
-export const StudioLoginPage = lazy(() => import("@/pages/auth/studio-login"));
+export const VotingTermsPage = lazy(() => import("@/pages/8.legal/voting-terms"));
+export const UserAgreementPage = lazy(() => import("@/pages/8.legal/user-agreement"));

@@ -23,7 +23,8 @@ export default defineConfig([
    * Layering, enforced rather than described.
    *
    * component → hook → service → api. Each layer knows the one below it and
-   * nothing above. Fixtures in src/data are read by services only.
+   * nothing above. Fixtures in src/data are read by services only. Hooks,
+   * services and api all live in src/store/ (docs/14-state-management.md).
    */
   {
     files: ['src/pages/**/*.{js,jsx}', 'src/components/**/*.{js,jsx}',
@@ -32,13 +33,13 @@ export default defineConfig([
       'no-restricted-imports': ['error', {
         patterns: [
           {
-            group: ['@/api/*', '**/api/client', '**/api/mock', '**/api/tokens'],
+            group: ['@/store/tanstackStore/services/api/**', '**/api/client', '**/api/mock', '**/api/tokens'],
             message:
-              'UI talks to a service, never to the transport. Add or reuse a function in src/services/ and call that.',
+              'UI talks to a service, never to the transport. Add or reuse a function in src/store/tanstackStore/services/ and call that.',
           },
           {
             group: ['@/data/*', '**/data/*'],
-            message: 'Fixtures are read through src/services/, never imported by UI.',
+            message: 'Fixtures are read through src/store/tanstackStore/services/, never imported by UI.',
           },
         ],
       }],
@@ -51,10 +52,10 @@ export default defineConfig([
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [
-          { group: ['@/api/*', '**/api/client', '**/api/mock', '**/api/tokens'],
+          { group: ['@/store/tanstackStore/services/api/**', '**/api/client', '**/api/mock', '**/api/tokens'],
             message: 'UI talks to a service, never to the transport.' },
           { group: ['@/data/*', '**/data/*'],
-            message: 'Fixtures are read through src/services/, never imported by UI.' },
+            message: 'Fixtures are read through src/store/tanstackStore/services/, never imported by UI.' },
           { group: ['@/pages/**'],
             message: 'StudioDashboard must not import public site pages.' },
         ],
@@ -62,15 +63,34 @@ export default defineConfig([
     },
   },
 
+  // The site never reaches into the Studio, its staff door included; only the
+  // route files bridge the two.
+  {
+    files: ['src/pages/**/*.{js,jsx}', 'src/components/**/*.{js,jsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [
+          { group: ['@/store/tanstackStore/services/api/**', '**/api/client', '**/api/mock', '**/api/tokens'],
+            message: 'UI talks to a service, never to the transport.' },
+          { group: ['@/data/*', '**/data/*'],
+            message: 'Fixtures are read through src/store/tanstackStore/services/, never imported by UI.' },
+          { group: ['@/StudioDashboard/**'],
+            message: 'Site pages and shared components must not import the Studio.' },
+        ],
+      }],
+    },
+  },
+
   // The transport must stay ignorant of the domain and of React.
   {
-    files: ['src/api/**/*.js'],
+    files: ['src/store/tanstackStore/services/api/**/*.js'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
-          group: ['react', 'react-*', '@/services/**', '@/pages/*', '@/components/*'],
+          group: ['react', 'react-*', '@/store/tanstackStore/services/**', '!@/store/tanstackStore/services/api/**',
+                  '@/store/tanstackStore/queries/**', '@/store/context/**', '@/pages/*', '@/components/*'],
           message:
-            'src/api is the bottom layer. Importing a service, a component or React inverts the dependency.',
+            'The transport (store/tanstackStore/services/api) is the bottom layer. Importing a service, a component or React inverts the dependency.',
         }],
       }],
     },
