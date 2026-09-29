@@ -1,5 +1,5 @@
 /* Auth Card */
-import Logo from "@/assets/images/Logo.png";
+import BrandLogo from "@/components/ui/brand/BrandLogo";
 import { cn } from "@/utils/cn";
 
 export default function AuthCard({ title, subtitle, wide = false, footer, children }) {
@@ -8,7 +8,7 @@ export default function AuthCard({ title, subtitle, wide = false, footer, childr
       <div className={cn("w-full rounded-sm border border-border-subtle bg-surface-elevated p-8 shadow-2xl md:p-12", wide ? "max-w-xl" : "max-w-md")}>
         {/* Header */}
         <div className="mb-10 flex flex-col items-center text-center">
-          <img src={Logo} alt="The Artistry360" className="mb-6 h-12 w-auto" />
+          <BrandLogo label="The Artistry360" className="mb-6 h-12 w-auto" />
           <h1 className="text-heading tracking-wide text-text-primary">{title}</h1>
           {subtitle && <p className="mt-2 text-sm text-text-secondary">{subtitle}</p>}
         </div>

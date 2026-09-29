@@ -60,7 +60,9 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | `13-qa-polish.md` | Checklist, known gaps |
 | `14-state-management.md` | TanStack Query plan: `src/store/`, keys and realms, caching, mutations, Studio → stream realtime, TS |
 | `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
-| `artistry360-design.md` | Tokens and visual rules |
+| `artistry360-design.md` | Tokens and visual rules and the logo |
+| `brand/README.md` | The Orbit A logo: variations, colours, clear space, animation (`BrandLogo`), web icons. Files are in `public/brand/` |
+| `client-docs/` | Client documents: Inception Report, SRS, System Architecture (PDF + Word) |
 
 ## Verifier
 
