@@ -1,15 +1,19 @@
 /* Studio Website Queries */
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import * as gallery from "../../services/content/galleryApi";
 import * as news from "../../services/content/newsApi";
 import * as live from "../../services/academy/liveClassesApi";
 import * as talent from "../../services/talent/talentApi";
-import type { Article, GalleryItem, LiveClass, Talent } from "../../services/types";
+import * as bookings from "../../services/talent/bookingsApi";
+import * as monologues from "../../services/talent/monologuesApi";
+import { listProfiles } from "../../services/talent/profilesApi";
+import type { Article, Booking, GalleryItem, LiveClass, Monologue, Talent } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
 import { academyQueries } from "../site/academy";
+import { profileQueries } from "../site/talent";
 import { collectionQueries, type CollectionResource } from "./collection";
 
 export const talentQueries = collectionQueries<Talent>("talent", talent.listTalent, { label: "the talent roster" });
@@ -54,4 +58,43 @@ export const liveClassesResource: CollectionResource<LiveClass, Partial<NewRow<L
   remove: live.deleteLiveClass,
   // The public /classes timetable reads the same classes.
   alsoInvalidates: [academyQueries.all()],
+};
+
+// Talent booking requests from the public shortlist form.
+export const bookingQueries = collectionQueries<Booking>("bookings", bookings.listBookings, { label: "booking requests" });
+export const bookingsResource: CollectionResource<Booking, never, Partial<Booking>> = {
+  queries: bookingQueries,
+  update: bookings.updateBooking,
+  remove: bookings.deleteBooking,
+};
+
+/** Bulk actions on selected requests; both refresh the list when they land. */
+export function useBookingBulk() {
+  const meta = { invalidates: [bookingQueries.all()] };
+  const setStatus = useMutation({ mutationFn: bookings.setBookingsStatus, meta });
+  const remove = useMutation({ mutationFn: bookings.deleteBookings, meta });
+  return { setStatus: setStatus.mutateAsync, remove: remove.mutateAsync, busy: setStatus.isPending || remove.isPending };
+}
+
+// Monologues shown on public profiles; a write refreshes the public copy too.
+export const monologueQueries = collectionQueries<Monologue>("monologues", monologues.listAllMonologues, { label: "monologues" });
+export const monologuesResource: CollectionResource<Monologue, NewRow<Monologue>, Partial<Monologue>> = {
+  queries: monologueQueries,
+  create: monologues.createMonologue,
+  update: monologues.updateMonologue,
+  remove: monologues.deleteMonologue,
+  alsoInvalidates: [profileQueries.all()],
+  handlesErrors: true,
+};
+
+/** Every public talent (ID, first name, photo) for pickers and the booking views. */
+export const publicTalentQueries = {
+  all: () => [...adminRoot, "public-talent"] as const,
+  list: () =>
+    queryOptions({
+      queryKey: [...adminRoot, "public-talent", "list"] as const,
+      queryFn: ({ signal }) => listProfiles({ page: 1, pageSize: 500, signal }).then((p) => p.items),
+      staleTime: 5 * 60_000,
+      meta: { label: "the public roster" },
+    }),
 };

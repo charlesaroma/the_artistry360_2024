@@ -369,3 +369,52 @@ html, body {
 
 @keyframes brand-mark-press { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.72); } }
 @keyframes brand-loader-in { from { opacity: 0; } }
+
+/* Pointer cursor on everything clickable. Tailwind's reset gives buttons the
+   default arrow, so without this each button needs cursor-pointer by hand.
+   Utilities (cursor-*) still win because this sits in the base layer. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  a[href],
+  summary,
+  select:not(:disabled),
+  label:has(input[type="checkbox"], input[type="radio"]),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Print sheets (Studio exports: Save as PDF from the print dialog). Hidden on
+   screen; while printing, only the sheet shows. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  body > *:not(.print-sheet) {
+    display: none !important;
+  }
+  html, body {
+    background: #fff !important;
+  }
+  .print-sheet {
+    display: block;
+    color: #000;
+    font: 11pt/1.45 system-ui, sans-serif;
+  }
+  .print-sheet h1 { font-size: 18pt; font-weight: 700; margin: 0 0 4pt; }
+  .print-sheet .print-meta { color: #555; font-size: 9pt; margin-bottom: 14pt; }
+  .print-sheet article { break-inside: avoid; border-top: 1px solid #bbb; padding: 10pt 0; }
+  .print-sheet h2 { font-size: 12pt; font-weight: 700; margin: 0 0 6pt; display: flex; justify-content: space-between; }
+  .print-sheet h2 span { font-size: 9pt; text-transform: uppercase; letter-spacing: 0.08em; }
+  .print-sheet table { width: 100%; border-collapse: collapse; }
+  .print-sheet th { text-align: left; vertical-align: top; width: 22%; padding: 2pt 8pt 2pt 0; color: #555; font-weight: 600; }
+  .print-sheet td { padding: 2pt 0; white-space: pre-line; }
+  @page { margin: 16mm; }
+}

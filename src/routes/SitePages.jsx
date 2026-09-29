@@ -9,6 +9,7 @@ export const AboutPage = lazy(() => import("@/pages/2.about/about"));
 export const ClassesPage = lazy(() => import("@/pages/3.classes/classes"));
 export const ProfilesPage = lazy(() => import("@/pages/4.profiles/profiles"));
 export const ProfileDetailPage = lazy(() => import("@/pages/4.profiles/profile-detail"));
+export const BookTalentPage = lazy(() => import("@/pages/4.profiles/book"));
 export const GalleryPage = lazy(() => import("@/pages/5.gallery/gallery"));
 export const VotingPage = lazy(() => import("@/pages/6.voting/voting"));
 export const OngoingCampaignsPage = lazy(() => import("@/pages/6.voting/ongoing"));

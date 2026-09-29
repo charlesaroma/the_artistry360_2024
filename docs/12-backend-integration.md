@@ -27,6 +27,10 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | `news.*` | `GET/POST content/news`, `PATCH/DELETE content/news/:id` |
 | `gallery.getGallery` / Studio CRUD | `GET gallery`, `POST/PATCH/DELETE gallery/:id` (images via `media`) |
 | `profiles.listProfiles` / `getProfile` | `GET talent/profiles`, `GET talent/profiles/:slug` |
+| `bookings.requestBooking` | `POST talent/bookings` (public; rate limit per IP, re-validate every field, reject unknown talent IDs, drop honeypot hits) |
+| `bookings.list/update/delete/setStatus` | `GET talent/bookings`, `PATCH talent/bookings/:id`, `PATCH talent/bookings` (bulk status), `DELETE talent/bookings` (bulk) (admin only; guest contact details) |
+| `monologues.listMonologues` | `GET talent/:talentId/monologues` (public) |
+| `monologues.*` (Studio) | `GET/POST talent/monologues`, `PATCH/DELETE talent/monologues/:id` (admin; YouTube links must carry a valid video ID; uploads go to the video provider, store its https playback URL) |
 | `talent.*` (Studio roster) | `GET/POST talent`, `PATCH/DELETE talent/:id` (admin only; carries real names) |
 | `campaigns.listCampaigns` / `getCampaign` | `GET voting/campaigns`, `GET voting/campaigns/:id` (includes leaderboard) |
 | free vote | `POST voting/campaigns/:id/votes` with the OTP token; fingerprint and IP are checked on the server |

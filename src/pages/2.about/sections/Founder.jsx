@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import { useProfile } from "@/store/tanstackStore/queries/site";
 
-const FOUNDER_PROFILE_ID = "alexon-audax";
+const FOUNDER_PROFILE_ID = "t-001";
 
 export default function Founder() {
   const { data: founder } = useProfile(FOUNDER_PROFILE_ID);

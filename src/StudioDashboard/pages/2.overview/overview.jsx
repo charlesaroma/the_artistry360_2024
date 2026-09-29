@@ -7,6 +7,7 @@ import ActivityFeed from "./sections/ActivityFeed";
 import AttentionQueue from "./sections/AttentionQueue";
 import ClassesSnapshot from "./sections/ClassesSnapshot";
 import KpiGrid from "./sections/KpiGrid";
+import MostBooked from "./sections/MostBooked";
 import OverviewHeader from "./sections/OverviewHeader";
 import RecentEnquiries from "./sections/RecentEnquiries";
 import RevenueChart from "./sections/RevenueChart";
@@ -39,8 +40,10 @@ export default function StudioOverview() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <div className="xl:col-span-3"><RecentEnquiries items={data.recentInquiries} /></div>
-        <div className="xl:col-span-2"><ActivityFeed items={data.recentActivity} /></div>
+        <div className="xl:col-span-2"><MostBooked /></div>
       </div>
+
+      <ActivityFeed items={data.recentActivity} />
     </div>
   );
 }

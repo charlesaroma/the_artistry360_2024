@@ -11,13 +11,14 @@ import { campaignQueries } from "./voting";
 export const useClasses = () => useQuery(contentQueries.classes());
 export const useEvents = () => useQuery(contentQueries.events());
 export const useGallery = () => useQuery(contentQueries.gallery());
-export const useProfiles = () => useQuery(profileQueries.list());
+export const useProfiles = (page = 1) => useQuery(profileQueries.list(page));
 export const useProfile = (id?: string) => useQuery(profileQueries.detail(id));
+export const useMonologues = (talentId?: string) => useQuery(profileQueries.monologues(talentId));
 export const useCampaigns = () => useQuery(campaignQueries.list());
 export const usePastCampaigns = () => useQuery(campaignQueries.past());
 export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id));
 export const useUpcomingClasses = () => useQuery(academyQueries.upcoming());
 
 export { academyQueries, campaignQueries, contentQueries, profileQueries };
-export { useApplyAsOrganiser, useSendMessage } from "./forms";
+export { useApplyAsOrganiser, useRequestBooking, useSendMessage } from "./forms";
 export { prefetchSitePath } from "./prefetch";

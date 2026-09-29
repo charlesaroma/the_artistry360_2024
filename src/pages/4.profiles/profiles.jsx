@@ -1,10 +1,21 @@
-import Icon from "@/components/ui/Icon";
-import { ArrowRight } from "lucide-react";
-import { NavLink } from "react-router-dom";
-import { useProfiles } from "@/store/tanstackStore/queries/site";
+import { useSearchParams } from "react-router-dom";
 
+import Pagination from "@/components/ui/Pagination";
+import { useProfiles } from "@/store/tanstackStore/queries/site";
+import ShortlistBar from "./sections/ShortlistBar";
+import TalentCard from "./sections/TalentCard";
+
+// The roster: 20 talents a page, the page in the URL (?page=2) so Back and
+// shared links return to it. Shortlist talents here, then request a booking.
 const Profiling = () => {
-  const { data: profilesData = [] } = useProfiles();
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const { data, isPlaceholderData } = useProfiles(page);
+  const profiles = data?.items ?? [];
+  const goTo = (next) => {
+    setParams(next > 1 ? { page: String(next) } : {});
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   return (
     <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
       {/* ─── Ambient Background ─── */}
@@ -35,46 +46,22 @@ const Profiling = () => {
           </span>
         </h1>
         <p className="text-text-secondary max-w-xl text-sm md:text-base leading-relaxed">
-          Discover the faces redefining screens. All bookings go through our
-          agency exclusively.
+          Discover the faces redefining screens. Tap + to shortlist the talents
+          you want, then send one booking request; our agency handles every booking.
         </p>
       </div>
 
-      {/* ─── Responsive Portrait Card Grid ─── */}
-      <div className="shell z-10">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
-          {profilesData.map((profile) => (
-            <NavLink
-              key={profile.id}
-              to={`/profile/${profile.id}`}
-              className="group relative overflow-hidden rounded-2xl border border-border-default aspect-3/4 cursor-pointer hover:border-brand/40 transition-all duration-500 shadow-lg hover:shadow-[0_12px_40px_color-mix(in_oklab,var(--color-brand)_15%,transparent)]"
-              style={{ textDecoration: "none" }}
-            >
-              {/* ─── Portrait Image ─── */}
-              <img
-                src={profile.profileImg}
-                alt={`Talent ${profile.talentId}`}
-                className="w-full h-full object-cover brightness-[0.7] group-hover:brightness-90 group-hover:scale-105 transition-all duration-700"
-              />
-
-              {/* ─── Details: always visible, since touch screens have no hover ─── */}
-              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-surface-primary via-surface-primary/75 to-transparent p-3 pt-16 sm:p-4 sm:pt-20">
-                {/* Talent ID only: names stay private (identity protected) */}
-                <span className="w-fit rounded-full border border-brand/40 bg-brand/20 px-2.5 py-0.5 font-mono text-xs font-bold tracking-widest text-brand">
-                  {profile.talentId}
-                </span>
-                <p className="truncate text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                  {profile.features.slice(0, 2).join(" · ")}
-                </p>
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-text-primary transition-colors group-hover:text-brand">
-                  View profile
-                  <Icon icon={ArrowRight} className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </div>
-            </NavLink>
+      {/* ─── Roster Grid ─── */}
+      <div className="shell z-10 flex flex-col gap-10 pb-24">
+        <div className={`grid grid-cols-2 gap-4 transition-opacity md:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5 ${isPlaceholderData ? "opacity-60" : ""}`}>
+          {profiles.map((profile) => (
+            <TalentCard key={profile.id} profile={profile} />
           ))}
         </div>
+        {data && <Pagination page={data.page} pageCount={data.pageCount} onPage={goTo} label="Roster pages" />}
       </div>
+
+      <ShortlistBar />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 /* Studio Constants */
 import {
+  CalendarCheck,
   Clapperboard,
   CreditCard,
   Film,
@@ -45,6 +46,7 @@ export const STUDIO_NAV = [
     icon: Globe,
     items: [
       { to: "/studio/talent", label: "Talent", icon: UserStar },
+      { to: "/studio/bookings", label: "Bookings", icon: CalendarCheck },
       { to: "/studio/news", label: "News & Events", icon: Newspaper },
       { to: "/studio/gallery", label: "Gallery", icon: Images },
       { to: "/studio/live-classes", label: "Live Classes", icon: Radio },

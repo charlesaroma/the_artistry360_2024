@@ -8,6 +8,7 @@ import {
   ClassesPage,
   ProfilesPage,
   ProfileDetailPage,
+  BookTalentPage,
   GalleryPage,
   VotingPage,
   OngoingCampaignsPage,
@@ -28,6 +29,7 @@ export default function siteRoutes() {
       <Route path="about" element={<AboutPage />} />
       <Route path="classes" element={<ClassesPage />} />
       <Route path="profile" element={<ProfilesPage />} />
+      <Route path="profile/book" element={<BookTalentPage />} />
       <Route path="profile/:id" element={<ProfileDetailPage />} />
       <Route path="gallery" element={<GalleryPage />} />
 

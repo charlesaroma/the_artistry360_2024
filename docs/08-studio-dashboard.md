@@ -28,7 +28,7 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 | Folder | Sidebar | Route | What it manages |
 |---|---|---|---|
 | `1.auth` | (no sidebar item) | `/studio/login` | Admin door, outside the guard; own `schemas.js` so 2FA can land here alone |
-| `2.overview` | Overview | `/studio` | Analytics overview: revenue by source, members, needs-attention queue, streaming, live-class and voting snapshots, enquiries, activity |
+| `2.overview` | Overview | `/studio` | Analytics overview: revenue by source, members, needs-attention queue, streaming, live-class and voting snapshots, enquiries, most booked talent (from booking requests; declined ones don't count), activity |
 | `3.streaming/1.library` | Streaming › Library | `/studio/streaming` | Titles, uploads (wizard + dock), editor |
 | `3.streaming/2.reels` | Streaming › Reels | `/studio/streaming/reels` | Scenes for the stream site's Reels page and feed: title, start–end (5–60 s), caption, category, talent, poster, publish, one featured |
 | `3.streaming/3.catalog` | Streaming › Types & Categories | `/studio/streaming/catalog` | Video types and categories |
@@ -36,10 +36,11 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 | `3.streaming/5.ads` | Streaming › Ads | `/studio/streaming/ads` | Free-tier ads: Google Ad Manager (IMA) tag, pre/mid-roll, skip, frequency cap; AdMob IDs |
 | `3.streaming/6.stream-site` | Streaming › Stream Site | `/studio/streaming/site` | WhatsApp Channel + Group block, home hero, home rows, announcement bar |
 | `3.streaming/7.shared` | (not a page) | | `useTaxonomy`, `StatusChip` shared by the group |
-| `4.website/1.talent` | Website › Talent | `/studio/talent` | Talent roster, CSV export |
-| `4.website/2.news` | Website › News & Events | `/studio/news` | Articles |
-| `4.website/3.gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility |
-| `4.website/4.live-classes` | Website › Live Classes | `/studio/live-classes` | Academy timetable shown on theartistry360.com/classes; OBS ingest |
+| `4.website/1.talent` | Website › Talent | `/studio/talent` | Talent roster, CSV export; Monologues panel (YouTube link or video upload per public talent ID) |
+| `4.website/2.bookings` | Website › Bookings | `/studio/bookings` | Guest booking requests: status tabs, search, detail view (mailto/tel), bulk select → set status, delete, Export PDF (print sheet → Save as PDF; no library, data stays in the browser) |
+| `4.website/3.news` | Website › News & Events | `/studio/news` | Articles |
+| `4.website/4.gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility |
+| `4.website/5.live-classes` | Website › Live Classes | `/studio/live-classes` | Academy timetable shown on theartistry360.com/classes; OBS ingest |
 | `5.voting` | Voting | `/studio/voting` | Campaigns |
 | `6.settings` | Settings | `/studio/settings` | Profile, site, notifications (local only) |
 

@@ -46,5 +46,6 @@ Dark, cinematic, warm. Deep black surfaces, one orange accent, soft orange glows
 
 - Lucide icons only; no emoji icons.
 - Visible focus everywhere.
+- Pointer cursor on everything clickable, `not-allowed` when disabled. A base rule in `src/index.css` covers buttons, links, tabs, selects, checkboxes, radios and their labels; add `cursor-pointer` by hand only on other clickables (`<tr onClick>`, `<div onClick>`).
 - Contrast at least 4.5:1 for body text.
 - Check layouts at 375 / 768 / 1024 / 1440 px.

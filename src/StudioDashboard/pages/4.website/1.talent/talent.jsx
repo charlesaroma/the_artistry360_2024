@@ -7,6 +7,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import TalentHeader from "@/StudioDashboard/pages/4.website/1.talent/sections/TalentHeader";
 import TalentToolbar from "@/StudioDashboard/pages/4.website/1.talent/sections/TalentToolbar";
 import TalentForm from "@/StudioDashboard/pages/4.website/1.talent/sections/TalentForm";
+import MonologuesPanel from "@/StudioDashboard/pages/4.website/1.talent/sections/MonologuesPanel";
 import Icon from "@/components/ui/Icon";
 import { EyeOff, Link, Pencil, Trash2 } from "lucide-react";
 
@@ -195,6 +196,7 @@ const StudioTalent = () => {
           enablePagination={true}
           pageSize={10}
         />
+        <MonologuesPanel />
       </div>
 
       {/* ─── Modals ─── */}

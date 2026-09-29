@@ -6,7 +6,7 @@ This module manages the content behind **stream.theartistry360.com** and the Flu
 
 It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has six sub-pages: **Library**, **Reels**, **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**.
 
-**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/4.live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
+**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/5.live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
 
 ## Subscriptions, Ads, Stream Site
 

@@ -1,13 +1,18 @@
-import { useParams, Navigate, NavLink } from "react-router-dom";
+import { useParams, Navigate, NavLink, useNavigate } from "react-router-dom";
 import { useProfile } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
 import Icon from "@/components/ui/Icon";
-import { ArrowLeft, CirclePlay, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, CirclePlay, Plus, Send, Sparkles } from "lucide-react";
+import { shortlist, useShortlist } from "@/store/context/shortlist";
+import Monologues from "./sections/Monologues";
+import ShortlistBar from "./sections/ShortlistBar";
 
 const ProfileDetail = () => {
   const { id } = useParams();
 
   const { data: profile, isLoading } = useProfile(id);
+  const picked = useShortlist().includes(profile?.talentId);
+  const navigate = useNavigate();
   if (isLoading) return <PageLoader />;
 
   // If ID is invalid, fallback to the profiles list
@@ -113,17 +118,35 @@ const ProfileDetail = () => {
             </ul>
           </div>
 
-          {/* ─── Book This Talent CTA ─── */}
-          <NavLink
-            to="/contact"
-            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 bg-brand hover:bg-brand-light text-surface-primary px-6 rounded-full font-bold text-xs tracking-widest uppercase transition-all duration-300 cursor-pointer shadow-[0_4px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-brand)_40%,transparent)]"
-            style={{ textDecoration: "none" }}
-          >
-            <Icon icon={Send} className="w-4 h-4" />
-            <span>Book This Talent</span>
-          </NavLink>
+          {/* ─── Book: add to the shortlist and go to the request form ─── */}
+          <div className="mt-2 flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                shortlist.add(profile.talentId);
+                navigate("/profile/book");
+              }}
+              className="flex min-h-12 w-full items-center justify-center gap-2 bg-brand hover:bg-brand-light text-surface-primary px-6 rounded-full font-bold text-xs tracking-widest uppercase transition-all duration-300 cursor-pointer shadow-[0_4px_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] hover:shadow-[0_8px_30px_color-mix(in_oklab,var(--color-brand)_40%,transparent)]"
+            >
+              <Icon icon={Send} className="w-4 h-4" />
+              <span>Book This Talent</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => shortlist.toggle(profile.talentId)}
+              aria-pressed={picked}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border-default px-6 text-xs font-bold uppercase tracking-widest text-text-primary transition-colors hover:border-brand"
+            >
+              <Icon icon={picked ? Check : Plus} className="h-4 w-4" />
+              <span>{picked ? "On your shortlist" : "Add to shortlist"}</span>
+            </button>
+          </div>
         </div>
       </div>
+
+      <ShortlistBar />
+
+      <Monologues talentId={profile.talentId} />
 
       {/* ─── Featured Works Header ─── */}
       {profile.projects && profile.projects.length > 0 && (

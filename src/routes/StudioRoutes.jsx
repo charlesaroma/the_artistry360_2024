@@ -13,6 +13,7 @@ import {
   StreamingAds,
   StreamingSite,
   StudioTalent,
+  StudioBookings,
   StudioNews,
   StudioGallery,
   StudioLiveClasses,
@@ -46,6 +47,7 @@ export default function studioRoutes() {
 
         {/* Website */}
         <Route path="talent" element={<StudioTalent />} />
+        <Route path="bookings" element={<StudioBookings />} />
         <Route path="news" element={<StudioNews />} />
         <Route path="gallery" element={<StudioGallery />} />
         <Route path="live-classes" element={<StudioLiveClasses />} />

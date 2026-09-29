@@ -208,9 +208,44 @@ export type NewsEvent = Row<typeof eventsData>;
 export type PublicGallery = typeof galleryData & { categories: readonly string[] };
 export type AdminUser = Omit<Row<typeof adminSeed>, "password">;
 
+/* Talent bookings: a guest's request for one or more talents (by talent ID) */
+export type BookingStatus = "new" | "contacted" | "confirmed" | "declined";
+
+export interface BookingRequest {
+  /** Public talent IDs (e.g. "T-001"); names stay private. */
+  talentIds: string[];
+  name: string;
+  email: string;
+  phone: string;
+  organisation: string;
+  projectType: string;
+  dates: string;
+  message: string;
+}
+
+export interface Booking extends BookingRequest {
+  id: Id;
+  status: BookingStatus;
+  createdAt: string;
+}
+
 export interface MemberUser {
   id: Id;
   email: string;
   name?: string;
   role: "member";
+}
+
+/* Monologues: a talent's showcase clips (a YouTube link or a Studio upload) */
+export type MonologueSource = "youtube" | "upload";
+export interface Monologue {
+  id: Id;
+  talentId: string;
+  title: string;
+  source: MonologueSource;
+  /** YouTube: the watch/share link. Upload: the playback URL (https). */
+  url: string;
+  /** Seconds, when known. */
+  duration?: number;
+  createdAt: string;
 }

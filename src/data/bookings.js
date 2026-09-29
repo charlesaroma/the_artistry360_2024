@@ -1,0 +1,43 @@
+// Sample talent booking requests for Studio › Website › Bookings (mock only).
+// Real requests come from the public shortlist form (POST talent/bookings).
+export const bookingsSeed = [
+  {
+    id: "bk_001",
+    talentIds: ["T-001", "T-004"],
+    name: "Grace Nakato",
+    email: "grace@kampalaproductions.example",
+    phone: "+256 772 000 111",
+    organisation: "Kampala Productions",
+    projectType: "Film",
+    dates: "November 2026, 3 weeks",
+    message: "Casting a lead and a supporting role for a feature shooting in Jinja.",
+    status: "new",
+    createdAt: "2026-09-27T08:15:00.000Z",
+  },
+  {
+    id: "bk_002",
+    talentIds: ["T-008"],
+    name: "David Okello",
+    email: "",
+    phone: "+256 701 222 333",
+    organisation: "MTN Uganda",
+    projectType: "Commercial",
+    dates: "12 Oct 2026, one day",
+    message: "TV commercial, one day on set in Kampala.",
+    status: "contacted",
+    createdAt: "2026-09-24T14:40:00.000Z",
+  },
+  {
+    id: "bk_003",
+    talentIds: ["T-002", "T-003", "T-006"],
+    name: "Sarah Atim",
+    email: "sarah.atim@example.com",
+    phone: "",
+    organisation: "",
+    projectType: "Music video",
+    dates: "Flexible, before December",
+    message: "Three performers for a music video; happy to talk options.",
+    status: "confirmed",
+    createdAt: "2026-09-18T10:05:00.000Z",
+  },
+];

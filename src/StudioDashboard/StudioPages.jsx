@@ -23,9 +23,10 @@ export const StreamingSite = lazy(() => import("./pages/3.streaming/6.stream-sit
 
 // Website
 export const StudioTalent = lazy(() => import("./pages/4.website/1.talent/talent"));
-export const StudioNews = lazy(() => import("./pages/4.website/2.news/news"));
-export const StudioGallery = lazy(() => import("./pages/4.website/3.gallery/gallery"));
-export const StudioLiveClasses = lazy(() => import("./pages/4.website/4.live-classes/live-classes"));
+export const StudioBookings = lazy(() => import("./pages/4.website/2.bookings/bookings"));
+export const StudioNews = lazy(() => import("./pages/4.website/3.news/news"));
+export const StudioGallery = lazy(() => import("./pages/4.website/4.gallery/gallery"));
+export const StudioLiveClasses = lazy(() => import("./pages/4.website/5.live-classes/live-classes"));
 
 export const StudioVoting = lazy(() => import("./pages/5.voting/voting"));
 export const StudioSettings = lazy(() => import("./pages/6.settings/settings"));
