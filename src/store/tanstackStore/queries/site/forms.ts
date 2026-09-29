@@ -6,5 +6,6 @@ import { useMutation } from "@tanstack/react-query";
 import { sendMessage } from "../../services/contact/contactApi";
 import { applyAsOrganiser } from "../../services/voting/organisersApi";
 
-export const useSendMessage = () => useMutation({ mutationFn: sendMessage });
-export const useApplyAsOrganiser = () => useMutation({ mutationFn: applyAsOrganiser });
+// Both forms show their own error inline, so no app-wide notice.
+export const useSendMessage = () => useMutation({ mutationFn: sendMessage, meta: { handlesErrors: true } });
+export const useApplyAsOrganiser = () => useMutation({ mutationFn: applyAsOrganiser, meta: { handlesErrors: true } });

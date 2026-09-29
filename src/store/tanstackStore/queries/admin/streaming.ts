@@ -41,6 +41,8 @@ export const typesResource: CollectionResource<VideoType, { name: string }, { na
   create: types.createType,
   update: types.updateType,
   remove: types.deleteType,
+  // Types & Categories shows these errors inline ("in use", "already exists").
+  handlesErrors: true,
 };
 
 export const categoryQueries = collectionQueries<Category>("categories", categories.listCategories, {
@@ -52,6 +54,7 @@ export const categoriesResource: CollectionResource<Category, { name: string }, 
   create: categories.createCategory,
   update: categories.updateCategory,
   remove: categories.deleteCategory,
+  handlesErrors: true,
 };
 
 export const planQueries = {

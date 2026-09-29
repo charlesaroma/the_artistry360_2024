@@ -43,6 +43,8 @@ export interface CollectionResource<T, C = unknown, U = unknown> {
   remove?: (id: Id) => Promise<unknown>;
   /** Other keys a write here makes stale, e.g. the public timetable. */
   alsoInvalidates?: readonly QueryKey[];
+  /** The page shows write errors itself (e.g. inline); skip the app-wide notice. */
+  handlesErrors?: boolean;
 }
 
 export interface DocumentResource<T, P = Partial<T>> {
@@ -60,9 +62,9 @@ export interface DocumentResource<T, P = Partial<T>> {
  *   talent.items; await talent.create(values);
  */
 export function useCollection<T, C, U>(resource: CollectionResource<T, C, U>) {
-  const { queries, create, update, remove, alsoInvalidates = [] } = resource;
+  const { queries, create, update, remove, alsoInvalidates = [], handlesErrors = false } = resource;
   const query = useQuery(queries.list());
-  const meta = { invalidates: [queries.all(), ...alsoInvalidates] };
+  const meta = { invalidates: [queries.all(), ...alsoInvalidates], handlesErrors };
 
   const createM = useMutation({ mutationFn: (data: C) => create!(data), meta });
   const updateM = useMutation({ mutationFn: ({ id, data }: { id: Id; data: U }) => update!(id, data), meta });
