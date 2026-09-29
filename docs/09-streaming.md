@@ -2,9 +2,9 @@
 
 **Rule:** a video upload must never be lost to a closed dialog, a page change or an unclear status. The Studio shows what is happening to every byte, from the file picker to "Ready to stream".
 
-This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, shorts, class replays, live class schedules, and the video types and categories that organise them. The Artistry360 works in screen film, not theatre, so there are no stage-play types.
+This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, shorts, class replays, series, and the video types and categories that organise them. The Artistry360 works in screen film, not theatre, so there are no stage-play types.
 
-It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has six sub-pages: **Library**, **Reels**, **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**.
+It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has five sub-pages: **Library** (films and series), **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**. The stream site shows films and series only: no reels or monologues (monologues live on talent pages).
 
 **The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/5.live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
 
@@ -126,9 +126,6 @@ Moved to the academy: Studio › Website › Live Classes, shown on theartistry3
 
 Both lists support add, rename (Enter saves, Escape cancels) and delete, show a live title count, and reject duplicate names. Edits refresh the upload wizard, the editor, the library filter and the table at once, because they share the same React Query keys (`useTaxonomy.js`).
 
-## Reels
-
-Removed (client, 30 Sept 2026): the stream site shows films only, and monologues live on talent pages (Website › Talent). `/studio/streaming/reels` redirects to the Library.
 
 ## Posters
 

@@ -67,7 +67,7 @@ Or drop the mock branch entirely once the route is stable. Then remove the fixtu
 
 ## Security already in place (frontend)
 
-- **Links entered in the Studio** (trailer, ad tag, announcement, reel images) accept only `https://` links, or a page on the site where a page makes sense (`utils/links.js`). `z.string().url()` alone accepts any scheme, `javascript:` and `data:` included, so never use it bare. The stream site checks the same links again before showing them (`safeHref`).
+- **Links entered in the Studio** (trailer, ad tag, announcement, WhatsApp links, images) accept only `https://` links, or a page on the site where a page makes sense (`utils/links.js`). `z.string().url()` alone accepts any scheme, `javascript:` and `data:` included, so never use it bare. The stream site checks the same links again before showing them (`safeHref`).
 - **No open redirects:** the stream site's `?next=` after sign-in, sign-up and payment only ever goes to a page on the site (`safeNext`).
 - **Security headers** on both sites (`public/_headers`): no framing (clickjacking), no MIME sniffing, a strict referrer policy, camera, microphone, location and payment off, HSTS, and a cross-origin opener policy that still allows Google sign-in popups.
 - **Admin and member realms:** separate tokens, and each realm's cached data is removed on sign-out (`14-state-management.md`).

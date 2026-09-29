@@ -2,7 +2,7 @@ import { useParams, Navigate, NavLink, useNavigate } from "react-router-dom";
 import { useProfile } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
 import Icon from "@/components/ui/Icon";
-import { ArrowLeft, Check, CirclePlay, Plus, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Plus, Send, Sparkles } from "lucide-react";
 import { shortlist, useShortlist } from "@/store/context/shortlist";
 import Monologues from "./sections/Monologues";
 import ShortlistBar from "./sections/ShortlistBar";
@@ -206,17 +206,9 @@ const ProfileDetail = () => {
                         {project.title}
                       </h3>
 
-                      <p className="text-text-secondary text-sm md:text-base leading-relaxed mb-8">
+                      <p className="text-text-secondary text-sm md:text-base leading-relaxed">
                         {project.description}
                       </p>
-
-                      <button className="flex items-center justify-center gap-3 bg-surface-card border border-border-default px-6 py-3 rounded-full text-text-primary font-bold text-xs tracking-widest uppercase hover:bg-brand hover:text-surface-primary hover:border-brand hover:shadow-[0_0_20px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] transition-all duration-300 cursor-pointer">
-                        <Icon
-                          icon={CirclePlay}
-                          className="w-5 h-5"
-                        />
-                        <span>Play Reel</span>
-                      </button>
                     </div>
                   </div>
                 </div>
