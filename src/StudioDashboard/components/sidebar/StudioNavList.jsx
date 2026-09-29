@@ -34,7 +34,7 @@ function Link({ item, nested, onNavigate }) {
 
 export default function StudioNavList({ onNavigate, onLogout }) {
   const { pathname } = useLocation();
-  // A group follows the page until someone opens or closes it by hand.
+  // Groups start open so every module is in view; a click folds one away.
   const [manual, setManual] = useState({});
 
   return (
@@ -44,7 +44,7 @@ export default function StudioNavList({ onNavigate, onLogout }) {
           if (!group.label) return <Link key={group.id} item={group.items[0]} onNavigate={onNavigate} />;
 
           const holdsActive = group.items.some((i) => matchPath({ path: i.to, end: Boolean(i.end) }, pathname));
-          const open = manual[group.id] ?? holdsActive;
+          const open = manual[group.id] ?? true;
           const { icon: Glyph } = group;
           return (
             <div key={group.id} className="flex flex-col gap-1">
