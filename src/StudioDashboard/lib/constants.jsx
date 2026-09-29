@@ -11,6 +11,7 @@ import {
   Newspaper,
   Radio,
   Settings,
+  Smartphone,
   Tags,
   UserStar,
   Vote,
@@ -20,7 +21,7 @@ import {
  * Sidebar order, in groups. Folder numbers under pages/ follow this list,
  * one past the sidebar position because 1.auth comes first: a group is a
  * numbered folder (3.streaming) holding numbered modules
- * (1.library, 2.catalog …). A group without a label renders as a
+ * (1.library, 3.catalog …). A group without a label renders as a
  * plain link.
  */
 export const STUDIO_NAV = [
@@ -31,6 +32,7 @@ export const STUDIO_NAV = [
     icon: Clapperboard,
     items: [
       { to: "/studio/streaming", label: "Library", icon: Film, end: true },
+      { to: "/studio/streaming/reels", label: "Reels", icon: Smartphone },
       { to: "/studio/streaming/catalog", label: "Types & Categories", icon: Tags },
       { to: "/studio/streaming/subscriptions", label: "Subscriptions", icon: CreditCard },
       { to: "/studio/streaming/ads", label: "Ads", icon: Megaphone },

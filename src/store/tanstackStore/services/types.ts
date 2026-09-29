@@ -159,8 +159,8 @@ export type ReelCategory = "monologue" | "highlight" | "bts" | "audition" | "tea
 
 /**
  * A reel is a scene: a window of its title's own stream, so the stream site's
- * "Scene from …" opens the title at clip.start. Read by the stream site today;
- * the Studio module that writes it (Streaming › Reels) is still to build.
+ * "Watch the film" opens the title at clip.start. Written in Studio ›
+ * Streaming › Reels, read by the stream site.
  */
 export interface Reel {
   id: Id;
@@ -174,6 +174,12 @@ export interface Reel {
   poster: string;
   views: number;
   likes: number;
+  /** ISO date; orders the stream site's New tab. */
+  publishedAt: string;
+  /** Only published reels reach the stream site. */
+  status: "draft" | "published";
+  /** The one reel shown large at the top of /reels. */
+  featured?: boolean;
   talent?: { name: string; role: string; avatar?: string };
   titleId?: Id;
   titleName?: string;

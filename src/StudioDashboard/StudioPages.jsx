@@ -15,10 +15,11 @@ export const StudioOverview = lazy(() => import("./pages/2.overview/overview"));
 
 // Streaming
 export const StreamingLibrary = lazy(() => import("./pages/3.streaming/1.library/library"));
-export const StreamingCatalog = lazy(() => import("./pages/3.streaming/2.catalog/catalog"));
-export const StreamingSubscriptions = lazy(() => import("./pages/3.streaming/3.subscriptions/subscriptions"));
-export const StreamingAds = lazy(() => import("./pages/3.streaming/4.ads/ads"));
-export const StreamingSite = lazy(() => import("./pages/3.streaming/5.stream-site/stream-site"));
+export const StreamingReels = lazy(() => import("./pages/3.streaming/2.reels/reels"));
+export const StreamingCatalog = lazy(() => import("./pages/3.streaming/3.catalog/catalog"));
+export const StreamingSubscriptions = lazy(() => import("./pages/3.streaming/4.subscriptions/subscriptions"));
+export const StreamingAds = lazy(() => import("./pages/3.streaming/5.ads/ads"));
+export const StreamingSite = lazy(() => import("./pages/3.streaming/6.stream-site/stream-site"));
 
 // Website
 export const StudioTalent = lazy(() => import("./pages/4.website/1.talent/talent"));

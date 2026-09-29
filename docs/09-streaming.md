@@ -10,9 +10,9 @@ It is the second sidebar group, straight after the Overview (`pages/3.streaming/
 
 ## Subscriptions, Ads, Stream Site
 
-- **Subscriptions** (`3.subscriptions`): plans with price in UGX, billing interval, benefits (one per line), on-sale and recommended flags. The page also shows subscribers with status (active, past due, cancelled), payment method and renewal date, plus active count, MRR and past-due. Subscribers are read-only because PesaPal payments create them. Plan prices are placeholders until the Client confirms them (MOU 8.1).
-- **Ads** (`4.ads`): the free tier only. Web settings are the Google Ad Manager VAST tag for IMA, pre-roll, mid-roll interval and skip delay. App settings are the AdMob app and video-unit IDs, with format checks. There is also a frequency cap. The accounts are the Client's, so revenue goes to them directly (MOU 8.5).
-- **Stream Site** (`5.stream-site`) is one document (`services/streaming/streamSiteApi.js`) that the stream site reads:
+- **Subscriptions** (`4.subscriptions`): plans with price in UGX, billing interval, benefits (one per line), on-sale and recommended flags. The page also shows subscribers with status (active, past due, cancelled), payment method and renewal date, plus active count, MRR and past-due. Subscribers are read-only because PesaPal payments create them. Plan prices are placeholders until the Client confirms them (MOU 8.1).
+- **Ads** (`5.ads`): the free tier only. Web settings are the Google Ad Manager VAST tag for IMA, pre-roll, mid-roll interval and skip delay. App settings are the AdMob app and video-unit IDs, with format checks. There is also a frequency cap. The accounts are the Client's, so revenue goes to them directly (MOU 8.5).
+- **Stream Site** (`6.stream-site`) is one document (`services/streaming/streamSiteApi.js`) that the stream site reads:
   - `community`: the WhatsApp **Channel** (`https://whatsapp.com/channel/…`) and **Group** (`https://chat.whatsapp.com/…`) links shown on every film page, with a live preview. A button without a link shows as "Soon" on the site.
   - `hero.featuredIds`: the rotating home hero, in order. It warns when a title has no backdrop.
   - `rows`: the home rows with show/hide, rename and reorder. Add a row for any type or category. Built-in sources are `trending` (ranked by views), `continue`, `new` and `tier:free`.
@@ -24,8 +24,8 @@ It is the second sidebar group, straight after the Overview (`pages/3.streaming/
 StudioDashboard/
 ├── pages/3.streaming/                 ← a sidebar group; sub-pages below
 │   ├── 1.library/library.jsx          ← header, stats, lazy LibraryPanel + lazy wizard
-│   ├── 2.catalog/  3.subscriptions/  4.ads/  5.stream-site/
-│   ├── 6.shared/                      ← useTaxonomy, StatusChip
+│   ├── 3.catalog/  4.subscriptions/  5.ads/  6.stream-site/
+│   ├── 7.shared/                      ← useTaxonomy, StatusChip
 │   └── (1.library/)sections/
 │       ├── StreamingStats.jsx
 │       ├── library/                  ← LibraryPanel, LibraryToolbar, libraryColumns, StatusChip

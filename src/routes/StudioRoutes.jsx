@@ -7,6 +7,7 @@ import {
   StudioLogin,
   StudioOverview,
   StreamingLibrary,
+  StreamingReels,
   StreamingCatalog,
   StreamingSubscriptions,
   StreamingAds,
@@ -37,6 +38,7 @@ export default function studioRoutes() {
 
         {/* Streaming */}
         <Route path="streaming" element={<StreamingLibrary />} />
+        <Route path="streaming/reels" element={<StreamingReels />} />
         <Route path="streaming/catalog" element={<StreamingCatalog />} />
         <Route path="streaming/subscriptions" element={<StreamingSubscriptions />} />
         <Route path="streaming/ads" element={<StreamingAds />} />
