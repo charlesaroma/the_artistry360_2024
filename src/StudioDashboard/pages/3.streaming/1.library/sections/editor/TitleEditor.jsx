@@ -8,7 +8,7 @@ import Modal from "@/components/ui/Modal";
 import { cn } from "@/utils/cn";
 import { formatBytes, formatDuration } from "@/utils/format";
 import { VIDEO_STATUS } from "@/utils/streaming";
-import StatusChip from "@/StudioDashboard/pages/3.streaming/7.shared/StatusChip";
+import StatusChip from "@/StudioDashboard/pages/3.streaming/6.shared/StatusChip";
 import AccessFields from "../titleForm/AccessFields";
 import CreditsFields from "../titleForm/CreditsFields";
 import DetailsFields from "../titleForm/DetailsFields";

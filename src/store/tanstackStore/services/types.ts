@@ -153,35 +153,6 @@ export interface StreamSite {
   announcement: { enabled: boolean; text: string; linkLabel: string; linkUrl: string };
 }
 
-export type ReelCategory = "monologue" | "highlight" | "bts" | "audition" | "teaser";
-
-/**
- * A reel is a scene: a window of its title's own stream, so the stream site's
- * "Watch the film" opens the title at clip.start. Written in Studio ›
- * Streaming › Reels, read by the stream site.
- */
-export interface Reel {
-  id: Id;
-  title: string;
-  category: ReelCategory;
-  caption: string;
-  /** Seconds; clip.end - clip.start. */
-  duration: number;
-  playbackUrl: string;
-  clip: { start: number; end: number };
-  poster: string;
-  views: number;
-  likes: number;
-  /** ISO date; orders the stream site's New tab. */
-  publishedAt: string;
-  /** Only published reels reach the stream site. */
-  status: "draft" | "published";
-  /** The one reel shown large at the top of /reels. */
-  featured?: boolean;
-  talent?: { name: string; role: string; avatar?: string };
-  titleId?: Id;
-  titleName?: string;
-}
 
 export interface AdSettings {
   general: { enabled: boolean; frequencyCapPerHour: number };

@@ -6,11 +6,10 @@ import { queryOptions } from "@tanstack/react-query";
 import * as ads from "../../services/streaming/adsApi";
 import * as categories from "../../services/streaming/categoriesApi";
 import * as plans from "../../services/streaming/plansApi";
-import * as reels from "../../services/streaming/reelsApi";
 import * as site from "../../services/streaming/streamSiteApi";
 import * as titles from "../../services/streaming/titlesApi";
 import * as types from "../../services/streaming/typesApi";
-import type { AdSettings, Category, Plan, Reel, StreamSite, Title, VideoType } from "../../services/types";
+import type { AdSettings, Category, Plan, StreamSite, Title, VideoType } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import { adminRoot } from "../keys";
 import { collectionQueries, documentQueries, type CollectionResource, type DocumentResource } from "./collection";
@@ -23,14 +22,6 @@ export const titlesResource: CollectionResource<Title, Partial<Title> & { title:
   remove: titles.deleteTitle,
 };
 
-// Reels: scenes of titles for the stream site's feed (docs/09-streaming.md).
-export const reelQueries = collectionQueries<Reel>("reels", reels.listReels, { label: "reels" });
-export const reelsResource: CollectionResource<Reel, Parameters<typeof reels.createReel>[0], Partial<Reel>> = {
-  queries: reelQueries,
-  create: reels.createReel,
-  update: reels.updateReel,
-  remove: reels.deleteReel,
-};
 
 // Types and categories change only when admins edit them, and every edit
 // invalidates them. Infinity, not "static": a static query is never

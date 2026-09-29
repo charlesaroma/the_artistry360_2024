@@ -12,7 +12,6 @@ import {
   Newspaper,
   Radio,
   Settings,
-  Smartphone,
   Tags,
   UserStar,
   Vote,
@@ -33,7 +32,6 @@ export const STUDIO_NAV = [
     icon: Clapperboard,
     items: [
       { to: "/studio/streaming", label: "Library", icon: Film, end: true },
-      { to: "/studio/streaming/reels", label: "Reels", icon: Smartphone },
       { to: "/studio/streaming/catalog", label: "Types & Categories", icon: Tags },
       { to: "/studio/streaming/subscriptions", label: "Subscriptions", icon: CreditCard },
       { to: "/studio/streaming/ads", label: "Ads", icon: Megaphone },

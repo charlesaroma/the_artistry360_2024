@@ -40,7 +40,7 @@ the_artistry360_2024/
         └── pages/
             ├── 1.auth/           ← studio-login (admin door, /studio/login), schemas
             ├── 2.overview/
-            ├── 3.streaming/      ← group: 1.library/ 2.reels/ 3.catalog/ 4.subscriptions/ 5.ads/ 6.stream-site/ 7.shared/
+            ├── 3.streaming/      ← group: 1.library/ 2.catalog/ 3.subscriptions/ 4.ads/ 5.stream-site/ 6.shared/
             ├── 4.website/        ← group: 1.talent/ 2.bookings/ 3.news/ 4.gallery/ 5.live-classes/
             ├── 5.voting/
             └── 6.settings/

@@ -2,7 +2,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import { overviewQueries } from "./overview";
-import { adsQueries, categoryQueries, planQueries, reelQueries, streamSiteQueries, titleQueries, typeQueries } from "./streaming";
+import { adsQueries, categoryQueries, planQueries, streamSiteQueries, titleQueries, typeQueries } from "./streaming";
 import { campaignQueries } from "./voting";
 import { bookingQueries, galleryQueries, liveClassQueries, newsQueries, talentQueries } from "./website";
 
@@ -10,7 +10,6 @@ import { bookingQueries, galleryQueries, liveClassQueries, newsQueries, talentQu
 const BY_PATH: Record<string, () => { queryKey: readonly unknown[] }[]> = {
   "/studio": () => [overviewQueries.summary()],
   "/studio/streaming": () => [titleQueries.list(), typeQueries.list()],
-  "/studio/streaming/reels": () => [reelQueries.list(), titleQueries.list()],
   "/studio/streaming/catalog": () => [titleQueries.list(), typeQueries.list(), categoryQueries.list()],
   "/studio/streaming/subscriptions": () => [planQueries.list(), planQueries.subscribers()],
   "/studio/streaming/ads": () => [adsQueries.doc()],
