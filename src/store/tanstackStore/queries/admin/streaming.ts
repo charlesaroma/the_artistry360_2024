@@ -11,7 +11,7 @@ import * as titles from "../../services/streaming/titlesApi";
 import * as types from "../../services/streaming/typesApi";
 import type { AdSettings, Category, Plan, StreamSite, Title, VideoType } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
-import { staffRoot } from "../keys";
+import { adminRoot } from "../keys";
 import { collectionQueries, documentQueries, type CollectionResource, type DocumentResource } from "./collection";
 
 export const titleQueries = collectionQueries<Title>("titles", titles.listTitles, { label: "the library" });
@@ -22,7 +22,7 @@ export const titlesResource: CollectionResource<Title, Partial<Title> & { title:
   remove: titles.deleteTitle,
 };
 
-// Types and categories change only when staff edit them, and every edit
+// Types and categories change only when admins edit them, and every edit
 // invalidates them. Infinity, not "static": a static query is never
 // refetched, even by invalidateQueries, so edits would not show.
 export const typeQueries = collectionQueries<VideoType>("types", types.listTypes, { staleTime: Infinity, label: "video types" });
@@ -46,10 +46,10 @@ export const categoriesResource: CollectionResource<Category, { name: string }, 
 
 export const planQueries = {
   ...collectionQueries<Plan>("plans", plans.listPlans, { label: "plans" }),
-  /** Finance role only; created by PesaPal payments, never by staff. */
+  /** Finance role only; created by PesaPal payments, never by admins. */
   subscribers: () =>
     queryOptions({
-      queryKey: [...staffRoot, "subscribers"] as const,
+      queryKey: [...adminRoot, "subscribers"] as const,
       queryFn: ({ signal }) => plans.listSubscribers({ signal }),
       meta: { label: "subscribers" },
     }),

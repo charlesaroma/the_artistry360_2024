@@ -1,7 +1,7 @@
 /* Types And Categories */
 import { useQuery } from "@tanstack/react-query";
 
-import { titleQueries } from "@/store/tanstackStore/queries/staff";
+import { titleQueries } from "@/store/tanstackStore/queries/admin";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import CatalogPanel from "./sections/CatalogPanel";
 

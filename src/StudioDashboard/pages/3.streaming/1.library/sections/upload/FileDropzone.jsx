@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { CloudUpload, LoaderCircle } from "lucide-react";
 
-import { validateVideo } from "@/store/tanstackStore/queries/staff";
+import { validateVideo } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { VIDEO_EXTENSIONS } from "@/utils/streaming";
 

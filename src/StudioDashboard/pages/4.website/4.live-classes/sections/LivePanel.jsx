@@ -5,7 +5,7 @@ import { CalendarPlus, KeyRound, Pencil, Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
-import { useCollection, liveClassesResource } from "@/store/tanstackStore/queries/staff";
+import { useCollection, liveClassesResource } from "@/store/tanstackStore/queries/admin";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
 import { ACCESS_TIERS, labelOf } from "@/utils/streaming";

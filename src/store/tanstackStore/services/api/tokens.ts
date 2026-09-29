@@ -1,7 +1,7 @@
 /* Access Tokens, Per Realm */
 
 /**
- * Two realms, never one slot: a Studio (staff) session and a member session
+ * Two realms, never one slot: a Studio (admin) session and a member session
  * (voters, students) can exist in the same browser at once, and neither may
  * stand in for the other.
  *
@@ -12,7 +12,7 @@
 
 import type { Realm } from "./types";
 
-export const REALMS: readonly Realm[] = ["member", "staff"];
+export const REALMS: readonly Realm[] = ["member", "admin"];
 
 type TokenListener = (realm: Realm, token: string | null) => void;
 

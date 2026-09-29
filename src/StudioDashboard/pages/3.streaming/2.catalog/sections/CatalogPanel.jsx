@@ -1,5 +1,5 @@
 /* Types And Categories Panel */
-import { categoriesResource, typesResource, useCollection } from "@/store/tanstackStore/queries/staff";
+import { categoriesResource, typesResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import TaxonomyList from "./TaxonomyList";
 
 /**

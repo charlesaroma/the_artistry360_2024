@@ -22,7 +22,7 @@ import {
 export default function studioRoutes() {
   return (
     <>
-      {/* Staff door - full screen, outside the guard and the member login */}
+      {/* Admin door - full screen, outside the guard and the member login */}
       <Route path="studio/login" element={<StudioLogin />} />
 
       <Route

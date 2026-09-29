@@ -2,7 +2,7 @@
 import { lazy } from "react";
 
 // Each module is its own chunk, so opening the Studio downloads only the
-// shell and the module in view. Folder 1 is the staff door; the rest follow
+// shell and the module in view. Folder 1 is the admin door; the rest follow
 // the sidebar order (lib/constants.jsx).
 
 // The shell is a chunk of its own; site visitors never download it.

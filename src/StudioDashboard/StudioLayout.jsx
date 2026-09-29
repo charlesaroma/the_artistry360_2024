@@ -17,8 +17,8 @@ export default function StudioLayout() {
   const navigate = useNavigate();
   const mainRef = useRef(null);
   const { pathname } = useLocation();
-  // Staff change events (another editor's save, an upload finishing encoding).
-  useLiveInvalidation("staff");
+  // Admin change events (another editor's save, an upload finishing encoding).
+  useLiveInvalidation("admin");
 
   // The main pane scrolls, not the window, so reset it per module.
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function StudioLayout() {
 
   const handleLogout = async () => {
     setMenuOpen(false);
-    await signOut("staff");
+    await signOut("admin");
     navigate("/studio/login", { replace: true });
   };
 

@@ -1,6 +1,6 @@
 # 08 — Studio Dashboard
 
-The admin for everything on theartistry360.com and the streaming site (MOU 3C). It lives in `src/StudioDashboard/` (directly under `src`, never inside `pages/`), is mounted at `/studio`, and is guarded by the `staff` realm.
+The admin for everything on theartistry360.com and the streaming site (MOU 3C). It lives in `src/StudioDashboard/` (directly under `src`, never inside `pages/`), is mounted at `/studio`, and is guarded by the `admin` realm.
 
 ## Shell
 
@@ -8,7 +8,7 @@ The admin for everything on theartistry360.com and the streaming site (MOU 3C). 
 |---|---|
 | `StudioLayout.jsx` | Wraps everything in `UploadsProvider`; sidebar + header + a scrolling main pane with `Suspense`; `UploadDock` |
 | `components/sidebar/StudioSidebar.jsx`, `StudioNavList.jsx` | Desktop rail and mobile drawer, driven by `STUDIO_NAV` |
-| `components/header/StudioHeader.jsx` | "View site", `NotificationsMenu`, `ProfileMenu` (shows the signed-in staff user; logs out for real) |
+| `components/header/StudioHeader.jsx` | "View site", `NotificationsMenu`, `ProfileMenu` (shows the signed-in admin user; logs out for real) |
 | `components/StudioTable.jsx` | TanStack table: sorting, global filter, pagination |
 | `components/UploadProgress.jsx`, `UploadDock.jsx` | See `09-streaming.md` |
 | `lib/constants.jsx` | `STUDIO_NAV` (sidebar order = folder numbers), notifications seed |
@@ -27,7 +27,7 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 
 | Folder | Sidebar | Route | What it manages |
 |---|---|---|---|
-| `1.auth` | (no sidebar item) | `/studio/login` | Staff door, outside the guard; own `schemas.js` so 2FA can land here alone |
+| `1.auth` | (no sidebar item) | `/studio/login` | Admin door, outside the guard; own `schemas.js` so 2FA can land here alone |
 | `2.overview` | Overview | `/studio` | Analytics overview: revenue by source, members, needs-attention queue, streaming, live-class and voting snapshots, enquiries, activity |
 | `3.streaming/1.library` | Streaming › Library | `/studio/streaming` | Titles, uploads (wizard + dock), editor |
 | `3.streaming/2.catalog` | Streaming › Types & Categories | `/studio/streaming/catalog` | Video types and categories |
@@ -46,7 +46,7 @@ Shared building blocks:
 
 - `components/PageHeader.jsx`: eyebrow, title, one line of purpose, action.
 - `components/Panel.jsx`: the one card shape.
-- `useCollection(resource)` for lists and `useDocument(resource)` for single settings documents, from `@/store/tanstackStore/queries/staff` (`03-data-layer.md`).
+- `useCollection(resource)` for lists and `useDocument(resource)` for single settings documents, from `@/store/tanstackStore/queries/admin` (`03-data-layer.md`).
 - Sidebar links prefetch their module's queries on hover or focus (`prefetchStudioPath`).
 
 ## Adding a module

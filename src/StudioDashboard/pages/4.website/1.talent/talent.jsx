@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useCollection, talentResource } from "@/store/tanstackStore/queries/staff";
+import { useCollection, talentResource } from "@/store/tanstackStore/queries/admin";
 import { downloadCsv } from "@/utils/csv";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";

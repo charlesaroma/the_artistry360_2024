@@ -9,7 +9,7 @@ const titles = createCollection<Title>("streaming-titles", streamingTitlesSeed a
 
 const stamp = <T extends object>(data: T) => ({ ...data, updatedAt: new Date().toISOString() });
 
-/* Studio (realm: staff); the stream site reads published titles only */
+/* Studio (realm: admin); the stream site reads published titles only */
 
 export const listTitles = ({ signal }: RequestOptions = {}) => mockApi(titles.list, 250, signal);
 

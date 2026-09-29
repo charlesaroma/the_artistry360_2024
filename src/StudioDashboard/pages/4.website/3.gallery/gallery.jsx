@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCollection, galleryResource } from "@/store/tanstackStore/queries/staff";
+import { useCollection, galleryResource } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import GalleryHeader from "@/StudioDashboard/pages/4.website/3.gallery/sections/GalleryHeader";

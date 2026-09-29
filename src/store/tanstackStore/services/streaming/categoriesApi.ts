@@ -1,4 +1,4 @@
-/* Streaming Categories Service (realm: staff to write) */
+/* Streaming Categories Service (realm: admin to write) */
 import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
 import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
 import { createCollection } from "../store/collectionStore";

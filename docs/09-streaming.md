@@ -106,7 +106,7 @@ waitForProcessing(assetId)                 // → { status: "ready" } (or poll G
 
 Real implementation (Cloudflare Stream, Mux or Bunny all support this; the provider is picked in Phase 1, MOU 4.3):
 
-1. `POST /api/v1/streaming/uploads` (staff only). The API asks the provider for a **one-time direct-upload URL** and creates the asset record.
+1. `POST /api/v1/streaming/uploads` (admin only). The API asks the provider for a **one-time direct-upload URL** and creates the asset record.
 2. The browser uploads **straight to the provider with tus** (`tus-js-client`, 50 MB chunks, resumable via fingerprint). The gigabytes never pass through the Node server or the DigitalOcean droplet.
 3. The provider's webhook (`POST /api/v1/streaming/webhooks/<provider>`, signature verified) sets `video.status` to `ready` and stores duration and renditions.
 4. Playback on the streaming site uses **signed, expiring HLS URLs**, with no downloads (MOU 3D).

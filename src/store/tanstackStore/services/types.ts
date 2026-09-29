@@ -19,7 +19,7 @@ import type { profilesData } from "@/data/profiles";
 import type { classesData } from "@/data/classes";
 import type { eventsData } from "@/data/newsEvents";
 import type { galleryData } from "@/data/gallery";
-import type { staffSeed } from "@/data/staff";
+import type { adminSeed } from "@/data/admins";
 
 import type { Id } from "./api/types";
 
@@ -176,7 +176,7 @@ export type Profile = Row<typeof profilesData>;
 export type Classes = typeof classesData;
 export type NewsEvent = Row<typeof eventsData>;
 export type PublicGallery = typeof galleryData & { categories: readonly string[] };
-export type StaffUser = Omit<Row<typeof staffSeed>, "password">;
+export type AdminUser = Omit<Row<typeof adminSeed>, "password">;
 
 export interface MemberUser {
   id: Id;

@@ -6,7 +6,7 @@
 
 | File | Routes |
 |---|---|
-| `StudioRoutes.jsx` | `/studio/login` full screen (the staff door); `/studio/*` behind `<RequireAuth>`; `/admin/*` redirects to `/studio` |
+| `StudioRoutes.jsx` | `/studio/login` full screen (the admin door); `/studio/*` behind `<RequireAuth>`; `/admin/*` redirects to `/studio` |
 | `SiteRoutes.jsx` | Everything public, inside `SiteLayout` |
 
 `*` renders `components/layout/NotFound`.

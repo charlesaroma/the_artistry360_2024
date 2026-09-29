@@ -15,8 +15,8 @@ import type { Realm } from "../services/api/types";
  * marked stale and refetch when next used.
  *
  * Off until VITE_REALTIME_URL is set (the backend's WebSocket endpoint).
- * Channels: "public" carries ["site", …] keys to anyone; "staff" carries
- * ["staff", …] and ["site", …] keys and requires the staff token, sent as the
+ * Channels: "public" carries ["site", …] keys to anyone; "admin" carries
+ * ["admin", …] and ["site", …] keys and requires the admin token, sent as the
  * first message because browsers cannot set headers on a WebSocket.
  */
 
@@ -30,7 +30,7 @@ interface LiveEvent {
 const ALLOWED_ROOTS: Record<Channel, readonly string[]> = {
   public: ["site"],
   member: ["site", "member"],
-  staff: ["site", "staff"],
+  admin: ["site", "admin"],
 };
 
 const MAX_BACKOFF = 30_000;

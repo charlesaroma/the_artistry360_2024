@@ -8,7 +8,7 @@ import * as talent from "../../services/talent/talentApi";
 import type { Article, GalleryItem, LiveClass, Talent } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import type { Id } from "../../services/api/types";
-import { staffRoot } from "../keys";
+import { adminRoot } from "../keys";
 import { academyQueries } from "../site/academy";
 import { collectionQueries, type CollectionResource } from "./collection";
 
@@ -41,7 +41,7 @@ export const liveClassQueries = {
   /** OBS server and stream key: shown once, never cached. */
   ingest: (id: Id) =>
     queryOptions({
-      queryKey: [...staffRoot, "ingest", id] as const,
+      queryKey: [...adminRoot, "ingest", id] as const,
       queryFn: ({ signal }) => live.getIngest(id, { signal }),
       staleTime: 0,
       gcTime: 0,

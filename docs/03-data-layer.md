@@ -5,7 +5,7 @@
 ## Layers
 
 ```
-component ──▶ query hook (queries/site, queries/staff) ──▶ service ──▶ api/mock.ts   (today)
+component ──▶ query hook (queries/site, queries/admin) ──▶ service ──▶ api/mock.ts   (today)
                                                                   └─▶ api/client.ts (http, when a route is live)
 ```
 
@@ -17,15 +17,15 @@ Everything below the component lives in `src/store/`, and ESLint enforces the di
 
 ```
 src/store/
-├── context/AuthContext.jsx          ← who is signed in, per realm (staff, voter)
+├── context/AuthContext.jsx          ← who is signed in, per realm (admin, voter)
 └── tanstackStore/
     ├── queryClient.ts               ← the QueryClient: defaults, notices, meta.invalidates
     ├── persist.ts                   ← persists ["site", …] queries to localStorage
     ├── notices.ts                   ← "couldn't refresh" messages for NetworkStatus
     ├── queries/
-    │   ├── keys.ts                  ← realm roots: siteRoot, staffRoot, memberRoot, realmRoot
+    │   ├── keys.ts                  ← realm roots: siteRoot, adminRoot, memberRoot, realmRoot
     │   ├── site/                    ← public: content, talent, voting, academy, forms, prefetch, index
-    │   └── staff/                   ← Studio: collection (useCollection/useDocument), streaming,
+    │   └── admin/                   ← Studio: collection (useCollection/useDocument), streaming,
     │                                   website, voting, overview, uploads, prefetch, index
     ├── realtime/useLiveInvalidation.ts
     └── services/
@@ -40,7 +40,7 @@ src/store/
 | File | Role |
 |---|---|
 | `config.ts` | Base URL, version, timeout, `useMockApi`; `apiUrl(path, params)` |
-| `client.ts` | `http.get/post/patch/put/del/list<T>`. Every call names a realm (`member` or `staff`) and sends that realm's bearer token. On a 401 it clears the token; the auth context signs that realm out and removes its cache |
+| `client.ts` | `http.get/post/patch/put/del/list<T>`. Every call names a realm (`member` or `admin`) and sends that realm's bearer token. On a 401 it clears the token; the auth context signs that realm out and removes its cache |
 | `tokens.ts` | One token slot per realm (sessionStorage while mocking) and `onTokenChange` |
 | `error.ts` | `ApiError` with `status`, `code`, `fieldErrors`; `isServerError`. Mirrors the backend error body `{ error: { code, message, details } }` |
 | `mock.ts` | `mockApi(resolver, ms, signal)` and `mockDelay`; throws the same `ApiError` and honours an `AbortSignal` |
@@ -61,7 +61,7 @@ src/store/
 | `studio/` | `overviewApi` | Overview KPIs |
 | `store/` | `collectionStore.ts` | Mock tables for the Studio |
 
-Every read takes `{ signal }` and passes it on, so a cancelled query stops its request. Studio-only services say `realm: staff` in their header comment. When they move to `http`, they pass `realm: "staff"` themselves.
+Every read takes `{ signal }` and passes it on, so a cancelled query stops its request. Studio-only services say `realm: admin` in their header comment. When they move to `http`, they pass `realm: "admin"` themselves.
 
 ### The collection store
 
@@ -83,7 +83,7 @@ Keep it that way when adding new mocks.
 | Where | What |
 |---|---|
 | `site/index.ts` | `useClasses`, `useEvents`, `useGallery`, `useProfiles`, `useProfile(id)`, `useCampaigns`, `usePastCampaigns`, `useCampaign(id)`, `useUpcomingClasses`, `useSendMessage`, `useApplyAsOrganiser`, `prefetchSitePath` |
-| `staff/index.ts` | `useCollection(resource)`, `useDocument(resource)`; a query factory and a resource per Studio table (`titleQueries`/`titlesResource`, `typeQueries`, `categoryQueries`, `planQueries`, `adsQueries`, `streamSiteQueries`, `talentQueries`, `newsQueries`, `galleryQueries`, `liveClassQueries`, `campaignQueries`, `overviewQueries`); the upload transport; `prefetchStudioPath` |
+| `admin/index.ts` | `useCollection(resource)`, `useDocument(resource)`; a query factory and a resource per Studio table (`titleQueries`/`titlesResource`, `typeQueries`, `categoryQueries`, `planQueries`, `adsQueries`, `streamSiteQueries`, `talentQueries`, `newsQueries`, `galleryQueries`, `liveClassQueries`, `campaignQueries`, `overviewQueries`); the upload transport; `prefetchStudioPath` |
 
 A resource bundles a table's queries with its writes, e.g. `talentResource = { queries: talentQueries, create, update, remove }`. `useCollection(talentResource)` gives the page `items`, `create`, `update`, `remove`, `isSaving`, `isRemoving`.
 
@@ -97,6 +97,6 @@ Plain JS fixtures. **Only services import them** (enforced). They hold records a
 2. Add the type to `services/types.ts`, and the service, `services/<area>/thingsApi.ts`. Use `createCollection<Thing>` if the Studio edits it. Reads take `{ signal }`.
 3. Add the query factory:
    - For the site, a `thingQueries` in `queries/site/<area>.ts` under `siteRoot`, and a `useThings` hook in `queries/site/index.ts`.
-   - For the Studio, `collectionQueries("things", listThings)` and a `thingsResource` in `queries/staff/<area>.ts`, exported from `queries/staff/index.ts`. Pages then call `useCollection(thingsResource)`.
+   - For the Studio, `collectionQueries("things", listThings)` and a `thingsResource` in `queries/admin/<area>.ts`, exported from `queries/admin/index.ts`. Pages then call `useCollection(thingsResource)`.
 4. If a Studio write changes something the public site shows, list that key in the resource's `alsoInvalidates`.
 5. Add the namespace to `api/routes.ts` if it is new.

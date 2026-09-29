@@ -1,4 +1,4 @@
-/* Talent Roster Service (Studio, realm: staff; carries real names) */
+/* Talent Roster Service (Studio, realm: admin; carries real names) */
 import { mockApi } from "@/store/tanstackStore/services/api/mock";
 import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";

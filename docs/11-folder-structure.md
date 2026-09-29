@@ -16,10 +16,10 @@ the_artistry360_2024/
     │   ├── SiteLayout.jsx        ← navbar + QueryErrorBoundary(Suspense(Outlet)) + footer
     │   └── SitePages.jsx         ← lazy barrel for site pages
     ├── store/                    ← all data access; see 03-data-layer.md and 14-state-management.md
-    │   ├── context/AuthContext.jsx     ← staff + voter realms
+    │   ├── context/AuthContext.jsx     ← admin + voter realms
     │   └── tanstackStore/
     │       ├── queryClient.ts  persist.ts  notices.ts
-    │       ├── queries/        ← keys.ts, site/, staff/ (the UI's only door to data)
+    │       ├── queries/        ← keys.ts, site/, admin/ (the UI's only door to data)
     │       ├── realtime/       ← useLiveInvalidation.ts
     │       └── services/       ← api/ (transport), types.ts, store/ (mock tables), <area>/<thing>Api.ts
     ├── data/                     ← fixtures; only services import these
@@ -38,7 +38,7 @@ the_artistry360_2024/
         ├── components/           ← auth/ (AuthCard, RequireAuth), header/, sidebar/, PageHeader, Panel, StudioTable, UploadProgress, UploadDock
         ├── lib/                  ← constants (STUDIO_NAV groups), useClickOutside, media, uploads/
         └── pages/
-            ├── 1.auth/           ← studio-login (staff door, /studio/login), schemas
+            ├── 1.auth/           ← studio-login (admin door, /studio/login), schemas
             ├── 2.overview/
             ├── 3.streaming/      ← group: 1.library/ 2.catalog/ 3.subscriptions/ 4.ads/ 5.stream-site/ 6.shared/
             ├── 4.website/        ← group: 1.talent/ 2.news/ 3.gallery/ 4.live-classes/
@@ -67,7 +67,7 @@ pages/6.voting/
 | A Studio module | `StudioDashboard/pages/<n>.<name>/`, or inside a group folder (`3.streaming/<n>.<name>/`); see `08-studio-dashboard.md` |
 | A component two pages use | `components/ui/` (generic) or `components/<area>/` |
 | A Studio-only component | `StudioDashboard/components/` |
-| Data access | `store/tanstackStore/services/<area>/<thing>Api.ts` (+ fixture in `data/`), then a query factory in `store/tanstackStore/queries/site` or `staff`; see `03-data-layer.md` |
+| Data access | `store/tanstackStore/services/<area>/<thing>Api.ts` (+ fixture in `data/`), then a query factory in `store/tanstackStore/queries/site` or `admin`; see `03-data-layer.md` |
 | A pure helper | `utils/` |
 | A doc | `docs/NN-kebab.md`, next free number, and list it in `docs/README.md` |
 

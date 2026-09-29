@@ -1,4 +1,4 @@
-/* Ad Settings Service (realm: staff to write; the stream site reads it) */
+/* Ad Settings Service (realm: admin to write; the stream site reads it) */
 import { mockApi } from "@/store/tanstackStore/services/api/mock";
 import type { RequestOptions } from "@/store/tanstackStore/services/api/types";
 import { createDocument, type DocumentPatch } from "../store/collectionStore";

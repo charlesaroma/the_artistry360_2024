@@ -6,7 +6,7 @@ import { CloudUpload } from "lucide-react";
 import Button from "@/components/ui/Button";
 import PageLoader from "@/components/ui/PageLoader";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
-import { useCollection, titlesResource } from "@/store/tanstackStore/queries/staff";
+import { useCollection, titlesResource } from "@/store/tanstackStore/queries/admin";
 import StreamingStats from "./sections/StreamingStats";
 
 const LibraryPanel = lazy(() => import("./sections/library/LibraryPanel"));

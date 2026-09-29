@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
-import { planQueries, plansResource, useCollection } from "@/store/tanstackStore/queries/staff";
+import { planQueries, plansResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { formatUGXCompact } from "@/utils/formatCurrency";
 import PlanCard from "./sections/PlanCard";
 import PlanForm from "./sections/PlanForm";

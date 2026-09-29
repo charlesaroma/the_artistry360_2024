@@ -9,7 +9,7 @@ const classes = createCollection<LiveClass>("live-classes", liveClassesSeed as L
 
 const bySoonest = (a: LiveClass, b: LiveClass) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
 
-/* Studio (realm: staff) */
+/* Studio (realm: admin) */
 export const listLiveClasses = ({ signal }: RequestOptions = {}) =>
   mockApi(() => classes.list().sort(bySoonest), 250, signal);
 
@@ -32,7 +32,7 @@ export const deleteLiveClass = (id: Id) => mockApi(() => classes.remove(id));
 /**
  * The RTMP ingest details a presenter pastes into OBS (MOU 4.3). The real
  * values come from the video provider per class and are shown once, so they
- * are never cached (staff only).
+ * are never cached (admin only).
  */
 export function getIngest(id: Id, { signal }: RequestOptions = {}): Promise<Ingest> {
   return mockApi(() => ({

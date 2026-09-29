@@ -17,7 +17,7 @@ function greeting() {
 }
 
 export default function OverviewHeader() {
-  const { staff } = useAuth();
+  const { admin } = useAuth();
   const today = new Intl.DateTimeFormat("en-UG", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   return (
@@ -25,7 +25,7 @@ export default function OverviewHeader() {
       <div>
         <p className="mb-1 text-xs font-bold uppercase tracking-widest text-text-muted">{today}</p>
         <h1 className="text-2xl font-bold text-text-primary md:text-3xl">
-          {greeting()}{staff?.name ? `, ${staff.name}` : ""}
+          {greeting()}{admin?.name ? `, ${admin.name}` : ""}
         </h1>
       </div>
       <nav aria-label="Quick actions" className="flex flex-wrap gap-2">

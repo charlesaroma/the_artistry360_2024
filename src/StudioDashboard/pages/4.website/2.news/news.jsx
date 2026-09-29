@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCollection, newsResource } from "@/store/tanstackStore/queries/staff";
+import { useCollection, newsResource } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import NewsHeader from "@/StudioDashboard/pages/4.website/2.news/sections/NewsHeader";

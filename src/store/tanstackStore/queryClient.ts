@@ -3,7 +3,7 @@ import { MutationCache, QueryCache, QueryClient, type QueryKey } from "@tanstack
 
 import { ApiError, isServerError } from "./services/api/error";
 import { notify } from "./notices";
-import { staffRoot } from "./queries/keys";
+import { adminRoot } from "./queries/keys";
 
 declare module "@tanstack/react-query" {
   interface Register {
@@ -23,7 +23,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /**
  * The one cache for the site and the Studio (docs/14-state-management.md).
- * Keys are realm-rooted: ["site", …] and ["staff", …].
+ * Keys are realm-rooted: ["site", …] and ["admin", …].
  */
 export const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -61,6 +61,6 @@ export const queryClient: QueryClient = new QueryClient({
 });
 
 // Studio data goes stale while an editor works in another tab.
-queryClient.setQueryDefaults(staffRoot, { refetchOnWindowFocus: true });
+queryClient.setQueryDefaults(adminRoot, { refetchOnWindowFocus: true });
 
 export { DAY };

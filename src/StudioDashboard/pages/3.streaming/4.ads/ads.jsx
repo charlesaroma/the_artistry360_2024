@@ -8,7 +8,7 @@ import Field from "@/components/ui/Field";
 import PageLoader from "@/components/ui/PageLoader";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
-import { adsResource, useDocument } from "@/store/tanstackStore/queries/staff";
+import { adsResource, useDocument } from "@/store/tanstackStore/queries/admin";
 import { adsSchema } from "./sections/adsSchema";
 
 function Toggle({ label, hint, input }) {

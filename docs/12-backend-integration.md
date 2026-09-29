@@ -12,7 +12,7 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 - **Auth:**
   - Short-lived bearer access token per realm.
   - httpOnly, SameSite=strict refresh cookie scoped per realm.
-  - The staff realm gets 2FA and rate limiting on `/auth/studio/login`.
+  - The admin realm gets 2FA and rate limiting on `/auth/studio/login`.
   - Tokens move from sessionStorage to memory, as in belioras `src/api/tokens.js` (here `src/store/tanstackStore/services/api/tokens.ts`).
 
 ## Endpoints the frontend already expects
@@ -27,7 +27,7 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | `news.*` | `GET/POST content/news`, `PATCH/DELETE content/news/:id` |
 | `gallery.getGallery` / Studio CRUD | `GET gallery`, `POST/PATCH/DELETE gallery/:id` (images via `media`) |
 | `profiles.listProfiles` / `getProfile` | `GET talent/profiles`, `GET talent/profiles/:slug` |
-| `talent.*` (Studio roster) | `GET/POST talent`, `PATCH/DELETE talent/:id` (staff only; carries real names) |
+| `talent.*` (Studio roster) | `GET/POST talent`, `PATCH/DELETE talent/:id` (admin only; carries real names) |
 | `campaigns.listCampaigns` / `getCampaign` | `GET voting/campaigns`, `GET voting/campaigns/:id` (includes leaderboard) |
 | free vote | `POST voting/campaigns/:id/votes` with the OTP token; fingerprint and IP are checked on the server |
 | boost / VIP | `POST payments/orders`, which returns the PesaPal redirect; `POST payments/pesapal/ipn` confirms it |
@@ -37,10 +37,10 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | `streaming.titles*` | `GET/POST streaming/titles`, `PATCH/DELETE streaming/titles/:id` |
 | `streaming.requestDirectUpload` | `POST streaming/uploads`, which returns `{ assetId, uploadUrl }` (tus) |
 | `streaming.waitForProcessing` | `GET streaming/assets/:id` (updated by the provider webhook) |
-| `academy.liveClasses*` / `getIngest` | `GET academy/live-classes?upcoming=true` (public timetable), `POST/PATCH/DELETE …/:id`, `GET …/:id/ingest` (staff only, not cached) |
+| `academy.liveClasses*` / `getIngest` | `GET academy/live-classes?upcoming=true` (public timetable), `POST/PATCH/DELETE …/:id`, `GET …/:id/ingest` (admin only, not cached) |
 | `streaming.plans*` / `listSubscribers` | `GET/POST streaming/plans`, `PATCH/DELETE …/:id`; `GET streaming/subscribers` (Finance role) |
 | `streaming.ads` | `GET/PATCH streaming/ads` |
-| `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (staff) |
+| `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (admin) |
 | `streaming.types*` | `GET/POST streaming/types`, `PATCH/DELETE …/:id` (409 while in use) |
 | `streaming.categories*` | `GET/POST streaming/categories`, `PATCH/DELETE …/:id` |
 
@@ -54,7 +54,7 @@ import { useMockApi } from "@/store/tanstackStore/services/api/config";
 export const listArticles = ({ signal }: RequestOptions = {}) =>
   useMockApi
     ? mockApi(articles.list, 250, signal)
-    : http.get<Article[]>("content/news", { realm: "staff", signal });
+    : http.get<Article[]>("content/news", { realm: "admin", signal });
 ```
 
 The query factory, the hook and the page do not change.
@@ -63,7 +63,7 @@ Or drop the mock branch entirely once the route is stable. Then remove the fixtu
 
 ## Security items that must land with the backend
 
-- Delete `data/staff.js` and the mock login paths.
+- Delete `data/admins.js` and the mock login paths.
 - Server-side role checks on every Studio route (MOU 3C roles).
 - PesaPal IPN verification. The UI never marks a payment as paid.
 - Free-vote checks (OTP, fingerprint, hashed IP) on the server.

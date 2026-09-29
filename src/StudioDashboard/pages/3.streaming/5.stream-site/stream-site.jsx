@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 
 import PageLoader from "@/components/ui/PageLoader";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
-import { streamSiteResource, titleQueries, useDocument } from "@/store/tanstackStore/queries/staff";
+import { streamSiteResource, titleQueries, useDocument } from "@/store/tanstackStore/queries/admin";
 import { useCategories, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/6.shared/useTaxonomy";
 import AnnouncementSection from "./sections/AnnouncementSection";
 import CommunitySection from "./sections/CommunitySection";

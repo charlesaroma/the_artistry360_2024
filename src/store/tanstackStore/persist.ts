@@ -8,7 +8,7 @@ import { DAY } from "./queryClient";
 /**
  * Public reads survive a reload and a weak connection: the site opens on what
  * a visitor saw last while it refetches. Only ["site", …] is written.
- * Studio (staff) and voter (member) data is personal or privileged and is
+ * Studio (admin) and voter (member) data is personal or privileged and is
  * never put in storage.
  */
 const persister = createAsyncStoragePersister({

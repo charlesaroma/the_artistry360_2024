@@ -10,10 +10,10 @@ import Field from "@/components/ui/Field";
 import { useAuth } from "@/store/context/AuthContext";
 import { studioLoginSchema } from "./schemas";
 
-// The staff door, kept apart from the member login so 2FA and rate limiting
+// The admin door, kept apart from the member login so 2FA and rate limiting
 // can attach here alone when the backend lands.
 export default function StudioLoginPage() {
-  const { staff, signIn } = useAuth();
+  const { admin, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState("");
@@ -21,7 +21,7 @@ export default function StudioLoginPage() {
     resolver: zodResolver(studioLoginSchema),
   });
 
-  if (staff) return <Navigate to="/studio" replace />;
+  if (admin) return <Navigate to="/studio" replace />;
 
   const onSubmit = async (values) => {
     setServerError("");
@@ -36,7 +36,7 @@ export default function StudioLoginPage() {
   return (
     <AuthCard
       title="Studio"
-      subtitle="Staff sign in for The Artistry360 Studio Dashboard"
+      subtitle="Admin sign in for The Artistry360 Studio Dashboard"
       footer={<Link to="/" className="font-bold text-text-primary hover:text-brand">Back to the website</Link>}
     >
       <form className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)} noValidate>

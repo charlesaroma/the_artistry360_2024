@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { cn } from "@/utils/cn";
 import { STUDIO_NAV } from "@/StudioDashboard/lib/constants";
-import { prefetchStudioPath } from "@/store/tanstackStore/queries/staff";
+import { prefetchStudioPath } from "@/store/tanstackStore/queries/admin";
 
 const linkClass = (nested) => ({ isActive }) =>
   cn(

@@ -3,14 +3,14 @@ import { useCallback } from "react";
 import { queryOptions, useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 
 import type { Id, RequestOptions } from "../../services/api/types";
-import { staffRoot } from "../keys";
+import { adminRoot } from "../keys";
 
 type ListFn<T> = (options: RequestOptions) => Promise<T[]>;
 type GetFn<T> = (options: RequestOptions) => Promise<T>;
 
-/** Keys and the list query for one Studio table: ["staff", name, "list"]. */
+/** Keys and the list query for one Studio table: ["admin", name, "list"]. */
 export function collectionQueries<T>(name: string, list: ListFn<T>, extra: { staleTime?: number; label?: string } = {}) {
-  const all = () => [...staffRoot, name] as const;
+  const all = () => [...adminRoot, name] as const;
   return {
     all,
     list: () =>
@@ -23,9 +23,9 @@ export function collectionQueries<T>(name: string, list: ListFn<T>, extra: { sta
   };
 }
 
-/** Keys and the query for one settings document: ["staff", name]. */
+/** Keys and the query for one settings document: ["admin", name]. */
 export function documentQueries<T>(name: string, get: GetFn<T>, label = name) {
-  const all = () => [...staffRoot, name] as const;
+  const all = () => [...adminRoot, name] as const;
   return {
     all,
     doc: () => queryOptions({ queryKey: all(), queryFn: ({ signal }) => get({ signal }), meta: { label } }),

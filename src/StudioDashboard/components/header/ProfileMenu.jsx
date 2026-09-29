@@ -10,13 +10,13 @@ const itemClass =
   "flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-sm text-text-secondary transition-colors hover:bg-surface-card hover:text-text-primary";
 
 export default function ProfileMenu({ onLogout }) {
-  const { staff } = useAuth();
+  const { admin } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const close = useCallback(() => setOpen(false), []);
   useClickOutside(ref, close, open);
 
-  const initial = (staff?.name ?? "S").charAt(0).toUpperCase();
+  const initial = (admin?.name ?? "A").charAt(0).toUpperCase();
 
   return (
     <div className="relative" ref={ref}>
@@ -32,8 +32,8 @@ export default function ProfileMenu({ onLogout }) {
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-border-subtle bg-surface-elevated shadow-2xl">
           <div className="border-b border-border-subtle px-4 py-3">
-            <p className="text-sm font-bold text-text-primary">{staff?.name}</p>
-            <p className="truncate text-xs text-text-muted">{staff?.email}</p>
+            <p className="text-sm font-bold text-text-primary">{admin?.name}</p>
+            <p className="truncate text-xs text-text-muted">{admin?.email}</p>
           </div>
           <div className="py-1">
             <Link to="/studio" onClick={close} className={itemClass}>

@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import PageLoader from "@/components/ui/PageLoader";
-import { overviewQueries } from "@/store/tanstackStore/queries/staff";
+import { overviewQueries } from "@/store/tanstackStore/queries/admin";
 import ActivityFeed from "./sections/ActivityFeed";
 import AttentionQueue from "./sections/AttentionQueue";
 import ClassesSnapshot from "./sections/ClassesSnapshot";

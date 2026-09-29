@@ -1,6 +1,6 @@
 /* Stream Site Settings Service */
 // The public stream.theartistry360.com reads this document (GET stream/site);
-// only the Studio writes it (realm: staff).
+// only the Studio writes it (realm: admin).
 import { mockApi } from "@/store/tanstackStore/services/api/mock";
 import type { RequestOptions } from "@/store/tanstackStore/services/api/types";
 import { createDocument, type DocumentPatch } from "../store/collectionStore";

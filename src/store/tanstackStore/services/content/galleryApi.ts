@@ -11,7 +11,7 @@ export function getGallery({ signal }: RequestOptions = {}): Promise<PublicGalle
   return mockApi(() => ({ ...galleryData, categories: GALLERY_CATEGORIES }), 250, signal);
 }
 
-/* Studio (realm: staff) */
+/* Studio (realm: admin) */
 const items = createCollection<GalleryItem>("gallery", galleryItems, { idPrefix: "gal" });
 
 export const listGalleryItems = ({ signal }: RequestOptions = {}) => mockApi(items.list, 250, signal);

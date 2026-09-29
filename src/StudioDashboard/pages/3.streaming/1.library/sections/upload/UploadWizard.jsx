@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import { titleQueries, titlesResource } from "@/store/tanstackStore/queries/staff";
+import { titleQueries, titlesResource } from "@/store/tanstackStore/queries/admin";
 import UploadProgress from "@/StudioDashboard/components/UploadProgress";
 import { captureFrames, readVideoMeta } from "@/StudioDashboard/lib/media";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";

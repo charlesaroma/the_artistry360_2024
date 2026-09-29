@@ -3,7 +3,7 @@
 // an edit there refreshes every form, filter and table that lists them.
 import { useQuery } from "@tanstack/react-query";
 
-import { categoryQueries, typeQueries } from "@/store/tanstackStore/queries/staff";
+import { categoryQueries, typeQueries } from "@/store/tanstackStore/queries/admin";
 
 export const useTitleTypes = () => useQuery(typeQueries.list());
 export const useCategories = () => useQuery(categoryQueries.list());

@@ -1,6 +1,6 @@
 /* Community Card Preview */
 // The block every film page shows under its details. Kept visually identical
-// to the stream site's CommunityCard so staff see what members will see.
+// to the stream site's CommunityCard so admins see what members will see.
 import { Megaphone, Users } from "lucide-react";
 
 import { WhatsApp } from "@/components/ui/BrandIcons";

@@ -20,7 +20,7 @@ const TRANSPORT = {
 }
 const SERVICES = {
   group: ['@/store/tanstackStore/services/**'],
-  message: 'UI reads and writes through src/store/tanstackStore/queries/ (site or staff), never a service directly.',
+  message: 'UI reads and writes through src/store/tanstackStore/queries/ (site or admin), never a service directly.',
 }
 const DATA = {
   group: ['@/data/*', '**/data/*'],
@@ -79,7 +79,7 @@ export default defineConfig([
     },
   },
 
-  // The site never reaches into the Studio, its staff door included; only the
+  // The site never reaches into the Studio, its admin door included; only the
   // route files bridge the two.
   {
     files: ['src/pages/**/*.{js,jsx}', 'src/components/**/*.{js,jsx}'],

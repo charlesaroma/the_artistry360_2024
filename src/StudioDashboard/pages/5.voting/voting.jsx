@@ -1,6 +1,6 @@
 import { useCallback, useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { campaignQueries, campaignsResource, useCollection } from "@/store/tanstackStore/queries/staff";
+import { campaignQueries, campaignsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";
 import VotingHeader from "@/StudioDashboard/pages/5.voting/sections/VotingHeader";

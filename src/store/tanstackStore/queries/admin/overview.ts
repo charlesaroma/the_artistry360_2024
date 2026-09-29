@@ -2,10 +2,10 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { getOverview } from "../../services/studio/overviewApi";
-import { staffRoot } from "../keys";
+import { adminRoot } from "../keys";
 
 export const overviewQueries = {
-  all: () => [...staffRoot, "overview"] as const,
+  all: () => [...adminRoot, "overview"] as const,
   // Always fresh on arrival: it summarises everything else.
   summary: () =>
     queryOptions({

@@ -12,8 +12,8 @@
 | Page-private parts | `sections/`, PascalCase components, camelCase helpers | `sections/library/libraryColumns.jsx` |
 | Feature group inside sections | camelCase folder | `sections/campaignDetail/`, `sections/titleForm/` |
 | Shared component | `PascalCase.jsx` in `src/components/<area>/` | `components/ui/Modal.jsx` |
-| Hook | `useX`; data hooks live in the store | `store/tanstackStore/queries/site/index.ts`, `queries/staff/collection.ts` |
-| Store file | TypeScript, camelCase | `services/content/newsApi.ts`, `queries/staff/streaming.ts` |
+| Hook | `useX`; data hooks live in the store | `store/tanstackStore/queries/site/index.ts`, `queries/admin/collection.ts` |
+| Store file | TypeScript, camelCase | `services/content/newsApi.ts`, `queries/admin/streaming.ts` |
 | Helper | camelCase `.js`, no React | `utils/format.js` |
 | Service | `services/<area>/<thing>Api.js` | `services/streaming/titlesApi.js` |
 | Fixture | `data/<thing>.js` | `data/streamingTitles.js` |
@@ -43,7 +43,7 @@ Renumbering: the number is the position in the nav. A new module takes the next 
 `component → query hook → service → api (mock or http)`, all below the component in `src/store/` (`03-data-layer.md`).
 
 - Public data goes through `queries/site` hooks.
-- Studio lists go through `useCollection(resource)` from `queries/staff`; settings documents through `useDocument(resource)`.
+- Studio lists go through `useCollection(resource)` from `queries/admin`; settings documents through `useDocument(resource)`.
 - Never write a query key in a component; use a factory (`titleQueries.list()`).
 - Mutations name what they change (`meta.invalidates`) and refetch it; never patch a local copy of server rows.
 

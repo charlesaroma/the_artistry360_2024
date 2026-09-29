@@ -9,7 +9,7 @@ Status: **built** (phases S1–S5, Sept 2026). The layout follows Joshua's revie
 | Kind | Owner | Examples |
 |---|---|---|
 | Server state | TanStack Query | titles, campaigns, talent, overview KPIs, the stream-site document |
-| Session state | `store/context/AuthContext.jsx` | the signed-in `staff` user (Studio door) and the Google-verified voter (`member`) |
+| Session state | `store/context/AuthContext.jsx` | the signed-in `admin` user (Studio door) and the Google-verified voter (`member`) |
 | UI state | `useState` / URL params | open modals, form drafts, filters (`?type=`) |
 
 No Redux or Zustand. Nothing here needs a client store that TanStack Query and Context don't already cover.
@@ -19,7 +19,7 @@ No Redux or Zustand. Nothing here needs a client store that TanStack Query and C
 ```
 src/store/
 ├── context/
-│   └── AuthContext.jsx              ← realms: staff + voter (session only)
+│   └── AuthContext.jsx              ← realms: admin + voter (session only)
 └── tanstackStore/
     ├── queryClient.ts               ← the QueryClient, defaults, QueryCache/MutationCache hooks, typed meta
     ├── persist.ts                   ← persister for ["site", …] queries
@@ -30,9 +30,9 @@ src/store/
     │   ├── store/collectionStore.ts ← createCollection / createDocument mocks
     │   └── <area>/<thing>Api.ts     ← raw endpoint functions
     ├── queries/
-    │   ├── keys.ts                  ← siteRoot, staffRoot, memberRoot, realmRoot
+    │   ├── keys.ts                  ← siteRoot, adminRoot, memberRoot, realmRoot
     │   ├── site/<area>.ts + index   ← public reads and the two public forms
-    │   └── staff/<area>.ts + index  ← Studio factories, resources, useCollection, useDocument
+    │   └── admin/<area>.ts + index  ← Studio factories, resources, useCollection, useDocument
     └── realtime/
         └── useLiveInvalidation.ts   ← WebSocket → invalidateQueries
 ```
@@ -44,10 +44,10 @@ Joshua's single `queries.ts` is one file per area, so no file passes the 250-lin
 Keys and query functions are defined together with `queryOptions()`. A key never appears as a literal in a component. Before this, `["studio","streaming-titles"]` was typed out in five files, and one typo meant a silent cache miss.
 
 ```ts
-// queries/staff/collection.ts builds most Studio factories:
+// queries/admin/collection.ts builds most Studio factories:
 export const titleQueries = collectionQueries<Title>("titles", titles.listTitles, { label: "the library" });
-//   titleQueries.all()  → ["staff", "titles"]
-//   titleQueries.list() → queryOptions({ queryKey: ["staff","titles","list"], queryFn: ({ signal }) => listTitles({ signal }) })
+//   titleQueries.all()  → ["admin", "titles"]
+//   titleQueries.list() → queryOptions({ queryKey: ["admin","titles","list"], queryFn: ({ signal }) => listTitles({ signal }) })
 
 // queries/site/talent.ts is written out by hand:
 export const profileQueries = {
@@ -73,11 +73,11 @@ Every key starts with its realm, so it can be cleared on its own:
 |---|---|---|
 | `["site", …]` | public reads anyone can see | yes (section 6) |
 | `["member", memberId, …]` | one voter's own data (with the backend) | never |
-| `["staff", …]` | Studio data | never |
+| `["admin", …]` | Studio data | never |
 
-- **Sign-out clears the realm.** `removeQueries({ queryKey: realmRoot(realm) })` runs in `signOut(realm)`, and also when a token is cleared, so a 401 clears it too. No Studio rows stay in memory after a staff logout.
+- **Sign-out clears the realm.** `removeQueries({ queryKey: realmRoot(realm) })` runs in `signOut(realm)`, and also when a token is cleared, so a 401 clears it too. No Studio rows stay in memory after a admin logout.
 - The member root carries the id, so a second account in the same browser never reads the first account's cache.
-- Studio services name their realm (`realm: staff` in the file header). When they move to `http`, they pass `realm: "staff"` on every call.
+- Studio services name their realm (`realm: admin` in the file header). When they move to `http`, they pass `realm: "admin"` on every call.
 
 ## 5. Query functions: signal and params
 
@@ -92,11 +92,11 @@ Defaults in `queryClient.ts`:
 | Option | Value | Why |
 |---|---|---|
 | `staleTime` | 60 s | Lists feel instant on back-navigation |
-| `staleTime` on types and categories | `Infinity` | They change only when staff edit them, and every edit invalidates them |
+| `staleTime` on types and categories | `Infinity` | They change only when admins edit them, and every edit invalidates them |
 | `gcTime` | 24 h | At least the persister's `maxAge` |
 | `retry` | server errors only, twice | A 404 or 403 will not fix itself |
 | `throwOnError` | 5xx on a first load | Goes to `QueryErrorBoundary`; a 4xx stays in the page |
-| `refetchOnWindowFocus` | `true` for `["staff"]` (`setQueryDefaults`), `false` elsewhere | Studio data goes stale while an editor has another tab open |
+| `refetchOnWindowFocus` | `true` for `["admin"]` (`setQueryDefaults`), `false` elsewhere | Studio data goes stale while an editor has another tab open |
 | `networkMode` | `"online"` (default) | Offline queries pause and resume on reconnect |
 
 **Not `staleTime: "static"`.** In 5.104, a static query is never refetched, *even by `invalidateQueries`*. Studio edits and live events would then never show, so we use `Infinity` instead. This was checked in the installed source.
@@ -105,7 +105,7 @@ Defaults in `queryClient.ts`:
 - **Persisted public reads.** `PersistQueryClientProvider` with `createAsyncStoragePersister(localStorage)`, key `a360:query-cache`:
   - `buster` is the build id (`__APP_BUILD__`, from Netlify's `COMMIT_REF`), so a deploy drops old shapes.
   - `maxAge` is 24 h.
-  - Only successful `["site", …]` queries are written. Staff and voter data is never put in storage, and a browser test confirms that stays true after using the Studio.
+  - Only successful `["site", …]` queries are written. Admin and voter data is never put in storage, and a browser test confirms that stays true after using the Studio.
 
 ## 7. Mutations
 
@@ -128,13 +128,13 @@ Defaults in `queryClient.ts`:
 **Frontend, in place:**
 - `tokens.ts` has one slot per realm, and `client.ts` sends the token for the realm the call names.
 - `AuthContext` holds two users and clears a realm's cache when it signs out.
-- The staff door is `StudioDashboard/pages/1.auth/`, with its own schema, and `RequireAuth` and `AuthCard` live in `StudioDashboard/components/auth/`.
+- The admin door is `StudioDashboard/pages/1.auth/`, with its own schema, and `RequireAuth` and `AuthCard` live in `StudioDashboard/components/auth/`.
 - ESLint blocks site code from importing the Studio, and the Studio from importing site pages.
 
 **Backend contract** (see `12-backend-integration.md`):
-- A **different signing secret per realm**, and `aud: "staff" | "member"` in every access token. Staff middleware rejects `aud: "member"` even when the signature is valid, so a member token cannot be replayed at the Studio.
+- A **different signing secret per realm**, and `aud: "admin" | "member"` in every access token. Admin middleware rejects `aud: "member"` even when the signature is valid, so a member token cannot be replayed at the Studio.
 - Separate refresh cookies, both httpOnly and SameSite=strict: `a360_rt_staff` (`Path=/api/v1/auth/studio`) and `a360_rt_member`.
-- Separate login endpoints. 2FA and rate limiting apply only to the staff one.
+- Separate login endpoints. 2FA and rate limiting apply only to the admin one.
 - Access tokens move from sessionStorage to memory.
 
 ## 10. Who signs in where
@@ -142,7 +142,7 @@ Defaults in `queryClient.ts`:
 | Surface | Who signs in | How |
 |---|---|---|
 | theartistry360.com (public site) | nobody, except voters | Google sign-in from the vote prompt, only to claim the free daily vote or boost. No login, signup or password pages. |
-| Studio (`/studio`) | staff and admins only | `/studio/login` (`StudioDashboard/pages/1.auth`) |
+| Studio (`/studio`) | admins only | `/studio/login` (`StudioDashboard/pages/1.auth`) |
 | stream.theartistry360.com | members (viewers) | the stream site's own `1.auth` (sign-in, sign-up); see its `docs/07-state-management.md` |
 
 Both sites talk to one API. The Studio is where content is written, and the stream site reads it.
@@ -151,7 +151,7 @@ Both sites talk to one API. The Studio is where content is written, and the stre
 
 An admin's upload or edit in `StudioDashboard/` has to show up on stream.theartistry360.com without anyone redeploying. The chain:
 
-1. A Studio mutation (e.g. publish a title in Streaming › Library) calls the API with the staff token, and its `meta.invalidates` refreshes the Studio's own lists.
+1. A Studio mutation (e.g. publish a title in Streaming › Library) calls the API with the admin token, and its `meta.invalidates` refreshes the Studio's own lists.
 2. The API stores the change and emits an event on the public channel: `{ entity: ["site","titles"] }`.
 3. Every open stream-site tab invalidates that key and refetches, so the title appears in rows, Films and search. Tabs opened later simply fetch fresh data.
 
@@ -169,20 +169,20 @@ An admin's upload or edit in `StudioDashboard/` has to show up on stream.thearti
 
 `realtime/useLiveInvalidation.ts`, mounted twice:
 - `useLiveInvalidation("public")` in `AppProviders`, for every visitor.
-- `useLiveInvalidation("staff")` in `StudioLayout`.
+- `useLiveInvalidation("admin")` in `StudioLayout`.
 
 It is off until `VITE_REALTIME_URL` is set (`.env.example`).
 
 - Events carry **what changed**, not the data: `{ "entity": ["site","titles"], "id": "ttl_001" }`. The hook invalidates that key; only mounted queries refetch.
-- A channel may only touch its own roots: public events can name `["site", …]` only, and staff events `["site", …]` or `["staff", …]`. Anything else is ignored.
-- The staff channel sends the staff token as its first message, because browsers cannot set headers on a WebSocket. It reconnects when the token changes and closes on sign-out.
+- A channel may only touch its own roots: public events can name `["site", …]` only, and admin events `["site", …]` or `["admin", …]`. Anything else is ignored.
+- The admin channel sends the admin token as its first message, because browsers cannot set headers on a WebSocket. It reconnects when the token changes and closes on sign-out.
 - Reconnects back off up to 30 s, and invalidate the channel's roots to catch missed events.
 - Once a key is covered by events, its `staleTime` can go up (5–10 min). Polling is never used.
 
 ## 13. Domain isolation (Joshua point 4)
 
 - **Now.** One `QueryClient`, with realm-rooted keys (section 4), realm clearing on sign-out, the Studio as its own lazy chunk, and ESLint walls both ways. At this size, that is enough isolation.
-- **Split the Studio into its own repo** (`studio.theartistry360.com`) when any of these is true: its code measurably slows the public site, separate teams own it, or the backend wants a separate origin for staff cookies. `src/store/` plus `StudioDashboard/` make that a folder move.
+- **Split the Studio into its own repo** (`studio.theartistry360.com`) when any of these is true: its code measurably slows the public site, separate teams own it, or the backend wants a separate origin for admin cookies. `src/store/` plus `StudioDashboard/` make that a folder move.
 
 ## 14. TypeScript (store layer)
 

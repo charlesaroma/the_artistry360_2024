@@ -14,6 +14,6 @@
 | `Icon` | Renders an icon component passed as data: `<Icon icon={item.icon} />` |
 | `BrandIcons` | `YouTube`, `Instagram`, `Facebook`, `XBrand`, `TikTok`, `WhatsApp` (Simple Icons, CC0) |
 
-Auth components are Studio-only and live in `StudioDashboard/components/auth/`: `AuthCard` (the staff door's frame) and `RequireAuth` (the Studio guard). The public site has no login pages.
+Auth components are Studio-only and live in `StudioDashboard/components/auth/`: `AuthCard` (the admin door's frame) and `RequireAuth` (the Studio guard). The public site has no login pages.
 
 Component CSS classes in `index.css`: `.btn`, `.btn-primary`, `.btn-ghost`, `.btn-danger`, `.input`, and the `no-scrollbar` utility.
