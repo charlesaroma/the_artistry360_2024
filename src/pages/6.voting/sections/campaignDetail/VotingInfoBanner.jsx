@@ -9,7 +9,7 @@ const VotingInfoBanner = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto mb-12 relative">
-      <div className="bg-surface-card/60 backdrop-blur-md border border-brand/30 rounded-2xl p-4 sm:p-6 shadow-[0_8px_32px_color-mix(in_oklab,var(--color-brand)_10%,transparent)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="bg-surface-card/60 backdrop-blur-md border border-brand/30 rounded-2xl p-5 pr-14 sm:p-6 sm:pr-16 shadow-[0_8px_32px_color-mix(in_oklab,var(--color-brand)_10%,transparent)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
         {/* Ambient Glow */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full blur-[60px] pointer-events-none"></div>
 
@@ -63,8 +63,9 @@ const VotingInfoBanner = () => {
 
         {/* Close Button */}
         <button
+          type="button"
           onClick={() => setIsVisible(false)}
-          className="absolute top-4 right-4 md:relative w-11 h-11 flex items-center justify-center rounded-full bg-surface-primary/50 text-text-muted hover:text-white hover:bg-surface-primary transition-colors z-10"
+          className="absolute top-3 right-3 z-10 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-text-muted transition-colors hover:bg-surface-primary hover:text-white"
           aria-label="Dismiss banner"
         >
           <Icon icon={X} className="w-4 h-4" />
