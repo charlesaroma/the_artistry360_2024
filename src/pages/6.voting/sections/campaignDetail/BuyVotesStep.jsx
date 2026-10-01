@@ -1,19 +1,24 @@
 /* Buy Votes Step */
 import { useState } from "react";
-import { ArrowLeft, Lock, LoaderCircle } from "lucide-react";
+import { ArrowLeft, Lock, LoaderCircle, Minus, Plus } from "lucide-react";
 
-const PACKS = [10, 50, 100, 500];
+const MAX = 10000; // the API caps one order here
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
 
 /**
- * Pick a pack, then pay on PesaPal's own page (MTN MoMo, Airtel Money or
+ * Choose any number of votes, then pay on PesaPal's own page (MTN MoMo, Airtel Money or
  * card). No phone or card field lives here: payment details never touch our
  * pages. Live, `POST payments/orders` returns the PesaPal link and only the
  * IPN webhook adds the votes (docs/10-voting.md).
  */
 export default function BuyVotesStep({ titleId, campaign, participant, buying, error, onBuy, onBack }) {
-  const [votes, setVotes] = useState(PACKS[1]);
+  // The typed text, so the field can be cleared while typing.
+  const [text, setText] = useState("10");
   const price = campaign.votePriceUGX ?? 500;
+  const votes = Number(text);
+  const valid = Number.isInteger(votes) && votes >= 1 && votes <= MAX;
+
+  const step = (by) => setText(String(Math.min(MAX, Math.max(1, (valid ? votes : 0) + by))));
 
   return (
     <>
@@ -29,28 +34,36 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
       </div>
 
       <div className="flex flex-col gap-5 p-6">
-        <fieldset>
-          <legend className="mb-3 text-xs font-bold uppercase tracking-widest text-text-muted">How many votes?</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {PACKS.map((n) => {
-              const selected = n === votes;
-              return (
-                <label
-                  key={n}
-                  className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-2xl border px-3 py-4 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-brand ${selected ? "border-brand bg-brand/15" : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"}`}
-                >
-                  <input type="radio" name="votes" value={n} checked={selected} onChange={() => setVotes(n)} disabled={buying} className="sr-only" />
-                  <span className={`font-mono text-2xl font-bold ${selected ? "text-brand" : "text-text-primary"}`}>{n}</span>
-                  <span className="text-xs text-text-muted">{ugx(n * price)}</span>
-                </label>
-              );
-            })}
+        <div>
+          <label htmlFor="vote-count" className="mb-3 block text-xs font-bold uppercase tracking-widest text-text-muted">How many votes?</label>
+          <div className="flex items-stretch gap-3">
+            <button type="button" onClick={() => step(-1)} disabled={buying || !valid || votes <= 1} aria-label="One vote fewer" className="grid w-14 shrink-0 cursor-pointer place-items-center rounded-2xl border border-white/10 bg-white/[0.03] text-text-primary transition-colors hover:border-white/25 hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40">
+              <Minus className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <input
+              id="vote-count"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={text}
+              onChange={(e) => setText(e.target.value.replace(/\D/g, "").slice(0, 5))}
+              disabled={buying}
+              aria-invalid={!valid || undefined}
+              aria-describedby="vote-count-hint"
+              className="h-16 min-w-0 flex-1 rounded-2xl border border-white/10 bg-surface-primary text-center font-mono text-3xl font-bold text-text-primary outline-none transition-colors focus:border-brand aria-invalid:border-danger"
+            />
+            <button type="button" onClick={() => step(1)} disabled={buying || votes >= MAX} aria-label="One vote more" className="grid w-14 shrink-0 cursor-pointer place-items-center rounded-2xl border border-white/10 bg-white/[0.03] text-text-primary transition-colors hover:border-white/25 hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40">
+              <Plus className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
-        </fieldset>
+          <p id="vote-count-hint" className={`mt-2 text-center text-xs ${valid ? "text-text-muted" : "text-danger"}`}>
+            {valid ? `${ugx(price)} a vote` : `Enter a number from 1 to ${MAX.toLocaleString()}`}
+          </p>
+        </div>
 
         <div className="flex items-baseline justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-          <span className="text-sm text-text-secondary">{votes} votes × {ugx(price)}</span>
-          <span className="font-mono text-lg font-bold text-text-primary">{ugx(votes * price)}</span>
+          <span className="text-sm text-text-secondary">Total</span>
+          <span className="font-mono text-lg font-bold text-text-primary">{valid ? ugx(votes * price) : "–"}</span>
         </div>
 
         {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
@@ -58,11 +71,12 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
         <button
           type="button"
           onClick={() => onBuy(votes)}
-          disabled={buying}
-          className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand px-4 font-bold text-surface-primary transition-colors hover:bg-brand-light disabled:cursor-wait disabled:opacity-70"
+          disabled={buying || !valid}
+          className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand px-4 font-bold text-surface-primary transition-colors hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-wait"
+          aria-busy={buying || undefined}
         >
           {buying ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
-          {buying ? "Confirming payment…" : `Pay ${ugx(votes * price)} with PesaPal`}
+          {buying ? "Confirming payment…" : valid ? `Pay ${ugx(votes * price)} with PesaPal` : "Pay with PesaPal"}
         </button>
         <p className="text-center text-xs leading-relaxed text-text-muted">
           You pay on PesaPal's secure page with MTN MoMo, Airtel Money or card. We never see your card or PIN.
