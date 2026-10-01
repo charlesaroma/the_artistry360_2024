@@ -2,7 +2,9 @@
 
 **Rule:** move one service at a time from `mockApi` to `http`, and add its path to `api/routes.js` in the same commit. Components never change.
 
-The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), deployed on DigitalOcean (MOU 4.3) at `api.theartistry360.com`. Structure it like `belioras-backend`: a modular monolith with `src/modules/<domain>/<domain>.{routes,controller,service,repository}.js`. Module names match `API_NAMESPACES`.
+The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Express + MongoDB). It's deployed on DigitalOcean (MOU 4.3) at `api.theartistry360.com`. Structure it like `belioras-backend`: a modular monolith with `src/modules/<domain>/<domain>.{routes,controller,service,repository}.js`. Module names match `API_NAMESPACES`. The design is in `17-api-server.md`.
+
+**This file is the one endpoint list for every client:** this site and the Studio (next section), and the stream site and the mobile app (the section after). When a path changes, change it here first, then in the client docs that point here: the stream site's `docs/06-backend-integration.md` and the app's `docs/04-backend-readiness.md`.
 
 ## Contract
 
@@ -15,7 +17,7 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
   - The admin realm gets 2FA and rate limiting on `/auth/studio/login`.
   - Tokens move from sessionStorage to memory, as in belioras `src/api/tokens.js` (here `src/store/tanstackStore/services/api/tokens.ts`).
 
-## Endpoints the frontend already expects
+## Endpoints: this site and the Studio
 
 | Service function | Method + path |
 |---|---|
@@ -47,6 +49,96 @@ The backend is a separate repo (MERN per MOU 4.1: Node + Express + MongoDB), dep
 | `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (admin) |
 | `streaming.types*` | `GET/POST streaming/types`, `PATCH/DELETE …/:id` (409 while in use) |
 | `streaming.categories*` | `GET/POST streaming/categories`, `PATCH/DELETE …/:id` |
+
+## Endpoints: the stream site and the mobile app (member realm)
+
+Both clients use exactly these paths. **W** marks endpoints stream.theartistry360.com uses, and **A** marks ones the Flutter app uses. "Me" always means the member in the access token; no route takes a member id. The app's demo files (`assets/demo/*.json` in the app repo) are exact examples of the responses, parsed by the same models as the live API.
+
+### Sign-in and session (`auth`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `POST auth/login` `{ email, password }` | ✓ | ✓ | → `{ accessToken, member }`, plus the refresh token: a cookie for web, `refreshToken` in the body for mobile (`X-Client: mobile`) |
+| `POST auth/register` `{ name, email, password }` | ✓ | ✓ | Same answer as login. Field errors in `details.fieldErrors` |
+| `POST auth/refresh`, `POST auth/logout` | ✓ | ✓ | The refresh token rotates every time; a reused old one revokes the whole session family |
+| `GET auth/me` | ✓ | ✓ | The member and their access: `{ id, name, email, phone?, methods[], subscription?{ planId, status, renewsAt, cancelAtPeriodEnd, source: "app_store" \| "google_play" \| "web" }, purchases[] }` |
+| `GET auth/member/google?next=` | ✓ | | The web's redirect flow (PKCE + state). Sets the cookie and returns to `next` (site paths only) |
+| `POST auth/google` `{ idToken }`, `POST auth/apple` `{ idToken }` | | ✓ | The app's native sign-in sheets. Check the token against our client ids |
+| `POST auth/otp/request` `{ phone }`, `POST auth/otp/verify` `{ phone, code }` | | ✓ | Ugandan numbers in +256 form, 6-digit code. A new number creates an account. Rate-limited |
+| `POST auth/password/forgot` `{ email }`, `POST auth/password/reset` `{ token, password }` | ✓ | ✓ | Forgot: the same answer whether or not the email exists. Reset: single-use, 30 minutes, signs out other sessions |
+
+### Catalogue and site (`streaming`, `stream`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `GET streaming/titles?published=true` | ✓ | ✓ | Every published title with seasons, episodes, cast, crew, trailer, captions, ratings counts and access tier. **Never** a playback URL |
+| `GET streaming/titles/:id` | ✓ | ✓ | One title, same shape |
+| `GET streaming/titles?q=` | ✓ | later | Search by title, story, cast and crew |
+| `GET streaming/types`, `GET streaming/categories` | ✓ | ✓ | `{ id, name, slug }` |
+| `GET stream/site` | ✓ | ✓ | Hero ids, rows `{ id, label, source, enabled }`, community card, announcement |
+| `GET streaming/plans` | ✓ | | The web's plan list (prices for PesaPal) |
+
+### Playback (`streaming`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `POST streaming/playback` `{ titleId, episodeId?, quality?: "data_saver" }` | ✓ | ✓ | Checks access and starts a rental's 48 hours on first play. → `{ url, expiresAt, captions[], intro?{ start, end }, adBreaks[] }`: a **signed HLS link** valid for minutes. `403` + code `locked` when not entitled. Replaces the web's older `GET streaming/titles/:id/play` |
+
+### Library (`library`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `GET library` | ✓ | ✓ | `{ watchlist[], progress{ titles{ id: { seconds, duration, episodeId?, done, updatedAt } }, episodes{…} }, ratings{ id: "love" \| "like" \| "meh" } }` |
+| `PUT library/watchlist/:titleId`, `DELETE …` | ✓ | ✓ | Add to or remove from My List |
+| `PUT library/ratings/:titleId` `{ rating }`, `DELETE …` | ✓ | ✓ | Like, love, not for me; delete clears |
+| `PUT library/progress` `{ titleId, episodeId?, seconds, duration, done }` | ✓ | ✓ | From the player every 5 s and on exit |
+| `DELETE library/progress/:titleId`, `DELETE library/progress` | ✓ | ✓ | Viewing activity: one title, or all |
+| `GET library/comment-likes` | ✓ | ✓ | Ids of comments the member liked |
+
+These replace the web's earlier `me/watchlist` and `me/progress/:titleId`.
+
+### Comments (`comments`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `GET streaming/titles/:id/comments` | ✓ | ✓ | Public, newest first: `{ id, author{ id, name }, body, spoiler, likes, createdAt }` |
+| `POST streaming/titles/:id/comments` `{ body, spoiler }` | ✓ | ✓ | Signed in. 500 characters, plain text, control characters stripped. Rate-limited |
+| `POST …/comments/:cid/like`, `POST …/comments/:cid/report`, `DELETE …/comments/:cid` | ✓ | ✓ | Like toggles. Delete is the author's own only |
+
+### Payments (`payments`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `POST payments/orders` `{ planId \| titleId }` | ✓ | | → the PesaPal redirect. Only `POST payments/pesapal/ipn` marks it paid |
+| `GET payments/catalog` | | ✓ | What the Studio sells, with each item's store products: `{ plans[{ id, name, priceUGX, interval, benefits, highlight, store{ apple, google } }], films{ rentalHours, offers[{ titleId, priceUGX, store }] } }` |
+| `POST payments/apple/verify` `{ productId, transactionId, receipt, titleId? }` | | ✓ | Check with Apple, grant the plan or rental, → the member |
+| `POST payments/google/verify` `{ productId, purchaseToken, titleId? }` | | ✓ | Check with Google, grant, → the member. Acknowledge the purchase server-side |
+| `POST payments/apple/notifications`, `POST payments/google/rtdn` | | | Store webhooks (App Store Server Notifications v2, Google Real-Time Developer Notifications): renewals, refunds, cancellations. Verify their signatures |
+| `GET payments/history` | ✓ | ✓ | `{ id, date, description, amountLabel, method, refunded }`, newest first, from every source. Replaces the web's `GET payments?mine` |
+| `POST payments/subscription/cancel`, `POST payments/subscription/resume` | ✓ | ✓ | **Website plans only** (a store plan answers `409`; it's cancelled in the store). Access runs to `renewsAt`. Replaces the web's `PATCH payments/subscription` |
+
+### Account (`account`, under `auth/me`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `PATCH auth/me` `{ name }` | ✓ | ✓ | → the member |
+| `POST auth/me/email` `{ email, password? }`, `POST auth/me/email/verify` `{ email, code }` | ✓ | ✓ | A 6-digit code to the new address (one flow for web and app); tell the old address afterwards |
+| `POST auth/me/phone` `{ phone }`, `POST auth/me/phone/verify` `{ phone, code }` | ✓ | ✓ | SMS code. The phone becomes a sign-in method |
+| `POST auth/me/password` `{ current?, next }` | ✓ | ✓ | `current` is left out when setting a first password (Google, Apple or phone accounts). Signs out other sessions, → the member |
+| `POST auth/me/providers/:provider`, `DELETE auth/me/providers/:provider` | | ✓ | Connect or disconnect Google or Apple. Never remove the last sign-in method (`409`) |
+| `GET auth/sessions`, `DELETE auth/sessions/:id`, `POST auth/sessions/revoke-all` | ✓ | ✓ | Devices: `{ id, name, kind: "phone" \| "tablet" \| "browser" \| "tv", lastActive, place, current }` |
+| `GET me/notification-preferences`, `PUT …` `{ newReleases, reminders }` | | ✓ | Account and billing messages can't be turned off |
+| `POST me/devices` `{ platform, pushToken }`, `DELETE me/devices/:pushToken` | | ✓ | Push tokens (FCM). Sent once notifications are on |
+| `POST support/reports` `{ message, diagnostics }` | | ✓ | Diagnostics: app version and phone model only |
+| `POST auth/me/delete` `{ password?, confirm: "DELETE" }` | ✓ | ✓ | Erase the account (payment records kept only as the law requires, without personal details). `POST` with a body, because some proxies drop a `DELETE` body. Replaces the web's `DELETE auth/me` |
+
+### Content and the app itself (`content`, `app`)
+
+| Endpoint | W | A | Notes |
+|---|---|---|---|
+| `GET content/legal/:doc` | | ✓ | `terms`, `privacy`, `refunds`, `community`, `cookies`, `copyright`: `{ slug, title, updated, summary[], sections[{ id, title, blocks[] }] }`. A block is a string, `{ list }` or `{ table{ head, rows } }`. The same text as the websites |
+| `GET content/faq` | | ✓ | `[{ question, answer }]`, edited in the Studio |
+| `GET app/config` | | ✓ | Public, cached a minute: `minVersion` per platform, feature flags, maintenance message |
 
 ## Swapping a service
 
@@ -81,6 +173,7 @@ Or drop the mock branch entirely once the route is stable. Then remove the fixtu
 - PesaPal IPN verification. The UI never marks a payment as paid.
 - Free-vote checks (OTP, fingerprint, hashed IP) on the server.
 - Signed, expiring video URLs; the provider webhook signature is verified.
+- Store purchases verified server-side with Apple and Google before granting anything; the store webhooks' signatures are verified. The app's receipt alone never grants access.
 - Daily MongoDB backups (MOU 4.4). Personal data handled under Uganda's Data Protection and Privacy Act 2019 (MOU 14.2).
 
 ## History
