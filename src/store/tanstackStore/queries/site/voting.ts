@@ -1,7 +1,10 @@
 /* Site Voting Queries */
-import { queryOptions, skipToken } from "@tanstack/react-query";
+import { queryOptions, skipToken, useMutation } from "@tanstack/react-query";
 
-import { getCampaign, listCampaigns, listPastCampaigns } from "../../services/voting/campaignsApi";
+import { buyVotes, castFreeVote, getCampaign, listCampaigns, listPastCampaigns, nextFreeVoteAt } from "../../services/voting/campaignsApi";
+
+// Read from this browser in demo mode; live, from `GET voting/campaigns/:id/me`.
+export { nextFreeVoteAt };
 import { siteRoot } from "../keys";
 
 export const campaignQueries = {
@@ -26,3 +29,11 @@ export const campaignQueries = {
       meta: { label: "this campaign" },
     }),
 };
+
+/** The free vote and bought votes. Each refreshes the leaderboard and totals. */
+export function useVoting() {
+  const meta = { invalidates: [campaignQueries.all()], handlesErrors: true };
+  const free = useMutation({ mutationFn: castFreeVote, meta });
+  const buy = useMutation({ mutationFn: buyVotes, meta });
+  return { castFreeVote: free.mutateAsync, buyVotes: buy.mutateAsync, voting: free.isPending, buying: buy.isPending };
+}

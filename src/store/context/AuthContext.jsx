@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useQueryClient } from "@tanstack/react-query";
 
 import { onTokenChange } from "@/store/tanstackStore/services/api/tokens";
-import { currentUser, logout as logoutRealm, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
+import { currentUser, logout as logoutRealm, signInVoterWith, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
 import { realmRoot } from "@/store/tanstackStore/queries/keys";
 
 const AuthContext = createContext(null);
@@ -48,14 +48,21 @@ export function AuthProvider({ children }) {
     return user;
   }, []);
 
+  // Member only: a voter, from the vote window ("google" or "apple").
+  const signInVoter = useCallback(async (provider) => {
+    const voter = await signInVoterWith(provider);
+    setUsers((u) => ({ ...u, member: voter }));
+    return voter;
+  }, []);
+
   const signOut = useCallback(async (realm) => {
     await logoutRealm(realm);
     forget(realm);
   }, [forget]);
 
   const value = useMemo(
-    () => ({ member: users.member, admin: users.admin, loading, signIn, signOut }),
-    [users, loading, signIn, signOut],
+    () => ({ member: users.member, admin: users.admin, loading, signIn, signInVoter, signOut }),
+    [users, loading, signIn, signInVoter, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

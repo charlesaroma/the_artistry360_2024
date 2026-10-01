@@ -244,6 +244,8 @@ export interface MemberUser {
   id: Id;
   email: string;
   name?: string;
+  /** How a voter signed in, for the "Voting as" line. */
+  provider?: "google" | "apple";
   role: "member";
 }
 

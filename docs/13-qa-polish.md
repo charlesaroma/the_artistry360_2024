@@ -33,7 +33,6 @@
 ## Known gaps
 
 - `/profile/:id` and `/gallery` have no `<h1>`.
-- `BoostPaymentModal` (234 lines) and `pages/6.voting/voting.jsx` still carry the pre-restructure structure and some long class strings; revise with the PesaPal work.
 - The Studio Settings page saves nothing (local state only).
 - Some public copy is placeholder (Unsplash images, sample profiles), pending client content (MOU 8.1).
 - There is no automated test suite yet. The smoke runs above were one-off Playwright scripts; worth committing them as a suite in Phase 4 QA.

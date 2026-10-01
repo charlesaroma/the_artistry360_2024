@@ -22,7 +22,7 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | Service function | Method + path |
 |---|---|
 | `auth.studioLogin` | `POST auth/studio/login` |
-| voter Google sign-in (vote prompt) | `POST auth/google` (verifies the Google ID token and issues a `member`-realm token) |
+| voter sign-in (vote window: Google or Apple) | `POST auth/google` or `POST auth/apple` `{ idToken }`: verifies the ID token and issues a `member`-realm token. The page gets the token from Google Identity Services or Sign in with Apple JS |
 | `auth.currentUser(realm)` / `logout` | `GET auth/me`, `POST auth/logout` |
 | `content.getClasses` | `GET content/programmes` |
 | `content.listEvents` | `GET content/events?upcoming=true` |
@@ -35,8 +35,9 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | `monologues.*` (Studio) | `GET/POST talent/monologues`, `PATCH/DELETE talent/monologues/:id` (admin; YouTube links must carry a valid video ID; uploads go to the video provider, store its https playback URL) |
 | `talent.*` (Studio; one list for Studio and site) | `GET/POST talent`, `PATCH/DELETE talent/:id` (admin only; carries surname, phone, email). The server assigns `talentId` (T-NNN, never reused); `GET talent/profiles` returns published talent through the allowlist only |
 | `campaigns.listCampaigns` / `getCampaign` | `GET voting/campaigns`, `GET voting/campaigns/:id` (includes leaderboard) |
-| free vote | `POST voting/campaigns/:id/votes` with the OTP token; fingerprint and IP are checked on the server |
-| boost / VIP | `POST payments/orders`, which returns the PesaPal redirect; `POST payments/pesapal/ipn` confirms it |
+| `campaigns.castFreeVote` | `POST voting/campaigns/:id/votes` `{ participantId }` with the voter's member token. One per voter per campaign every 24 h; device fingerprint and hashed IP checked too. A second try answers `429` with code `free_vote_used` and `details.nextAt` |
+| `campaigns.nextFreeVoteAt` | `GET voting/campaigns/:id/me` → `{ nextFreeVoteAt: string \| null }` for the signed-in voter |
+| `campaigns.buyVotes` | `POST payments/orders` `{ kind: "votes", campaignId, participantId, votes }` (no sign-in) returns the PesaPal redirect. Price = votes × the campaign's `votePriceUGX`, worked out on the server. Only `POST payments/pesapal/ipn` adds the votes |
 | `organisers.applyAsOrganiser` | `POST organisers` → `pending` |
 | `contact.sendMessage` | `POST enquiries` |
 | `studio.getOverview` | `GET analytics/overview` (revenue by month and source, members, approval queues). Streaming and voting parts are already computed from their own services |

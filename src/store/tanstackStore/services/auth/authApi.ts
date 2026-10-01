@@ -32,6 +32,28 @@ export function studioLogin({ email, password }: { email: string; password: stri
   });
 }
 
+/**
+ * A voter signs in with Google or Apple from the vote window, to claim the
+ * free daily vote. Mock: a demo voter after a short pause. Live: Google
+ * Identity Services or Sign in with Apple JS gives the page an ID token, which
+ * `POST auth/google` or `POST auth/apple` checks and exchanges for a member
+ * token (docs/12-backend-integration.md). The page never sees a password.
+ */
+export function signInVoterWith(provider: "google" | "apple"): Promise<MemberUser> {
+  return mockApi(() => {
+    const voter: MemberUser = {
+      id: `voter_demo_${provider}`,
+      email: provider === "apple" ? "demo.voter@icloud.com" : "demo.voter@gmail.com",
+      name: "Demo Voter",
+      role: "member",
+      provider,
+    };
+    sessionStorage.setItem(MEMBER_KEY, JSON.stringify(voter));
+    setAccessToken("member", fakeToken("member", voter.id));
+    return voter;
+  }, 800);
+}
+
 /** The signed-in user for a realm, or null. */
 export function currentUser(realm: "admin"): Promise<AdminUser | null>;
 export function currentUser(realm: "member"): Promise<MemberUser | null>;

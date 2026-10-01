@@ -3,7 +3,7 @@ import Icon from "@/components/ui/Icon";
 import { Link } from "lucide-react";
 import { WhatsApp, XBrand } from "@/components/ui/BrandIcons";
 
-const ShareSection = ({ url, name }) => {
+const ShareSection = ({ url, name, title = "Share" }) => {
   const [copied, setCopied] = useState(false);
 
   // The campaign page's own address, so shares point at the live domain.
@@ -24,6 +24,7 @@ const ShareSection = ({ url, name }) => {
     window.open(
       `https://wa.me/?text=${encodeURIComponent(shareText + " " + link)}`,
       "_blank",
+      "noopener,noreferrer",
     );
   };
 
@@ -31,13 +32,14 @@ const ShareSection = ({ url, name }) => {
     window.open(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(link)}`,
       "_blank",
+      "noopener,noreferrer",
     );
   };
 
   return (
     <div className="flex flex-col gap-3">
       <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
-        Share full profile
+        {title}
       </span>
       <div className="flex items-center gap-2">
         {/* Copy Link Input */}
@@ -54,7 +56,8 @@ const ShareSection = ({ url, name }) => {
           />
           <button
             onClick={copyToClipboard}
-            className="ml-2 text-brand text-xs font-bold uppercase hover:text-brand-light transition-colors whitespace-nowrap"
+            type="button"
+            className="ml-2 cursor-pointer text-brand text-xs font-bold uppercase hover:text-brand-light transition-colors whitespace-nowrap"
           >
             {copied ? "Copied!" : "Copy"}
           </button>
@@ -62,15 +65,17 @@ const ShareSection = ({ url, name }) => {
 
         {/* Social Buttons */}
         <button
+          type="button"
           onClick={shareWhatsApp}
-          className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-whatsapp/10 border border-whatsapp/30 text-whatsapp hover:bg-whatsapp/20 transition-colors"
+          className="cursor-pointer w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-whatsapp/10 border border-whatsapp/30 text-whatsapp hover:bg-whatsapp/20 transition-colors"
           aria-label="Share on WhatsApp"
         >
           <Icon icon={WhatsApp} className="w-5 h-5" />
         </button>
         <button
+          type="button"
           onClick={shareTwitter}
-          className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-surface-primary border border-border-default text-text-secondary hover:text-white hover:border-white/30 transition-colors"
+          className="cursor-pointer w-10 h-10 shrink-0 flex items-center justify-center rounded-lg bg-surface-primary border border-border-default text-text-secondary hover:text-white hover:border-white/30 transition-colors"
           aria-label="Share on X (Twitter)"
         >
           <Icon icon={XBrand} className="w-4 h-4" />

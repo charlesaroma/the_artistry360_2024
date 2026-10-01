@@ -16,9 +16,78 @@ export function listPastCampaigns({ signal }: RequestOptions = {}) {
 /** A campaign with its contestants, leaderboard order. */
 export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
   return mockApi(() => {
-    const campaign = allCampaigns.find((c) => c.id === id);
-    if (!campaign) throw new ApiError("Campaign not found.", 404);
-    const participants = [...(getParticipants(id) as Participant[])].sort((a, b) => b.votes - a.votes);
-    return { campaign, participants };
+    const found = allCampaigns.find((c) => c.id === id);
+    if (!found) throw new ApiError("Campaign not found.", 404);
+    // Demo votes cast in this browser are added on top of the seed.
+    const tally = read<Record<string, number>>(TALLY, {});
+    const participants = (getParticipants(id) as Participant[])
+      .map((p) => ({ ...p, votes: p.votes + (tally[p.id] ?? 0) }))
+      .sort((a, b) => b.votes - a.votes);
+    const added = participants.reduce((sum, p) => sum + (tally[p.id] ?? 0), 0);
+    return { campaign: { ...found, totalVotes: (found.totalVotes ?? 0) + added }, participants };
   }, 250, signal);
+}
+
+/* ── Voting (mock) ──
+   Live, both go to the API (docs/12-backend-integration.md):
+   - a free vote: `POST voting/campaigns/:id/votes` with the voter's token.
+     The server allows one per campaign every 24 hours and checks the device
+     fingerprint and hashed IP;
+   - bought votes: `POST payments/orders` → the PesaPal page. Only PesaPal's
+     IPN webhook adds the votes, never the page.
+   The mock keeps the same rules in this browser. */
+
+const TALLY = "a360:mock:vote-tally"; // participant id → demo votes added
+const FREE = (voterId: Id) => `a360:mock:free-votes:${voterId}`; // campaign id → last free vote
+const DAY = 24 * 60 * 60 * 1000;
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage blocked: lasts for this visit only.
+  }
+}
+function addVotes(participantId: Id, votes: number) {
+  const tally = read<Record<string, number>>(TALLY, {});
+  write(TALLY, { ...tally, [participantId]: (tally[participantId] ?? 0) + votes });
+}
+
+/** When this voter's next free vote in the campaign opens, or null if it's open now. */
+export function nextFreeVoteAt(voterId: Id | undefined, campaignId: Id): Date | null {
+  if (!voterId) return null;
+  const last = read<Record<string, string>>(FREE(voterId), {})[campaignId];
+  if (!last) return null;
+  const next = new Date(new Date(last).getTime() + DAY);
+  return next > new Date() ? next : null;
+}
+
+export function castFreeVote({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId: Id }) {
+  return mockApi(() => {
+    if (!voterId) throw new ApiError("Sign in with Google to vote.", 401);
+    const next = nextFreeVoteAt(voterId, campaignId);
+    if (next) {
+      throw new ApiError("You've used today's free vote in this campaign.", 429, { code: "free_vote_used", details: { nextAt: next.toISOString() } });
+    }
+    write(FREE(voterId), { ...read<Record<string, string>>(FREE(voterId), {}), [campaignId]: new Date().toISOString() });
+    addVotes(participantId, 1);
+    return { participantId, added: 1 };
+  }, 700);
+}
+
+/** Demo checkout: the pause stands in for the PesaPal page and its IPN. No sign-in: PesaPal knows the payer. */
+export function buyVotes({ participantId, votes }: { campaignId: Id; participantId: Id; votes: number }) {
+  return mockApi(() => {
+    if (!Number.isInteger(votes) || votes < 1 || votes > 10000) throw new ApiError("Choose between 1 and 10,000 votes.", 422);
+    addVotes(participantId, votes);
+    return { participantId, added: votes };
+  }, 1600);
 }

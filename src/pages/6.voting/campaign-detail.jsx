@@ -8,11 +8,7 @@ import PageLoader from "@/components/ui/PageLoader";
 import VotingCountdown from "@/pages/6.voting/sections/campaignDetail/VotingCountdown";
 import VotingInfoBanner from "@/pages/6.voting/sections/campaignDetail/VotingInfoBanner";
 import ParticipantCard from "@/pages/6.voting/sections/campaignDetail/ParticipantCard";
-import VoteModal from "@/pages/6.voting/sections/campaignDetail/VoteModal";
-
-// Payment & Auth
-import GoogleSignInPrompt from "@/pages/6.voting/sections/payment/GoogleSignInPrompt";
-import BoostPaymentModal from "@/pages/6.voting/sections/payment/BoostPaymentModal";
+import VoteWindow from "@/pages/6.voting/sections/campaignDetail/VoteWindow";
 import Icon from "@/components/ui/Icon";
 import { ArrowLeft, Lock, Trophy, Users } from "lucide-react";
 
@@ -22,13 +18,9 @@ const VotingCampaignDetail = () => {
   const { data, isLoading } = useCampaign(campaignId);
   const campaign = data?.campaign;
 
-  // State
-  const [selectedParticipant, setSelectedParticipant] = useState(null);
-
-  // Modals state
-  const [showVoteModal, setShowVoteModal] = useState(false);
-  const [showGoogleSignIn, setShowGoogleSignIn] = useState(false);
-  const [showBoostModal, setShowBoostModal] = useState(false);
+  // The contestant whose vote window is open. Kept as an id, so the window
+  // shows the fresh count after a vote refreshes the leaderboard.
+  const [selectedId, setSelectedId] = useState(null);
 
   if (isLoading) return <PageLoader />;
   if (!campaign) {
@@ -37,26 +29,7 @@ const VotingCampaignDetail = () => {
 
   const sortedParticipants = data.participants;
 
-  // Handlers
-  const handleParticipantClick = (p) => {
-    setSelectedParticipant(p);
-    setShowVoteModal(true);
-  };
-
-  const handleFreeVoteClick = () => {
-    setShowVoteModal(false);
-    setShowGoogleSignIn(true);
-  };
-
-  const handleBoostClick = () => {
-    setShowVoteModal(false);
-    setShowBoostModal(true);
-  };
-
-  const processFreeVote = () => {
-    setShowGoogleSignIn(false);
-    alert(`Success! 1 free vote cast for ${selectedParticipant?.fullName}.`);
-  };
+  const selectedParticipant = sortedParticipants.find((p) => p.id === selectedId);
 
   const isClosed = campaign.status === "finished";
 
@@ -189,38 +162,15 @@ const VotingCampaignDetail = () => {
               participant={p}
               rank={index + 1}
               disabled={isClosed}
-              onClick={() => handleParticipantClick(p)}
+              onClick={() => setSelectedId(p.id)}
             />
           ))}
         </div>
       </div>
 
-      {/* ─── Modals ─── */}
-      {showVoteModal && (
-        <VoteModal
-          participant={selectedParticipant}
-          campaign={campaign}
-          onClose={() => setShowVoteModal(false)}
-          onFreeVote={handleFreeVoteClick}
-          onBoost={handleBoostClick}
-        />
-      )}
-
-      {showGoogleSignIn && (
-        <GoogleSignInPrompt
-          isOpen={showGoogleSignIn}
-          onClose={() => setShowGoogleSignIn(false)}
-          onSignIn={processFreeVote}
-        />
-      )}
-
-      {showBoostModal && (
-        <BoostPaymentModal
-          isOpen={showBoostModal}
-          onClose={() => setShowBoostModal(false)}
-          participant={selectedParticipant}
-          campaign={campaign}
-        />
+      {/* ─── Vote Window ─── */}
+      {selectedParticipant && !isClosed && (
+        <VoteWindow campaign={campaign} participant={selectedParticipant} onClose={() => setSelectedId(null)} />
       )}
     </div>
   );

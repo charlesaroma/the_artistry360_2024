@@ -1,0 +1,190 @@
+/* Vote Window Steps */
+import { ArrowLeft, CircleCheck, Clock, LoaderCircle, ShieldCheck, Zap } from "lucide-react";
+import { NavLink } from "react-router-dom";
+
+import { Apple } from "@/components/ui/BrandIcons";
+import Google from "@/components/ui/GoogleLogo";
+import ShareSection from "./ShareSection";
+
+const nextVoteLabel = (date) =>
+  date.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+
+/* ─── Photo ─── */
+// The whole portrait, never cropped: the sharp photo sits centred over a
+// blurred copy of itself, so any shape of photo fills the header cleanly.
+export function PhotoHeader({ participant }) {
+  return (
+    <div className="relative h-72 shrink-0 overflow-hidden bg-black sm:h-80">
+      <img src={participant.photo} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
+      <div className="absolute inset-0 bg-linear-to-t from-surface-card via-transparent to-transparent" />
+      <div className="relative flex h-full items-center justify-center px-6 pb-4 pt-6">
+        <img src={participant.photo} alt={participant.fullName} className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl ring-1 ring-white/15" />
+      </div>
+    </div>
+  );
+}
+
+/* ─── Small header for the inner steps ─── */
+function MiniHeader({ titleId, participant, title, onBack }) {
+  return (
+    <div className="flex items-center gap-3 border-b border-white/5 p-5 pr-16">
+      {onBack && (
+        <button type="button" onClick={onBack} aria-label="Back" className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary">
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
+      )}
+      <img src={participant.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_25%]" />
+      <div className="min-w-0">
+        <h2 id={titleId} className="truncate text-base font-bold text-text-primary">{title}</h2>
+        <p className="truncate text-xs text-text-muted">for {participant.fullName} · No. {participant.number}</p>
+      </div>
+    </div>
+  );
+}
+
+function ErrorLine({ error }) {
+  if (!error) return null;
+  return <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>;
+}
+
+/* ─── 1. Choose ─── */
+export function ChooseStep({ titleId, campaign, participant, member, freeVoteOpensAt, voting, error, onFreeVote, onBuy, onSignOut }) {
+  const ProviderLogo = member?.provider === "apple" ? Apple : Google;
+  return (
+    <>
+      <PhotoHeader participant={participant} />
+      <div className="flex flex-col gap-5 p-6 pt-2">
+        <div className="text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-brand">No. {participant.number} · {campaign.title}</p>
+          <h2 id={titleId} className="text-heading mt-1 text-text-primary">{participant.fullName}</h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            <span className="font-mono font-bold text-text-primary">{participant.votes.toLocaleString()}</span> votes so far
+          </p>
+        </div>
+
+        <ErrorLine error={error} />
+
+        <div className="flex flex-col gap-3">
+          {freeVoteOpensAt ? (
+            <p className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm text-text-secondary">
+              <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
+              Free vote used. Next one {nextVoteLabel(freeVoteOpensAt)}
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={onFreeVote}
+              disabled={voting}
+              className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-brand/50 bg-brand/10 px-4 font-bold text-brand transition-colors hover:border-brand hover:bg-brand/20 disabled:cursor-wait disabled:opacity-70"
+            >
+              {voting ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CircleCheck className="h-5 w-5" aria-hidden="true" />}
+              {voting ? "Counting your vote…" : "Use my free vote"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onBuy}
+            className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand px-4 font-bold text-surface-primary transition-colors hover:bg-brand-light"
+          >
+            <Zap className="h-5 w-5" aria-hidden="true" /> Buy votes
+          </button>
+          <p className="text-center text-xs text-text-muted">One free vote a day per person. Bought votes have no limit.</p>
+        </div>
+
+        {member && (
+          <p className="flex items-center justify-center gap-2 text-xs text-text-muted">
+            <ProviderLogo className="h-3.5 w-3.5" />
+            Voting as {member.email}
+            <button type="button" onClick={onSignOut} className="cursor-pointer font-semibold text-text-secondary underline underline-offset-2 hover:text-brand">
+              Not you?
+            </button>
+          </p>
+        )}
+
+        <hr className="border-white/5" />
+        <ShareSection name={participant.fullName} />
+      </div>
+    </>
+  );
+}
+
+/* ─── 2. Sign in (free vote only) ─── */
+const PROVIDERS = [
+  { id: "google", label: "Continue with Google", Logo: Google, className: "bg-white text-neutral-900 hover:bg-neutral-200" },
+  { id: "apple", label: "Continue with Apple", Logo: Apple, className: "border border-white/20 bg-black text-white hover:bg-neutral-900 hover:border-white/40" },
+];
+
+export function SignInStep({ titleId, participant, signingIn, voting, error, onSignIn, onBack }) {
+  const busy = Boolean(signingIn) || voting;
+  return (
+    <>
+      <MiniHeader titleId={titleId} participant={participant} title="Sign in to vote free" onBack={busy ? undefined : onBack} />
+      <div className="flex flex-col gap-5 p-6">
+        <p className="text-sm leading-relaxed text-text-secondary">
+          Signing in makes sure everyone gets one free vote a day. We only see your name and email, never your password.
+        </p>
+
+        <ErrorLine error={error} />
+
+        <div className="flex flex-col gap-3">
+          {PROVIDERS.map(({ id, label, Logo, className }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSignIn(id)}
+              disabled={busy}
+              className={`flex min-h-13 cursor-pointer items-center justify-center gap-3 rounded-2xl px-4 text-sm font-bold transition-colors disabled:cursor-wait disabled:opacity-60 ${className}`}
+            >
+              {signingIn === id ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Logo className="h-5 w-5" />}
+              {signingIn === id ? (voting ? "Counting your vote…" : "Signing in…") : label}
+            </button>
+          ))}
+        </div>
+
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-text-muted">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+          <span>
+            By continuing you agree to the{" "}
+            <NavLink to="/voting-terms" target="_blank" className="text-text-secondary underline underline-offset-2 hover:text-brand">Voting Terms</NavLink> and{" "}
+            <NavLink to="/privacy" target="_blank" className="text-text-secondary underline underline-offset-2 hover:text-brand">Privacy Policy</NavLink>.
+          </span>
+        </p>
+      </div>
+    </>
+  );
+}
+
+/* ─── 3. Done ─── */
+export function DoneStep({ titleId, participant, done, freeVoteOpensAt, onBuyMore, onClose }) {
+  const free = done?.kind === "free";
+  return (
+    <div className="flex flex-col items-center gap-5 p-6 pt-10 text-center">
+      <div className="relative">
+        <img src={participant.photo} alt="" className="h-24 w-24 rounded-full object-cover object-[center_25%] ring-4 ring-success/30" />
+        <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full bg-success text-surface-primary ring-4 ring-surface-card">
+          <CircleCheck className="h-5 w-5" aria-hidden="true" />
+        </span>
+      </div>
+      <div>
+        <h2 id={titleId} className="text-heading text-text-primary">{free ? "Vote counted" : `${done?.votes.toLocaleString()} votes added`}</h2>
+        <p className="mt-1 text-sm text-text-secondary">
+          {participant.fullName} now has <span className="font-mono font-bold text-text-primary">{participant.votes.toLocaleString()}</span> votes.
+        </p>
+        {free && freeVoteOpensAt && <p className="mt-2 text-xs text-text-muted">Your next free vote opens {nextVoteLabel(freeVoteOpensAt)}.</p>}
+      </div>
+
+      <div className="w-full rounded-2xl border border-white/5 bg-white/[0.03] p-4 text-left">
+        <ShareSection name={participant.fullName} title="Ask friends to vote too" />
+      </div>
+
+      <div className="flex w-full flex-col gap-3 sm:flex-row">
+        <button type="button" onClick={onBuyMore} className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-brand/50 px-4 text-sm font-bold text-brand transition-colors hover:bg-brand/10">
+          <Zap className="h-4 w-4" aria-hidden="true" /> Buy more votes
+        </button>
+        <button type="button" onClick={onClose} className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-2xl bg-brand px-4 text-sm font-bold text-surface-primary transition-colors hover:bg-brand-light">
+          Done
+        </button>
+      </div>
+    </div>
+  );
+}

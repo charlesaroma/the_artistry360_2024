@@ -27,15 +27,15 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 ## Open questions for the client
 
 1. **Commission example.** The spec's heading says 40/60, but its worked example (600 UGX → 60 UGX to The Artistry360) is 10%, and its revenue diagram shows 15%. The site's Voting Terms, the organiser sign-up and the boost modal all say **40%**. Confirm 40% before PesaPal settlement is built.
-2. **Free-vote sign-in.** The campaign page opens a Google sign-in prompt for the free vote (`sections/payment/GoogleSignInPrompt.jsx`), but decision 4 and the MOU require **phone OTP**. Replace the prompt with OTP when the backend lands.
+2. **Free-vote sign-in.** The vote window signs voters in with **Google or Apple** (`sections/campaignDetail/VoteSteps.jsx`), but decision 4 and the MOU say **phone OTP**. Confirm with the client which one to keep; OTP would be a third button in the same step.
 
 ## What exists (UI, mock data)
 
 | Piece | Where |
 |---|---|
 | Voting hub, ongoing / finished / how-to-vote | `pages/6.voting/voting.jsx`, `ongoing.jsx`, `finished.jsx`, `how-to-vote.jsx` |
-| Campaign page: countdown, leaderboard, share, vote modal | `campaign-detail.jsx` + `sections/campaignDetail/` |
-| Boost / VIP payment modal (UGX/USD/KES display, MoMo/Airtel/card) | `sections/payment/BoostPaymentModal.jsx`; ends in a mock success |
+| Campaign page: countdown, leaderboard, share | `campaign-detail.jsx` + `sections/campaignDetail/` |
+| Vote window, one dialog in steps: choose → sign in (Google or Apple) → vote counted; or choose → buy (packs of 10/50/100/500, UGX only) → PesaPal → votes added. No card or phone fields on our pages | `VoteWindow.jsx`, `VoteSteps.jsx`, `BuyVotesStep.jsx`. Demo mode keeps the daily limit and adds votes in this browser |
 | Organiser sign-up (react-hook-form + zod), pending confirmation | `organizer-signup.jsx` + `sections/organizer/` |
 | Studio campaign list, create, Live/Completed | `StudioDashboard/pages/5.voting/` |
 | Terms | `pages/8.legal/voting-terms.jsx`, `user-agreement.jsx` |

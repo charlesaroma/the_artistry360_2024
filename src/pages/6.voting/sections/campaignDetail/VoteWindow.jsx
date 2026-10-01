@@ -1,0 +1,141 @@
+/* Vote Window */
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+
+import { useAuth } from "@/store/context/AuthContext";
+import { nextFreeVoteAt, useVoting } from "@/store/tanstackStore/queries/site";
+import BuyVotesStep from "./BuyVotesStep";
+import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
+
+/**
+ * One window for the whole vote, in steps:
+ *   choose → (sign in) → voted      the free daily vote
+ *   choose → buy → bought           votes bought through PesaPal
+ * The free vote needs a Google or Apple sign-in, so each person gets one a
+ * day. Buying needs none: PesaPal identifies the payer.
+ */
+export default function VoteWindow({ campaign, participant, onClose }) {
+  const { member, signInVoter, signOut } = useAuth();
+  const { castFreeVote, buyVotes, voting, buying } = useVoting();
+  const [step, setStep] = useState("choose");
+  const [done, setDone] = useState(null); // { kind: "free" | "bought", votes }
+  const [error, setError] = useState("");
+  const [signingIn, setSigningIn] = useState(null); // the provider being opened
+  const titleId = useId();
+  const panelRef = useRef(null);
+
+  // Escape closes; the page behind stops scrolling; focus moves inside.
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    panelRef.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  const freeVoteOpensAt = nextFreeVoteAt(member?.id, campaign.id);
+
+  const vote = async (voter) => {
+    setError("");
+    try {
+      await castFreeVote({ voterId: voter.id, campaignId: campaign.id, participantId: participant.id });
+      setDone({ kind: "free", votes: 1 });
+      setStep("done");
+    } catch (err) {
+      setError(err.message);
+      setStep("choose");
+    }
+  };
+
+  const onFreeVote = () => (member ? vote(member) : setStep("signin"));
+
+  const onSignIn = async (provider) => {
+    setError("");
+    setSigningIn(provider);
+    try {
+      const voter = await signInVoter(provider);
+      await vote(voter);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSigningIn(null);
+    }
+  };
+
+  const onBuy = async (votes) => {
+    setError("");
+    try {
+      await buyVotes({ campaignId: campaign.id, participantId: participant.id, votes });
+      setDone({ kind: "bought", votes });
+      setStep("done");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const back = () => {
+    setError("");
+    setStep("choose");
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
+      <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-pointer bg-surface-primary/85 backdrop-blur-md" />
+
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-y-auto rounded-3xl border border-white/10 bg-surface-card shadow-[0_24px_60px_rgba(0,0,0,0.6)] outline-none"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-3 top-3 z-20 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/75"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        {step === "choose" && (
+          <ChooseStep
+            titleId={titleId}
+            campaign={campaign}
+            participant={participant}
+            member={member}
+            freeVoteOpensAt={freeVoteOpensAt}
+            voting={voting}
+            error={error}
+            onFreeVote={onFreeVote}
+            onBuy={() => setStep("buy")}
+            onSignOut={() => signOut("member")}
+          />
+        )}
+        {step === "signin" && (
+          <SignInStep titleId={titleId} participant={participant} signingIn={signingIn} voting={voting} error={error} onSignIn={onSignIn} onBack={back} />
+        )}
+        {step === "buy" && (
+          <BuyVotesStep titleId={titleId} campaign={campaign} participant={participant} buying={buying} error={error} onBuy={onBuy} onBack={back} />
+        )}
+        {step === "done" && (
+          <DoneStep
+            titleId={titleId}
+            participant={participant}
+            done={done}
+            freeVoteOpensAt={freeVoteOpensAt}
+            onBuyMore={() => setStep("buy")}
+            onClose={onClose}
+          />
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
