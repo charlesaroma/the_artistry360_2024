@@ -15,8 +15,8 @@ export default function OrganizerSubmitted({ orgName, email, phone }) {
         <div>
           <h1 className="text-heading mb-2">Request sent</h1>
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-text-secondary">
-            Thank you, <span className="font-bold text-text-primary">{orgName}</span>. Our team will reach you on{" "}
-            <span className="text-text-primary">{phone}</span> or <span className="text-text-primary">{email}</span> within 24–48 hours.
+            Thank you, <span className="font-bold text-text-primary">{orgName}</span>. We'll be in touch soon on{" "}
+            <span className="text-text-primary">{phone}</span> or <span className="text-text-primary">{email}</span> to plan your campaign together.
           </p>
         </div>
         <ol className="w-full space-y-3 rounded-2xl border border-border-default bg-surface-card/60 p-5 text-left">

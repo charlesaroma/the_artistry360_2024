@@ -82,6 +82,11 @@ export default function OrganizerSignupPage() {
                 </li>
               ))}
             </ol>
+
+            <p className="mt-8 max-w-md text-sm leading-relaxed text-text-muted">
+              Questions about pricing? We'll walk you through everything when we talk, or you can read the{" "}
+              <NavLink to="/voting-terms" className="text-text-secondary underline underline-offset-2 transition-colors hover:text-brand">Voting Terms</NavLink>.
+            </p>
           </aside>
 
           {/* ─── Request form ─── */}

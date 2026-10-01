@@ -1,7 +1,9 @@
 // The organiser journey, shown beside the form and again after sending.
+// Benefits first: fees and payouts are explained when the team calls, and in
+// the Voting Terms, not here.
 export const HOW_IT_WORKS = [
-  { title: "Send your request", text: "Two minutes. No account or password needed." },
-  { title: "We get in touch", text: "Within 24–48 hours, by phone or WhatsApp, to agree the details." },
-  { title: "We build your campaign", text: "Contestants, photos, vote price and dates, ready for you to check before it goes live." },
-  { title: "Go live and get paid", text: "Share your link. After voting closes, your 60% of vote sales is paid within 14 business days." },
+  { title: "Tell us about your campaign", text: "A few details are all we need to get started." },
+  { title: "We'll be in touch", text: "Our team reaches out to plan it with you." },
+  { title: "We set everything up", text: "Contestants, photos and voting, built with you and ready before launch." },
+  { title: "Go live", text: "Share your link and watch the votes come in. We look after payments for you." },
 ];
