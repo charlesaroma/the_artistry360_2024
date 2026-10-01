@@ -33,3 +33,15 @@ export const getTimeLeft = (dateStr) => {
   const mins = Math.floor((diff / (1000 * 60)) % 60);
   return `${days}d : ${hours}h : ${mins}m`;
 };
+
+/** 42350 → "42.4K", 1280000 → "1.3M": short counts for cards. */
+export const compactCount = (n) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n ?? 0);
+
+/** "12 days left", "1 day left", "Ends today", or "Ended". */
+export const timeLeftLabel = (dateStr) => {
+  const diff = new Date(dateStr) - new Date();
+  if (diff <= 0) return "Ended";
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  if (days === 0) return "Ends today";
+  return `${days} ${days === 1 ? "day" : "days"} left`;
+};

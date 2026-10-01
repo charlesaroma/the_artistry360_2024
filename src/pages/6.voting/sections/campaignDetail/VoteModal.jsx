@@ -36,7 +36,7 @@ const VoteModal = ({ participant, campaign, onClose, onFreeVote, onBoost }) => {
           <div className="absolute bottom-4 left-6 right-6">
             <div className="inline-block px-2.5 py-1 bg-surface-primary/80 backdrop-blur-md border border-white/10 rounded-lg mb-2">
               <span className="text-white text-xs font-mono font-bold">
-                #{participant.contestantNumber}
+                No. {participant.number}
               </span>
             </div>
             <h2 className="text-heading text-white drop-shadow-lg">

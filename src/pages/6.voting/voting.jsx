@@ -1,73 +1,55 @@
-import { NavLink } from "react-router-dom";
+/* Voting */
+import { Link } from "react-router-dom";
 
-// ─── Shared Components ───
-import VotingHero from "@/pages/6.voting/sections/VotingHero";
-import Icon from "@/components/ui/Icon";
-import { CircleHelp, Flame, History } from "lucide-react";
+import FeaturedCampaign from "@/pages/6.voting/sections/FeaturedCampaign";
+import HowVotingWorks from "@/pages/6.voting/sections/HowVotingWorks";
+import RunCampaignCTA from "@/pages/6.voting/sections/RunCampaignCTA";
+import CampaignCard from "@/pages/6.voting/sections/campaignList/CampaignCard";
+import { useCampaigns } from "@/store/tanstackStore/queries/site";
 
-const VotingPage = () => {
+/** A titled row of campaign cards with a "See all" link. */
+function CampaignSection({ id, title, to, campaigns }) {
+  if (!campaigns.length) return null;
   return (
-    <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b relative z-0 overflow-hidden">
-      {/* ─── Ambient Glows ─── */}
-      <div className="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-brand/7 rounded-full blur-[140px]"></div>
-        <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-brand/4 rounded-full blur-[100px]"></div>
+    <section aria-labelledby={id}>
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <h2 id={id} className="text-heading">{title}</h2>
+        <Link to={to} className="text-small font-semibold text-brand hover:underline">See all</Link>
       </div>
+      <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {campaigns.map((c) => <CampaignCard key={c.id} campaign={c} />)}
+      </div>
+    </section>
+  );
+}
 
-      <div className="shell relative z-10">
-        {/* 1. Header Area */}
-        <VotingHero />
+/**
+ * The voting home opens on the competitions themselves: the featured
+ * campaign with who's leading, every live campaign (ending soonest first),
+ * recent winners, the rules in three steps, and running your own.
+ */
+export default function VotingPage() {
+  const { data: campaigns = [] } = useCampaigns();
+  const live = campaigns.filter((c) => c.status === "ongoing").sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
+  const finished = campaigns.filter((c) => c.status === "finished");
+  const featured = live.find((c) => c.featured) ?? [...live].sort((a, b) => b.totalVotes - a.totalVotes)[0];
+  const others = live.filter((c) => c !== featured);
 
-        {/* 2. Hub Navigation Icons */}
-        <div className="flex flex-col sm:flex-row justify-center items-center gap-12 sm:gap-16 py-10 mt-8 border-t border-border-default/50">
-          {/* Ongoing Campaigns Thumbnail */}
-          <NavLink
-            to="/voting/ongoing"
-            className="group flex flex-col items-center gap-4 transition-transform hover:-translate-y-2"
-          >
-            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-brand/40 flex items-center justify-center shadow-[0_0_30px_color-mix(in_oklab,var(--color-brand)_15%,transparent)] group-hover:shadow-[0_0_40px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] group-hover:bg-brand/10 transition-all overflow-hidden relative">
-              <Icon icon={Flame} className="w-12 h-12 text-brand absolute" />
-            </div>
-            <span className="text-white font-bold tracking-wide uppercase text-sm group-hover:text-brand transition-colors">
-              Ongoing Campaigns
-            </span>
-          </NavLink>
+  return (
+    <div className="page-top section-b relative w-full">
+      <div className="shell flex flex-col gap-[clamp(3.5rem,7vw,6rem)]">
+        <header className="max-w-2xl">
+          <p className="eyebrow mb-3">Voting</p>
+          <h1 className="text-display text-balance">Vote for your favourites</h1>
+          <p className="mt-4 text-lead text-text-secondary">Actors, models, filmmakers and performers, chosen by you. One free vote a day in every campaign.</p>
+        </header>
 
-          {/* Finished Campaigns Thumbnail */}
-          <NavLink
-            to="/voting/finished"
-            className="group flex flex-col items-center gap-4 transition-transform hover:-translate-y-2"
-          >
-            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-border-default flex items-center justify-center group-hover:border-text-secondary group-hover:bg-surface-elevated transition-all overflow-hidden relative">
-              <Icon
-                icon={History}
-                className="w-12 h-12 text-text-secondary absolute"
-              />
-            </div>
-            <span className="text-text-secondary font-bold tracking-wide uppercase text-sm group-hover:text-white transition-colors">
-              Finished Campaigns
-            </span>
-          </NavLink>
-
-          {/* How to Vote Thumbnail */}
-          <NavLink
-            to="/voting/how-to-vote"
-            className="group flex flex-col items-center gap-4 transition-transform hover:-translate-y-2"
-          >
-            <div className="w-24 h-24 rounded-2xl bg-surface-card border border-info/40 flex items-center justify-center group-hover:border-info group-hover:bg-info/10 transition-all overflow-hidden relative">
-              <Icon
-                icon={CircleHelp}
-                className="w-12 h-12 text-info absolute"
-              />
-            </div>
-            <span className="text-text-primary font-bold tracking-wide uppercase text-sm group-hover:text-info transition-colors">
-              How to Vote
-            </span>
-          </NavLink>
-        </div>
+        {featured && <FeaturedCampaign campaign={featured} />}
+        <CampaignSection id="live-title" title="Live now" to="/voting/ongoing" campaigns={others.slice(0, 6)} />
+        <CampaignSection id="winners-title" title="Recent winners" to="/voting/finished" campaigns={finished.slice(0, 3)} />
+        <HowVotingWorks />
+        <RunCampaignCTA />
       </div>
     </div>
   );
-};
-
-export default VotingPage;
+}

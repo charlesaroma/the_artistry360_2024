@@ -44,7 +44,9 @@ export const allCampaigns = [
     category: "Acting",
     description:
       "Vote for the group that delivered the strongest on-screen chemistry this quarter.",
+    startDate: "2026-09-15",
     endDate: "2026-11-20",
+    status: "ongoing",
     participants: 6,
     totalVotes: 5200,
     image:

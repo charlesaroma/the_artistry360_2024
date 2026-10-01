@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useCampaigns, usePastCampaigns } from "@/store/tanstackStore/queries/site";
-import FinishedCampaignCard from "@/pages/6.voting/sections/campaignList/FinishedCampaignCard";
+import CampaignCard from "@/pages/6.voting/sections/campaignList/CampaignCard";
 import Icon from "@/components/ui/Icon";
 import { ArrowLeft, History } from "lucide-react";
 
@@ -34,9 +34,9 @@ const FinishedCampaigns = () => {
           </p>
         </div>
 
-        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-24">
+        <div className="mb-24 grid w-full grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {finishedCampaigns.map((camp) => (
-            <FinishedCampaignCard key={camp.id} campaign={camp} />
+            <CampaignCard key={camp.id} campaign={camp} />
           ))}
           {finishedCampaigns.length === 0 && (
             <div className="col-span-full flex flex-col items-center section-y text-text-muted gap-3">
