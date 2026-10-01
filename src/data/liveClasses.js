@@ -15,7 +15,7 @@ export const liveClassesSeed = [
   {
     id: "live_002",
     title: "Open Class: Voice & Breath",
-    instructor: "Artistry360 Faculty",
+    instructor: "The Artistry360 Faculty",
     startsAt: "2026-10-04T09:00:00.000Z",
     durationMinutes: 60,
     tier: "free",

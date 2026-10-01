@@ -10,7 +10,7 @@ const VotingTerms = () => {
       title: "1. Eligibility & Account Registration",
       content: [
         "By using the Artistry360 Voting Platform, you agree to these Terms and Conditions.",
-        "Campaign Organizers must register for an account and provide accurate organizational information. All organizer accounts are subject to review and approval by Artistry360 administration before activation.",
+        "Campaign Organizers must register for an account and provide accurate organizational information. All organizer accounts are subject to review and approval by The Artistry360 administration before activation.",
         "Voters may participate without creating an account for free votes. Phone number verification is required for identity validation and to prevent vote manipulation.",
         "You must be at least 16 years of age to use this platform. By registering, you confirm that you meet this requirement.",
       ],
@@ -20,9 +20,9 @@ const VotingTerms = () => {
       icon: Vote,
       title: "2. Campaign Creation & Management",
       content: [
-        "Campaign Organizers may create voting campaigns which must be reviewed and approved by Artistry360 administrators before going live.",
+        "Campaign Organizers may create voting campaigns which must be reviewed and approved by The Artistry360 administrators before going live.",
         "Organizers are responsible for the accuracy and appropriateness of all campaign content, including participant names, images, and descriptions.",
-        "Artistry360 reserves the right to reject, suspend, or remove any campaign that violates these terms, contains inappropriate content, or is deemed fraudulent.",
+        "The Artistry360 reserves the right to reject, suspend, or remove any campaign that violates these terms, contains inappropriate content, or is deemed fraudulent.",
         "Organizers may have up to 3 active campaigns running simultaneously unless otherwise authorized by Artistry360.",
         "All participant images must have the consent of the individuals depicted. Organizers bear full responsibility for obtaining such consent.",
       ],
@@ -34,7 +34,7 @@ const VotingTerms = () => {
       content: [
         "Each voter is entitled to 1 free vote per campaign per day. Free votes are tracked through phone number verification and device fingerprinting to ensure integrity.",
         "Any attempt to manipulate votes through bots, VPNs, fake accounts, multiple devices, or any other means is strictly prohibited and will result in immediate disqualification of affected votes.",
-        "Artistry360 reserves the right to audit, adjust, or invalidate votes that are suspected to be fraudulent.",
+        "The Artistry360 reserves the right to audit, adjust, or invalidate votes that are suspected to be fraudulent.",
         "Vote counts displayed are updated in real-time but may be subject to adjustment following fraud reviews.",
       ],
     },
@@ -44,10 +44,10 @@ const VotingTerms = () => {
       title: "4. Paid Votes & Financial Terms",
       content: [
         "Boost votes and VIP voter packages may be purchased through the platform via PesaPal (Mobile Money, Card, or Bank Transfer).",
-        "Vote pricing is set by the Campaign Organizer and clearly displayed before purchase. Artistry360 charges a 40% platform commission on all paid votes.",
+        "Vote pricing is set by the Campaign Organizer and clearly displayed before purchase. The Artistry360 charges a 40% platform commission on all paid votes.",
         "All payments are final and non-refundable once votes have been applied to a participant's total, unless the campaign is cancelled or found to be fraudulent.",
         "Campaign Organizers receive their revenue share (60% of paid vote income) at the conclusion of the campaign, processed within 14 business days.",
-        "Artistry360 is not a financial institution. All payment processing is handled through PesaPal's secure payment infrastructure.",
+        "The Artistry360 is not a financial institution. All payment processing is handled through PesaPal's secure payment infrastructure.",
       ],
     },
     {
@@ -77,9 +77,9 @@ const VotingTerms = () => {
       icon: Scale,
       title: "7. Disputes & Liability",
       content: [
-        "Artistry360 acts as a platform provider and is not responsible for the outcome of any campaign or voting event.",
-        "Disputes between Campaign Organizers and participants should be resolved directly between the involved parties. Artistry360 may mediate at its discretion.",
-        "Artistry360's total liability in any dispute shall not exceed the platform commission earned from the specific campaign in question.",
+        "The Artistry360 acts as a platform provider and is not responsible for the outcome of any campaign or voting event.",
+        "Disputes between Campaign Organizers and participants should be resolved directly between the involved parties. The Artistry360 may mediate at its discretion.",
+        "The Artistry360's total liability in any dispute shall not exceed the platform commission earned from the specific campaign in question.",
         "These terms are governed by the laws of the Republic of Uganda.",
       ],
     },
@@ -88,8 +88,8 @@ const VotingTerms = () => {
       icon: FilePen,
       title: "8. Modifications & Termination",
       content: [
-        "Artistry360 reserves the right to modify these terms at any time. Users will be notified of material changes via email or platform notification.",
-        "Artistry360 may terminate or suspend any user account that violates these terms without prior notice.",
+        "The Artistry360 reserves the right to modify these terms at any time. Users will be notified of material changes via email or platform notification.",
+        "The Artistry360 may terminate or suspend any user account that violates these terms without prior notice.",
         "Continued use of the platform after modifications constitutes acceptance of the updated terms.",
       ],
     },

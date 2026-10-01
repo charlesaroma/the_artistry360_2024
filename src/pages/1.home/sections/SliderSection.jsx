@@ -67,7 +67,7 @@ const SliderSection = () => {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-brand/10 rounded-full blur-[100px] z-0 pointer-events-none"></div>
 
           <Carousel
-            label="Artistry360 talent"
+            label="The Artistry360 talent"
             items={images}
             autoplay={2500}
             slideClassName="basis-1/2 xl:basis-1/3"
@@ -77,7 +77,7 @@ const SliderSection = () => {
                 <div className="relative aspect-3/4 overflow-hidden rounded-2xl shadow-xl">
                   <img
                     src={image.imageUrl}
-                    alt={`Artistry360 talent ${image.id}`}
+                    alt={`The Artistry360 talent ${image.id}`}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />

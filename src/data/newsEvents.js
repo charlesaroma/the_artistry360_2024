@@ -4,7 +4,7 @@ export const eventsData = [
     image: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=1000",
     title: "Kings & Queens — Introducing Film in High School",
     date: "March 1, 2026",
-    description: "A groundbreaking initiative bringing film production and acting workshops into secondary schools. Students will write, direct, and star in their own short films with mentorship from Artistry360 professionals.",
+    description: "A groundbreaking initiative bringing film production and acting workshops into secondary schools. Students will write, direct, and star in their own short films with mentorship from The Artistry360 professionals.",
   },
   {
     id: 2,

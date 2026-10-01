@@ -20,7 +20,7 @@ const UserAgreement = () => {
       content: [
         "Certain features of the platform require registration. You agree to provide truthful, accurate, and complete information during registration and to keep your account information updated.",
         "You are responsible for safeguarding your account credentials. Any activities or actions performed under your account are your responsibility.",
-        "You must notify Artistry360 immediately if you suspect unauthorized access or use of your account.",
+        "You must notify The Artistry360 immediately if you suspect unauthorized access or use of your account.",
       ],
     },
     {
@@ -29,8 +29,8 @@ const UserAgreement = () => {
       title: "3. Acceptable Use",
       content: [
         "You agree to use the platform only for lawful purposes and in accordance with these terms.",
-        "You shall not: upload harmful or malicious content; attempt to interfere with or disrupt the platform; impersonate another person or entity; use automated systems (bots, scrapers) to access the platform; or engage in any activity that could damage Artistry360's reputation.",
-        "Artistry360 reserves the right to suspend or terminate accounts that violate these conditions without notice.",
+        "You shall not: upload harmful or malicious content; attempt to interfere with or disrupt the platform; impersonate another person or entity; use automated systems (bots, scrapers) to access the platform; or engage in any activity that could damage The Artistry360's reputation.",
+        "The Artistry360 reserves the right to suspend or terminate accounts that violate these conditions without notice.",
       ],
     },
     {
@@ -38,8 +38,8 @@ const UserAgreement = () => {
       icon: Copyright,
       title: "4. Intellectual Property",
       content: [
-        "All content, features, and functionality on the Artistry360 platform — including but not limited to text, graphics, logos, icons, images, audio, video, and software — are the property of Artistry360 or its licensors.",
-        "Users retain ownership of content they upload but grant Artistry360 a non-exclusive, worldwide, royalty-free license to use, display, and distribute such content for platform operations.",
+        "All content, features, and functionality on the Artistry360 platform — including but not limited to text, graphics, logos, icons, images, audio, video, and software — are the property of The Artistry360 or its licensors.",
+        "Users retain ownership of content they upload but grant The Artistry360 a non-exclusive, worldwide, royalty-free license to use, display, and distribute such content for platform operations.",
         "You may not copy, modify, distribute, sell, or lease any part of our platform without explicit written permission.",
       ],
     },
@@ -48,9 +48,9 @@ const UserAgreement = () => {
       icon: CircleAlert,
       title: "5. Limitation of Liability",
       content: [
-        "Artistry360 provides the platform on an 'as-is' and 'as-available' basis. We make no warranties, expressed or implied, regarding the platform's reliability, accuracy, or availability.",
-        "To the maximum extent permitted by law, Artistry360 shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the platform.",
-        "Artistry360 is not responsible for third-party content, services, or links accessible through the platform.",
+        "The Artistry360 provides the platform on an 'as-is' and 'as-available' basis. We make no warranties, expressed or implied, regarding the platform's reliability, accuracy, or availability.",
+        "To the maximum extent permitted by law, The Artistry360 shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the platform.",
+        "The Artistry360 is not responsible for third-party content, services, or links accessible through the platform.",
       ],
     },
     {
@@ -68,7 +68,7 @@ const UserAgreement = () => {
       title: "7. Contact Information",
       content: [
         "For questions regarding this User Agreement, please contact us through the Contact page or email us at legal@artistry360.com.",
-        "Artistry360 reserves the right to update this agreement at any time. Material changes will be communicated through the platform. Continued use after updates constitutes acceptance.",
+        "The Artistry360 reserves the right to update this agreement at any time. Material changes will be communicated through the platform. Continued use after updates constitutes acceptance.",
       ],
     },
   ];
@@ -97,7 +97,7 @@ const UserAgreement = () => {
           </h1>
           <p className="text-text-secondary text-sm max-w-xl leading-relaxed">
             This agreement outlines the terms that govern your use of the
-            Artistry360 platform and its services.
+            The Artistry360 platform and its services.
           </p>
           <div className="mt-6 px-4 py-2 bg-surface-card/60 border border-border-default rounded-xl">
             <span className="text-text-muted text-xs font-bold uppercase tracking-widest">

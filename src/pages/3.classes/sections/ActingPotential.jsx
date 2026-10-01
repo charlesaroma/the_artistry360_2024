@@ -48,7 +48,7 @@ const ActingPotential = () => {
       {/* ─── Full-width Image Slider ─── */}
       <div className="w-full mb-16 relative z-10">
         <Carousel
-          label="Artistry360 actors"
+          label="The Artistry360 actors"
           items={images}
           autoplay={2500}
           slideClassName="basis-1/2 lg:basis-1/3 xl:basis-1/4"

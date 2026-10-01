@@ -9,7 +9,7 @@ const AlumniSlider = () => {
       {/* ─── Slider Container ─── */}
       <div className="shell">
         <Carousel
-          label="Artistry360 alumni"
+          label="The Artistry360 alumni"
           items={galleryData?.alumniImages ?? []}
           autoplay={4000}
           arrows

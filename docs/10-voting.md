@@ -17,7 +17,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 | # | Decision | Detail |
 |---|---|---|
 | 1 | **Organiser approval is manual** | Target review 24–48 h; admin is emailed on each sign-up |
-| 2 | **Commission: 40% Artistry360 / 60% organiser** | Configurable by Super Admin (MOU: "configurable platform commission"). See open question 1 |
+| 2 | **Commission: 40% The Artistry360 / 60% organiser** | Configurable by Super Admin (MOU: "configurable platform commission"). See open question 1 |
 | 3 | **PesaPal** | MTN MoMo, Airtel Money, Visa, Mastercard; confirmed server-side by IPN webhook |
 | 4 | **Free vote: maximum strictness** | Phone OTP + device fingerprint + hashed IP; all three must pass; one free vote per voter per day |
 | 5 | **3 active campaigns per organiser** | Super Admin can change it per organiser |
@@ -26,7 +26,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 
 ## Open questions for the client
 
-1. **Commission example.** The spec's heading says 40/60, but its worked example (600 UGX → 60 UGX to Artistry360) is 10%, and its revenue diagram shows 15%. The site's Voting Terms, the organiser sign-up and the boost modal all say **40%**. Confirm 40% before PesaPal settlement is built.
+1. **Commission example.** The spec's heading says 40/60, but its worked example (600 UGX → 60 UGX to The Artistry360) is 10%, and its revenue diagram shows 15%. The site's Voting Terms, the organiser sign-up and the boost modal all say **40%**. Confirm 40% before PesaPal settlement is built.
 2. **Free-vote sign-in.** The campaign page opens a Google sign-in prompt for the free vote (`sections/payment/GoogleSignInPrompt.jsx`), but decision 4 and the MOU require **phone OTP**. Replace the prompt with OTP when the backend lands.
 
 ## What exists (UI, mock data)

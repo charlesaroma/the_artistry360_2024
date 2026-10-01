@@ -2,7 +2,7 @@
 export const newsEventsData = [
   {
     id: "ART-26-001",
-    title: "Artistry360 Hosts Annual Talent Showcase 2026",
+    title: "The Artistry360 Hosts Annual Talent Showcase 2026",
     excerpt: "Over 60 emerging actors performed on-camera monologues and improv scenes for top casting directors from the region.",
     category: "Event",
     date: "2026-02-20",
@@ -29,7 +29,7 @@ export const newsEventsData = [
   },
   {
     id: "ART-26-004",
-    title: "Artistry360 Wins 'Best Talent Agency' at the APVA Awards",
+    title: "The Artistry360 Wins 'Best Talent Agency' at the APVA Awards",
     excerpt: "Our agency has been recognized for excellence in talent management and development at the prestigious Africa Performing & Visual Arts awards ceremony.",
     category: "News",
     date: "2026-01-28",
