@@ -114,7 +114,7 @@ Defaults in `queryClient.ts`:
 - **Serial saves.** `useDocument` gives each settings document a mutation `scope`, so two quick saves of the stream-site settings land in order.
 - **Optimistic updates** only where waiting is visible. On the stream site, the watchlist toggle and ratings snapshot, patch, roll back on error and invalidate on settle.
 - **`mutationKey` + `useMutationState`** is the pattern for showing a mutation's progress far from where it started. The Studio upload dock doesn't need it, since uploads run in `UploadsProvider` rather than as mutations.
-- Mutations never retry and are never queued offline: the two public forms (`useSendMessage`, `useApplyAsOrganiser`), payments and votes.
+- Mutations never retry and are never queued offline: the two public forms (`useSendMessage`, `useRequestCampaign`), payments and votes.
 
 ## 8. Loading and errors
 

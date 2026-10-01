@@ -82,7 +82,7 @@ Keep it that way when adding new mocks.
 
 | Where | What |
 |---|---|
-| `site/index.ts` | `useClasses`, `useEvents`, `useGallery`, `useProfiles`, `useProfile(id)`, `useCampaigns`, `usePastCampaigns`, `useCampaign(id)`, `useUpcomingClasses`, `useSendMessage`, `useApplyAsOrganiser`, `prefetchSitePath` |
+| `site/index.ts` | `useClasses`, `useEvents`, `useGallery`, `useProfiles`, `useProfile(id)`, `useCampaigns`, `usePastCampaigns`, `useCampaign(id)`, `useUpcomingClasses`, `useSendMessage`, `useRequestCampaign`, `prefetchSitePath` |
 | `admin/index.ts` | `useCollection(resource)`, `useDocument(resource)`; a query factory and a resource per Studio table (`titleQueries`/`titlesResource`, `typeQueries`, `categoryQueries`, `planQueries`, `adsQueries`, `streamSiteQueries`, `talentQueries`, `newsQueries`, `galleryQueries`, `liveClassQueries`, `campaignQueries`, `overviewQueries`); the upload transport; `prefetchStudioPath` |
 
 A resource bundles a table's queries with its writes, e.g. `talentResource = { queries: talentQueries, create, update, remove }`. `useCollection(talentResource)` gives the page `items`, `create`, `update`, `remove`, `isSaving`, `isRemoving`.

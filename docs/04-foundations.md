@@ -21,7 +21,7 @@ There are two **realms**, and a session in one never stands in for the other:
 
 ## Query hooks (`src/store/tanstackStore/queries/`)
 
-- `site/`: one hook per public resource (`useClasses`, `useEvents`, `useGallery`, `useProfiles`, `useProfile(id)`, `useCampaigns`, `usePastCampaigns`, `useCampaign(id)`, `useUpcomingClasses`) and the form mutations (`useSendMessage`, `useApplyAsOrganiser`). Sections that need the same data call the same hook and share the cache.
+- `site/`: one hook per public resource (`useClasses`, `useEvents`, `useGallery`, `useProfiles`, `useProfile(id)`, `useCampaigns`, `usePastCampaigns`, `useCampaign(id)`, `useUpcomingClasses`) and the form mutations (`useSendMessage`, `useRequestCampaign`). Sections that need the same data call the same hook and share the cache.
 - `admin/`: `useCollection(resource)` and `useDocument(resource)`, plus a query factory per Studio table. See `03-data-layer.md`.
 
 ## Utils (`src/utils/`, pure, no React)

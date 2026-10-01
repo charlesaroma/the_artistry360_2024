@@ -1,12 +1,13 @@
 import { useCallback, useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { campaignQueries, campaignsResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import { campaignQueries, campaignsResource, organiserRequestsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";
 import VotingHeader from "@/StudioDashboard/pages/5.voting/sections/VotingHeader";
 import VotingStatsGrid from "@/StudioDashboard/pages/5.voting/sections/VotingStatsGrid";
 import CampaignForm from "@/StudioDashboard/pages/5.voting/sections/CampaignForm";
 import CampaignDetail from "@/StudioDashboard/pages/5.voting/sections/CampaignDetail";
+import OrganiserRequests from "@/StudioDashboard/pages/5.voting/sections/OrganiserRequests";
 import Icon from "@/components/ui/Icon";
 import { CirclePause, CirclePlay } from "lucide-react";
 
@@ -18,6 +19,9 @@ const StudioVoting = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedCampaign, setSelectedCampaign] = useState(null);
+  const requests = useCollection(organiserRequestsResource);
+  // The organiser request a new campaign is being set up for, if any.
+  const [fromRequest, setFromRequest] = useState(null);
   const [formData, setFormData] = useState({
     title: "",
     end: "",
@@ -29,7 +33,7 @@ const StudioVoting = () => {
   }
   const handleCreate = async (e) => {
     e.preventDefault();
-    await collection.create({
+    const created = await collection.create({
       title: formData.title,
       status: formData.status,
       participants: 0,
@@ -37,8 +41,21 @@ const StudioVoting = () => {
       revenue: "UGX 0",
       end: formData.end,
     });
+    if (fromRequest) await requests.update(fromRequest.id, { status: "approved", campaignId: created?.id });
+    closeCreate();
+  };
+
+  const closeCreate = () => {
     setIsCreateOpen(false);
+    setFromRequest(null);
     setFormData({ title: "", end: "", status: "Live" });
+  };
+
+  // Approving a request means setting its campaign up now, pre-filled.
+  const approveRequest = (request) => {
+    setFromRequest(request);
+    setFormData({ title: request.campaignName || `${request.orgName} ${request.campaignType}`, end: "", status: "Live" });
+    setIsCreateOpen(true);
   };
 
   const { update } = collection;
@@ -157,6 +174,12 @@ const StudioVoting = () => {
       <div className="w-full mx-auto px-0">
         <VotingHeader onCreateCampaign={() => setIsCreateOpen(true)} />
         <VotingStatsGrid stats={votingGlobalStats} />
+        <OrganiserRequests
+          requests={requests.items}
+          onApprove={approveRequest}
+          onDecline={(r) => requests.update(r.id, { status: "declined" })}
+          onReopen={(r) => requests.update(r.id, { status: "pending" })}
+        />
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-text-primary font-bold tracking-widest uppercase text-sm">
             Campaign Directory
@@ -173,8 +196,8 @@ const StudioVoting = () => {
       {/* ─── Modals ─── */}
       <Modal
         isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        title="Create New Campaign"
+        onClose={closeCreate}
+        title={fromRequest ? `Set up ${fromRequest.orgName}'s campaign` : "Create New Campaign"}
       >
         <CampaignForm
           formData={formData}

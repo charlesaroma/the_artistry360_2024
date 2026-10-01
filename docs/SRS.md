@@ -18,7 +18,7 @@ Scope: products A (website), B (voting) and C (Studio) from `PRD.md`. IDs are st
 | B-2 | Campaign page with countdown, leaderboard, share | done (mock) |
 | B-3 | Free vote, 1/day, OTP + fingerprint + hashed IP | pending (backend) |
 | B-4 | Boost and VIP purchase through PesaPal with IPN | UI only |
-| B-5 | Organiser sign-up, manual approval | form done; approval pending |
+| B-5 | Organiser requests, manual approval | request form and Studio queue done (demo); emails with the backend |
 | B-6 | Organiser dashboard: analytics, revenue, payouts | pending |
 | B-7 | Configurable commission; 3-campaign cap | pending |
 | C-1 | Studio login, separate realm, guarded routes | done (mock auth) |

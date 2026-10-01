@@ -20,5 +20,5 @@ export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id))
 export const useUpcomingClasses = () => useQuery(academyQueries.upcoming());
 
 export { academyQueries, campaignQueries, contentQueries, profileQueries, nextFreeVoteAt, useVoting };
-export { useApplyAsOrganiser, useRequestBooking, useSendMessage } from "./forms";
+export { useRequestCampaign, useRequestBooking, useSendMessage } from "./forms";
 export { prefetchSitePath } from "./prefetch";

@@ -38,7 +38,8 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | `campaigns.castFreeVote` | `POST voting/campaigns/:id/votes` `{ participantId }` with the voter's member token. One per voter per campaign every 24 h; device fingerprint and hashed IP checked too. A second try answers `429` with code `free_vote_used` and `details.nextAt` |
 | `campaigns.nextFreeVoteAt` | `GET voting/campaigns/:id/me` → `{ nextFreeVoteAt: string \| null }` for the signed-in voter |
 | `campaigns.buyVotes` | `POST payments/orders` `{ kind: "votes", campaignId, participantId, votes }` (no sign-in) returns the PesaPal redirect. Price = votes × the campaign's `votePriceUGX`, worked out on the server. Only `POST payments/pesapal/ipn` adds the votes |
-| `organisers.applyAsOrganiser` | `POST organisers` → `pending` |
+| `organisers.requestCampaign` | `POST organisers/requests` (public, no account, rate limited per IP) → `{ id, status: "pending" }`; emails the team |
+| `organisers.listOrganiserRequests` / `updateOrganiserRequest` (Studio) | `GET organisers/requests`, `PATCH organisers/requests/:id` `{ status: "approved" \| "declined" \| "pending", campaignId? }` (admin only; emails the organiser on approve or decline) |
 | `contact.sendMessage` | `POST enquiries` |
 | `studio.getOverview` | `GET analytics/overview` (revenue by month and source, members, approval queues). Streaming and voting parts are already computed from their own services |
 | `streaming.titles*` | `GET/POST streaming/titles`, `PATCH/DELETE streaming/titles/:id` |

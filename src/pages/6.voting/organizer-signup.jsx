@@ -1,26 +1,22 @@
-/* Campaign Organizer Sign Up */
+/* Run A Campaign (organiser request) */
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NavLink } from "react-router-dom";
-import { ArrowLeft, Banknote, Building2, Clock, Lock, Rocket, ShieldCheck, Vote } from "lucide-react";
+import { ArrowLeft, Building2, Send, Trophy } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { useApplyAsOrganiser } from "@/store/tanstackStore/queries/site";
+import { useRequestCampaign } from "@/store/tanstackStore/queries/site";
 import OrganizerSubmitted from "./sections/organizer/OrganizerSubmitted";
-import { CAMPAIGN_TYPES, organizerSchema } from "./sections/organizer/organizerSchema";
+import { HOW_IT_WORKS } from "./sections/organizer/howItWorks";
+import { CAMPAIGN_TYPES, CONTESTANT_RANGES, START_OPTIONS, organizerSchema } from "./sections/organizer/organizerSchema";
 
-const CHIPS = [
-  { icon: ShieldCheck, text: "40% platform fee" },
-  { icon: Banknote, text: "PesaPal payouts" },
-  { icon: Clock, text: "Manual approval" },
-  { icon: Vote, text: "Up to 3 active campaigns" },
-];
+const optionsOf = (list, placeholder) => [{ value: "", label: placeholder }, ...list.map((v) => ({ value: v, label: v }))];
 
 function Section({ icon: Glyph, title, children }) {
   return (
-    <fieldset>
+    <fieldset className="flex flex-col gap-4">
       <legend className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand">
         <Glyph className="h-4 w-4" aria-hidden="true" /> {title}
       </legend>
@@ -29,107 +25,103 @@ function Section({ icon: Glyph, title, children }) {
   );
 }
 
+/**
+ * Organisers send a request; they never make an account here. The Studio
+ * team reviews it, calls them and builds the campaign (docs/10-voting.md).
+ */
 export default function OrganizerSignupPage() {
-  const applyAsOrganiser = useApplyAsOrganiser();
-  const [submitted, setSubmitted] = useState(null);
+  const requestCampaign = useRequestCampaign();
+  const [sent, setSent] = useState(null);
   const [serverError, setServerError] = useState("");
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(organizerSchema),
-    defaultValues: { campaignType: "", description: "", agreed: false },
+    defaultValues: { campaignType: "", campaignName: "", contestants: "", start: "", description: "", agreed: false },
   });
 
   const onSubmit = async (values) => {
     setServerError("");
     try {
-      await applyAsOrganiser.mutateAsync(values);
-      setSubmitted({ orgName: values.orgName, email: values.email });
+      await requestCampaign.mutateAsync(values);
+      setSent({ orgName: values.orgName, email: values.email, phone: values.phone });
+      window.scrollTo({ top: 0 });
     } catch (err) {
       setServerError(err.message);
     }
   };
 
-  if (submitted) return <OrganizerSubmitted {...submitted} />;
+  if (sent) return <OrganizerSubmitted {...sent} />;
 
   return (
     <div className="relative z-0 min-h-dvh w-full overflow-hidden bg-surface-primary section-b page-top text-text-primary">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute left-1/3 top-0 h-[500px] w-[500px] rounded-full bg-brand/6 blur-[130px]" />
-        <div className="absolute bottom-0 right-1/4 h-[300px] w-[300px] rounded-full bg-brand/4 blur-[100px]" />
+        <div className="absolute left-1/4 top-0 h-[500px] w-[500px] rounded-full bg-brand/6 blur-[130px]" />
       </div>
 
-      <div className="shell [--shell-max:44rem]">
-        {/* Header */}
-        <div className="mb-10 text-center">
-          <p className="mb-4 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-widest text-brand">
-            Campaign Organizer</p>
-          <h1 className="text-title mb-3">
-            Register Your <span className="bg-linear-to-r from-brand to-brand-light bg-clip-text text-transparent">Organization</span>
-          </h1>
-          <p className="mx-auto max-w-md text-sm leading-relaxed text-text-secondary">
-            Create an organizer account to run voting campaigns on The Artistry360. Every application is reviewed within 24–48 hours.
-          </p>
-        </div>
+      <div className="shell [--shell-max:68rem]">
+        <NavLink to="/voting" className="mb-8 inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-muted transition-colors hover:text-brand">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voting
+        </NavLink>
 
-        <ul className="mb-10 flex flex-wrap justify-center gap-3">
-          {CHIPS.map(({ icon: Glyph, text }) => (
-            <li key={text} className="flex items-center gap-1.5 rounded-full border border-border-default bg-surface-card/60 px-3 py-1.5 text-xs text-text-muted">
-              <Glyph className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> {text}
-            </li>
-          ))}
-        </ul>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+          {/* ─── Pitch and how it works ─── */}
+          <aside className="lg:sticky lg:top-32 lg:self-start">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-brand">For organisers</p>
+            <h1 className="text-title mb-4">Run a voting campaign with us</h1>
+            <p className="mb-8 max-w-md text-sm leading-relaxed text-text-secondary">
+              Pageants, awards, festivals and school contests. Tell us about yours and our team sets it up with you.
+            </p>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-8 rounded-3xl border border-border-default bg-surface-card/50 p-7 backdrop-blur-sm md:p-10">
-          <Section icon={Building2} title="Organization Details">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Organization Name *" placeholder="e.g. Miss Tourism Uganda" input={register("orgName")} error={errors.orgName?.message} />
-              <Field label="Contact Person *" autoComplete="name" placeholder="Your full name" input={register("contactName")} error={errors.contactName?.message} />
-              <Field label="Email Address *" type="email" autoComplete="email" placeholder="you@organization.com" input={register("email")} error={errors.email?.message} />
-              <Field label="Phone / WhatsApp *" type="tel" autoComplete="tel" placeholder="+256 700 000 000" input={register("phone")} error={errors.phone?.message} />
+            <ol className="flex flex-col gap-5">
+              {HOW_IT_WORKS.map(({ title, text }, i) => (
+                <li key={title} className="flex gap-4">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-brand/30 bg-brand/10 text-sm font-bold text-brand">{i + 1}</span>
+                  <div>
+                    <p className="text-sm font-bold text-text-primary">{title}</p>
+                    <p className="text-sm leading-relaxed text-text-muted">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </aside>
+
+          {/* ─── Request form ─── */}
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-8 rounded-3xl border border-border-default bg-surface-card/50 p-6 backdrop-blur-sm md:p-9">
+            <Section icon={Building2} title="About you">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label="Organisation" autoComplete="organization" placeholder="e.g. Miss Tourism Uganda" input={register("orgName")} error={errors.orgName?.message} />
+                <Field label="Your name" autoComplete="name" placeholder="Full name" input={register("contactName")} error={errors.contactName?.message} />
+                <Field label="Email" type="email" autoComplete="email" placeholder="you@organisation.com" input={register("email")} error={errors.email?.message} />
+                <Field label="Phone or WhatsApp" type="tel" autoComplete="tel" placeholder="+256 700 000 000" input={register("phone")} error={errors.phone?.message} />
+              </div>
+            </Section>
+
+            <Section icon={Trophy} title="Your campaign">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label="Kind of campaign" options={optionsOf(CAMPAIGN_TYPES, "Choose one")} input={register("campaignType")} error={errors.campaignType?.message} />
+                <Field label="Campaign name" placeholder="Optional" input={register("campaignName")} error={errors.campaignName?.message} />
+                <Field label="How many contestants?" options={optionsOf(CONTESTANT_RANGES, "Roughly")} input={register("contestants")} error={errors.contestants?.message} />
+                <Field label="When would you start?" options={optionsOf(START_OPTIONS, "Choose one")} input={register("start")} error={errors.start?.message} />
+              </div>
+              <Field label="Anything else? (optional)" as="textarea" rows={3} placeholder="Dates, prizes, how winners are chosen…" input={register("description")} error={errors.description?.message} />
+            </Section>
+
+            <div>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border-default bg-surface-primary/40 p-4">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-(--color-brand)" aria-invalid={Boolean(errors.agreed) || undefined} {...register("agreed")} />
+                <span className="text-xs leading-relaxed text-text-secondary">
+                  I agree to the{" "}
+                  <NavLink to="/voting-terms" target="_blank" className="text-brand hover:underline">Voting Terms</NavLink> and the{" "}
+                  <NavLink to="/user-agreement" target="_blank" className="text-brand hover:underline">User Agreement</NavLink>.
+                </span>
+              </label>
+              {errors.agreed && <p role="alert" className="mt-2 text-xs font-semibold text-danger">{errors.agreed.message}</p>}
             </div>
-          </Section>
 
-          <Section icon={Lock} title="Account Setup">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Password *" type="password" autoComplete="new-password" placeholder="Min. 8 characters" input={register("password")} error={errors.password?.message} />
-              <Field label="Confirm Password *" type="password" autoComplete="new-password" placeholder="Repeat password" input={register("confirmPassword")} error={errors.confirmPassword?.message} />
-            </div>
-          </Section>
-
-          <Section icon={Vote} title="Campaign Details">
-            <div className="flex flex-col gap-4">
-              <Field
-                label="Campaign Type *"
-                options={[{ value: "", label: "Select campaign type..." }, ...CAMPAIGN_TYPES.map((t) => ({ value: t, label: t }))]}
-                input={register("campaignType")}
-                error={errors.campaignType?.message}
-              />
-              <Field label="Brief Description" as="textarea" rows={3} placeholder="Your organization and the campaigns you plan to run..." input={register("description")} error={errors.description?.message} />
-            </div>
-          </Section>
-
-          {/* Terms */}
-          <div>
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border-default bg-surface-primary/40 p-4">
-              <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-(--color-brand)" aria-invalid={Boolean(errors.agreed) || undefined} {...register("agreed")} />
-              <span className="text-xs leading-relaxed text-text-secondary">
-                I agree to the{" "}
-                <NavLink to="/voting-terms" target="_blank" className="text-brand hover:underline">Voting Platform Terms &amp; Conditions</NavLink> and{" "}
-                <NavLink to="/user-agreement" target="_blank" className="text-brand hover:underline">User Agreement</NavLink>. I understand my organization account needs manual approval from The Artistry360 team.
-              </span>
-            </label>
-            {errors.agreed && <p role="alert" className="mt-2 text-xs font-semibold text-danger">{errors.agreed.message}</p>}
-          </div>
-
-          {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
-          <Button type="submit" loading={isSubmitting} className="w-full">
-            <Rocket className="h-4 w-4" aria-hidden="true" /> Submit Application
-          </Button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <NavLink to="/voting" className="inline-flex min-h-11 items-center gap-2 text-xs uppercase tracking-widest text-text-muted transition-colors hover:text-brand">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Campaigns
-          </NavLink>
+            {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
+            <Button type="submit" loading={isSubmitting} className="w-full">
+              <Send className="h-4 w-4" aria-hidden="true" /> Send request
+            </Button>
+          </form>
         </div>
       </div>
     </div>

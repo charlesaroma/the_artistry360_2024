@@ -8,7 +8,7 @@ import Panel from "@/StudioDashboard/components/Panel";
 export default function AttentionQueue({ queues, streaming }) {
   const items = [
     { n: streaming.failed.length, label: ["upload failed", "uploads failed"], hint: "Re-upload the video", to: "/studio/streaming", tone: "bg-danger" },
-    { n: queues.organisersPending, label: ["organiser awaiting approval", "organisers awaiting approval"], hint: "Review within 24–48 h", to: "/studio/voting", tone: "bg-warning" },
+    { n: queues.organisersPending, label: ["organiser request to review", "organiser requests to review"], hint: "Review within 24–48 h", to: "/studio/voting#organiser-requests", tone: "bg-warning" },
     { n: queues.campaignsPendingReview, label: ["campaign pending review", "campaigns pending review"], hint: "Invisible until approved", to: "/studio/voting", tone: "bg-warning" },
     { n: queues.payoutsDue, label: ["organiser payout due", "organiser payouts due"], hint: "Within 14 business days of close", to: "/studio/voting", tone: "bg-warning" },
     { n: queues.enquiriesUnread, label: ["unread enquiry", "unread enquiries"], hint: "Inbox arrives with the backend", to: null, tone: "bg-info" },

@@ -9,14 +9,14 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 | Role | Who | Can |
 |---|---|---|
 | Super Admin | The Artistry360 team (Studio) | Approve or reject organisers and campaigns, see revenue, set commission and caps |
-| Campaign Organiser | External bodies: pageants, festivals, awards | Run their own campaigns after approval: participants, pricing, analytics, payouts |
+| Campaign Organiser | External bodies: pageants, festivals, awards | Send a request from "Run a campaign". **No account or password**: the Studio team calls them and builds the campaign for them (contestants, price, dates), then sends the link and, after close, the payout |
 | Voter | Anyone with the link | Browse, cast one free vote a day, buy Boost votes or a VIP package |
 
 ## Locked decisions
 
 | # | Decision | Detail |
 |---|---|---|
-| 1 | **Organiser approval is manual** | Target review 24–48 h; admin is emailed on each sign-up |
+| 1 | **Organiser approval is manual** | Target review 24–48 h; the team is emailed on each request. Studio › Voting › Organiser requests: Approve & set up (opens Create Campaign pre-filled) or Decline |
 | 2 | **Commission: 40% The Artistry360 / 60% organiser** | Configurable by Super Admin (MOU: "configurable platform commission"). See open question 1 |
 | 3 | **PesaPal** | MTN MoMo, Airtel Money, Visa, Mastercard; confirmed server-side by IPN webhook |
 | 4 | **Free vote: maximum strictness** | Phone OTP + device fingerprint + hashed IP; all three must pass; one free vote per voter per day |
@@ -36,13 +36,14 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 | Voting hub, ongoing / finished / how-to-vote | `pages/6.voting/voting.jsx`, `ongoing.jsx`, `finished.jsx`, `how-to-vote.jsx` |
 | Campaign page: countdown, leaderboard, share | `campaign-detail.jsx` + `sections/campaignDetail/` |
 | Vote window, one dialog in steps: choose → sign in (Google or Apple) → vote counted; or choose → buy (packs of 10/50/100/500, UGX only) → PesaPal → votes added. No card or phone fields on our pages | `VoteWindow.jsx`, `VoteSteps.jsx`, `BuyVotesStep.jsx`. Demo mode keeps the daily limit and adds votes in this browser |
-| Organiser sign-up (react-hook-form + zod), pending confirmation | `organizer-signup.jsx` + `sections/organizer/` |
+| "Run a campaign" request (react-hook-form + zod; no password), how it works, request sent | `organizer-signup.jsx` + `sections/organizer/` |
+| Studio organiser requests queue | `StudioDashboard/pages/5.voting/sections/OrganiserRequests.jsx`; data in `services/voting/organisersApi.ts` |
 | Studio campaign list, create, Live/Completed | `StudioDashboard/pages/5.voting/` |
 | Terms | `pages/8.legal/voting-terms.jsx`, `user-agreement.jsx` |
 
 ## Still to build
 
-- Organiser dashboard (analytics, revenue per campaign, payouts), for approved organisers.
-- Studio approval queues for organisers and campaigns, the commission setting and the payout run.
+- Organiser reports (votes and revenue per campaign, payouts), emailed by the server. If organisers ever need a dashboard, the Studio team creates their login (invite link); there is no public sign-up.
+- The commission setting and the payout run in the Studio.
 - Server-side free-vote verification and PesaPal order + IPN.
 - Short share links and Open Graph images per campaign, so shared links preview well on WhatsApp and X.

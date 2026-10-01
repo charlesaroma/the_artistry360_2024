@@ -183,6 +183,24 @@ export type VotingStat = Row<typeof votingGlobalStats>;
 export type Campaign = Row<typeof allCampaigns>;
 export type Participant = Row<(typeof votingParticipants)[keyof typeof votingParticipants]>;
 
+/* Organiser requests: the public "Run a campaign" form, reviewed in the Studio */
+export interface OrganiserRequest {
+  id: Id;
+  orgName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  campaignType: string;
+  campaignName: string;
+  contestants: string;
+  start: string;
+  description: string;
+  status: "pending" | "approved" | "declined";
+  submittedAt: string;
+  /** The Studio campaign made from an approved request. */
+  campaignId?: Id;
+}
+
 /* Talent: one list. The Studio sees every field; the public site only the
    allowlist in profilesApi (never lastName, phone or email). */
 export type Availability = "available" | "on-project" | "unavailable";
