@@ -71,9 +71,6 @@ const VotingCountdown = ({ endDate }) => {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <p className="text-text-secondary text-xs font-bold uppercase tracking-widest">
-        Voting closes in
-      </p>
       <div className="flex items-center gap-3 sm:gap-4">
         <TimeBlock value={timeLeft.days} label="Days" />
         <span className="text-2xl font-bold text-text-muted pb-6">:</span>

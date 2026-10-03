@@ -30,7 +30,6 @@ export default function FeaturedCampaign({ campaign }) {
             <span className="inline-flex items-center gap-1.5 font-semibold text-text-primary">
               <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" /> {timeLeftLabel(campaign.endDate)}
             </span>
-            <span aria-hidden="true">·</span> {compactCount(campaign.totalVotes)} votes
             <span aria-hidden="true">·</span> {campaign.participants} contestants
           </p>
           <div className="mt-8 flex flex-wrap gap-3">

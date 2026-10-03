@@ -18,7 +18,7 @@ export default function ParticipantCard({ participant, rank, onClick, disabled =
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={`${participant.fullName}, number ${participant.number}, ${participant.votes.toLocaleString()} votes, rank ${rank}${disabled ? "" : ". Vote"}`}
+      aria-label={`${participant.fullName}, ${participant.votes.toLocaleString()} votes, rank ${rank}${disabled ? "" : ". Vote"}`}
       className="group block w-full cursor-pointer text-left outline-offset-4 disabled:cursor-default"
     >
       <div className="relative aspect-4/5 overflow-hidden rounded-2xl bg-surface-card ring-1 ring-white/8 transition duration-300 group-enabled:group-hover:-translate-y-1 group-enabled:group-hover:ring-brand/50 group-enabled:group-hover:shadow-[0_18px_50px_rgb(0_0_0/0.5)]">
@@ -29,9 +29,14 @@ export default function ParticipantCard({ participant, rank, onClick, disabled =
           </span>
         )}
       </div>
-      <p className="mt-2.5 truncate text-body font-semibold text-text-primary">{participant.fullName}</p>
-      <p className="text-small text-text-muted">
-        No. {participant.number} · <span className="font-semibold text-text-secondary">{participant.votes.toLocaleString()}</span> votes
+      <div className="mt-3 flex items-baseline justify-between gap-1.5">
+        <span className="text-xl font-extrabold text-white font-mono tracking-tight">
+          {participant.votes.toLocaleString()}
+          <span className="ml-1.5 text-xs font-bold text-brand uppercase tracking-wider font-sans">votes</span>
+        </span>
+      </div>
+      <p className="mt-0.5 truncate text-sm font-semibold text-text-secondary group-hover:text-text-primary transition-colors">
+        {participant.fullName}
       </p>
     </button>
   );

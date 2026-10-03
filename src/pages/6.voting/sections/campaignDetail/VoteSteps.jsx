@@ -1,5 +1,5 @@
 /* Vote Window Steps */
-import { ArrowLeft, CircleCheck, Clock, LoaderCircle, ShieldCheck, Zap } from "lucide-react";
+import { ArrowLeft, CircleCheck, Clock, Crown, LoaderCircle, ShieldCheck, Ticket, Zap } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 import { Apple } from "@/components/ui/BrandIcons";
@@ -36,7 +36,7 @@ function MiniHeader({ titleId, participant, title, onBack }) {
       <img src={participant.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_25%]" />
       <div className="min-w-0">
         <h2 id={titleId} className="truncate text-base font-bold text-text-primary">{title}</h2>
-        <p className="truncate text-xs text-text-muted">for {participant.fullName} · No. {participant.number}</p>
+        <p className="truncate text-xs text-text-muted">for {participant.fullName}</p>
       </div>
     </div>
   );
@@ -48,14 +48,18 @@ function ErrorLine({ error }) {
 }
 
 /* ─── 1. Choose ─── */
-export function ChooseStep({ titleId, campaign, participant, member, freeVoteOpensAt, voting, error, onFreeVote, onBuy, onSignOut }) {
+export function ChooseStep({ titleId, campaign, participant, member, vipStatus, freeVoteOpensAt, voting, error, onFreeVote, onBuy, onVip, onSignOut }) {
   const ProviderLogo = member?.provider === "apple" ? Apple : Google;
+  const isVip = Boolean(vipStatus?.isVip);
+  const dailyVotes = vipStatus?.dailyVotes || campaign.vipDailyVotes || 10;
+  const vipPrice = campaign.vipPriceUGX || 90000;
+
   return (
     <>
       <PhotoHeader participant={participant} />
       <div className="flex flex-col gap-5 p-6 pt-2">
         <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-brand">No. {participant.number} · {campaign.title}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-brand">{campaign.title}</p>
           <h2 id={titleId} className="text-heading mt-1 text-text-primary">{participant.fullName}</h2>
           <p className="mt-1 text-sm text-text-secondary">
             <span className="font-mono font-bold text-text-primary">{participant.votes.toLocaleString()}</span> votes so far
@@ -64,31 +68,69 @@ export function ChooseStep({ titleId, campaign, participant, member, freeVoteOpe
 
         <ErrorLine error={error} />
 
+        {/* Action Options */}
         <div className="flex flex-col gap-3">
+          {/* 1. Vote */}
           {freeVoteOpensAt ? (
             <p className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm text-text-secondary">
               <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
-              Free vote used. Next one {nextVoteLabel(freeVoteOpensAt)}
+              {isVip ? "VIP vote used today" : "Vote used today"}. Next vote {nextVoteLabel(freeVoteOpensAt)}
             </p>
           ) : (
             <button
               type="button"
               onClick={onFreeVote}
               disabled={voting}
-              className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-brand/50 bg-brand/10 px-4 font-bold text-brand transition-colors hover:border-brand hover:bg-brand/20 disabled:cursor-wait disabled:opacity-70"
+              className={`flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 font-bold transition-colors disabled:cursor-wait disabled:opacity-70 ${
+                isVip
+                  ? "border-amber-400/60 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25"
+                  : "border-brand/50 bg-brand/10 text-brand hover:border-brand hover:bg-brand/20"
+              }`}
             >
-              {voting ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CircleCheck className="h-5 w-5" aria-hidden="true" />}
-              {voting ? "Counting your vote…" : "Use my free vote"}
+              {voting ? (
+                <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : isVip ? (
+                <Crown className="h-5 w-5 text-amber-400" aria-hidden="true" />
+              ) : (
+                <CircleCheck className="h-5 w-5" aria-hidden="true" />
+              )}
+              {voting ? "Counting your vote…" : isVip ? `Cast VIP Vote (+${dailyVotes} votes)` : "Vote"}
             </button>
           )}
+
+          {/* 2. Buy Votes / Boost */}
           <button
             type="button"
             onClick={onBuy}
             className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand px-4 font-bold text-surface-primary transition-colors hover:bg-brand-light"
           >
-            <Zap className="h-5 w-5" aria-hidden="true" /> Buy votes
+            <Zap className="h-5 w-5 fill-current" aria-hidden="true" /> Boost / Buy votes
           </button>
-          <p className="text-center text-xs text-text-muted">One free vote a day per person. Bought votes have no limit.</p>
+
+          {/* 3. Become a VIP Voter */}
+          {isVip ? (
+            <div className="flex items-center justify-between rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs font-semibold text-amber-300">
+              <span className="flex items-center gap-1.5 font-bold">
+                <Crown className="h-4 w-4 text-amber-400" /> Active VIP Voter ({dailyVotes} votes/day)
+              </span>
+              <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-200">
+                Ticket: {vipStatus.ticketCode}
+              </span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onVip}
+              className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-400/40 bg-linear-to-r from-amber-500/20 via-amber-500/10 to-amber-600/20 px-4 font-bold text-amber-300 transition-all hover:border-amber-400 hover:bg-amber-500/25"
+            >
+              <Crown className="h-5 w-5 text-amber-400" aria-hidden="true" />
+              <span>Become a VIP Voter · UGX {vipPrice.toLocaleString()}</span>
+            </button>
+          )}
+
+          <p className="text-center text-xs text-text-muted">
+            VIP voters get {campaign.vipDailyVotes || 10} votes daily + a free movie premiere event ticket.
+          </p>
         </div>
 
         {member && (
@@ -156,32 +198,86 @@ export function SignInStep({ titleId, participant, signingIn, voting, error, onS
 
 /* ─── 3. Done ─── */
 export function DoneStep({ titleId, participant, done, freeVoteOpensAt, onBuyMore, onClose }) {
-  const free = done?.kind === "free";
+  const isVip = done?.kind === "vip";
+  const isFree = done?.kind === "free";
+
   return (
     <div className="flex flex-col items-center gap-5 p-6 pt-10 text-center">
       <div className="relative">
-        <img src={participant.photo} alt="" className="h-24 w-24 rounded-full object-cover object-[center_25%] ring-4 ring-success/30" />
-        <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full bg-success text-surface-primary ring-4 ring-surface-card">
-          <CircleCheck className="h-5 w-5" aria-hidden="true" />
+        <img
+          src={participant.photo}
+          alt=""
+          className={`h-24 w-24 rounded-full object-cover object-[center_25%] ring-4 ${
+            isVip ? "ring-amber-400/50" : "ring-success/30"
+          }`}
+        />
+        <span
+          className={`absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full text-surface-primary ring-4 ring-surface-card ${
+            isVip ? "bg-amber-400 text-black" : "bg-success"
+          }`}
+        >
+          {isVip ? <Crown className="h-5 w-5" /> : <CircleCheck className="h-5 w-5" />}
         </span>
       </div>
+
       <div>
-        <h2 id={titleId} className="text-heading text-text-primary">{free ? "Vote counted" : `${done?.votes.toLocaleString()} votes added`}</h2>
+        <h2 id={titleId} className="text-heading text-text-primary">
+          {isVip
+            ? "VIP Package Activated!"
+            : isFree
+              ? done?.isVip
+                ? `${done?.votes} VIP votes counted!`
+                : "Vote counted"
+              : `${done?.votes.toLocaleString()} votes added`}
+        </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          {participant.fullName} now has <span className="font-mono font-bold text-text-primary">{participant.votes.toLocaleString()}</span> votes.
+          {participant.fullName} now has{" "}
+          <span className="font-mono font-bold text-text-primary">
+            {participant.votes.toLocaleString()}
+          </span>{" "}
+          votes.
         </p>
-        {free && freeVoteOpensAt && <p className="mt-2 text-xs text-text-muted">Your next free vote opens {nextVoteLabel(freeVoteOpensAt)}.</p>}
+        {isFree && freeVoteOpensAt && (
+          <p className="mt-2 text-xs text-text-muted">
+            Your next {done?.isVip ? "VIP " : ""}vote opens {nextVoteLabel(freeVoteOpensAt)}.
+          </p>
+        )}
       </div>
+
+      {/* Free Event Ticket Box for VIP buyers */}
+      {isVip && (
+        <div className="w-full rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-left">
+          <div className="flex items-center gap-2 text-amber-300 font-bold text-sm mb-1.5">
+            <Ticket className="h-4 w-4" />
+            <span>Your Free Event Ticket Pass</span>
+          </div>
+          <p className="text-xs text-text-secondary leading-relaxed">
+            Show this verification pass for complimentary VIP admission when attending the movie premiere or showcase event:
+          </p>
+          <div className="mt-3 flex items-center justify-between rounded-xl bg-black/60 px-3.5 py-2.5 border border-white/10 font-mono">
+            <span className="text-xs font-bold text-amber-300">{done.ticketCode}</span>
+            <span className="text-[10px] uppercase font-bold text-text-muted">VIP Pass</span>
+          </div>
+        </div>
+      )}
 
       <div className="w-full rounded-2xl border border-white/5 bg-white/[0.03] p-4 text-left">
         <ShareSection name={participant.fullName} title="Ask friends to vote too" />
       </div>
 
       <div className="flex w-full flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={onBuyMore} className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-brand/50 px-4 text-sm font-bold text-brand transition-colors hover:bg-brand/10">
-          <Zap className="h-4 w-4" aria-hidden="true" /> Buy more votes
+        <button
+          type="button"
+          onClick={onBuyMore}
+          className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-brand/50 px-4 text-sm font-bold text-brand transition-colors hover:bg-brand/10"
+        >
+          <Zap className="h-4 w-4" aria-hidden="true" /> Boost / Buy more
         </button>
-        <button type="button" onClick={onClose} className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-2xl bg-brand px-4 text-sm font-bold text-surface-primary transition-colors hover:bg-brand-light">
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-2xl bg-brand px-4 text-sm font-bold text-surface-primary transition-colors hover:bg-brand-light"
+        >
           Done
         </button>
       </div>

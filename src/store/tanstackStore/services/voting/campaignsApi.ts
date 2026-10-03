@@ -61,7 +61,25 @@ function addVotes(participantId: Id, votes: number) {
   write(TALLY, { ...tally, [participantId]: (tally[participantId] ?? 0) + votes });
 }
 
-/** When this voter's next free vote in the campaign opens, or null if it's open now. */
+const VIP = (voterId: Id) => `a360:mock:vip:${voterId}`; // campaignId -> VIP info
+
+interface VipRecord {
+  campaignId: Id;
+  dailyVotes: number;
+  ticketCode: string;
+  purchasedAt: string;
+}
+
+/** Check if this voter holds active VIP voter status for this campaign. */
+export function getVipStatus(voterId: Id | undefined, campaignId: Id): { isVip: boolean; dailyVotes: number; ticketCode?: string } {
+  if (!voterId) return { isVip: false, dailyVotes: 1 };
+  const records = read<Record<string, VipRecord>>(VIP(voterId), {});
+  const record = records[campaignId];
+  if (!record) return { isVip: false, dailyVotes: 1 };
+  return { isVip: true, dailyVotes: record.dailyVotes || 10, ticketCode: record.ticketCode };
+}
+
+/** When this voter's next free/daily vote in the campaign opens, or null if it's open now. */
 export function nextFreeVoteAt(voterId: Id | undefined, campaignId: Id): Date | null {
   if (!voterId) return null;
   const last = read<Record<string, string>>(FREE(voterId), {})[campaignId];
@@ -72,15 +90,53 @@ export function nextFreeVoteAt(voterId: Id | undefined, campaignId: Id): Date | 
 
 export function castFreeVote({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId: Id }) {
   return mockApi(() => {
-    if (!voterId) throw new ApiError("Sign in with Google to vote.", 401);
+    if (!voterId) throw new ApiError("Sign in to vote.", 401);
     const next = nextFreeVoteAt(voterId, campaignId);
     if (next) {
-      throw new ApiError("You've used today's free vote in this campaign.", 429, { code: "free_vote_used", details: { nextAt: next.toISOString() } });
+      throw new ApiError("You've used today's vote in this campaign.", 429, { code: "free_vote_used", details: { nextAt: next.toISOString() } });
     }
+    const vip = getVipStatus(voterId, campaignId);
+    const votesToAdd = vip.isVip ? vip.dailyVotes : 1;
     write(FREE(voterId), { ...read<Record<string, string>>(FREE(voterId), {}), [campaignId]: new Date().toISOString() });
-    addVotes(participantId, 1);
-    return { participantId, added: 1 };
+    addVotes(participantId, votesToAdd);
+    return { participantId, added: votesToAdd, isVip: vip.isVip };
   }, 700);
+}
+
+/** Upgrade to VIP Voter: grants daily vote multiplier (e.g. 10 or 12 votes) + free event ticket perk. */
+export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId?: Id }) {
+  return mockApi(() => {
+    const campaign = allCampaigns.find((c) => c.id === campaignId);
+    const dailyVotes = campaign?.vipDailyVotes || 10;
+    const ticketCode = `VIP-TKT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
+    if (voterId) {
+      const records = read<Record<string, VipRecord>>(VIP(voterId), {});
+      records[campaignId] = {
+        campaignId,
+        dailyVotes,
+        ticketCode,
+        purchasedAt: new Date().toISOString(),
+      };
+      write(VIP(voterId), records);
+
+      // If a participant was passed, also cast today's votes immediately
+      if (participantId) {
+        write(FREE(voterId), { ...read<Record<string, string>>(FREE(voterId), {}), [campaignId]: new Date().toISOString() });
+        addVotes(participantId, dailyVotes);
+      }
+    } else if (participantId) {
+      addVotes(participantId, dailyVotes);
+    }
+
+    return {
+      success: true,
+      ticketCode,
+      dailyVotes,
+      participantId,
+      added: participantId ? dailyVotes : 0,
+    };
+  }, 1400);
 }
 
 /** Demo checkout: the pause stands in for the PesaPal page and its IPN. No sign-in: PesaPal knows the payer. */

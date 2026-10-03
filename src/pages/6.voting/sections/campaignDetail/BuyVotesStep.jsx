@@ -29,7 +29,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
         <img src={participant.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_25%]" />
         <div className="min-w-0">
           <h2 id={titleId} className="truncate text-base font-bold text-text-primary">Buy votes</h2>
-          <p className="truncate text-xs text-text-muted">for {participant.fullName} · No. {participant.number}</p>
+          <p className="truncate text-xs text-text-muted">for {participant.fullName}</p>
         </div>
       </div>
 

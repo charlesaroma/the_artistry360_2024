@@ -102,22 +102,14 @@ const VotingCampaignDetail = () => {
 
             {/* Countdown Container */}
             {!isClosed && (
-              <div className="p-6 md:p-8 rounded-3xl bg-surface-card/60 border border-border-default backdrop-blur-xl max-w-2xl relative overflow-hidden shadow-2xl">
+              <div className="p-6 md:p-8 rounded-3xl bg-surface-card/60 border border-border-default backdrop-blur-xl max-w-xl relative overflow-hidden shadow-2xl">
                 <div className="absolute inset-0 bg-linear-to-r from-brand/5 to-transparent"></div>
-                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                  <div className="flex flex-col">
-                    <span className="text-text-muted text-xs font-bold uppercase tracking-widest mb-1">
-                      Total Network Votes
-                    </span>
-                    <span className="text-4xl font-bold text-white font-mono flex items-center gap-2">
-                      {campaign.totalVotes.toLocaleString()}
-                    </span>
-                  </div>
-
+                <div className="relative z-10 flex items-center justify-center">
                   <VotingCountdown endDate={campaign.endDate} />
                 </div>
               </div>
             )}
+
 
             {isClosed && campaign.winner && (
               <div className="p-6 md:p-8 rounded-3xl bg-gold/10 border border-gold/30 backdrop-blur-xl max-w-2xl">

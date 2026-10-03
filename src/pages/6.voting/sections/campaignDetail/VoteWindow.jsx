@@ -4,22 +4,22 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { useAuth } from "@/store/context/AuthContext";
-import { nextFreeVoteAt, useVoting } from "@/store/tanstackStore/queries/site";
+import { getVipStatus, nextFreeVoteAt, useVoting } from "@/store/tanstackStore/queries/site";
 import BuyVotesStep from "./BuyVotesStep";
+import VipPackageStep from "./VipPackageStep";
 import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
 
 /**
  * One window for the whole vote, in steps:
- *   choose → (sign in) → voted      the free daily vote
+ *   choose → (sign in) → voted      daily standard / VIP vote
  *   choose → buy → bought           votes bought through PesaPal
- * The free vote needs a Google or Apple sign-in, so each person gets one a
- * day. Buying needs none: PesaPal identifies the payer.
+ *   choose → vip → done             VIP upgrade (multi-votes + free event ticket)
  */
 export default function VoteWindow({ campaign, participant, onClose }) {
   const { member, signInVoter, signOut } = useAuth();
-  const { castFreeVote, buyVotes, voting, buying } = useVoting();
+  const { castFreeVote, buyVotes, becomeVipVoter, voting, buying, upgradingVip } = useVoting();
   const [step, setStep] = useState("choose");
-  const [done, setDone] = useState(null); // { kind: "free" | "bought", votes }
+  const [done, setDone] = useState(null); // { kind: "free" | "bought" | "vip", votes, ticketCode, isVip }
   const [error, setError] = useState("");
   const [signingIn, setSigningIn] = useState(null); // the provider being opened
   const titleId = useId();
@@ -39,12 +39,13 @@ export default function VoteWindow({ campaign, participant, onClose }) {
   }, [onClose]);
 
   const freeVoteOpensAt = nextFreeVoteAt(member?.id, campaign.id);
+  const vipStatus = getVipStatus(member?.id, campaign.id);
 
   const vote = async (voter) => {
     setError("");
     try {
-      await castFreeVote({ voterId: voter.id, campaignId: campaign.id, participantId: participant.id });
-      setDone({ kind: "free", votes: 1 });
+      const res = await castFreeVote({ voterId: voter.id, campaignId: campaign.id, participantId: participant.id });
+      setDone({ kind: "free", votes: res.added, isVip: res.isVip });
       setStep("done");
     } catch (err) {
       setError(err.message);
@@ -72,6 +73,17 @@ export default function VoteWindow({ campaign, participant, onClose }) {
     try {
       await buyVotes({ campaignId: campaign.id, participantId: participant.id, votes });
       setDone({ kind: "bought", votes });
+      setStep("done");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const onUpgradeVip = async () => {
+    setError("");
+    try {
+      const res = await becomeVipVoter({ voterId: member?.id, campaignId: campaign.id, participantId: participant.id });
+      setDone({ kind: "vip", votes: res.dailyVotes, ticketCode: res.ticketCode });
       setStep("done");
     } catch (err) {
       setError(err.message);
@@ -110,11 +122,13 @@ export default function VoteWindow({ campaign, participant, onClose }) {
             campaign={campaign}
             participant={participant}
             member={member}
+            vipStatus={vipStatus}
             freeVoteOpensAt={freeVoteOpensAt}
             voting={voting}
             error={error}
             onFreeVote={onFreeVote}
             onBuy={() => setStep("buy")}
+            onVip={() => setStep("vip")}
             onSignOut={() => signOut("member")}
           />
         )}
@@ -123,6 +137,17 @@ export default function VoteWindow({ campaign, participant, onClose }) {
         )}
         {step === "buy" && (
           <BuyVotesStep titleId={titleId} campaign={campaign} participant={participant} buying={buying} error={error} onBuy={onBuy} onBack={back} />
+        )}
+        {step === "vip" && (
+          <VipPackageStep
+            titleId={titleId}
+            campaign={campaign}
+            participant={participant}
+            upgradingVip={upgradingVip}
+            error={error}
+            onUpgrade={onUpgradeVip}
+            onBack={back}
+          />
         )}
         {step === "done" && (
           <DoneStep

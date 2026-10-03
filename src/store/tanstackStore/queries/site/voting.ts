@@ -1,10 +1,10 @@
 /* Site Voting Queries */
 import { queryOptions, skipToken, useMutation } from "@tanstack/react-query";
 
-import { buyVotes, castFreeVote, getCampaign, listCampaigns, listPastCampaigns, nextFreeVoteAt } from "../../services/voting/campaignsApi";
+import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getVipStatus, listCampaigns, listPastCampaigns, nextFreeVoteAt } from "../../services/voting/campaignsApi";
 
 // Read from this browser in demo mode; live, from `GET voting/campaigns/:id/me`.
-export { nextFreeVoteAt };
+export { nextFreeVoteAt, getVipStatus };
 import { siteRoot } from "../keys";
 
 export const campaignQueries = {
@@ -30,10 +30,18 @@ export const campaignQueries = {
     }),
 };
 
-/** The free vote and bought votes. Each refreshes the leaderboard and totals. */
+/** The free/daily vote, bought votes, and VIP upgrades. Each refreshes the leaderboard and totals. */
 export function useVoting() {
   const meta = { invalidates: [campaignQueries.all()], handlesErrors: true };
   const free = useMutation({ mutationFn: castFreeVote, meta });
   const buy = useMutation({ mutationFn: buyVotes, meta });
-  return { castFreeVote: free.mutateAsync, buyVotes: buy.mutateAsync, voting: free.isPending, buying: buy.isPending };
+  const vip = useMutation({ mutationFn: becomeVipVoter, meta });
+  return {
+    castFreeVote: free.mutateAsync,
+    buyVotes: buy.mutateAsync,
+    becomeVipVoter: vip.mutateAsync,
+    voting: free.isPending,
+    buying: buy.isPending,
+    upgradingVip: vip.isPending,
+  };
 }
