@@ -1,148 +1,156 @@
+/* Campaign Detail */
 import { useState } from "react";
 import { useParams, NavLink, Navigate } from "react-router-dom";
+import { ArrowLeft, Lock, Trophy, Users } from "lucide-react";
 
 import { useCampaign } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
-
-// Detail Sub-Components
+import Icon from "@/components/ui/Icon";
 import VotingCountdown from "@/pages/6.voting/sections/campaignDetail/VotingCountdown";
 import VotingInfoBanner from "@/pages/6.voting/sections/campaignDetail/VotingInfoBanner";
 import ParticipantCard from "@/pages/6.voting/sections/campaignDetail/ParticipantCard";
 import VoteWindow from "@/pages/6.voting/sections/campaignDetail/VoteWindow";
-import Icon from "@/components/ui/Icon";
-import { ArrowLeft, Lock, Trophy, Users } from "lucide-react";
+import ShareSection from "@/pages/6.voting/sections/campaignDetail/ShareSection";
 
-const VotingCampaignDetail = () => {
+const formatEndDate = (iso) =>
+  new Date(iso).toLocaleString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+
+export default function VotingCampaignDetail() {
   const { campaignId } = useParams();
-
   const { data, isLoading } = useCampaign(campaignId);
   const campaign = data?.campaign;
 
-  // The contestant whose vote window is open. Kept as an id, so the window
+  // The contestant whose vote window is open — kept as an id so the window
   // shows the fresh count after a vote refreshes the leaderboard.
   const [selectedId, setSelectedId] = useState(null);
 
   if (isLoading) return <PageLoader />;
-  if (!campaign) {
-    return <Navigate to="/voting" replace />;
-  }
+  if (!campaign) return <Navigate to="/voting" replace />;
 
   const sortedParticipants = data.participants;
-
   const selectedParticipant = sortedParticipants.find((p) => p.id === selectedId);
-
   const isClosed = campaign.status === "finished";
 
   return (
-    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden font-sans">
-      {/* ─── Ambient Glows ─── */}
-      <div className="absolute inset-0 w-full h-full z-[-1] overflow-hidden pointer-events-none">
-        <img
-          src={campaign.image}
-          alt="Campaign Background"
-          className="w-full h-full object-cover opacity-[0.05] mix-blend-screen blur-xl"
-        />
-        <div className="absolute inset-0 bg-linear-to-b from-surface-primary via-surface-primary/95 to-surface-secondary"></div>
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/10 rounded-full blur-[150px]"></div>
+    <div className="relative z-0 flex min-h-screen w-full flex-col overflow-hidden bg-surface-primary page-top section-b font-sans">
+      {/* ─── Ambient glow ─── */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <img src={campaign.image} alt="" aria-hidden className="h-full w-full object-cover opacity-[0.04] blur-3xl scale-110" />
+        <div className="absolute inset-0 bg-linear-to-b from-surface-primary via-surface-primary/96 to-surface-primary" />
+        <div className="absolute right-0 top-0 h-[600px] w-[600px] rounded-full bg-brand/8 blur-[180px]" />
       </div>
 
       <div className="shell z-10">
-        {/* Back Button */}
+        {/* Back */}
         <NavLink
           to="/voting"
-          className="flex min-h-11 items-center gap-2 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest mb-10 transition-colors w-fit"
+          className="mb-10 inline-flex min-h-11 w-fit items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-muted transition-colors hover:text-brand"
         >
-          <Icon icon={ArrowLeft} className="w-4 h-4" />
-          <span>Back to Campaigns</span>
+          <Icon icon={ArrowLeft} className="h-4 w-4" />
+          Back to Campaigns
         </NavLink>
 
-        {/* ─── Header Section ─── */}
-        <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 items-start lg:items-center mb-16">
-          {/* Poster */}
-          <div className="w-full lg:w-1/3 xl:w-1/4 rounded-2xl overflow-hidden shadow-2xl border border-border-default/50 relative">
-            <img
-              src={campaign.image}
-              alt={campaign.title}
-              className="w-full aspect-[4/5] object-cover"
-            />
-            {isClosed && (
-              <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center">
-                <div className="text-center">
-                  <Icon
-                    icon={Lock}
-                    className="w-12 h-12 text-white/80 mx-auto mb-2"
-                  />
-                  <p className="text-white font-bold uppercase tracking-widest text-lg">
-                    Ended
-                  </p>
-                </div>
-              </div>
+        {/* ── 1. Title first ── */}
+        <div className="mb-10 max-w-4xl">
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-brand/40 bg-brand/20 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand">
+              {campaign.category}
+            </span>
+            <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-surface-elevated/80 px-3 py-1 text-xs font-bold uppercase tracking-widest text-text-muted">
+              <Icon icon={Users} className="h-3 w-3" />
+              {campaign.participants} Contestants
+            </span>
+            {isClosed ? (
+              <span className="rounded-full border border-danger/30 bg-danger/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-danger">
+                Voting Ended
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-success">
+                <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-success" />
+                Live
+              </span>
             )}
           </div>
 
-          {/* Details */}
-          <div className="w-full lg:w-2/3 xl:w-3/4 flex flex-col">
-            <div className="flex flex-wrap gap-2 mb-4">
-              <span className="px-3 py-1 bg-brand/20 border border-brand/40 text-brand rounded-full text-xs font-bold uppercase tracking-widest">
-                {campaign.category}
-              </span>
-              <span className="px-3 py-1 bg-surface-elevated/80 border border-white/10 text-text-muted rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
-                <Icon icon={Users} className="w-3 h-3" />
-                {campaign.participants} Contestants
-              </span>
+          <h1 className="text-title mb-4 text-white drop-shadow-lg">{campaign.title}</h1>
+          <p className="max-w-3xl text-base leading-relaxed text-text-secondary lg:text-lg">
+            {campaign.description}
+          </p>
+        </div>
+
+        {/* ── 2. Cinematic banner image ── */}
+        <div className="relative mb-10 w-full overflow-hidden rounded-3xl border border-white/8 shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+          <div className="aspect-video lg:aspect-[21/9]">
+            <img src={campaign.image} alt={campaign.title} className="h-full w-full object-cover" />
+          </div>
+          {/* Bottom fade blends the image into the page */}
+          <div className="absolute inset-0 bg-linear-to-t from-surface-primary/55 via-transparent to-transparent" />
+          {isClosed && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+              <div className="text-center">
+                <Icon icon={Lock} className="mx-auto mb-3 h-14 w-14 text-white/80" />
+                <p className="text-xl font-bold uppercase tracking-widest text-white">Voting Ended</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ── 3. Countdown + Share ── */}
+        {!isClosed ? (
+          <div className="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
+            {/* Countdown card */}
+            <div className="relative overflow-hidden rounded-3xl border border-border-default bg-surface-card/60 p-6 backdrop-blur-xl md:p-8">
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-brand/5 via-transparent to-transparent" />
+              <div className="relative">
+                <p className="mb-1 text-xs font-bold uppercase tracking-widest text-brand">Voting Countdown</p>
+                <p className="mb-6 text-xs text-text-muted">
+                  Voting ends {formatEndDate(campaign.endDate)}
+                </p>
+                <VotingCountdown endDate={campaign.endDate} />
+                <p className="mt-6 text-center text-sm text-text-muted">
+                  Tap a contestant's photo to vote ·{" "}
+                  <span className="font-semibold text-text-secondary">one free vote per day</span>
+                </p>
+              </div>
             </div>
 
-            <h1 className="text-title text-white mb-6 drop-shadow-lg">
-              {campaign.title}
-            </h1>
-
-            <p className="text-text-secondary text-base lg:text-lg mb-8 max-w-3xl leading-relaxed">
-              {campaign.description}
-            </p>
-
-            {/* Countdown Container */}
-            {!isClosed && (
-              <div className="p-6 md:p-8 rounded-3xl bg-surface-card/60 border border-border-default backdrop-blur-xl max-w-xl relative overflow-hidden shadow-2xl">
-                <div className="absolute inset-0 bg-linear-to-r from-brand/5 to-transparent"></div>
-                <div className="relative z-10 flex items-center justify-center">
-                  <VotingCountdown endDate={campaign.endDate} />
-                </div>
-              </div>
-            )}
-
-
-            {isClosed && campaign.winner && (
-              <div className="p-6 md:p-8 rounded-3xl bg-gold/10 border border-gold/30 backdrop-blur-xl max-w-2xl">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center">
-                    <Icon
-                      icon={Trophy}
-                      className="w-8 h-8 text-gold"
-                    />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-gold text-xs font-bold uppercase tracking-widest mb-1">
-                      Official Winner
-                    </span>
-                    <span className="text-3xl font-bold text-white tracking-tight">
-                      {campaign.winner}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Share card */}
+            <div className="flex flex-col gap-4 rounded-3xl border border-border-default bg-surface-card/60 p-6 backdrop-blur-xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-brand">Share This Voting</p>
+              <ShareSection name={campaign.title} />
+            </div>
           </div>
-        </div>
+        ) : (
+          campaign.winner && (
+            <div className="mb-12 flex items-center gap-5 rounded-3xl border border-gold/30 bg-gold/10 p-6 backdrop-blur-xl md:p-8">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gold/20">
+                <Icon icon={Trophy} className="h-8 w-8 text-gold" />
+              </div>
+              <div>
+                <span className="mb-1 block text-xs font-bold uppercase tracking-widest text-gold">Official Winner</span>
+                <span className="text-3xl font-bold tracking-tight text-white">{campaign.winner}</span>
+              </div>
+            </div>
+          )
+        )}
 
         {/* ─── Voting Info Banner ─── */}
         {!isClosed && <VotingInfoBanner />}
 
-        {/* ─── Participant Grid ─── */}
-        <div className="flex items-center justify-between border-b border-border-default pb-4 mb-10 mt-10">
-          <h2 className="text-heading text-white tracking-wide">
+        {/* ── 4. Leaderboard ── */}
+        <div className="mb-10 mt-10 flex items-center justify-between border-b border-border-default pb-4">
+          <h2 className="text-heading tracking-wide text-white">
             {isClosed ? "Final Standings" : "Live Leaderboard"}
           </h2>
-          <span className="text-text-muted text-xs font-bold uppercase tracking-widest hidden sm:block">
+          <span className="hidden text-xs font-bold uppercase tracking-widest text-text-muted sm:block">
             Ranked by total votes
           </span>
         </div>
@@ -162,10 +170,12 @@ const VotingCampaignDetail = () => {
 
       {/* ─── Vote Window ─── */}
       {selectedParticipant && !isClosed && (
-        <VoteWindow campaign={campaign} participant={selectedParticipant} onClose={() => setSelectedId(null)} />
+        <VoteWindow
+          campaign={campaign}
+          participant={selectedParticipant}
+          onClose={() => setSelectedId(null)}
+        />
       )}
     </div>
   );
-};
-
-export default VotingCampaignDetail;
+}
