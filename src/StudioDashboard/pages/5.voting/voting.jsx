@@ -26,6 +26,9 @@ const StudioVoting = () => {
     title: "",
     end: "",
     status: "Live",
+    votePriceUGX: 500,
+    vipPriceUGX: 90000,
+    vipDailyVotes: 10,
   });
 
   {
@@ -40,21 +43,26 @@ const StudioVoting = () => {
       votes: 0,
       revenue: "UGX 0",
       end: formData.end,
+      votePriceUGX: Number(formData.votePriceUGX) || 500,
+      vipPriceUGX: Number(formData.vipPriceUGX) || 90000,
+      vipDailyVotes: Number(formData.vipDailyVotes) || 10,
     });
     if (fromRequest) await requests.update(fromRequest.id, { status: "approved", campaignId: created?.id });
     closeCreate();
   };
 
+  const defaultFormData = { title: "", end: "", status: "Live", votePriceUGX: 500, vipPriceUGX: 90000, vipDailyVotes: 10 };
+
   const closeCreate = () => {
     setIsCreateOpen(false);
     setFromRequest(null);
-    setFormData({ title: "", end: "", status: "Live" });
+    setFormData(defaultFormData);
   };
 
   // Approving a request means setting its campaign up now, pre-filled.
   const approveRequest = (request) => {
     setFromRequest(request);
-    setFormData({ title: request.campaignName || `${request.orgName} ${request.campaignType}`, end: "", status: "Live" });
+    setFormData({ ...defaultFormData, title: request.campaignName || `${request.orgName} ${request.campaignType}` });
     setIsCreateOpen(true);
   };
 
@@ -213,6 +221,7 @@ const StudioVoting = () => {
         <CampaignDetail
           campaign={selectedCampaign}
           onToggleStatus={toggleStatus}
+          onUpdate={(data) => selectedCampaign && collection.update(selectedCampaign.id, data)}
           onClose={() => setIsDetailOpen(false)}
         />
       </Modal>

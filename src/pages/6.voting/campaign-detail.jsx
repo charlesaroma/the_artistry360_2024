@@ -1,7 +1,7 @@
 /* Campaign Detail */
-import { useState } from "react";
-import { useParams, NavLink, Navigate } from "react-router-dom";
-import { ArrowLeft, Lock, Trophy, Users } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useParams, NavLink, Navigate, useSearchParams, useNavigate } from "react-router-dom";
+import { ArrowLeft, Crown, Lock, Trophy, Users } from "lucide-react";
 
 import { useCampaign } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
@@ -25,12 +25,35 @@ const formatEndDate = (iso) =>
 
 export default function VotingCampaignDetail() {
   const { campaignId } = useParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { data, isLoading } = useCampaign(campaignId);
   const campaign = data?.campaign;
 
   // The contestant whose vote window is open — kept as an id so the window
   // shows the fresh count after a vote refreshes the leaderboard.
   const [selectedId, setSelectedId] = useState(null);
+  // Initial step/done data passed from PesaPal return URL or VIP shortcut.
+  const [initialStep, setInitialStep] = useState(null);
+  const [initialDone, setInitialDone] = useState(null);
+
+  // Handle PesaPal redirect back: ?payment=success&kind=bought|vip&votes=N&participant=ID&ticket=CODE
+  useEffect(() => {
+    if (!data || searchParams.get("payment") !== "success") return;
+    const kind = searchParams.get("kind");
+    const participantId = searchParams.get("participant");
+    const votes = Number(searchParams.get("votes")) || 0;
+    const ticketCode = searchParams.get("ticket") || "";
+    if (!participantId) return;
+    setSelectedId(participantId);
+    setInitialStep("done");
+    setInitialDone(
+      kind === "vip"
+        ? { kind: "vip", votes: data.campaign?.vipDailyVotes || 10, ticketCode }
+        : { kind: "bought", votes },
+    );
+    navigate(`/voting/${campaignId}`, { replace: true });
+  }, [data, searchParams, campaignId, navigate]);
 
   if (isLoading) return <PageLoader />;
   if (!campaign) return <Navigate to="/voting" replace />;
@@ -38,6 +61,21 @@ export default function VotingCampaignDetail() {
   const sortedParticipants = data.participants;
   const selectedParticipant = sortedParticipants.find((p) => p.id === selectedId);
   const isClosed = campaign.status === "finished";
+
+  // Open VoteWindow directly at the VIP step, pre-selecting the top-ranked contestant.
+  const openVip = () => {
+    const top = sortedParticipants[0];
+    if (!top) return;
+    setSelectedId(top.id);
+    setInitialStep("vip");
+    setInitialDone(null);
+  };
+
+  const closeWindow = () => {
+    setSelectedId(null);
+    setInitialStep(null);
+    setInitialDone(null);
+  };
 
   return (
     <div className="relative z-0 flex min-h-screen w-full flex-col overflow-hidden bg-surface-primary page-top section-b font-sans">
@@ -119,6 +157,14 @@ export default function VotingCampaignDetail() {
                   Tap a contestant's photo to vote ·{" "}
                   <span className="font-semibold text-text-secondary">one free vote per day</span>
                 </p>
+                <button
+                  type="button"
+                  onClick={openVip}
+                  className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-400/35 bg-amber-400/10 px-4 py-3 text-sm font-bold text-amber-300 transition-all hover:border-amber-400/60 hover:bg-amber-400/15"
+                >
+                  <Crown className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                  Become a VIP Voter · UGX {(campaign.vipPriceUGX || 90000).toLocaleString()}
+                </button>
               </div>
             </div>
 
@@ -173,7 +219,9 @@ export default function VotingCampaignDetail() {
         <VoteWindow
           campaign={campaign}
           participant={selectedParticipant}
-          onClose={() => setSelectedId(null)}
+          initialStep={initialStep}
+          initialDone={initialDone}
+          onClose={closeWindow}
         />
       )}
     </div>

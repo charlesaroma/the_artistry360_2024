@@ -36,6 +36,24 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
       <div className="flex flex-col gap-5 p-6">
         <div>
           <label htmlFor="vote-count" className="mb-3 block text-xs font-bold uppercase tracking-widest text-text-muted">How many votes?</label>
+          {/* Quick picks */}
+          <div className="mb-3 flex gap-2">
+            {[50, 100, 500].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setText(String(n))}
+                disabled={buying}
+                className={`flex-1 rounded-xl border px-3 py-2 text-sm font-bold transition-colors cursor-pointer disabled:opacity-40 ${
+                  votes === n
+                    ? "border-brand bg-brand/20 text-brand"
+                    : "border-white/10 bg-white/[0.03] text-text-secondary hover:border-white/25 hover:text-text-primary"
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
           <div className="flex items-stretch gap-3">
             <button type="button" onClick={() => step(-1)} disabled={buying || !valid || votes <= 1} aria-label="One vote fewer" className="grid w-14 shrink-0 cursor-pointer place-items-center rounded-2xl border border-white/10 bg-white/[0.03] text-text-primary transition-colors hover:border-white/25 hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40">
               <Minus className="h-5 w-5" aria-hidden="true" />
@@ -68,6 +86,10 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
 
         {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
+        <p className="text-center text-xs text-text-muted">
+          All vote purchases are final and non-refundable.
+        </p>
+
         <button
           type="button"
           onClick={() => onBuy(votes)}
@@ -78,9 +100,15 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
           {buying ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
           {buying ? "Confirming payment…" : valid ? `Pay ${ugx(votes * price)} with PesaPal` : "Pay with PesaPal"}
         </button>
-        <p className="text-center text-xs leading-relaxed text-text-muted">
-          You pay on PesaPal's secure page with MTN MoMo, Airtel Money or card. We never see your card or PIN.
-        </p>
+        {buying ? (
+          <p className="text-center text-xs leading-relaxed text-text-muted">
+            A payment request was sent to your phone. Approve it with your MoMo PIN to add your votes.
+          </p>
+        ) : (
+          <p className="text-center text-xs leading-relaxed text-text-muted">
+            You pay on PesaPal's secure page with MTN MoMo, Airtel Money or card. We never see your card or PIN.
+          </p>
+        )}
       </div>
     </>
   );

@@ -98,6 +98,10 @@ export default function VipPackageStep({
           </p>
         )}
 
+        <p className="text-center text-xs text-text-muted">
+          This package is final and non-refundable once payment is confirmed.
+        </p>
+
         <button
           type="button"
           onClick={onUpgrade}
