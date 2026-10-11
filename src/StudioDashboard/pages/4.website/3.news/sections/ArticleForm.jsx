@@ -1,4 +1,6 @@
 
+import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+
 const inputClass =
   "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
 const labelClass =
@@ -31,31 +33,25 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col">
         <label className={labelClass}>Category</label>
-        <select
-          className={inputClass + " cursor-pointer"}
+        <StudioSelect
           value={formData.category}
-          onChange={(e) =>
-            setFormData((p) => ({ ...p, category: e.target.value }))
-          }
+          onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
         >
           <option value="Event">Event</option>
           <option value="Announcement">Announcement</option>
           <option value="Blog">Blog</option>
           <option value="News">News</option>
-        </select>
+        </StudioSelect>
       </div>
       <div className="flex flex-col">
         <label className={labelClass}>Status</label>
-        <select
-          className={inputClass + " cursor-pointer"}
+        <StudioSelect
           value={formData.status}
-          onChange={(e) =>
-            setFormData((p) => ({ ...p, status: e.target.value }))
-          }
+          onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
         >
           <option value="Draft">Draft</option>
           <option value="Published">Published</option>
-        </select>
+        </StudioSelect>
       </div>
     </div>
     <div className="flex flex-col">

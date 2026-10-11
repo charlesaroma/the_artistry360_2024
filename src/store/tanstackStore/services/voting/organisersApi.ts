@@ -1,6 +1,6 @@
 /* Organiser Requests Service */
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { OrganiserRequest } from "../types";
 import { organiserRequests } from "@/data/organiserRequests";

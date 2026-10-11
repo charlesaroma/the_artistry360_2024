@@ -2,8 +2,8 @@
 // One list for the Studio and the site. The public roster reads it through
 // profilesApi's allowlist. The server re-checks every field; the checks here
 // mirror the ones it must make.
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { Talent, TalentInput } from "../types";
 import { talentSeed } from "@/data/talent";

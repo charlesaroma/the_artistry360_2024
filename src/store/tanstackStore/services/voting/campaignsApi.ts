@@ -1,6 +1,6 @@
 /* Voting Campaigns Service */
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import type { Participant } from "../types";
 import { allCampaigns, pastCampaigns } from "@/data/votingCampaigns";
 import { getParticipants } from "@/data/votingParticipants";

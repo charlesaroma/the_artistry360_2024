@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
+import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 import SettingSection from "./sections/SettingSection";
 import { inputClass, labelClass } from "./sections/settingsStyles";
 import { Bell, CircleCheck, CircleUserRound, Save, Settings } from "lucide-react";
@@ -47,7 +48,7 @@ const StudioSettings = () => {
       </div>
 
       {/* ─── Main Content ─── */}
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-7xl mx-auto">
         {/* ─── Header ─── */}
         <div className="mb-10">
           <h1 className="text-3xl font-bold text-text-primary mb-2">
@@ -141,31 +142,25 @@ const StudioSettings = () => {
               </div>
               <div>
                 <label className={labelClass}>Default Currency</label>
-                <select
-                  className={inputClass + " cursor-pointer"}
+                <StudioSelect
                   value={siteSettings.currency}
-                  onChange={(e) =>
-                    setSiteSettings((p) => ({ ...p, currency: e.target.value }))
-                  }
+                  onChange={(e) => setSiteSettings((p) => ({ ...p, currency: e.target.value }))}
                 >
                   <option value="UGX">UGX — Ugandan Shilling</option>
                   <option value="KES">KES — Kenyan Shilling</option>
                   <option value="USD">USD — US Dollar</option>
-                </select>
+                </StudioSelect>
               </div>
               <div>
                 <label className={labelClass}>Timezone</label>
-                <select
-                  className={inputClass + " cursor-pointer"}
+                <StudioSelect
                   value={siteSettings.timezone}
-                  onChange={(e) =>
-                    setSiteSettings((p) => ({ ...p, timezone: e.target.value }))
-                  }
+                  onChange={(e) => setSiteSettings((p) => ({ ...p, timezone: e.target.value }))}
                 >
                   <option value="Africa/Kampala">Africa/Kampala (EAT)</option>
                   <option value="Africa/Nairobi">Africa/Nairobi (EAT)</option>
                   <option value="UTC">UTC</option>
-                </select>
+                </StudioSelect>
               </div>
             </div>
           </SettingSection>

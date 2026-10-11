@@ -1,15 +1,16 @@
 /* Types And Categories Panel */
-import { categoriesResource, typesResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import { advisoriesResource, categoriesResource, typesResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import TaxonomyList from "./TaxonomyList";
 
 /**
- * The two ways the catalogue is organised. A **type** is what a title is
- * (Film, Short Film, Class Replay): exactly one per title. A **category** is
- * what it is about (Drama, Masterclass): any number per title.
+ * Three editable lists that shape the catalogue. A **type** is what a title
+ * is; a **category** is what it is about; a **content warning** tells viewers
+ * what to expect before they watch.
  */
 export default function CatalogPanel({ titles }) {
   const types = useCollection(typesResource);
   const categories = useCollection(categoriesResource);
+  const advisories = useCollection(advisoriesResource);
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
@@ -28,6 +29,18 @@ export default function CatalogPanel({ titles }) {
         collection={categories}
         countFor={(id) => titles.filter((t) => t.categoryIds?.includes(id)).length}
         deleteDetail={(n) => (n ? `${n} ${n === 1 ? "title loses" : "titles lose"} this tag; the titles stay` : "")}
+      />
+      <TaxonomyList
+        title="Content Warnings"
+        noun="warning"
+        description="Viewer advisories you can tag on any title. Shown before playback and on the title page. Must comply with Ugandan media law — nudity is prohibited. To rename a warning, remove it from all titles first."
+        collection={advisories}
+        countFor={(id) => {
+          const name = advisories.items.find((a) => a.id === id)?.name;
+          return name ? titles.filter((t) => t.advisories?.includes(name)).length : 0;
+        }}
+        lockInUse
+        lockLabel="remove it from those titles first"
       />
     </div>
   );

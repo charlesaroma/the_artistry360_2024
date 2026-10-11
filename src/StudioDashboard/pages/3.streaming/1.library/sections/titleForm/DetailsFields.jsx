@@ -3,13 +3,14 @@ import { useFormContext } from "react-hook-form";
 
 import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
-import { ADVISORIES, AGE_RATINGS, AGE_RATING_MEANING, LANGUAGES } from "@/utils/streaming";
-import { useCategories, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/6.shared/useTaxonomy";
+import { AGE_RATINGS, AGE_RATING_MEANING, LANGUAGES } from "@/utils/streaming";
+import { useAdvisories, useCategories, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/6.shared/useTaxonomy";
 
 export default function DetailsFields() {
   const { register, watch, setValue, formState: { errors } } = useFormContext();
   const { data: categories = [] } = useCategories();
   const { data: types = [] } = useTitleTypes();
+  const { data: advisoryList = [] } = useAdvisories();
   const selected = watch("categoryIds") ?? [];
   const synopsis = watch("synopsis") ?? "";
   const rating = watch("ageRating");
@@ -63,23 +64,24 @@ export default function DetailsFields() {
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Content warnings</legend>
         <p className="mb-3 text-xs text-text-muted">Shown with the rating on the title page and when the film starts, so parents can decide.</p>
         <div className="flex flex-wrap gap-2">
-          {ADVISORIES.map((a) => {
-            const on = advisories.includes(a);
+          {advisoryList.map((a) => {
+            const on = advisories.includes(a.name);
             return (
               <button
-                key={a}
+                key={a.id}
                 type="button"
                 aria-pressed={on}
-                onClick={() => toggleAdvisory(a)}
+                onClick={() => toggleAdvisory(a.name)}
                 className={cn(
                   "min-h-9 cursor-pointer rounded-full border px-4 text-xs font-bold transition-colors",
                   on ? "border-warning bg-warning-muted text-warning" : "border-white/10 text-text-muted hover:border-white/30 hover:text-text-primary",
                 )}
               >
-                {a}
+                {a.name}
               </button>
             );
           })}
+          {!advisoryList.length && <p className="text-xs text-text-muted">No warnings yet. Add them in the Types &amp; Categories tab.</p>}
         </div>
       </fieldset>
 

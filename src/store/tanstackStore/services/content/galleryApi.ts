@@ -1,6 +1,6 @@
 /* Gallery Service */
-import { mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
 import type { GalleryItem, PublicGallery } from "../types";
 import { galleryData, GALLERY_CATEGORIES } from "@/data/gallery";

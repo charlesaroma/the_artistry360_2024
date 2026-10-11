@@ -1,6 +1,6 @@
 /* Live Classes Service */
-import { mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
 import type { Ingest, LiveClass } from "../types";
 import { liveClassesSeed } from "@/data/liveClasses";
@@ -24,6 +24,7 @@ export const listUpcomingClasses = ({ signal }: RequestOptions = {}) =>
     250,
     signal,
   );
+
 export const createLiveClass = (data: Partial<NewRow<LiveClass>>) =>
   mockApi(() => classes.create({ status: "scheduled", ...data } as NewRow<LiveClass>));
 export const updateLiveClass = (id: Id, data: Partial<LiveClass>) => mockApi(() => classes.update(id, data));

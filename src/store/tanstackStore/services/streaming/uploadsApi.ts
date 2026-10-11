@@ -1,5 +1,5 @@
 /* Video Upload Service */
-import { ApiError, mockDelay } from "@/store/tanstackStore/services/api/mock";
+import { ApiError, mockDelay } from "../api/mock";
 import { MAX_VIDEO_BYTES, VIDEO_ACCEPT } from "@/utils/streaming";
 
 /**

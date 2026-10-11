@@ -2,8 +2,8 @@
 // Guests send a request (public, no sign-in); the Studio works through them
 // (realm: admin). The server re-checks everything: required fields, lengths,
 // that each talent exists, and a rate limit per IP on the public POST.
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { Booking, BookingRequest, BookingStatus } from "../types";
 import { bookingsSeed } from "@/data/bookings";

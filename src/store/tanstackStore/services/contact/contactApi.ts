@@ -1,5 +1,5 @@
 /* Contact Service */
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
+import { ApiError, mockApi } from "../api/mock";
 
 /**
  * A seam, not an implementation. Until the backend `enquiries` module exists

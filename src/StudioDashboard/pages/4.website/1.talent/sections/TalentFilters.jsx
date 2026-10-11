@@ -1,6 +1,7 @@
 /* Talent Filters */
 import { Search } from "lucide-react";
 
+import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 import { AVAILABILITY, DISCIPLINE_GROUPS } from "@/utils/talent";
 
 /** Search plus three dropdowns; each narrows the table below. */
@@ -14,23 +15,23 @@ export default function TalentFilters({ filters, onChange, shown, total }) {
         <input type="search" value={filters.q} onChange={set("q")} placeholder="Name, T-001, skill, city…" className="input pl-9" />
       </label>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex">
-        <select value={filters.role} onChange={set("role")} aria-label="Filter by discipline" className="input lg:w-56">
+        <StudioSelect value={filters.role} onChange={set("role")} aria-label="Filter by discipline" className="py-2.5 lg:w-56">
           <option value="">All disciplines</option>
           {DISCIPLINE_GROUPS.map((g) => (
             <optgroup key={g.label} label={g.label}>
               {g.roles.map((r) => <option key={r} value={r}>{r}</option>)}
             </optgroup>
           ))}
-        </select>
-        <select value={filters.availability} onChange={set("availability")} aria-label="Filter by availability" className="input lg:w-44">
+        </StudioSelect>
+        <StudioSelect value={filters.availability} onChange={set("availability")} aria-label="Filter by availability" className="py-2.5 lg:w-44">
           <option value="">Any availability</option>
           {AVAILABILITY.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
-        </select>
-        <select value={filters.visibility} onChange={set("visibility")} aria-label="Filter by website visibility" className="input lg:w-44">
+        </StudioSelect>
+        <StudioSelect value={filters.visibility} onChange={set("visibility")} aria-label="Filter by website visibility" className="py-2.5 lg:w-44">
           <option value="">Any visibility</option>
           <option value="published">On the website</option>
           <option value="hidden">Hidden</option>
-        </select>
+        </StudioSelect>
       </div>
       <p className="shrink-0 text-xs tabular-nums text-text-muted lg:w-20 lg:text-right" aria-live="polite">{shown} of {total}</p>
     </div>

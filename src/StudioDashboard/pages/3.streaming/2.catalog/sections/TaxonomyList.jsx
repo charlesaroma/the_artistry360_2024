@@ -8,10 +8,11 @@ import { cn } from "@/utils/cn";
 const iconBtn = "grid h-10 w-10 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-30";
 
 /**
- * Add, rename and delete for a flat list (video types, categories). `lockInUse`
- * blocks deleting an entry any title still uses; the service enforces it too.
+ * Add, rename and delete for a flat list (video types, categories, advisories).
+ * `lockInUse` blocks deleting an entry any title still uses; the service enforces it too.
+ * `lockLabel` overrides the tooltip on a locked delete button ("move them first" → "remove them first").
  */
-export default function TaxonomyList({ title, description, noun, collection, countFor, lockInUse = false, deleteDetail }) {
+export default function TaxonomyList({ title, description, noun, collection, countFor, lockInUse = false, lockLabel, deleteDetail }) {
   const [name, setName] = useState("");
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState("");
@@ -90,7 +91,7 @@ export default function TaxonomyList({ title, description, noun, collection, cou
                     type="button"
                     onClick={() => setDeleting(item)}
                     disabled={locked}
-                    title={locked ? `In use by ${used} ${used === 1 ? "title" : "titles"}; move them first` : undefined}
+                    title={locked ? `In use by ${used} ${used === 1 ? "title" : "titles"}; ${lockLabel ?? "move them first"}` : undefined}
                     className={cn(iconBtn, "hover:bg-danger-muted hover:text-danger")}
                     aria-label={locked ? `${item.name} is in use and cannot be deleted` : `Delete ${item.name}`}
                   >

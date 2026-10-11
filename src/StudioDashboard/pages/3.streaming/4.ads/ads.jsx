@@ -74,7 +74,7 @@ function AdsForm({ initial, onSave }) {
 export default function StreamingAds() {
   const doc = useDocument(adsResource);
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="mx-auto w-full max-w-7xl">
       <PageHeader eyebrow="Streaming" title="Ads" description="Video ads for free members. The ad accounts are The Artistry360's own, so the revenue is paid to you directly." />
       {doc.isLoading || !doc.data ? <PageLoader className="min-h-60" /> : <AdsForm initial={doc.data} onSave={doc.save} />}
     </div>

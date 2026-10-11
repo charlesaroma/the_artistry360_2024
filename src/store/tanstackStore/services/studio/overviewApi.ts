@@ -1,9 +1,9 @@
 /* Studio Overview Service */
-import { mockApi } from "@/store/tanstackStore/services/api/mock";
-import { listLiveClasses } from "@/store/tanstackStore/services/academy/liveClassesApi";
-import { listTitles } from "@/store/tanstackStore/services/streaming/titlesApi";
-import { listStudioCampaigns } from "@/store/tanstackStore/services/voting/studioCampaignsApi";
-import type { RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { mockApi } from "../api/mock";
+import { listLiveClasses } from "../academy/liveClassesApi";
+import { listTitles } from "../streaming/titlesApi";
+import { listStudioCampaigns } from "../voting/studioCampaignsApi";
+import type { RequestOptions } from "../api/types";
 import { members, queues, recentActivity, recentInquiries, revenueByMonth } from "@/data/studioOverview";
 
 /**

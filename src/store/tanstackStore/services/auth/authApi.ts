@@ -1,7 +1,7 @@
 /* Auth Service */
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import { accessToken, clearAccessToken, setAccessToken } from "@/store/tanstackStore/services/api/tokens";
-import type { Realm } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import { accessToken, clearAccessToken, setAccessToken } from "../api/tokens";
+import type { Realm } from "../api/types";
 import type { MemberUser, AdminUser } from "../types";
 import { adminSeed } from "@/data/admins";
 

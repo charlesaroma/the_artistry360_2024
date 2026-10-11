@@ -179,7 +179,7 @@ const StudioVoting = () => {
       </div>
 
       {/* ─── Main Content ─── */}
-      <div className="w-full mx-auto px-0">
+      <div className="w-full max-w-7xl mx-auto">
         <VotingHeader onCreateCampaign={() => setIsCreateOpen(true)} />
         <VotingStatsGrid stats={votingGlobalStats} />
         <OrganiserRequests

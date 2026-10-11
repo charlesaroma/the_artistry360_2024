@@ -1,6 +1,6 @@
 /* Video Types Service (realm: admin to write) */
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { VideoType } from "../types";
 import { streamingTypesSeed } from "@/data/streamingTypes";

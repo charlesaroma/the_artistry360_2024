@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import Panel from "@/StudioDashboard/components/Panel";
+import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 import OrderList from "./OrderList";
 import SaveBar from "./SaveBar";
 
@@ -44,10 +45,10 @@ export default function HeroSection({ value, titles, onSave }) {
       {available.length > 0 && (
         <label className="mt-4 flex items-center gap-3">
           <span className="text-xs font-bold uppercase tracking-widest text-text-muted">Add</span>
-          <select className="input max-w-sm py-2 text-sm" value="" onChange={(e) => { if (e.target.value) { setIds([...ids, e.target.value]); setSaved(false); } }}>
+          <StudioSelect wrapperClassName="max-w-sm" className="py-2 text-sm" value="" onChange={(e) => { if (e.target.value) { setIds([...ids, e.target.value]); setSaved(false); } }}>
             <option value="">Choose a published title…</option>
             {available.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
+          </StudioSelect>
         </label>
       )}
       <SaveBar dirty={dirty} saving={saving} saved={saved} onSave={save} label="Save hero" />

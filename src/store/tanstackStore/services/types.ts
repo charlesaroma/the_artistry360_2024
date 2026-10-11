@@ -111,6 +111,7 @@ export interface VideoType {
 }
 
 export type Category = VideoType;
+export type Advisory = VideoType;
 
 export interface Plan {
   id: Id;

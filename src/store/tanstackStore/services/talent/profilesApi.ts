@@ -1,8 +1,8 @@
 /* Profiles Service */
 // The public roster: published talent only, through an allowlist. Only the
 // first name and talent ID identify anyone (PRD 3.1).
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import type { Talent } from "../types";
 import { talentStore } from "./talentApi";
 

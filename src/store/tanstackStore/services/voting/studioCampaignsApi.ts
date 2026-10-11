@@ -1,6 +1,6 @@
 /* Voting Campaigns Service (Studio, realm: admin) */
-import { mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
 import type { StudioCampaign } from "../types";
 import { votingCampaigns, votingGlobalStats } from "@/data/studioCampaigns";

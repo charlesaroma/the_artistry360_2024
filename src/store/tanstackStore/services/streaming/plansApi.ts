@@ -1,6 +1,6 @@
 /* Subscription Plans Service (realm: admin to write; the stream site reads plans) */
-import { mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
 import type { Plan, Subscriber } from "../types";
 import { streamingPlansSeed, subscribersSeed } from "@/data/streamingPlans";

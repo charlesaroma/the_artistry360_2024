@@ -1,3 +1,4 @@
+import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 
 const inputClass =
   "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
@@ -35,14 +36,13 @@ const CampaignForm = ({ formData, setFormData, onSubmit }) => (
     )}
 
     {field("Initial Status", null,
-      <select
-        className={inputClass + " cursor-pointer"}
+      <StudioSelect
         value={formData.status}
         onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
       >
         <option value="Live">Live</option>
         <option value="Completed">Completed</option>
-      </select>
+      </StudioSelect>
     )}
 
     <div className="border-t border-border-subtle pt-4">

@@ -2,8 +2,8 @@
 // Public: GET talent/:talentId/monologues. Studio (realm: admin): list all,
 // create, update, delete. The server re-checks every link: a YouTube link
 // must carry a valid video ID; an upload must play from the video provider.
-import { ApiError, mockApi } from "@/store/tanstackStore/services/api/mock";
-import type { Id, RequestOptions } from "@/store/tanstackStore/services/api/types";
+import { ApiError, mockApi } from "../api/mock";
+import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
 import type { Monologue } from "../types";
 import { monologuesSeed } from "@/data/monologues";

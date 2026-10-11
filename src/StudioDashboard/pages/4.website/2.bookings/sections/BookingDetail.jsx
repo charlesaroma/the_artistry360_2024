@@ -1,8 +1,8 @@
 /* Booking Detail */
 import { Mail, Phone } from "lucide-react";
 
-import { BOOKING_STATUSES } from "./bookingStatus";
-import { formatReceived } from "./bookingStatus";
+import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import { BOOKING_STATUSES, formatReceived } from "./bookingStatus";
 
 /** Everything a guest sent, the talents with photos, and the status control. */
 export default function BookingDetail({ booking, talent, onStatus, busy }) {
@@ -13,9 +13,9 @@ export default function BookingDetail({ booking, talent, onStatus, busy }) {
         <p className="text-xs text-text-muted">Received {formatReceived(booking.createdAt)} · {booking.id}</p>
         <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-muted">
           Status
-          <select value={booking.status} disabled={busy} onChange={(e) => onStatus(e.target.value)} className="input min-h-10 w-auto py-1 text-sm normal-case tracking-normal">
+          <StudioSelect value={booking.status} disabled={busy} onChange={(e) => onStatus(e.target.value)} wrapperClassName="w-auto" className="py-2 text-xs normal-case tracking-normal">
             {BOOKING_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
+          </StudioSelect>
         </label>
       </div>
 

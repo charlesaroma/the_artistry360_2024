@@ -1,3 +1,4 @@
+import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 
 const inputClass =
   "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
@@ -19,31 +20,25 @@ const GalleryForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col">
         <label className={labelClass}>Category</label>
-        <select
-          className={inputClass + " cursor-pointer"}
+        <StudioSelect
           value={formData.category}
-          onChange={(e) =>
-            setFormData((p) => ({ ...p, category: e.target.value }))
-          }
+          onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
         >
           <option value="Events">Events</option>
           <option value="Portraits">Portraits</option>
           <option value="Productions">Productions</option>
           <option value="Training">Training</option>
-        </select>
+        </StudioSelect>
       </div>
       <div className="flex flex-col">
         <label className={labelClass}>Visibility</label>
-        <select
-          className={inputClass + " cursor-pointer"}
+        <StudioSelect
           value={formData.status}
-          onChange={(e) =>
-            setFormData((p) => ({ ...p, status: e.target.value }))
-          }
+          onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
         >
           <option value="Visible">Visible</option>
           <option value="Hidden">Hidden</option>
-        </select>
+        </StudioSelect>
       </div>
     </div>
     <div className="flex flex-col">
