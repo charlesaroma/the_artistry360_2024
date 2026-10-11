@@ -1,5 +1,6 @@
 /* Form Field */
 import { useId } from "react";
+import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/utils/cn";
 
@@ -20,16 +21,16 @@ export default function Field({ label, error, hint, as, options, groups, input, 
         {label}
       </label>
       {typeof children === "function" ? children(id) : children ?? (
-        <Control
-          id={id}
-          aria-invalid={Boolean(error) || undefined}
-          aria-describedby={describedBy}
-          className={cn("input", as === "textarea" && "min-h-32 resize-y", error && "border-danger")}
-          {...input}
-          {...rest}
-        >
-          {Control === "select" ? (
-            <>
+        Control === "select" ? (
+          <div className="relative">
+            <Control
+              id={id}
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby={describedBy}
+              className={cn("input cursor-pointer appearance-none rounded-xl pr-9", error && "border-danger")}
+              {...input}
+              {...rest}
+            >
               {options?.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
@@ -38,9 +39,19 @@ export default function Field({ label, error, hint, as, options, groups, input, 
                   {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </optgroup>
               ))}
-            </>
-          ) : undefined}
-        </Control>
+            </Control>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+          </div>
+        ) : (
+          <Control
+            id={id}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={describedBy}
+            className={cn("input", as === "textarea" && "min-h-32 resize-y", error && "border-danger")}
+            {...input}
+            {...rest}
+          />
+        )
       )}
       {hint && !error && (
         <p id={`${id}-hint`} className="text-xs text-text-muted">{hint}</p>
