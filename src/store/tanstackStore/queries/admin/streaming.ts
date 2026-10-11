@@ -4,12 +4,13 @@
 import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import * as ads from "../../services/streaming/adsApi";
+import * as advisoriesApi from "../../services/streaming/advisoriesApi";
 import * as categories from "../../services/streaming/categoriesApi";
 import * as plans from "../../services/streaming/plansApi";
 import * as site from "../../services/streaming/streamSiteApi";
 import * as titles from "../../services/streaming/titlesApi";
 import * as types from "../../services/streaming/typesApi";
-import type { AdSettings, Category, Plan, StreamSite, Title, VideoType } from "../../services/types";
+import type { AdSettings, Advisory, Category, Plan, StreamSite, Title, VideoType } from "../../services/types";
 import type { Id } from "../../services/api/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import { adminRoot } from "../keys";
@@ -46,6 +47,18 @@ export const categoriesResource: CollectionResource<Category, { name: string }, 
   create: categories.createCategory,
   update: categories.updateCategory,
   remove: categories.deleteCategory,
+  handlesErrors: true,
+};
+
+export const advisoryQueries = collectionQueries<Advisory>("advisories", advisoriesApi.listAdvisories, {
+  staleTime: Infinity,
+  label: "content warnings",
+});
+export const advisoriesResource: CollectionResource<Advisory, { name: string }, { name: string }> = {
+  queries: advisoryQueries,
+  create: advisoriesApi.createAdvisory,
+  update: advisoriesApi.updateAdvisory,
+  remove: advisoriesApi.deleteAdvisory,
   handlesErrors: true,
 };
 
