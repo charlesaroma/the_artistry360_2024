@@ -2,15 +2,16 @@
 import { Clapperboard, Clock, Eye, LoaderCircle } from "lucide-react";
 
 import { formatDuration } from "@/utils/format";
+import { isLive } from "@/utils/streaming";
 
 export default function StreamingStats({ titles }) {
-  const published = titles.filter((t) => t.publishStatus === "published").length;
+  const live = titles.filter((t) => isLive(t)).length;
   const inPipeline = titles.filter((t) => ["uploading", "processing"].includes(t.video?.status)).length;
   const runtime = titles.reduce((sum, t) => sum + (t.video?.duration ?? 0), 0);
   const views = titles.reduce((sum, t) => sum + (t.views ?? 0), 0);
 
   const stats = [
-    { label: "Titles", value: `${titles.length}`, detail: `${published} published`, icon: Clapperboard, tone: "text-brand" },
+    { label: "Titles", value: `${titles.length}`, detail: `${live} live on the stream site`, icon: Clapperboard, tone: "text-brand" },
     { label: "In the pipeline", value: `${inPipeline}`, detail: "uploading or processing", icon: LoaderCircle, tone: "text-info" },
     { label: "Library runtime", value: formatDuration(runtime), detail: "hours : minutes : seconds", icon: Clock, tone: "text-warning" },
     { label: "Total views", value: views.toLocaleString(), detail: "all titles", icon: Eye, tone: "text-success" },

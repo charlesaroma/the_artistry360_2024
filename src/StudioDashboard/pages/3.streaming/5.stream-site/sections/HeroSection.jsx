@@ -3,16 +3,17 @@ import { useState } from "react";
 
 import Panel from "@/StudioDashboard/components/Panel";
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import { isLive } from "@/utils/streaming";
 import OrderList from "./OrderList";
 import SaveBar from "./SaveBar";
 
-/** Which published titles rotate in the home page hero, in order. */
+/** Which live titles rotate in the home page hero, in order. */
 export default function HeroSection({ value, titles, onSave }) {
   const [ids, setIds] = useState(value.featuredIds);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const byId = (id) => titles.find((t) => t.id === id);
-  const available = titles.filter((t) => t.publishStatus === "published" && !ids.includes(t.id));
+  const available = titles.filter((t) => isLive(t) && !ids.includes(t.id));
   const dirty = ids.join() !== value.featuredIds.join();
 
   const save = async () => {

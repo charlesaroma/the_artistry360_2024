@@ -4,7 +4,7 @@ import { useFormContext } from "react-hook-form";
 import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
-import { ACCESS_TIERS } from "@/utils/streaming";
+import { ACCESS_TIERS, localTimeZone } from "@/utils/streaming";
 
 const PUBLISH_CHOICES = [
   { value: "draft", label: "Save as draft", hint: "Only visible in the Studio." },
@@ -64,7 +64,7 @@ export default function AccessFields({ videoReady = true }) {
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Publishing</legend>
         <RadioCards name="publishStatus" options={PUBLISH_CHOICES} />
         {status === "scheduled" && (
-          <Field label="Release at" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} className="max-w-xs" />
+          <Field label="Release at" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} hint={`Your time zone: ${localTimeZone()}.`} className="max-w-xs" />
         )}
         {status !== "draft" && !videoReady && (
           <p className="rounded-xl border border-info/20 bg-info-muted p-3 text-xs text-info">

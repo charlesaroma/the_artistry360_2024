@@ -10,7 +10,7 @@ import { useSeriesEditor, validateVideo } from "@/store/tanstackStore/queries/ad
 import { captureFrames, readVideoMeta } from "@/StudioDashboard/lib/media";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
 import { formatBytes } from "@/utils/format";
-import { VIDEO_EXTENSIONS } from "@/utils/streaming";
+import { localTimeZone, VIDEO_EXTENSIONS } from "@/utils/streaming";
 import ImageDrop from "../titleForm/ImageDrop";
 import { episodeSchema, fromEpisodeForm, toEpisodeForm } from "./episodeSchema";
 
@@ -95,7 +95,7 @@ export default function EpisodeForm({ series, seasonNo, episode, nextNumber, onD
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <Field label="Intro starts" placeholder="0:04" input={register("introStart")} error={errors.introStart?.message} />
         <Field label="Intro ends" placeholder="0:32" input={register("introEnd")} error={errors.introEnd?.message} hint="For the Skip intro button." />
-        <Field label="Release (optional)" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} hint="Empty: out once the video is ready." />
+        <Field label="Release (optional)" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} hint={`Your time zone: ${localTimeZone()}. Empty: out once the video is ready.`} />
       </div>
 
       {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
