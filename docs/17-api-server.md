@@ -106,9 +106,65 @@ Where to resume comes from the library (`GET library`), not from this call. The 
 
 ## 8. Realtime and push
 
-- **Socket.IO**, authenticated with the realm's access token (the public namespace needs none):
-  - Events are *invalidation messages*, `{ entity: ["site", "titles"], id? }` (web plan, `14-state-management.md` section 7). Clients refetch what they show, and the Flutter app maps them to `ref.invalidate`.
-  - Live class chat has one room per class.
+### Socket.IO
+
+All three clients are built and tested against this contract. They are off until pointed at the server: `VITE_REALTIME_URL` on the web, and the staging/production flavor in the app.
+
+| Namespace | Handshake `auth` | Who joins | Roots it may carry |
+|---|---|---|---|
+| `/public` | none | every website visitor and every app | `["site", …]` |
+| `/member` | `{ token }`: a member access token (check `aud: "member"`) | signed-in viewers on the stream site and in the app | `["site", …]`, `["member", …]` |
+| `/admin` | `{ token }`: an admin access token (check `aud: "admin"`) | the Studio | `["site", …]`, `["admin", …]` |
+
+- **Reject bad handshakes.** Use namespace middleware; a bad or expired token is a `connect_error`. Clients reconnect with a fresh token.
+- **One server event, `invalidate`:** `{ entity: string[], id?: string }`.
+  - It names what changed and never carries data. Clients refetch it through the normal, access-checked REST routes.
+  - `id` is for logs; clients invalidate `entity` as a prefix.
+- **Emit after the transaction commits, never before.** Otherwise a client can refetch the old row.
+- **Member events go to that member only.** Join each `/member` socket to the room `member:<id>`, and emit `["member", <memberId>]` to that room.
+- **Debounce identical events per namespace for about 250 ms.** A bulk edit must not fan out a hundred refetches.
+- The Redis adapter carries events across API instances.
+- Live class chat has one room per class.
+
+**What each write emits (after commit):**
+
+| Write | `/public` and `/member` | `/admin` |
+|---|---|---|
+| Titles: create, update, delete, publish, schedule, featured, access | `["site","titles"]` | `["admin","titles"]` |
+| Seasons and episodes, including an episode's release time | `["site","titles"]` | `["admin","titles"]` |
+| Upload finished or failed (provider webhook sets `video.status`) | `["site","titles"]` | `["admin","titles"]`, `["admin","overview"]` |
+| Types | `["site","types"]` | `["admin","types"]` |
+| Categories | `["site","categories"]` | `["admin","categories"]` |
+| Content warnings | none (viewers read them inside titles; a warning in use can't be renamed or deleted) | `["admin","advisories"]` |
+| Plans | `["site","plans"]` (also the app stores' prices) | `["admin","plans"]` |
+| Ads | `["site","ads"]` | `["admin","ads"]` |
+| Stream site settings (hero, rows, announcement) | `["site","stream-site"]` | `["admin","stream-site"]` |
+| Live classes | `["site","live-classes"]` | `["admin","live-classes"]` |
+| FAQ, legal text | `["site","faq"]`, `["site","legal"]` | none |
+| A member's library, progress, ratings or purchases (any device) | `["member", <memberId>]` to room `member:<id>`: the web's member keys all start with it | none |
+| Talent, news, gallery, monologues | `["site", <module>]` for theartistry360.com | `["admin", <module>]` |
+
+### Scheduled releases
+
+The status is **never switched** at release time. A title or episode is visible when its video is `ready` and it is `published`, or `scheduled` with `releaseAt` in the past. The server applies that rule everywhere, and the clients only display what it returns. What the server adds is the moment:
+
+- **A BullMQ delayed job per scheduled title or episode**, with job id `release:<titleId>` or `release:<titleId>:<episodeId>`.
+  - Re-queue it whenever `releaseAt` changes.
+  - Remove it when the item is unpublished, deleted or rescheduled.
+- **When it fires:**
+  1. Emit `["site","titles"]` on `/public` and `/member`, and `["admin","titles"]` on `/admin`.
+  2. Send the "new release" push to members who opted in, but only if the video is ready.
+- **On startup,** sweep for items whose `releaseAt` has passed without a delivered job (lost during a restart), and run the same step.
+- **A video still processing at `releaseAt`** goes live when the provider webhook marks it ready. That webhook's normal emit covers it, plus the push if it hasn't gone out yet.
+
+### Visibility and time
+
+- `GET streaming/titles` and `GET streaming/titles/:id` return only visible titles, and drop episodes that aren't out yet (video not ready, or `releaseAt` in the future). Never send an unreleased item for the client to hide.
+- Store times in UTC. The Studio enters them in the browser's time zone, shown under the field, and sends ISO-8601 UTC.
+- A scheduled **title** must be in the future (`422` otherwise). An **episode** may have a past time, which means it is out now.
+
+### Push and email
+
 - **Push:**
   - The app registers its FCM token with `POST me/devices` and removes it on sign-out (`DELETE me/devices/:pushToken`).
   - Members choose new releases and reminders (`GET/PUT me/notification-preferences`); account and billing messages always go.

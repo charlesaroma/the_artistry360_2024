@@ -163,21 +163,36 @@ An admin's upload or edit in `StudioDashboard/` has to show up on stream.thearti
 | Streaming › Ads | `["site","ads"]` | the player's pre-roll |
 | Streaming › Stream Site | `["site","stream-site"]` | hero, row order, announcement, WhatsApp links |
 
+Scheduled titles and episodes go live with no Studio edit at all. The API's release job emits `["site","titles"]` at `releaseAt` (`17-api-server.md` section 8), and visibility is computed, never switched: `isLive()` in `utils/streaming.js`.
+
 **Until the backend exists, a Studio edit does not reach the stream site.** Each app reads its own mock copy, on different origins. The two `services/types.ts` files hold the shared shapes, and the stream's is the superset (series seasons, trailers, captions and public ratings are read there but not yet editable in the Studio).
 
-## 12. Realtime with WebSockets
+## 12. Realtime with Socket.IO
 
 `realtime/useLiveInvalidation.ts`, mounted twice:
 - `useLiveInvalidation("public")` in `AppProviders`, for every visitor.
 - `useLiveInvalidation("admin")` in `StudioLayout`.
 
-It is off until `VITE_REALTIME_URL` is set (`.env.example`).
+It is off until `VITE_REALTIME_URL` (the API origin, e.g. `https://api.theartistry360.com`) is set in `.env.example`, and `socket.io-client` only loads then. The stream site (`useLiveInvalidation("public" | "member")`) and the Flutter app implement the same contract. The server side is in `17-api-server.md` section 8.
 
-- Events carry **what changed**, not the data: `{ "entity": ["site","titles"], "id": "ttl_001" }`. The hook invalidates that key; only mounted queries refetch.
-- A channel may only touch its own roots: public events can name `["site", …]` only, and admin events `["site", …]` or `["admin", …]`. Anything else is ignored.
-- The admin channel sends the admin token as its first message, because browsers cannot set headers on a WebSocket. It reconnects when the token changes and closes on sign-out.
-- Reconnects back off up to 30 s, and invalidate the channel's roots to catch missed events.
+| Namespace | Auth | May touch |
+|---|---|---|
+| `/public` | none | `["site", …]` |
+| `/member` | member token | `["site", …]`, `["member", …]` |
+| `/admin` | admin token | `["site", …]`, `["admin", …]` |
+
+- **Auth** is in the Socket.IO handshake: `io(origin + "/admin", { auth: { token } })`. The token is read again on every reconnect; a sign-in reconnects with it and a sign-out disconnects.
+- **One event:** `invalidate`, payload `{ "entity": ["site","titles"], "id"?: "ttl_001" }`. It carries *what changed*, never the data.
+- **Clients invalidate `entity` as a prefix and ignore `id`.** `["site","titles"]` covers the list, every detail page and search, because detail keys are `["site","titles","detail",id]`. Appending the id would match nothing. Only mounted queries refetch.
+- **Roots are checked on the client too.** An event outside the namespace's roots is ignored, so a public event can never reach Studio data.
+- **Reconnects** back off up to 30 s, then invalidate every root the namespace allows, to catch anything missed while disconnected.
 - Once a key is covered by events, its `staleTime` can go up (5–10 min). Polling is never used.
+
+Verified 11 Oct 2026 against a stand-in Socket.IO server:
+- events with an id refresh lists and detail pages;
+- `["admin", …]` on `/public` is ignored;
+- `/admin` opens only when signed in, and sends the admin token;
+- clients catch up after a server restart.
 
 ## 13. Domain isolation (Joshua point 4)
 
