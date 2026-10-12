@@ -204,16 +204,25 @@ export default function VotingCampaignDetail() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 lg:grid-cols-5">
-          {sortedParticipants.map((p, index) => (
-            <ParticipantCard
-              key={p.id}
-              participant={p}
-              rank={index + 1}
-              disabled={isClosed}
-              onClick={() => setSelectedId(p.id)}
-            />
-          ))}
+        {/* 1st on its own row, 2nd and 3rd below, then everyone else. Every
+            card is the same width, so the rows line up centred. */}
+        <div className="flex flex-col gap-10">
+          {[sortedParticipants.slice(0, 1), sortedParticipants.slice(1, 3), sortedParticipants.slice(3)]
+            .filter((row) => row.length)
+            .map((row, r) => (
+              <div key={r} className="flex flex-wrap justify-center gap-x-4 gap-y-8 md:gap-x-6">
+                {row.map((p) => (
+                  <div key={p.id} className="w-[calc(50%-0.5rem)] sm:w-48 lg:w-52">
+                    <ParticipantCard
+                      participant={p}
+                      rank={sortedParticipants.indexOf(p) + 1}
+                      disabled={isClosed}
+                      onClick={() => setSelectedId(p.id)}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
         </div>
       </div>
 
