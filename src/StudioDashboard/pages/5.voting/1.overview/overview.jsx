@@ -25,6 +25,7 @@ export default function VotingOverview() {
   const attention = [
     { n: pending, label: ["organiser request to review", "organiser requests to review"], to: "/studio/voting/requests" },
     { n: drafts, label: ["draft to finish and publish", "drafts to finish and publish"], to: "/studio/voting/campaigns?status=draft" },
+    { n: stats?.pendingPayments ?? 0, label: ["payment waiting for PesaPal", "payments waiting for PesaPal"], to: "/studio/voting/transactions?status=pending" },
     { n: stats?.endingSoon ?? 0, label: ["campaign ending within 48 hours", "campaigns ending within 48 hours"], to: "/studio/voting/campaigns?status=ongoing" },
   ].filter((a) => a.n > 0);
 

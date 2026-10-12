@@ -44,8 +44,11 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 | `5.voting/2.campaigns` | Voting › Campaigns | `/studio/voting/campaigns` | Table by status (All · Live · Upcoming · Drafts · Ended), new/edit form, campaign panel (figures, publish, end early, contestants). Deep links: `?status=`, `?open=<id>`, `&edit=1`, `?new=1` |
 | `5.voting/3.requests` | Voting › Requests | `/studio/voting/requests` | Organiser requests from /voting/organizer-signup. Approve creates a linked draft and opens it |
 | `5.voting/4.revenue` | Voting › Revenue | `/studio/voting/revenue` | Revenue per campaign (paid votes, VIP, carried over) with totals |
-| `5.voting/5.shared` | (not a page) | | `CampaignStatus`, `campaignFields` shared by the group |
+| `5.voting/5.transactions` | Voting › Transactions | `/studio/voting/transactions` | Every vote and VIP payment: totals (received, votes bought, pending, failed), status tabs, campaign/type/search filters, CSV export. Deep links: `?status=`, `?campaign=<id>` |
+| `5.voting/6.shared` | (not a page) | | `CampaignStatus`, `campaignFields` shared by the group |
 | `6.settings` | Settings | `/studio/settings` | Profile, site, notifications (local only) |
+
+Sidebar badges: an item's `badge` (lib/constants.jsx) names a count from `useNavBadges()` (queries/admin/badges.ts): unread enquiries (Overview), new bookings, pending organiser requests, pending payments. Each reads the cached list its page uses, so acting on an item updates the badge at once. A collapsed group shows its total.
 
 Shared building blocks:
 

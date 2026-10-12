@@ -60,6 +60,7 @@ export const getVotingStats = ({ signal }: RequestOptions = {}) =>
       upcoming: published.filter((c) => c.status === "upcoming").length,
       ended: published.filter((c) => c.status === "finished").length,
       drafts: all.length - published.length,
+      pendingPayments: orderStore.list().filter((o) => o.status === "pending").length,
       endingSoon: published.filter((c) => c.status === "ongoing" && campaignEndsAt(c.endDate).getTime() - Date.now() < 48 * 3600_000).length,
     };
   }, 250, signal);

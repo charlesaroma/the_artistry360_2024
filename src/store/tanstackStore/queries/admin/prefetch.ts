@@ -23,6 +23,7 @@ const BY_PATH: Record<string, () => { queryKey: readonly unknown[] }[]> = {
   "/studio/voting/campaigns": () => [campaignQueries.list()],
   "/studio/voting/requests": () => [organiserRequestQueries.list()],
   "/studio/voting/revenue": () => [campaignQueries.list()],
+  "/studio/voting/transactions": () => [campaignQueries.orders()],
 };
 
 export function prefetchStudioPath(queryClient: QueryClient, path: string) {

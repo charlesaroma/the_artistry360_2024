@@ -10,12 +10,13 @@ import { createCollection, createDocument } from "../store/collectionStore";
 import type { Campaign, Contestant, PublicCampaign, StudioCampaign, VoteOrder } from "../types";
 import { votingCampaignsSeed } from "@/data/votingCampaigns";
 import { contestantsSeed } from "@/data/votingParticipants";
+import { voteOrdersSeed } from "@/data/voteOrders";
 import { campaignPhase } from "@/utils/voting";
 
 export const campaignStore = createCollection<Campaign>("voting-campaigns", votingCampaignsSeed as Campaign[], { idPrefix: "camp" });
 export const contestantStore = createCollection<Contestant>("voting-contestants", contestantsSeed as Contestant[], { idPrefix: "vp" });
-/** Payments: bought votes and VIP packages. Revenue is their sum. */
-export const orderStore = createCollection<VoteOrder>("vote-orders", [], { idPrefix: "ord" });
+/** Payments: bought votes and VIP packages. Revenue is the sum of the completed ones. */
+export const orderStore = createCollection<VoteOrder>("vote-orders", voteOrdersSeed as VoteOrder[], { idPrefix: "ord" });
 /** Votes cast on the platform, per contestant, on top of their carried-over count. */
 const tally = createDocument<Record<string, number>>("vote-tally", {});
 
@@ -26,8 +27,10 @@ export function addVotes(contestantId: Id, votes: number) {
   tally.update({ [contestantId]: current + votes });
 }
 
-export function recordOrder(order: Omit<VoteOrder, "id" | "createdAt">) {
-  return orderStore.create({ ...order, createdAt: new Date().toISOString() });
+/** The demo checkout completes at once; live, PesaPal's IPN sets the status. */
+export function recordOrder(order: Omit<VoteOrder, "id" | "createdAt" | "reference" | "status" | "method">) {
+  const stamp = Date.now().toString(36).toUpperCase();
+  return orderStore.create({ ...order, reference: `A360-${stamp}`, method: "Demo checkout", status: "completed", createdAt: new Date().toISOString() });
 }
 
 /** A campaign's contestants with every vote counted, highest first. */
@@ -60,7 +63,8 @@ export function toPublic(c: Campaign, now = new Date()): PublicCampaign {
 }
 
 export function toStudio(c: Campaign, now = new Date()): StudioCampaign {
-  const orders = orderStore.list().filter((o) => o.campaignId === c.id);
+  // Only money that arrived: pending and failed payments earn nothing.
+  const orders = orderStore.list().filter((o) => o.campaignId === c.id && o.status === "completed");
   const fromVotes = orders.filter((o) => o.kind === "votes").reduce((sum, o) => sum + o.amountUGX, 0);
   const fromVip = orders.filter((o) => o.kind === "vip").reduce((sum, o) => sum + o.amountUGX, 0);
   return {

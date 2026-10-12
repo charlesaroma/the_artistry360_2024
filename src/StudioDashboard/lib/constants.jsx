@@ -14,6 +14,7 @@ import {
   MonitorPlay,
   Newspaper,
   Radio,
+  ReceiptText,
   Settings,
   Tags,
   Trophy,
@@ -26,10 +27,10 @@ import {
  * one past the sidebar position because 1.auth comes first: a group is a
  * numbered folder (3.streaming) holding numbered modules
  * (1.library, 3.catalog …). A group without a label renders as a
- * plain link.
+ * plain link. `badge` names a count from useNavBadges (things waiting there).
  */
 export const STUDIO_NAV = [
-  { id: "overview", items: [{ to: "/studio", label: "Overview", icon: LayoutDashboard, end: true }] },
+  { id: "overview", items: [{ to: "/studio", label: "Overview", icon: LayoutDashboard, end: true, badge: "enquiries" }] },
   {
     id: "streaming",
     label: "Streaming",
@@ -48,7 +49,7 @@ export const STUDIO_NAV = [
     icon: Globe,
     items: [
       { to: "/studio/talent", label: "Talent", icon: UserStar },
-      { to: "/studio/bookings", label: "Bookings", icon: CalendarCheck },
+      { to: "/studio/bookings", label: "Bookings", icon: CalendarCheck, badge: "bookings" },
       { to: "/studio/news", label: "News & Events", icon: Newspaper },
       { to: "/studio/gallery", label: "Gallery", icon: Images },
       { to: "/studio/live-classes", label: "Live Classes", icon: Radio },
@@ -61,8 +62,9 @@ export const STUDIO_NAV = [
     items: [
       { to: "/studio/voting", label: "Overview", icon: Activity, end: true },
       { to: "/studio/voting/campaigns", label: "Campaigns", icon: Trophy },
-      { to: "/studio/voting/requests", label: "Requests", icon: Inbox },
+      { to: "/studio/voting/requests", label: "Requests", icon: Inbox, badge: "requests" },
       { to: "/studio/voting/revenue", label: "Revenue", icon: Banknote },
+      { to: "/studio/voting/transactions", label: "Transactions", icon: ReceiptText, badge: "payments" },
     ],
   },
   { id: "settings", items: [{ to: "/studio/settings", label: "Settings", icon: Settings }] },

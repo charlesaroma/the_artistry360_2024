@@ -2,12 +2,19 @@
 import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import { getOverview } from "../../services/studio/overviewApi";
-import { setEnquiryRead } from "../../services/contact/contactApi";
+import { listEnquiries, setEnquiryRead } from "../../services/contact/contactApi";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
 
 export const overviewQueries = {
   all: () => [...adminRoot, "overview"] as const,
+  /** Contact-form messages; under the overview key, so marking one read refreshes both. */
+  enquiries: () =>
+    queryOptions({
+      queryKey: [...adminRoot, "overview", "enquiries"] as const,
+      queryFn: ({ signal }) => listEnquiries({ signal }),
+      meta: { label: "enquiries" },
+    }),
   // Always fresh on arrival: it summarises everything else.
   summary: () =>
     queryOptions({

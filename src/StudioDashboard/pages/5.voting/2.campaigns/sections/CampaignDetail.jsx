@@ -6,8 +6,8 @@ import { ExternalLink, Pencil } from "lucide-react";
 
 import { useCampaignClosing } from "@/store/tanstackStore/queries/admin";
 import { formatUGX } from "@/utils/formatCurrency";
-import CampaignStatus from "../../5.shared/CampaignStatus";
-import { statusOf } from "../../5.shared/campaignFields";
+import CampaignStatus from "../../6.shared/CampaignStatus";
+import { statusOf } from "../../6.shared/campaignFields";
 import ContestantsPanel from "./ContestantsPanel";
 
 const day = (d) => new Date(`${d}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });

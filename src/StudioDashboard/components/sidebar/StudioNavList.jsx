@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { cn } from "@/utils/cn";
 import { STUDIO_NAV } from "@/StudioDashboard/lib/constants";
-import { prefetchStudioPath } from "@/store/tanstackStore/queries/admin";
+import { prefetchStudioPath, useNavBadges } from "@/store/tanstackStore/queries/admin";
 
 const linkClass = (nested) => ({ isActive }) =>
   cn(
@@ -19,15 +19,37 @@ const linkClass = (nested) => ({ isActive }) =>
       : "text-text-muted hover:bg-white/5 hover:text-text-primary",
   );
 
-function Link({ item, nested, onNavigate }) {
+/** A count of things waiting, styled like the notifications bell's. */
+function Badge({ count, inverted }) {
+  if (!count) return null;
+  return (
+    <span
+      className={cn(
+        "ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-xs font-bold tabular-nums",
+        inverted ? "bg-surface-primary text-brand" : "bg-brand text-surface-primary",
+      )}
+      aria-hidden="true"
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
+function Link({ item, nested, count, onNavigate }) {
   const { icon: Glyph } = item;
   const queryClient = useQueryClient();
   // Hover or focus warms the module's data while its chunk loads.
   const warm = () => prefetchStudioPath(queryClient, item.to);
   return (
     <NavLink to={item.to} end={item.end} className={linkClass(nested)} onClick={onNavigate} onMouseEnter={warm} onFocus={warm}>
-      <Glyph className={cn("shrink-0", nested ? "h-4 w-4" : "h-5 w-5")} aria-hidden="true" />
-      <span className="truncate">{item.label}</span>
+      {({ isActive }) => (
+        <>
+          <Glyph className={cn("shrink-0", nested ? "h-4 w-4" : "h-5 w-5")} aria-hidden="true" />
+          <span className="truncate">{item.label}</span>
+          {count > 0 && <span className="sr-only">({count} waiting)</span>}
+          <Badge count={count} inverted={isActive && !nested} />
+        </>
+      )}
     </NavLink>
   );
 }
@@ -36,12 +58,14 @@ export default function StudioNavList({ onNavigate, onLogout }) {
   const { pathname } = useLocation();
   // Groups start open so every module is in view; a click folds one away.
   const [manual, setManual] = useState({});
+  const badges = useNavBadges();
+  const countOf = (item) => (item.badge ? badges[item.badge] : 0);
 
   return (
     <>
       <nav aria-label="Studio" className="relative z-10 flex flex-1 flex-col gap-1 overflow-y-auto p-4">
         {STUDIO_NAV.map((group) => {
-          if (!group.label) return <Link key={group.id} item={group.items[0]} onNavigate={onNavigate} />;
+          if (!group.label) return <Link key={group.id} item={group.items[0]} count={countOf(group.items[0])} onNavigate={onNavigate} />;
 
           const holdsActive = group.items.some((i) => matchPath({ path: i.to, end: Boolean(i.end) }, pathname));
           const open = manual[group.id] ?? true;
@@ -60,12 +84,14 @@ export default function StudioNavList({ onNavigate, onLogout }) {
               >
                 <Glyph className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span className="flex-1 font-semibold">{group.label}</span>
+                {/* Folded away, the group still says something is waiting inside. */}
+                {!open && <Badge count={group.items.reduce((n, i) => n + countOf(i), 0)} />}
                 <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-180")} aria-hidden="true" />
               </button>
               {open && (
                 <div id={`nav-${group.id}`} className="relative flex flex-col gap-1">
                   <span className="absolute bottom-2 left-6.5 top-2 w-px bg-border-default" aria-hidden="true" />
-                  {group.items.map((item) => <Link key={item.to} item={item} nested onNavigate={onNavigate} />)}
+                  {group.items.map((item) => <Link key={item.to} item={item} nested count={countOf(item)} onNavigate={onNavigate} />)}
                 </div>
               )}
             </div>

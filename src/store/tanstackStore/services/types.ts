@@ -234,15 +234,27 @@ export interface Contestant {
   votes: number;
 }
 
-/** A payment: bought votes or a VIP package. Revenue is the sum of these. */
+/** A payment: bought votes or a VIP package. Revenue counts the completed ones. */
 export interface VoteOrder {
   id: Id;
+  /** Our merchant reference, quoted to PesaPal and to the payer. */
+  reference: string;
   campaignId: Id;
   participantId?: Id;
   kind: "votes" | "vip";
   votes: number;
   amountUGX: number;
+  /** As PesaPal reports it: MTN MoMo, Airtel Money, Visa card… */
+  method: string;
+  /** Set by PesaPal's IPN: votes are added only once completed. */
+  status: "completed" | "pending" | "failed";
   createdAt: string;
+}
+
+/** A payment as Studio › Voting › Transactions lists it. */
+export interface VoteOrderRow extends VoteOrder {
+  campaignTitle: string;
+  contestantName: string;
 }
 
 /** What /voting reads: a published campaign with its computed figures. */
@@ -274,6 +286,8 @@ export interface VotingStats {
   drafts: number;
   /** Live campaigns that close within 48 hours. */
   endingSoon: number;
+  /** Payments still waiting for PesaPal's confirmation. */
+  pendingPayments: number;
 }
 
 /** A message from the public contact form. */

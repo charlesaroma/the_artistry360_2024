@@ -32,5 +32,6 @@ export const VotingOverview = lazy(() => import("./pages/5.voting/1.overview/ove
 export const VotingCampaigns = lazy(() => import("./pages/5.voting/2.campaigns/campaigns"));
 export const VotingRequests = lazy(() => import("./pages/5.voting/3.requests/requests"));
 export const VotingRevenue = lazy(() => import("./pages/5.voting/4.revenue/revenue"));
+export const VotingTransactions = lazy(() => import("./pages/5.voting/5.transactions/transactions"));
 
 export const StudioSettings = lazy(() => import("./pages/6.settings/settings"));

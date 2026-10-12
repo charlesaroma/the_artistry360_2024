@@ -3,6 +3,7 @@ import { queryOptions, skipToken, useMutation, useQuery } from "@tanstack/react-
 
 import * as campaigns from "../../services/voting/studioCampaignsApi";
 import * as organisers from "../../services/voting/organisersApi";
+import { listVoteOrders } from "../../services/voting/ordersApi";
 import type { OrganiserRequest, StudioCampaign } from "../../services/types";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
@@ -19,6 +20,13 @@ export const campaignQueries = {
       queryKey: [...adminRoot, "campaigns", "stats"] as const,
       queryFn: ({ signal }) => campaigns.getVotingStats({ signal }),
       meta: { label: "voting stats" },
+    }),
+  /** Every vote and VIP payment, newest first (Voting › Transactions). */
+  orders: () =>
+    queryOptions({
+      queryKey: [...adminRoot, "campaigns", "orders"] as const,
+      queryFn: ({ signal }) => listVoteOrders({ signal }),
+      meta: { label: "transactions" },
     }),
   contestants: (campaignId: Id | undefined) =>
     queryOptions({

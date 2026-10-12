@@ -9,7 +9,7 @@ import { campaignsResource, useCollection } from "@/store/tanstackStore/queries/
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import { formatUGX } from "@/utils/formatCurrency";
-import CampaignStatus from "@/StudioDashboard/pages/5.voting/5.shared/CampaignStatus";
+import CampaignStatus from "@/StudioDashboard/pages/5.voting/6.shared/CampaignStatus";
 
 const money = ({ getValue }) => <span className="font-mono text-sm tabular-nums text-text-secondary">{formatUGX(getValue())}</span>;
 
@@ -43,7 +43,15 @@ export default function VotingRevenue() {
       { accessorKey: "revenueFromVotesUGX", header: "Paid votes", cell: money },
       { accessorKey: "revenueFromVipUGX", header: "VIP", cell: money },
       { accessorKey: "importedRevenueUGX", header: "Carried over", cell: money },
-      { accessorKey: "orders", header: "Payments", meta: { cellClass: "text-sm tabular-nums text-text-secondary" } },
+      {
+        accessorKey: "orders",
+        header: "Payments",
+        cell: ({ row, getValue }) => (
+          <Link to={`/studio/voting/transactions?campaign=${row.original.id}`} className="text-sm tabular-nums text-text-secondary underline-offset-2 hover:text-brand hover:underline">
+            {getValue()}
+          </Link>
+        ),
+      },
       {
         accessorKey: "revenueUGX",
         header: "Total",
@@ -56,7 +64,7 @@ export default function VotingRevenue() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Voting" title="Revenue" description="What each campaign has earned from paid votes and VIP packages. PesaPal fees and organiser payouts arrive with the payments module." />
+      <PageHeader eyebrow="Voting" title="Revenue" description="What each campaign has earned from completed payments for votes and VIP packages. Each payment is in Transactions. PesaPal fees and organiser payouts arrive with the payments module." />
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Total label="Total revenue" value={formatUGX(sum("revenueUGX"))} tone="text-success" />
         <Total label="Paid votes" value={formatUGX(sum("revenueFromVotesUGX"))} />

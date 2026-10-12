@@ -14,8 +14,8 @@ import StudioTable from "@/StudioDashboard/components/StudioTable";
 import { formatUGX } from "@/utils/formatCurrency";
 import CampaignForm from "@/StudioDashboard/pages/5.voting/2.campaigns/sections/CampaignForm";
 import CampaignDetail from "@/StudioDashboard/pages/5.voting/2.campaigns/sections/CampaignDetail";
-import CampaignStatus from "@/StudioDashboard/pages/5.voting/5.shared/CampaignStatus";
-import { statusOf } from "@/StudioDashboard/pages/5.voting/5.shared/campaignFields";
+import CampaignStatus from "@/StudioDashboard/pages/5.voting/6.shared/CampaignStatus";
+import { statusOf } from "@/StudioDashboard/pages/5.voting/6.shared/campaignFields";
 
 const TABS = [
   { id: "all", label: "All" },
