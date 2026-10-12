@@ -8,7 +8,7 @@
 | `2.about` | `/about` | `useProfile("alexon-audax")` | Hero, Train/Develop/Produce, Founder. **Content pending (MOU 8.1):** vision, mission, team, partners |
 | `3.classes` | `/classes` | `useClasses`, `useUpcomingClasses` | Tiers, curriculum, **live-class timetable** (from Studio › Website › Live Classes), carousel, class-year photos. Enrolment enquiry form still to build (MOU 3A) |
 | `4.profiles` | `/profile?page=N`, `/profile/:id`, `/profile/book` | `useProfiles(page)`, `useProfile`, `useMonologues`, `useRequestBooking` | Numbered pages (20 per page, page in the URL). Cards open the profile; the + button adds to a shortlist (`store/context/shortlist.js`, localStorage, max 12, IDs only). `/profile/book`: one request for the whole shortlist, no login; name + email or phone, consent, honeypot. Profile page shows Monologues (YouTube via a click-to-load no-cookie player, or uploads). Unknown id redirects to `/profile` |
-| `5.gallery` | `/gallery` | `useGallery` | Alumni carousel, filterable talent grid |
+| `5.gallery` | `/gallery` | `useGallery` | Alumni carousel, filterable talent grid. A photo opens the lightbox (`sections/GalleryLightbox.jsx`): previous / next, arrow keys, swipe, film strip of the filtered set, "3 / 18", Esc; focus returns to the photo |
 | `6.voting` | `/voting`, `/voting/ongoing`, `/voting/finished`, `/voting/how-to-vote`, `/voting/:campaignId`, `/organizer/signup` | `useCampaigns`, `useCampaign` | See `10-voting.md` |
 | `7.contact` | `/contact` | `contactApi.sendMessage` | react-hook-form + zod; honest "queued" confirmation |
 | `8.legal` | `/voting-terms`, `/user-agreement` | static | Privacy Policy page still to add (MOU 3A) |
