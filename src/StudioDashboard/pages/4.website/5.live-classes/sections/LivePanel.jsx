@@ -76,7 +76,7 @@ export default function LivePanel() {
           <CalendarPlus className="h-4 w-4" aria-hidden="true" /> Schedule class
         </Button>
       </div>
-      <StudioTable columns={columns} data={classes.items} enablePagination pageSize={10} />
+      <StudioTable columns={columns} data={classes.items} noun="classes" search={{ placeholder: "Search classes", text: (c) => [c.title, c.instructor, c.tier] }} emptyText="No classes scheduled. Schedule one to put it on the timetable." />
 
       {form && <LiveClassForm initial={form === "new" ? null : form} onClose={() => setForm(null)} onSave={save} />}
       {ingestFor && <IngestDetails liveClass={ingestFor} onClose={() => setIngestFor(null)} />}

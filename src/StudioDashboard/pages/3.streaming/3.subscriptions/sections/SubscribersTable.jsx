@@ -30,5 +30,5 @@ export default function SubscribersTable({ subscribers, planName }) {
     ],
     [planName],
   );
-  return <StudioTable columns={columns} data={subscribers} enablePagination pageSize={10} />;
+  return <StudioTable columns={columns} data={subscribers} noun="subscribers" search={{ placeholder: "Search name or email", text: (s) => [s.name, s.email, planName(s.planId)] }} emptyText="No subscribers yet." />;
 }

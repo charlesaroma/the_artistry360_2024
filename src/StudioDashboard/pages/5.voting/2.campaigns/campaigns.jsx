@@ -118,7 +118,7 @@ export default function VotingCampaigns() {
         ))}
       </div>
 
-      <StudioTable columns={columns} data={rows} enablePagination pageSize={10} />
+      <StudioTable columns={columns} data={rows} resetKey={tab} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer, c.category] }} emptyText={tab === "all" ? "No campaigns yet. Create one, or approve an organiser request." : "No campaigns with this status."} />
 
       <Modal isOpen={creating || (editing && Boolean(open))} onClose={() => setParam({ new: null, edit: null })} title={creating ? "New campaign" : `Edit ${open?.title ?? "campaign"}`}>
         {(creating || (editing && open)) && (

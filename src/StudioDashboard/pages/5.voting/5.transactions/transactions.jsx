@@ -70,7 +70,7 @@ export default function VotingTransactions() {
           {rows.length === 0 ? (
             <p className="rounded-2xl border border-border-subtle bg-surface-card p-8 text-center text-sm text-text-muted">No payments match these filters.</p>
           ) : (
-            <StudioTable columns={transactionColumns} data={rows} enablePagination pageSize={15} />
+            <StudioTable columns={transactionColumns} data={rows} resetKey={`${filters.status}|${filters.campaign}|${local.kind}|${local.q}`} noun="payments" pageSize={25} />
           )}
         </>
       )}

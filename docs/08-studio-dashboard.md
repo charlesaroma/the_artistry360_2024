@@ -9,7 +9,9 @@ The admin for everything on theartistry360.com and the streaming site (MOU 3C). 
 | `StudioLayout.jsx` | Wraps everything in `UploadsProvider`; sidebar + header + a scrolling main pane with `Suspense`; `UploadDock` |
 | `components/sidebar/StudioSidebar.jsx`, `StudioNavList.jsx` | Desktop rail and mobile drawer, driven by `STUDIO_NAV` |
 | `components/header/StudioHeader.jsx` | "View site", `NotificationsMenu`, `ProfileMenu` (shows the signed-in admin user; logs out for real) |
-| `components/StudioTable.jsx` | TanStack table: sorting, global filter, pagination |
+| `components/StudioTable.jsx` | TanStack table: sorting (header buttons, `aria-sort`), optional search (`search={{ placeholder, text: (row) => [...] }}`), shared pager. `resetKey` = the page's own filters (a change goes back to page 1); `noun` names the rows; `emptyText`. Rows keyed by `id`, colour-only transitions |
+| `components/TablePager.jsx` + `lib/usePaging.js` | Every table's footer, hand-built ones too (Talent, Bookings): "Showing 11–20 of 57", rows per page 10/25/50/100 (remembered in this browser, `a360:studio:rows-per-page`), previous/next. A list that fits on one page shows its count only |
+| `components/header/StudioBreadcrumb.jsx` + `lib/navLookup.js` | The header says where you are (Voting › Campaigns), from `STUDIO_NAV`. The brand is named once, by the sidebar logo ("Studio" tag); pages have no eyebrow. Profile menu = account + the only Log out |
 | `components/UploadProgress.jsx`, `UploadDock.jsx` | See `09-streaming.md` |
 | `lib/constants.jsx` | `STUDIO_NAV` (sidebar order = folder numbers), notifications seed |
 | `lib/useClickOutside.js` | Menus close on outside click or Escape |

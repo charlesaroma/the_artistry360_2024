@@ -64,7 +64,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
   return (
     <>
       <LibraryToolbar types={types} search={search} onSearch={setSearch} type={type} onType={setType} status={status} onStatus={setStatus} />
-      <StudioTable columns={columns} data={rows} enablePagination pageSize={10} />
+      <StudioTable columns={columns} data={rows} resetKey={`${search}|${type}|${status}`} noun="titles" emptyText="No titles match these filters." />
 
       {editing && (
         <Suspense fallback={null}>

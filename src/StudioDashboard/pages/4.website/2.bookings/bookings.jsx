@@ -96,7 +96,7 @@ export default function StudioBookings() {
         onDelete={() => setConfirmDelete(true)}
         onClear={clear}
       />
-      <BookingsTable rows={rows} selected={selected} onToggle={toggle} onToggleAll={toggleAll} onOpen={(b) => setOpenId(b.id)} />
+      <BookingsTable rows={rows} resetKey={`${status}|${search}`} selected={selected} onToggle={toggle} onToggleAll={toggleAll} onOpen={(b) => setOpenId(b.id)} />
 
       <Modal isOpen={Boolean(open)} onClose={() => setOpenId(null)} title={open ? `Booking request ${open.reference}` : "Booking request"} size="lg">
         {open && (

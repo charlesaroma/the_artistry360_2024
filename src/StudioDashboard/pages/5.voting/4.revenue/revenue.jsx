@@ -71,7 +71,7 @@ export default function VotingRevenue() {
         <Total label="VIP packages" value={formatUGX(sum("revenueFromVipUGX"))} tone="text-amber-400" />
         <Total label="Carried over" value={formatUGX(sum("importedRevenueUGX"))} />
       </div>
-      {isLoading ? null : <StudioTable columns={columns} data={rows} enablePagination pageSize={10} />}
+      {isLoading ? null : <StudioTable columns={columns} data={rows} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer] }} emptyText="No campaigns yet." />}
     </div>
   );
 }

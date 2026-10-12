@@ -1,177 +1,120 @@
-import Icon from "@/components/ui/Icon";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search } from "lucide-react";
-import {
-  useReactTable,
-  getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  flexRender,
-} from "@tanstack/react-table";
+/* Studio Table */
+import { useMemo, useState } from "react";
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { ChevronDown, ChevronUp, ChevronsUpDown, Search, X } from "lucide-react";
 
-const StudioTable = ({
-  columns,
-  data,
-  globalFilter = "",
-  onGlobalFilterChange,
-  enablePagination = true,
-  pageSize = 10,
-  enableSorting = true,
-}) => {
+import { usePaging } from "@/StudioDashboard/lib/usePaging";
+import TablePager from "./TablePager";
+
+/**
+ * The Studio's table: sortable columns (click or keyboard), an optional
+ * search, and the shared pager (rows per page remembered).
+ *
+ *   search     { placeholder, text: (row) => [fields…] }: a search box over those fields
+ *   resetKey   the page's own filters (a tab, a toolbar); a change goes back to page 1
+ *   noun       what a row is, for "Showing 1–10 of 57 campaigns"
+ *   emptyText  shown when there are no rows at all
+ *
+ * Rows are keyed by their `id`, so switching a tab never reuses another
+ * row's element, and rows animate colour only (no border flashes).
+ */
+export default function StudioTable({ columns, data, search, resetKey = "", noun = "rows", emptyText = "Nothing here yet.", pageSize = 10, enableSorting = true }) {
+  const [q, setQ] = useState("");
+  const [sorting, setSorting] = useState([]);
+  const query = q.trim().toLowerCase();
+  const textOf = search?.text;
+  const shown = useMemo(
+    () => (query && textOf ? data.filter((row) => textOf(row).some((v) => String(v ?? "").toLowerCase().includes(query))) : data),
+    [data, query, textOf],
+  );
+
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table returns new functions each render by design.
   const table = useReactTable({
-    data,
+    data: shown,
     columns,
-    state: {
-      globalFilter,
-    },
-    onGlobalFilterChange,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getRowId: (row, i) => String(row.id ?? i),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: enableSorting ? getSortedRowModel() : undefined,
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: enablePagination
-      ? getPaginationRowModel()
-      : undefined,
-    initialState: {
-      pagination: {
-        pageSize,
-      },
-    },
+    enableSorting,
   });
+  const all = table.getRowModel().rows;
+  const paging = usePaging(all.length, { resetKey: `${resetKey}|${query}|${JSON.stringify(sorting)}`, pageSize });
+  const rows = paging.slice(all);
 
   return (
-    <div className="w-full bg-surface-elevated/40 backdrop-blur-md border border-white/5 rounded-2xl overflow-hidden shadow-2xl relative">
-      {/* Table Container */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse font-sans">
-          <thead>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr
-                key={headerGroup.id}
-                className="bg-white/5 border-b border-white/5"
-              >
-                {headerGroup.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    className={`px-6 py-5 text-xs font-bold uppercase tracking-[0.2em] ${
-                      header.column.columnDef.meta?.headerClass ||
-                      "text-text-muted"
-                    } ${header.column.getCanSort() ? "cursor-pointer select-none hover:text-brand" : ""} transition-colors`}
-                    onClick={header.column.getToggleSortingHandler()}
-                    style={
-                      header.column.columnDef.meta?.width
-                        ? { width: header.column.columnDef.meta.width }
-                        : undefined
-                    }
-                  >
-                    <div className="flex items-center gap-2">
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
-                      {header.column.getIsSorted() === "asc" && (
-                        <Icon
-                          icon={ChevronUp}
-                          className="w-4 h-4 text-brand"
-                        />
-                      )}
-                      {header.column.getIsSorted() === "desc" && (
-                        <Icon
-                          icon={ChevronDown}
-                          className="w-4 h-4 text-brand"
-                        />
-                      )}
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody className="divide-y divide-white/5">
-            {table.getRowModel().rows.map((row) => (
-              <tr
-                key={row.id}
-                className="hover:bg-brand/5 transition-all duration-300 group"
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    className={`px-6 py-4 ${cell.column.columnDef.meta?.cellClass || "text-sm text-text-secondary group-hover:text-text-primary"} transition-colors`}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-            {table.getRowModel().rows.length === 0 && (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="px-6 py-20 text-center text-text-muted text-sm font-medium italic"
-                >
-                  <div className="flex flex-col items-center gap-3 opacity-50">
-                    <Icon
-                      icon={Search}
-                      className="w-12 h-12"
-                    />
-                    <span>No data entries found...</span>
-                  </div>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Pagination Controls */}
-      {enablePagination && (
-        <div className="bg-black/20 border-t border-white/5 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-text-muted">
-              Page {table.getState().pagination.pageIndex + 1} of{" "}
-              {table.getPageCount()}
-            </span>
-            <div className="w-px h-3 bg-white/10"></div>
-            <span className="text-xs font-bold uppercase tracking-widest text-brand">
-              {table.getFilteredRowModel().rows.length} Records
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className={`p-2 rounded-xl border transition-all duration-300 cursor-pointer ${
-                table.getCanPreviousPage()
-                  ? "border-white/10 text-text-primary hover:bg-brand hover:text-surface-primary hover:border-brand shadow-lg"
-                  : "border-white/5 text-text-muted cursor-not-allowed opacity-30"
-              }`}
-            >
-              <Icon
-                icon={ChevronLeft}
-                className="w-5 h-5 transition-transform group-hover:-translate-x-0.5"
-              />
-            </button>
-            <button
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className={`p-2 rounded-xl border transition-all duration-300 cursor-pointer ${
-                table.getCanNextPage()
-                  ? "border-white/10 text-text-primary hover:bg-brand hover:text-surface-primary hover:border-brand shadow-lg"
-                  : "border-white/5 text-text-muted cursor-not-allowed opacity-30"
-              }`}
-            >
-              <Icon
-                icon={ChevronRight}
-                className="w-5 h-5 transition-transform group-hover:translate-x-0.5"
-              />
-            </button>
-          </div>
-        </div>
+    <div className="flex flex-col gap-4">
+      {search && (
+        <label className="relative block sm:max-w-sm">
+          <span className="sr-only">{search.placeholder}</span>
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={search.placeholder} className="input min-h-11 rounded-xl pl-10" />
+        </label>
       )}
+      <div className="relative w-full overflow-hidden rounded-2xl border border-white/5 bg-surface-elevated/40 shadow-2xl backdrop-blur-md">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left font-sans">
+            <thead>
+              {table.getHeaderGroups().map((group) => (
+                <tr key={group.id} className="border-b border-white/5 bg-white/5">
+                  {group.headers.map((header) => {
+                    const sorted = header.column.getIsSorted();
+                    const canSort = header.column.getCanSort() && !header.isPlaceholder && Boolean(header.column.columnDef.header);
+                    const label = header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext());
+                    const SortIcon = sorted === "asc" ? ChevronUp : sorted === "desc" ? ChevronDown : ChevronsUpDown;
+                    return (
+                      <th
+                        key={header.id}
+                        aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
+                        style={header.column.columnDef.meta?.width ? { width: header.column.columnDef.meta.width } : undefined}
+                        className={`whitespace-nowrap px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] ${header.column.columnDef.meta?.headerClass || "text-text-muted"}`}
+                      >
+                        {canSort ? (
+                          <button type="button" onClick={header.column.getToggleSortingHandler()} className="group/sort -mx-1 inline-flex min-h-8 items-center gap-1.5 rounded px-1 uppercase tracking-[0.2em] transition-colors hover:text-brand">
+                            {label}
+                            <SortIcon className={`h-3.5 w-3.5 ${sorted ? "text-brand" : "opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60"}`} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          label
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id} className="group border-t border-white/5 transition-colors first:border-t-0 hover:bg-brand/5">
+                  {row.getVisibleCells().map((cell) => (
+                    <td key={cell.id} className={`px-6 py-4 transition-colors ${cell.column.columnDef.meta?.cellClass || "text-sm text-text-secondary group-hover:text-text-primary"}`}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={columns.length} className="px-6 py-16 text-center text-sm text-text-muted">
+                    {query ? (
+                      <span className="flex flex-col items-center gap-3">
+                        No {noun} match “{q.trim()}”.
+                        <button type="button" onClick={() => setQ("")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-text-primary hover:border-brand">
+                          <X className="h-3.5 w-3.5" aria-hidden="true" /> Clear search
+                        </button>
+                      </span>
+                    ) : (
+                      emptyText
+                    )}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <TablePager paging={paging} noun={noun} />
+      </div>
     </div>
   );
-};
-
-export default StudioTable;
+}

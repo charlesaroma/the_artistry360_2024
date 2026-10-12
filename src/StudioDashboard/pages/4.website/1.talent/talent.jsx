@@ -90,7 +90,7 @@ export default function StudioTalent() {
       </PageHeader>
 
       <TalentFilters filters={filters} onChange={setFilters} shown={rows.length} total={talent.items.length} />
-      <TalentTable rows={rows} onEdit={setEditing} onDelete={setDeleting} onTogglePublished={togglePublished} busyId={busyId} />
+      <TalentTable rows={rows} resetKey={JSON.stringify(filters)} onEdit={setEditing} onDelete={setDeleting} onTogglePublished={togglePublished} busyId={busyId} />
       <MonologuesPanel />
 
       <Modal isOpen={Boolean(editing)} onClose={close} title={editing === "new" ? "Add talent" : `Edit ${editing?.talentId ?? ""}`} size="lg" dismissable={!talent.isSaving}>
