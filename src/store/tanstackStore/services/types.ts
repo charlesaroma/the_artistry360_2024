@@ -393,9 +393,26 @@ export interface BookingRequest {
   message: string;
 }
 
+/** How it went for one talent on a request (a request may ask for several). */
+export type TalentOutcome = "pending" | "confirmed" | "unavailable" | "declined";
+
+/** One line of a booking's history: received, a status change, a reply, a note. */
+export interface BookingActivity {
+  at: string;
+  kind: "received" | "status" | "reply" | "note" | "talent";
+  text: string;
+  /** The staff member, for anything done in the Studio. */
+  by?: string;
+}
+
 export interface Booking extends BookingRequest {
   id: Id;
+  /** What the guest is told and quotes back: "BK-1042". */
+  reference: string;
   status: BookingStatus;
+  /** Per talent ID; missing means pending. */
+  talentOutcomes?: Record<string, TalentOutcome>;
+  activity?: BookingActivity[];
   createdAt: string;
 }
 

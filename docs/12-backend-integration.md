@@ -31,6 +31,7 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | `profiles.listProfiles` / `getProfile` | `GET talent/profiles`, `GET talent/profiles/:slug` |
 | `bookings.requestBooking` | `POST talent/bookings` (public; rate limit per IP, re-validate every field, reject unknown talent IDs, drop honeypot hits) |
 | `bookings.list/update/delete/setStatus` | `GET talent/bookings`, `PATCH talent/bookings/:id`, `PATCH talent/bookings` (bulk status), `DELETE talent/bookings` (bulk) (admin only; guest contact details) |
+| `bookings.addBookingNote` | `POST talent/bookings/:id/notes` (admin only). The server assigns `reference` (BK-####, never reused) on create and returns `{ id, reference, status, talentIds, name, email, phone }` to the guest. `PATCH` takes `status`, `talentOutcomes` (merged per talent) and `via` (email / WhatsApp / phone); the server appends `activity` entries itself, with `by` from the token, never from the body |
 | `monologues.listMonologues` | `GET talent/:talentId/monologues` (public) |
 | `monologues.*` (Studio) | `GET/POST talent/monologues`, `PATCH/DELETE talent/monologues/:id` (admin; YouTube links must carry a valid video ID; uploads go to the video provider, store its https playback URL) |
 | `talent.*` (Studio; one list for Studio and site) | `GET/POST talent`, `PATCH/DELETE talent/:id` (admin only; carries surname, phone, email). The server assigns `talentId` (T-NNN, never reused); `GET talent/profiles` returns published talent through the allowlist only |

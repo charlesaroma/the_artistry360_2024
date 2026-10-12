@@ -10,7 +10,7 @@ import { formatReceived, statusOf, talentLabel } from "./bookingStatus";
  * index.css (.print-sheet) hides the app while it prints. No PDF library,
  * and the data never leaves the browser.
  */
-export default function PrintSheet({ rows, names, onDone }) {
+export default function PrintSheet({ title = "Booking requests", rows, names, onDone }) {
   useEffect(() => {
     const done = () => onDone();
     window.addEventListener("afterprint", done);
@@ -23,7 +23,7 @@ export default function PrintSheet({ rows, names, onDone }) {
 
   return createPortal(
     <div className="print-sheet" aria-hidden="true">
-      <h1>Booking requests</h1>
+      <h1>{title}</h1>
       <p className="print-meta">The Artistry360 · {rows.length} {rows.length === 1 ? "request" : "requests"} · printed {formatReceived(new Date().toISOString())} · Confidential: contains contact details</p>
       {rows.map((b) => (
         <article key={b.id}>
@@ -31,10 +31,10 @@ export default function PrintSheet({ rows, names, onDone }) {
           <table>
             <tbody>
               <tr><th>Contact</th><td>{[b.email, b.phone].filter(Boolean).join(" · ")}</td></tr>
-              <tr><th>Talent</th><td>{talentLabel(b.talentIds, names)}</td></tr>
+              <tr><th>Talent</th><td>{b.talentIds.map((id) => `${talentLabel([id], names)}: ${b.talentOutcomes?.[id] ?? "pending"}`).join(", ")}</td></tr>
               <tr><th>Project</th><td>{b.projectType}{b.dates ? ` · ${b.dates}` : ""}</td></tr>
               <tr><th>Message</th><td>{b.message}</td></tr>
-              <tr><th>Received</th><td>{formatReceived(b.createdAt)} · {b.id}</td></tr>
+              <tr><th>Received</th><td>{formatReceived(b.createdAt)} · {b.reference}</td></tr>
             </tbody>
           </table>
         </article>

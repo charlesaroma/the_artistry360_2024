@@ -55,7 +55,10 @@ export default function BookingsTable({ rows, selected, onToggle, onToggleAll, o
                 {b.organisation && <p className="text-xs text-text-muted">{b.organisation}</p>}
               </td>
               <td className="px-3 py-3"><StatusChip status={b.status} /></td>
-              <td className="px-4 py-3 text-right text-xs text-text-muted">{formatReceived(b.createdAt)}</td>
+              <td className="px-4 py-3 text-right text-xs text-text-muted">
+                <span className="block font-mono font-bold text-text-secondary">{b.reference}</span>
+                {formatReceived(b.createdAt)}
+              </td>
             </tr>
           ))}
         </tbody>

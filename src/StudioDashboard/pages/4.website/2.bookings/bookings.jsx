@@ -1,13 +1,13 @@
 /* Studio Bookings */
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileDown } from "lucide-react";
 
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
 import PageLoader from "@/components/ui/PageLoader";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
-import { bookingsResource, publicTalentQueries, useBookingBulk, useCollection } from "@/store/tanstackStore/queries/admin";
+import { useAuth } from "@/store/context/AuthContext";
+import { bookingsResource, talentQueries, useBookingBulk, useBookingNote, useCollection } from "@/store/tanstackStore/queries/admin";
 import BookingDetail from "./sections/BookingDetail";
 import BookingsTable from "./sections/BookingsTable";
 import BookingsToolbar from "./sections/BookingsToolbar";
@@ -16,14 +16,18 @@ import PrintSheet from "./sections/PrintSheet";
 
 /**
  * Website › Bookings: requests guests send from the public shortlist. Staff
- * filter, open one to read and reply, or select many to change status,
- * delete, or export as a PDF (print sheet).
+ * filter, open one to read, reply and export that guest's requests, or
+ * select several to change status, delete, or export just those.
  */
 export default function StudioBookings() {
   const bookings = useCollection(bookingsResource);
   const bulk = useBookingBulk();
-  const { data: talent = [] } = useQuery(publicTalentQueries.list());
-  const names = useMemo(() => new Map(talent.map((t) => [t.talentId, t.firstName])), [talent]);
+  const note = useBookingNote();
+  const { admin } = useAuth();
+  const by = admin?.name;
+  // The full roster (staff only): surnames, contacts and availability.
+  const { data: roster = [] } = useQuery(talentQueries.list());
+  const names = useMemo(() => new Map(roster.map((t) => [t.talentId, t.firstName])), [roster]);
 
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
@@ -43,7 +47,7 @@ export default function StudioBookings() {
     return bookings.items.filter(
       (b) =>
         (status === "all" || b.status === status) &&
-        (!q || [b.name, b.email, b.phone, b.organisation, ...b.talentIds].some((v) => v?.toLowerCase().includes(q))),
+        (!q || [b.reference, b.name, b.email, b.phone, b.organisation, ...b.talentIds].some((v) => v?.toLowerCase().includes(q))),
     );
   }, [bookings.items, status, search]);
 
@@ -62,7 +66,7 @@ export default function StudioBookings() {
   const clear = () => setSelected(new Set());
 
   const setBulkStatus = async (value) => {
-    await bulk.setStatus({ ids: chosen.map((b) => b.id), status: value });
+    await bulk.setStatus({ ids: chosen.map((b) => b.id), status: value, by });
     clear();
   };
   const removeChosen = async () => {
@@ -71,31 +75,41 @@ export default function StudioBookings() {
     clear();
   };
   const endPrint = useCallback(() => setPrintRows(null), []);
+  // A guest's export: every request from the same email or phone, nobody else's.
+  const exportGuest = (guest) => {
+    const same = (b) => (guest.email && b.email?.toLowerCase() === guest.email.toLowerCase()) || (guest.phone && b.phone?.replace(/\D/g, "") === guest.phone.replace(/\D/g, ""));
+    setPrintRows({ title: `Booking requests from ${guest.name}`, rows: bookings.items.filter(same) });
+  };
 
   if (bookings.isLoading) return <PageLoader className="min-h-[60vh]" />;
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Website" title="Bookings" description="Requests from guests who shortlisted talent on the website. Reply by email or phone, then update the status.">
-        <button type="button" onClick={() => setPrintRows(rows)} disabled={!rows.length} className="btn btn-ghost">
-          <FileDown className="h-4 w-4" aria-hidden="true" /> Export shown ({rows.length})
-        </button>
-      </PageHeader>
+      <PageHeader eyebrow="Website" title="Bookings" description="Requests from guests who shortlisted talent on the website. Open one to reply, record each talent's outcome and export that guest's requests." />
 
       <BookingsToolbar status={status} onStatus={setStatus} counts={counts} search={search} onSearch={setSearch} />
       <BulkBar
         count={chosen.length}
         busy={bulk.busy}
         onStatus={setBulkStatus}
-        onExport={() => setPrintRows(chosen)}
+        onExport={() => setPrintRows({ title: "Booking requests", rows: chosen })}
         onDelete={() => setConfirmDelete(true)}
         onClear={clear}
       />
       <BookingsTable rows={rows} selected={selected} onToggle={toggle} onToggleAll={toggleAll} onOpen={(b) => setOpenId(b.id)} />
 
-      <Modal isOpen={Boolean(open)} onClose={() => setOpenId(null)} title="Booking request" size="lg">
+      <Modal isOpen={Boolean(open)} onClose={() => setOpenId(null)} title={open ? `Booking request ${open.reference}` : "Booking request"} size="lg">
         {open && (
-          <BookingDetail booking={open} talent={talent} busy={bookings.isSaving} onStatus={(value) => bookings.update(open.id, { status: value })} />
+          <BookingDetail
+            booking={open}
+            roster={roster}
+            names={names}
+            busy={bookings.isSaving}
+            noteBusy={note.busy}
+            onUpdate={(patch) => bookings.update(open.id, { ...patch, by })}
+            onNote={(text) => note.add({ id: open.id, text, by })}
+            onExport={() => exportGuest(open)}
+          />
         )}
       </Modal>
       <ConfirmDialog
@@ -105,7 +119,7 @@ export default function StudioBookings() {
         loading={bulk.busy}
         itemName={`${chosen.length} booking ${chosen.length === 1 ? "request" : "requests"}`}
       />
-      {printRows && <PrintSheet rows={printRows} names={names} onDone={endPrint} />}
+      {printRows && <PrintSheet title={printRows.title} rows={printRows.rows} names={names} onDone={endPrint} />}
     </div>
   );
 }

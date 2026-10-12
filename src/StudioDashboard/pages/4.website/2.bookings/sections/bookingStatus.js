@@ -7,6 +7,14 @@ export const BOOKING_STATUSES = [
   { value: "confirmed", label: "Confirmed", chip: "border-success/20 bg-success-muted text-success" },
   { value: "declined", label: "Declined", chip: "border-danger/20 bg-danger-muted text-danger" },
 ];
+/** Each talent's own outcome inside one request. */
+export const TALENT_OUTCOMES = [
+  { value: "pending", label: "Pending" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "unavailable", label: "Unavailable" },
+  { value: "declined", label: "Declined" },
+];
+
 export const statusOf = (value) => BOOKING_STATUSES.find((s) => s.value === value) ?? BOOKING_STATUSES[0];
 
 export const formatReceived = (iso) =>

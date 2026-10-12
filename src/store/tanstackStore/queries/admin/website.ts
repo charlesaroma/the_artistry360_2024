@@ -78,6 +78,15 @@ export const bookingsResource: CollectionResource<Booking, never, Partial<Bookin
   remove: bookings.deleteBooking,
 };
 
+/** A staff note on one request; the history refreshes when it lands. */
+export function useBookingNote() {
+  const m = useMutation({
+    mutationFn: ({ id, text, by }: { id: Id; text: string; by?: string }) => bookings.addBookingNote(id, text, by),
+    meta: { invalidates: [bookingQueries.all()], handlesErrors: true },
+  });
+  return { add: m.mutateAsync, busy: m.isPending };
+}
+
 /** Bulk actions on selected requests; both refresh the list when they land. */
 export function useBookingBulk() {
   const meta = { invalidates: [bookingQueries.all()] };

@@ -3,6 +3,8 @@
 export const bookingsSeed = [
   {
     id: "bk_001",
+    reference: "BK-1001",
+    activity: [{ at: "2026-09-27T08:15:00.000Z", kind: "received", text: "Request received from the website" }],
     talentIds: ["T-001", "T-004"],
     name: "Grace Nakato",
     email: "grace@kampalaproductions.example",
@@ -16,6 +18,8 @@ export const bookingsSeed = [
   },
   {
     id: "bk_002",
+    reference: "BK-1002",
+    activity: [{ at: "2026-09-24T14:40:00.000Z", kind: "received", text: "Request received from the website" }, { at: "2026-09-24T16:02:00.000Z", kind: "reply", text: "Replied by WhatsApp", by: "Studio Admin" }, { at: "2026-09-24T16:02:00.000Z", kind: "status", text: "New → Contacted", by: "Studio Admin" }],
     talentIds: ["T-008"],
     name: "David Okello",
     email: "",
@@ -29,6 +33,9 @@ export const bookingsSeed = [
   },
   {
     id: "bk_003",
+    reference: "BK-1003",
+    talentOutcomes: { "T-002": "confirmed", "T-003": "confirmed", "T-006": "unavailable" },
+    activity: [{ at: "2026-09-18T10:05:00.000Z", kind: "received", text: "Request received from the website" }, { at: "2026-09-19T09:30:00.000Z", kind: "note", text: "Called Sarah. Shoot on 14 Nov at Lake Victoria. T-006 is on another project that week.", by: "Studio Admin" }, { at: "2026-09-20T11:00:00.000Z", kind: "status", text: "Contacted → Confirmed", by: "Studio Admin" }],
     talentIds: ["T-002", "T-003", "T-006"],
     name: "Sarah Atim",
     email: "sarah.atim@example.com",

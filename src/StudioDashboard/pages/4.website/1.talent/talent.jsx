@@ -1,5 +1,6 @@
 /* Studio Talent */
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Download, UserPlus } from "lucide-react";
 
 import Button from "@/components/ui/Button";
@@ -24,7 +25,11 @@ const NO_FILTERS = { q: "", role: "", availability: "", visibility: "" };
 export default function StudioTalent() {
   const talent = useCollection(talentResource);
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [editing, setEditing] = useState(null); // null closed · "new" · a talent
+  const [picked, setEditing] = useState(null); // null closed · "new" · a talent
+  // ?open=T-001 (from a booking request) opens that talent's form.
+  const [params, setParams] = useSearchParams();
+  const linked = params.get("open");
+  const editing = picked ?? (linked ? talent.items.find((t) => t.talentId === linked) ?? null : null);
   const [deleting, setDeleting] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
@@ -42,6 +47,7 @@ export default function StudioTalent() {
 
   const close = () => {
     setEditing(null);
+    if (linked) setParams((p) => { p.delete("open"); return p; }, { replace: true });
     setError("");
   };
   const save = async (values) => {
