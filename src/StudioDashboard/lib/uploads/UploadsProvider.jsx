@@ -15,9 +15,12 @@ import { UploadsContext, trailerUploadId } from "./UploadsContext";
  * trailer) is patched at each step, so the library shows the same state as
  * the dock. A trailer has its own slot, so it can upload beside the film.
  */
+const AUTO_DISMISS_MS = 6000;
+
 export default function UploadsProvider({ children }) {
   const [uploads, setUploads] = useState({});
   const handles = useRef(new Map());
+  const timers = useRef(new Map());
   const queryClient = useQueryClient();
 
   const patch = useCallback((id, data) => {
@@ -29,6 +32,24 @@ export default function UploadsProvider({ children }) {
     [queryClient],
   );
 
+  // A finished or cancelled upload leaves the dock on its own after a short
+  // look; a failed one stays until dismissed, since it needs someone.
+  const dismiss = useCallback((id) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+    handles.current.delete(id);
+    setUploads((all) => {
+      const next = { ...all };
+      delete next[id];
+      return next;
+    });
+  }, []);
+  const dismissSoon = useCallback((id) => {
+    clearTimeout(timers.current.get(id));
+    timers.current.set(id, setTimeout(() => dismiss(id), AUTO_DISMISS_MS));
+  }, [dismiss]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
   const start = useCallback(
     // `episodeId` targets one episode of a series; `kind: "trailer"` the
     // title's trailer; `title` is the dock's label.
@@ -37,6 +58,8 @@ export default function UploadsProvider({ children }) {
       const id = trailer ? trailerUploadId(titleId) : episodeId ?? titleId;
       const setVideo = (video) =>
         trailer ? setTitleTrailer(titleId, video) : episodeId ? setEpisodeVideo(titleId, episodeId, video) : setTitleVideo(titleId, video);
+      clearTimeout(timers.current.get(id));
+      timers.current.delete(id);
       setUploads((all) => ({
         ...all,
         [id]: { id, titleId, episodeId, kind, title: trailer ? `${title} · trailer` : title, fileName: file.name, total: file.size, loaded: 0, speed: 0, status: "uploading", error: null },
@@ -59,6 +82,7 @@ export default function UploadsProvider({ children }) {
         onError: async (err) => {
           const cancelled = err.code === "ABORTED";
           patch(id, { status: cancelled ? "cancelled" : "failed", error: err.message });
+          if (cancelled) dismissSoon(id);
           await setVideo({ status: cancelled ? "none" : "failed" });
           refreshTitles();
         },
@@ -69,6 +93,7 @@ export default function UploadsProvider({ children }) {
           try {
             await waitForProcessing(assetId);
             patch(id, { status: "ready" });
+            dismissSoon(id);
             await setVideo({ status: "ready" });
           } catch {
             patch(id, { status: "failed", error: "Encoding failed." });
@@ -80,21 +105,12 @@ export default function UploadsProvider({ children }) {
       handles.current.set(id, upload);
       upload.start();
     },
-    [patch, refreshTitles],
+    [patch, refreshTitles, dismissSoon],
   );
 
   const pause = useCallback((id) => { handles.current.get(id)?.pause(); patch(id, { status: "paused", speed: 0 }); }, [patch]);
   const resume = useCallback((id) => { handles.current.get(id)?.resume(); patch(id, { status: "uploading" }); }, [patch]);
   const cancel = useCallback((id) => handles.current.get(id)?.abort(), []);
-  const dismiss = useCallback((id) => {
-    handles.current.delete(id);
-    setUploads((all) => {
-      const next = { ...all };
-      delete next[id];
-      return next;
-    });
-  }, []);
-
   const active = Object.values(uploads).filter((u) => u.status === "uploading" || u.status === "paused");
 
   // Leaving the page kills a transfer; say so before it happens.

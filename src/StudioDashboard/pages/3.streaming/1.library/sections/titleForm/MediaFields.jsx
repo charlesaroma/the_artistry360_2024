@@ -3,11 +3,12 @@ import { useFormContext } from "react-hook-form";
 
 import { cn } from "@/utils/cn";
 import ImageDrop from "./ImageDrop";
-import TrailerField from "./TrailerField";
+import VideoField from "./VideoField";
 
 /**
- * Poster (2:3, cards), backdrop (16:9, the title page hero) and the trailer
- * (an upload the stream site's home hero plays). `frames` are stills taken from the uploaded video, offered as
+ * The title's video (a series: per episode, in Episodes), its trailer (what
+ * the stream site's home hero plays), poster (2:3, cards) and backdrop (16:9,
+ * the title page hero). `frames` are stills taken from the uploaded video, offered as
  * one-click posters.
  *
  * The rule: a poster is a frame from the film, not a portrait. Headshots
@@ -22,6 +23,13 @@ export default function MediaFields({ titleId, frames = [] }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {titleId && (
+        <>
+          <VideoField titleId={titleId} kind="video" />
+          <VideoField titleId={titleId} kind="trailer" />
+        </>
+      )}
+
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <ImageDrop label="Poster" hint="2:3, at least 600 × 900. A frame from the film, not a portrait." value={poster} onChange={set("poster")} />
         <ImageDrop label="Backdrop" hint="16:9, at least 1920 × 1080" value={backdrop} onChange={set("backdrop")} aspect="aspect-video" maxWidth={1280} />
@@ -52,7 +60,7 @@ export default function MediaFields({ titleId, frames = [] }) {
         </fieldset>
       )}
 
-      {titleId && <TrailerField titleId={titleId} />}
+
     </div>
   );
 }
