@@ -1,16 +1,13 @@
 import { NavLink } from "react-router-dom";
-import { useCampaigns, usePastCampaigns } from "@/store/tanstackStore/queries/site";
+import { useCampaigns } from "@/store/tanstackStore/queries/site";
 import CampaignCard from "@/pages/6.voting/sections/campaignList/CampaignCard";
 import Icon from "@/components/ui/Icon";
 import { ArrowLeft, History } from "lucide-react";
 
 const FinishedCampaigns = () => {
   const { data: allCampaigns = [] } = useCampaigns();
-  const { data: pastCampaigns = [] } = usePastCampaigns();
-  const finishedCampaigns = [
-    ...allCampaigns.filter((c) => c.status === "finished"),
-    ...pastCampaigns,
-  ];
+  // Most recently ended first.
+  const finishedCampaigns = allCampaigns.filter((c) => c.status === "finished").sort((a, b) => b.endDate.localeCompare(a.endDate));
 
   return (
     <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b relative z-0 overflow-hidden">

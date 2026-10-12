@@ -31,10 +31,12 @@ export async function getOverview({ signal }: RequestOptions = {}) {
 
   const academy = { upcomingClasses: liveClasses.filter((c) => new Date(c.startsAt).getTime() > now).slice(0, 4) };
 
-  const live = campaigns.filter((c) => c.status === "Live");
+  // The same figures Voting shows: published campaigns whose dates say they're open.
+  const live = campaigns.filter((c) => c.publishStatus === "published" && c.status === "ongoing");
   const voting = {
     live,
-    totalVotes: campaigns.reduce((s, c) => s + (c.votes ?? 0), 0),
+    totalVotes: campaigns.reduce((s, c) => s + c.totalVotes, 0),
+    revenueUGX: campaigns.reduce((s, c) => s + c.revenueUGX, 0),
   };
 
   const thisMonth = revenueByMonth.at(-1);

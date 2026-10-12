@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 
+import { campaignEndsAt } from "@/utils/voting";
+
 const TimeBlock = ({ value, label }) => (
   <div className="flex flex-col items-center">
     <div className="w-14 h-16 sm:w-16 sm:h-20 bg-surface-elevated border border-border-default/50 rounded-xl flex items-center justify-center shadow-inner relative overflow-hidden">
@@ -25,7 +27,7 @@ const VotingCountdown = ({ endDate }) => {
   });
 
   useEffect(() => {
-    const end = new Date(endDate).getTime();
+    const end = campaignEndsAt(endDate).getTime();
 
     const updateTimer = () => {
       const now = new Date().getTime();

@@ -15,7 +15,6 @@ export const useProfiles = (page = 1) => useQuery(profileQueries.list(page));
 export const useProfile = (id?: string) => useQuery(profileQueries.detail(id));
 export const useMonologues = (talentId?: string) => useQuery(profileQueries.monologues(talentId));
 export const useCampaigns = () => useQuery(campaignQueries.list());
-export const usePastCampaigns = () => useQuery(campaignQueries.past());
 export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id));
 export const useUpcomingClasses = () => useQuery(academyQueries.upcoming());
 

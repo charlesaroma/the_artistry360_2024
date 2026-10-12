@@ -1,232 +1,140 @@
-import { useCallback, useState, useMemo } from "react";
+/* Studio Voting */
+// Campaigns and contestants saved here are what /voting shows: one set of
+// records (services/voting/votingStore.ts), with every figure computed.
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+
 import { campaignQueries, campaignsResource, organiserRequestsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import Modal from "@/components/ui/Modal";
+import { formatUGX } from "@/utils/formatCurrency";
 import VotingHeader from "@/StudioDashboard/pages/5.voting/sections/VotingHeader";
 import VotingStatsGrid from "@/StudioDashboard/pages/5.voting/sections/VotingStatsGrid";
 import CampaignForm from "@/StudioDashboard/pages/5.voting/sections/CampaignForm";
 import CampaignDetail from "@/StudioDashboard/pages/5.voting/sections/CampaignDetail";
+import CampaignStatus from "@/StudioDashboard/pages/5.voting/sections/CampaignStatus";
 import OrganiserRequests from "@/StudioDashboard/pages/5.voting/sections/OrganiserRequests";
-import Icon from "@/components/ui/Icon";
-import { CirclePause, CirclePlay } from "lucide-react";
 
-const StudioVoting = () => {
-  {/* State */}
-  const collection = useCollection(campaignsResource);
-  const campaigns = collection.items;
-  const { data: votingGlobalStats = [] } = useQuery(campaignQueries.stats());
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [selectedCampaign, setSelectedCampaign] = useState(null);
+const day = (d) => new Date(`${d}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+export default function StudioVoting() {
+  const campaigns = useCollection(campaignsResource);
   const requests = useCollection(organiserRequestsResource);
-  // The organiser request a new campaign is being set up for, if any.
-  const [fromRequest, setFromRequest] = useState(null);
-  const [formData, setFormData] = useState({
-    title: "",
-    end: "",
-    status: "Live",
-    votePriceUGX: 500,
-    vipPriceUGX: 90000,
-    vipDailyVotes: 10,
-  });
+  const { data: stats } = useQuery(campaignQueries.stats());
+  // Ids, not copies: the panels always show the latest figures after a save.
+  const [openId, setOpenId] = useState(null);
+  const [form, setForm] = useState(null); // { mode: "create" } | { mode: "edit", id }
+  const open = campaigns.items.find((c) => c.id === openId) ?? null;
+  const editing = form?.mode === "edit" ? campaigns.items.find((c) => c.id === form.id) : null;
 
-  {
-    /* ─── Handlers ─── */
-  }
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    const created = await collection.create({
-      title: formData.title,
-      status: formData.status,
-      participants: 0,
-      votes: 0,
-      revenue: "UGX 0",
-      end: formData.end,
-      votePriceUGX: Number(formData.votePriceUGX) || 500,
-      vipPriceUGX: Number(formData.vipPriceUGX) || 90000,
-      vipDailyVotes: Number(formData.vipDailyVotes) || 10,
+  const save = async (values) => {
+    if (form.mode === "edit") {
+      await campaigns.update(form.id, values);
+      setForm(null);
+      return;
+    }
+    const created = await campaigns.create(values);
+    setForm(null);
+    setOpenId(created.id);
+  };
+
+  // Approving a request sets its campaign up now: a draft, linked to the request,
+  // opened straight away so contestants can be added before publishing.
+  const approveRequest = async (request) => {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" });
+    const created = await campaigns.create({
+      title: request.campaignName || `${request.orgName} ${request.campaignType}`,
+      description: request.description ?? "",
+      category: "Acting",
+      organizer: request.orgName,
+      organizerBadge: "verified",
+      image: "",
+      startDate: request.start || today,
+      endDate: request.start || today,
+      votePriceUGX: 500,
+      vipPriceUGX: 90000,
+      vipDailyVotes: 10,
+      vipTicketPerk: "",
+      featured: false,
+      requestId: request.id,
     });
-    if (fromRequest) await requests.update(fromRequest.id, { status: "approved", campaignId: created?.id });
-    closeCreate();
+    await requests.update(request.id, { status: "approved", campaignId: created.id });
+    setOpenId(created.id);
+    setForm({ mode: "edit", id: created.id });
   };
 
-  const defaultFormData = { title: "", end: "", status: "Live", votePriceUGX: 500, vipPriceUGX: 90000, vipDailyVotes: 10 };
-
-  const closeCreate = () => {
-    setIsCreateOpen(false);
-    setFromRequest(null);
-    setFormData(defaultFormData);
-  };
-
-  // Approving a request means setting its campaign up now, pre-filled.
-  const approveRequest = (request) => {
-    setFromRequest(request);
-    setFormData({ ...defaultFormData, title: request.campaignName || `${request.orgName} ${request.campaignType}` });
-    setIsCreateOpen(true);
-  };
-
-  const { update } = collection;
-  const toggleStatus = useCallback(
-    (campaign) =>
-      update(campaign.id, { status: campaign.status === "Live" ? "Completed" : "Live" }),
-    [update],
-  );
-
-  {
-    /* ─── TanStack Columns ─── */
-  }
   const columns = useMemo(
     () => [
       {
         accessorKey: "title",
-        header: "Campaign Name",
-        meta: { cellClass: "text-sm font-bold text-text-primary" },
-      },
-      {
-        accessorKey: "status",
-        header: "Status",
-        cell: ({ getValue }) => {
-          const s = getValue();
-          return (
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-2 w-fit ${s === "Live" ? "bg-success-muted text-success border border-success/20" : "bg-surface-card text-text-muted border border-border-subtle"}`}
-            >
-              {s === "Live" && (
-                <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></div>
-              )}
-              {s}
-            </span>
-          );
-        },
-      },
-      {
-        accessorKey: "participants",
-        header: "Enrollment",
-        cell: ({ getValue }) => (
-          <span className="text-sm text-text-secondary">
-            {getValue()} Talents
+        header: "Campaign",
+        cell: ({ row }) => (
+          <span className="flex flex-col">
+            <span className="text-sm font-bold text-text-primary">{row.original.title}</span>
+            <span className="text-xs text-text-muted">{row.original.organizer}</span>
           </span>
         ),
       },
+      { id: "status", header: "Status", accessorFn: (c) => (c.publishStatus === "draft" ? "draft" : c.status), cell: ({ row }) => <CampaignStatus campaign={row.original} /> },
+      { id: "dates", header: "Dates", accessorFn: (c) => c.startDate, cell: ({ row }) => <span className="text-sm text-text-secondary">{day(row.original.startDate)} – {day(row.original.endDate)}</span> },
+      { accessorKey: "participants", header: "Contestants", meta: { cellClass: "text-sm tabular-nums text-text-secondary" } },
+      { accessorKey: "totalVotes", header: "Votes", cell: ({ getValue }) => <span className="font-mono text-sm tabular-nums text-text-secondary">{getValue().toLocaleString()}</span> },
       {
-        accessorKey: "votes",
-        header: "Total Votes",
-        cell: ({ getValue }) => (
-          <span className="text-sm font-mono text-text-secondary">
-            {getValue().toLocaleString()}
-          </span>
-        ),
-      },
-      {
-        accessorKey: "revenue",
+        accessorKey: "revenueUGX",
         header: "Revenue",
-        meta: {
-          headerClass: "text-success",
-          cellClass: "text-sm font-mono text-success font-bold",
-        },
-      },
-      {
-        accessorKey: "end",
-        header: "End Date",
-        meta: { cellClass: "text-sm text-text-muted" },
+        meta: { headerClass: "text-success" },
+        cell: ({ getValue }) => <span className="font-mono text-sm font-bold tabular-nums text-success">{formatUGX(getValue())}</span>,
       },
       {
         id: "actions",
-        header: "Actions",
-        meta: {
-          headerClass: "text-text-muted text-right",
-          cellClass: "text-right",
-        },
+        header: "",
         enableSorting: false,
+        meta: { cellClass: "text-right" },
         cell: ({ row }) => (
-          <div className="flex items-center justify-end gap-2">
-            <button
-              onClick={() => {
-                setSelectedCampaign(row.original);
-                setIsDetailOpen(true);
-              }}
-              className="text-xs font-bold text-brand border border-brand/30 px-4 py-2 rounded-lg hover:bg-brand/10 transition-colors cursor-pointer uppercase tracking-wider"
-            >
-              Manage
-            </button>
-            <button
-              onClick={() => toggleStatus(row.original)}
-              className="p-2 text-text-muted hover:text-warning hover:bg-warning-muted rounded-lg transition-colors cursor-pointer"
-              title="Toggle Status"
-            >
-              <Icon
-                icon={
-                  row.original.status === "Live"
-                    ? CirclePause
-                    : CirclePlay
-                }
-                className="w-5 h-5"
-              />
-            </button>
-          </div>
+          <button type="button" onClick={() => setOpenId(row.original.id)} className="min-h-11 cursor-pointer rounded-lg border border-brand/30 px-4 text-xs font-bold uppercase tracking-wider text-brand transition-colors hover:bg-brand/10">
+            Manage
+          </button>
         ),
       },
     ],
-    [toggleStatus],
+    [],
   );
 
   return (
-    <div className="w-full flex justify-center py-2 relative z-0 overflow-hidden">
-      {/* ─── Background Elements ─── */}
-      <div className="absolute inset-0 z-[-1] pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] bg-success/5 rounded-full blur-[100px]"></div>
-      </div>
-
-      {/* ─── Main Content ─── */}
-      <div className="w-full max-w-7xl mx-auto">
-        <VotingHeader onCreateCampaign={() => setIsCreateOpen(true)} />
-        <VotingStatsGrid stats={votingGlobalStats} />
+    <div className="relative z-0 flex w-full justify-center overflow-hidden py-2">
+      <div className="mx-auto w-full max-w-7xl">
+        <VotingHeader onCreateCampaign={() => setForm({ mode: "create" })} />
+        <VotingStatsGrid stats={stats} />
         <OrganiserRequests
           requests={requests.items}
           onApprove={approveRequest}
           onDecline={(r) => requests.update(r.id, { status: "declined" })}
           onReopen={(r) => requests.update(r.id, { status: "pending" })}
         />
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-text-primary font-bold tracking-widest uppercase text-sm">
-            Campaign Directory
-          </h3>
-        </div>
-        <StudioTable
-          columns={columns}
-          data={campaigns}
-          enablePagination={true}
-          pageSize={10}
-        />
+        <h3 className="mb-4 text-sm font-bold uppercase tracking-widest text-text-primary">Campaigns</h3>
+        <StudioTable columns={columns} data={campaigns.items} enablePagination pageSize={10} />
       </div>
 
-      {/* ─── Modals ─── */}
-      <Modal
-        isOpen={isCreateOpen}
-        onClose={closeCreate}
-        title={fromRequest ? `Set up ${fromRequest.orgName}'s campaign` : "Create New Campaign"}
-      >
-        <CampaignForm
-          formData={formData}
-          setFormData={setFormData}
-          onSubmit={handleCreate}
-        />
+      <Modal isOpen={Boolean(form)} onClose={() => setForm(null)} title={form?.mode === "edit" ? `Edit ${editing?.title ?? "campaign"}` : "New campaign"}>
+        {form && (
+          <CampaignForm
+            key={form.mode === "edit" ? form.id : "new"}
+            initial={editing ?? undefined}
+            locked={Boolean(editing) && editing.status !== "upcoming"}
+            submitLabel={form.mode === "edit" ? "Save changes" : "Create as draft"}
+            onSubmit={save}
+          />
+        )}
       </Modal>
-      <Modal
-        isOpen={isDetailOpen}
-        onClose={() => setIsDetailOpen(false)}
-        title={selectedCampaign?.title || "Campaign Details"}
-      >
+      <Modal isOpen={Boolean(open) && !form} onClose={() => setOpenId(null)} title={open?.title ?? "Campaign"}>
         <CampaignDetail
-          campaign={selectedCampaign}
-          onToggleStatus={toggleStatus}
-          onUpdate={(data) => selectedCampaign && collection.update(selectedCampaign.id, data)}
-          onClose={() => setIsDetailOpen(false)}
+          campaign={open}
+          onUpdate={(patch) => campaigns.update(open.id, patch)}
+          onRemove={campaigns.remove}
+          onEdit={() => setForm({ mode: "edit", id: open.id })}
+          onClose={() => setOpenId(null)}
         />
       </Modal>
     </div>
   );
-};
-
-export default StudioVoting;
+}

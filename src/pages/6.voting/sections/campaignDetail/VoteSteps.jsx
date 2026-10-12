@@ -129,7 +129,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
           )}
 
           <p className="text-center text-xs text-text-muted">
-            VIP voters get {campaign.vipDailyVotes || 10} votes daily + a free movie premiere event ticket.
+            VIP voters get {campaign.vipDailyVotes || 10} votes a day{campaign.vipTicketPerk ? ` and a ${campaign.vipTicketPerk}` : ""}.
           </p>
         </div>
 

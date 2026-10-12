@@ -1,27 +1,71 @@
 /* Studio Voting Queries */
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, skipToken, useMutation, useQuery } from "@tanstack/react-query";
 
 import * as campaigns from "../../services/voting/studioCampaignsApi";
 import * as organisers from "../../services/voting/organisersApi";
 import type { OrganiserRequest, StudioCampaign } from "../../services/types";
-import type { NewRow } from "../../services/store/collectionStore";
+import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
+import { campaignQueries as publicCampaignQueries } from "../site/voting";
 import { collectionQueries, type CollectionResource } from "./collection";
+
+export type { CampaignInput, ContestantInput } from "../../services/voting/studioCampaignsApi";
 
 export const campaignQueries = {
   ...collectionQueries<StudioCampaign>("campaigns", campaigns.listStudioCampaigns, { label: "campaigns" }),
+  // Under the campaigns key, so any campaign or contestant write refreshes them.
   stats: () =>
     queryOptions({
-      queryKey: [...adminRoot, "voting-stats"] as const,
+      queryKey: [...adminRoot, "campaigns", "stats"] as const,
       queryFn: ({ signal }) => campaigns.getVotingStats({ signal }),
       meta: { label: "voting stats" },
     }),
+  contestants: (campaignId: Id | undefined) =>
+    queryOptions({
+      queryKey: [...adminRoot, "campaigns", "contestants", campaignId] as const,
+      queryFn: campaignId ? ({ signal }) => campaigns.listContestants(campaignId, { signal }) : skipToken,
+      meta: { label: "contestants" },
+    }),
 };
-export const campaignsResource: CollectionResource<StudioCampaign, NewRow<StudioCampaign>, Partial<StudioCampaign>> = {
+
+// Studio edits are what /voting shows: every write refreshes the public copy too.
+const alsoInvalidates = [publicCampaignQueries.all()];
+
+export const campaignsResource: CollectionResource<StudioCampaign, campaigns.CampaignInput, Partial<campaigns.CampaignInput>> = {
   queries: campaignQueries,
   create: campaigns.createStudioCampaign,
   update: campaigns.updateStudioCampaign,
+  remove: campaigns.deleteStudioCampaign,
+  alsoInvalidates,
+  // The campaign screens show these errors themselves ("locked", "add contestants first").
+  handlesErrors: true,
 };
+
+/** End voting now, or reopen a campaign ended early. */
+export function useCampaignClosing() {
+  const m = useMutation({
+    mutationFn: ({ id, closed }: { id: Id; closed: boolean }) => campaigns.setCampaignClosed(id, closed),
+    meta: { invalidates: [campaignQueries.all(), ...alsoInvalidates] },
+  });
+  return { setClosed: (id: Id, closed: boolean) => m.mutateAsync({ id, closed }), busy: m.isPending };
+}
+
+/** One campaign's contestants: list and edit. Totals and leaderboards refresh on each write. */
+export function useContestants(campaignId: Id | undefined) {
+  const query = useQuery(campaignQueries.contestants(campaignId));
+  const meta = { invalidates: [campaignQueries.all(), ...alsoInvalidates], handlesErrors: true };
+  const create = useMutation({ mutationFn: campaigns.createContestant, meta });
+  const update = useMutation({ mutationFn: ({ id, data }: { id: Id; data: Partial<campaigns.ContestantInput> }) => campaigns.updateContestant(id, data), meta });
+  const remove = useMutation({ mutationFn: campaigns.deleteContestant, meta });
+  return {
+    items: query.data ?? [],
+    isLoading: query.isLoading,
+    create: create.mutateAsync,
+    update: (id: Id, data: Partial<campaigns.ContestantInput>) => update.mutateAsync({ id, data }),
+    remove: remove.mutateAsync,
+    busy: create.isPending || update.isPending || remove.isPending,
+  };
+}
 
 export const organiserRequestQueries = collectionQueries<OrganiserRequest>("organiser-requests", organisers.listOrganiserRequests, { label: "organiser requests" });
 export const organiserRequestsResource: CollectionResource<OrganiserRequest, never, Partial<OrganiserRequest>> = {

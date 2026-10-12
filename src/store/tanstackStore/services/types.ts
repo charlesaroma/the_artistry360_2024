@@ -11,9 +11,6 @@
  */
 import type { newsEventsData } from "@/data/studioNews";
 import type { galleryItems } from "@/data/studioGallery";
-import type { votingCampaigns, votingGlobalStats } from "@/data/studioCampaigns";
-import type { allCampaigns } from "@/data/votingCampaigns";
-import type { votingParticipants } from "@/data/votingParticipants";
 import type { classesData } from "@/data/classes";
 import type { eventsData } from "@/data/newsEvents";
 import type { galleryData } from "@/data/gallery";
@@ -179,10 +176,90 @@ type Row<T extends readonly unknown[]> = T[number];
 
 export type Article = Row<typeof newsEventsData>;
 export type GalleryItem = Row<typeof galleryItems>;
-export type StudioCampaign = Row<typeof votingCampaigns>;
-export type VotingStat = Row<typeof votingGlobalStats>;
-export type Campaign = Row<typeof allCampaigns>;
-export type Participant = Row<(typeof votingParticipants)[keyof typeof votingParticipants]>;
+
+/* Voting: one campaign record the Studio edits and /voting reads */
+
+/** Worked out from the dates, never stored: a campaign goes live and ends on time. */
+export type CampaignPhase = "upcoming" | "ongoing" | "finished";
+
+export interface Campaign {
+  id: Id;
+  title: string;
+  description: string;
+  startDate: string; // YYYY-MM-DD, Kampala time
+  endDate: string;
+  image: string;
+  category: string;
+  organizer: string;
+  organizerBadge: "official" | "verified";
+  /** Drafts are Studio-only; published ones show on /voting. */
+  publishStatus: "draft" | "published";
+  featured: boolean;
+  votePriceUGX: number;
+  vipPriceUGX: number;
+  vipDailyVotes: number;
+  vipTicketPerk: string;
+  /** Set by hand only when the result was decided elsewhere; otherwise the top contestant wins. */
+  winner?: string;
+  /** Totals from before per-vote tracking (finished campaigns imported from the old system). */
+  importedVotes: number;
+  importedRevenueUGX: number;
+  /** The organiser request this campaign was set up for. */
+  requestId?: Id;
+  /** Set when the Studio ends voting early; cleared to reopen. */
+  closedAt?: string | null;
+}
+
+export interface Contestant {
+  id: Id;
+  campaignId: Id;
+  fullName: string;
+  number: number;
+  photo: string;
+  bio: string;
+  /** Votes carried over from before per-vote tracking; new votes add to it. */
+  votes: number;
+}
+
+/** A payment: bought votes or a VIP package. Revenue is the sum of these. */
+export interface VoteOrder {
+  id: Id;
+  campaignId: Id;
+  participantId?: Id;
+  kind: "votes" | "vip";
+  votes: number;
+  amountUGX: number;
+  createdAt: string;
+}
+
+/** What /voting reads: a published campaign with its computed figures. */
+export interface PublicCampaign extends Campaign {
+  status: CampaignPhase;
+  totalVotes: number;
+  participants: number;
+}
+
+/** A contestant on the leaderboard, with every vote counted. */
+export type Participant = Contestant;
+
+/** What the Studio reads: every campaign, with revenue split by source. */
+export interface StudioCampaign extends PublicCampaign {
+  revenueUGX: number;
+  revenueFromVotesUGX: number;
+  revenueFromVipUGX: number;
+  orders: number;
+  vipVoters: number;
+}
+
+export interface VotingStats {
+  totalVotes: number;
+  contestants: number;
+  revenueUGX: number;
+  live: number;
+  upcoming: number;
+  ended: number;
+  drafts: number;
+}
 
 /* Organiser requests: the public "Run a campaign" form, reviewed in the Studio */
 export interface OrganiserRequest {

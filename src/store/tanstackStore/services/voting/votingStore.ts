@@ -1,0 +1,74 @@
+/* Voting Store (mock) */
+// The one set of voting records. The Studio edits campaigns and contestants
+// (studioCampaignsApi); /voting reads the published campaigns and records
+// votes and payments (campaignsApi). Every figure the two show (status,
+// contestant count, vote totals, revenue, the winner) is computed here from
+// these records, never typed, so both sides always agree. Live, the API owns
+// all of this (docs/10-voting.md); services only.
+import type { Id } from "../api/types";
+import { createCollection, createDocument } from "../store/collectionStore";
+import type { Campaign, Contestant, PublicCampaign, StudioCampaign, VoteOrder } from "../types";
+import { votingCampaignsSeed } from "@/data/votingCampaigns";
+import { contestantsSeed } from "@/data/votingParticipants";
+import { campaignPhase } from "@/utils/voting";
+
+export const campaignStore = createCollection<Campaign>("voting-campaigns", votingCampaignsSeed as Campaign[], { idPrefix: "camp" });
+export const contestantStore = createCollection<Contestant>("voting-contestants", contestantsSeed as Contestant[], { idPrefix: "vp" });
+/** Payments: bought votes and VIP packages. Revenue is their sum. */
+export const orderStore = createCollection<VoteOrder>("vote-orders", [], { idPrefix: "ord" });
+/** Votes cast on the platform, per contestant, on top of their carried-over count. */
+const tally = createDocument<Record<string, number>>("vote-tally", {});
+
+export const phaseOf = (c: Campaign, now = new Date()) => campaignPhase(c, now);
+
+export function addVotes(contestantId: Id, votes: number) {
+  const current = tally.get()[contestantId] ?? 0;
+  tally.update({ [contestantId]: current + votes });
+}
+
+export function recordOrder(order: Omit<VoteOrder, "id" | "createdAt">) {
+  return orderStore.create({ ...order, createdAt: new Date().toISOString() });
+}
+
+/** A campaign's contestants with every vote counted, highest first. */
+export function standings(campaignId: Id): Contestant[] {
+  const counted = tally.get();
+  return contestantStore
+    .list()
+    .filter((c) => c.campaignId === campaignId)
+    .map((c) => ({ ...c, votes: c.votes + (counted[c.id] ?? 0) }))
+    .sort((a, b) => b.votes - a.votes || a.number - b.number);
+}
+
+/** Votes recorded on the platform for this campaign (not carried-over counts). */
+export const platformVotes = (campaignId: Id) => {
+  const counted = tally.get();
+  return contestantStore.list().filter((c) => c.campaignId === campaignId).reduce((sum, c) => sum + (counted[c.id] ?? 0), 0);
+};
+
+export function toPublic(c: Campaign, now = new Date()): PublicCampaign {
+  const board = standings(c.id);
+  const status = phaseOf(c, now);
+  return {
+    ...c,
+    status,
+    participants: board.length,
+    totalVotes: (c.importedVotes ?? 0) + board.reduce((sum, p) => sum + p.votes, 0),
+    // Decided by hand when the result came from elsewhere; otherwise the leader once it ends.
+    winner: c.winner || (status === "finished" ? board[0]?.fullName : undefined),
+  };
+}
+
+export function toStudio(c: Campaign, now = new Date()): StudioCampaign {
+  const orders = orderStore.list().filter((o) => o.campaignId === c.id);
+  const fromVotes = orders.filter((o) => o.kind === "votes").reduce((sum, o) => sum + o.amountUGX, 0);
+  const fromVip = orders.filter((o) => o.kind === "vip").reduce((sum, o) => sum + o.amountUGX, 0);
+  return {
+    ...toPublic(c, now),
+    revenueFromVotesUGX: fromVotes,
+    revenueFromVipUGX: fromVip,
+    revenueUGX: (c.importedRevenueUGX ?? 0) + fromVotes + fromVip,
+    orders: orders.length,
+    vipVoters: orders.filter((o) => o.kind === "vip").length,
+  };
+}

@@ -1,9 +1,8 @@
-// ─── Voting Participants Data ───
-// Fully INDEPENDENT from actor profilesData.
-// Voting is transparent: full names and real photos are public.
-// Participants are registered per campaign by the Campaign Organizer.
+// ─── Voting Contestants (seed) ───
+// Independent of the talent roster: voting is transparent, so full names
+// and real photos are public. The Studio adds contestants per campaign.
 
-export const votingParticipants = {
+const votingParticipants = {
   // ─── Camp 001: Rising Star Monologue ───
   camp_001: [
     {
@@ -191,6 +190,9 @@ export const votingParticipants = {
   ],
 };
 
-// ─── Helpers ───
-export const getParticipants = (campaignId) =>
-  votingParticipants[campaignId] || [];
+// One list, each contestant tagged with its campaign: the shape the Studio
+// edits (services/voting/votingStore.ts). `votes` are the counts carried over
+// from before per-vote tracking; new votes are added on top.
+export const contestantsSeed = Object.entries(votingParticipants).flatMap(([campaignId, list]) =>
+  list.map((c) => ({ id: c.id, campaignId, fullName: c.fullName, number: c.number, photo: c.photo, bio: c.bio, votes: c.votes })),
+);

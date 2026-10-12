@@ -15,10 +15,10 @@ import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
  *   choose → buy → bought           votes bought through PesaPal
  *   choose → vip → done             VIP upgrade (multi-votes + free event ticket)
  */
-export default function VoteWindow({ campaign, participant, onClose, initialStep = "choose", initialDone = null }) {
+export default function VoteWindow({ campaign, participant, onClose, initialStep, initialDone = null }) {
   const { member, signInVoter, signOut } = useAuth();
   const { castFreeVote, buyVotes, becomeVipVoter, voting, buying, upgradingVip } = useVoting();
-  const [step, setStep] = useState(initialStep);
+  const [step, setStep] = useState(initialStep ?? "choose");
   const [done, setDone] = useState(initialDone); // { kind: "free" | "bought" | "vip", votes, ticketCode, isVip }
   const [error, setError] = useState("");
   const [signingIn, setSigningIn] = useState(null); // the provider being opened

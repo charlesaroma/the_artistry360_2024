@@ -17,16 +17,37 @@ export const BADGE_CONFIG = {
 };
 
 // ─── Category Filters ───
-export const CATEGORIES = ["All", "Acting", "Beauty", "Film", "Music"];
+/** What a campaign can be filed under (the Studio form and filters). */
+export const VOTING_CATEGORIES = ["Acting", "Beauty", "Dance", "Film", "Music", "Pageant"];
+export const CATEGORIES = ["All", ...VOTING_CATEGORIES];
+
+// ─── Campaign time ───
+// A campaign runs from 00:00 on its start date to 23:59:59 on its end date,
+// Kampala time. The services decide upcoming / live / ended with these, and
+// every countdown counts to the same instant.
+const KAMPALA = "+03:00";
+const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s ?? "");
+export const campaignStartsAt = (date) => new Date(isDay(date) ? `${date}T00:00:00${KAMPALA}` : date);
+export const campaignEndsAt = (date) => new Date(isDay(date) ? `${date}T23:59:59${KAMPALA}` : date);
+
+/**
+ * "upcoming", "ongoing" or "finished", from the dates (and an early close from the Studio).
+ * @param {{ startDate: string, endDate: string, closedAt?: string | null }} campaign
+ */
+export const campaignPhase = ({ startDate, endDate, closedAt }, now = new Date()) => {
+  if (closedAt && now >= new Date(closedAt)) return "finished";
+  if (now < campaignStartsAt(startDate)) return "upcoming";
+  return now > campaignEndsAt(endDate) ? "finished" : "ongoing";
+};
 
 // ─── Helpers ───
 export const daysLeft = (dateStr) => {
-  const diff = new Date(dateStr) - new Date();
+  const diff = campaignEndsAt(dateStr) - new Date();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 };
 
 export const getTimeLeft = (dateStr) => {
-  const diff = new Date(dateStr) - new Date();
+  const diff = campaignEndsAt(dateStr) - new Date();
   if (diff <= 0) return "Ended";
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -39,7 +60,7 @@ export const compactCount = (n) => new Intl.NumberFormat("en", { notation: "comp
 
 /** "12 days left", "1 day left", "Ends today", or "Ended". */
 export const timeLeftLabel = (dateStr) => {
-  const diff = new Date(dateStr) - new Date();
+  const diff = campaignEndsAt(dateStr) - new Date();
   if (diff <= 0) return "Ended";
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   if (days === 0) return "Ends today";

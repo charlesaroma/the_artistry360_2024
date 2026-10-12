@@ -1,7 +1,7 @@
 /* Site Voting Queries */
 import { queryOptions, skipToken, useMutation } from "@tanstack/react-query";
 
-import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getVipStatus, listCampaigns, listPastCampaigns, nextFreeVoteAt } from "../../services/voting/campaignsApi";
+import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getVipStatus, listCampaigns, nextFreeVoteAt } from "../../services/voting/campaignsApi";
 
 // Read from this browser in demo mode; live, from `GET voting/campaigns/:id/me`.
 export { nextFreeVoteAt, getVipStatus };
@@ -14,12 +14,6 @@ export const campaignQueries = {
       queryKey: [...campaignQueries.all(), "list"] as const,
       queryFn: ({ signal }) => listCampaigns({ signal }),
       meta: { label: "campaigns" },
-    }),
-  past: () =>
-    queryOptions({
-      queryKey: [...campaignQueries.all(), "past"] as const,
-      queryFn: ({ signal }) => listPastCampaigns({ signal }),
-      meta: { label: "past campaigns" },
     }),
   detail: (id: string | undefined) =>
     queryOptions({

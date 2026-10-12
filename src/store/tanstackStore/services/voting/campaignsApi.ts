@@ -1,30 +1,23 @@
-/* Voting Campaigns Service */
+/* Voting Campaigns Service (public) */
+// /voting reads the campaigns the Studio publishes (votingStore.ts). Drafts
+// never leave the Studio. Votes and payments land in the same records, so the
+// Studio's totals and revenue move with every vote.
 import { ApiError, mockApi } from "../api/mock";
 import type { Id, RequestOptions } from "../api/types";
-import type { Participant } from "../types";
-import { allCampaigns, pastCampaigns } from "@/data/votingCampaigns";
-import { getParticipants } from "@/data/votingParticipants";
+import { campaignStore, contestantStore, phaseOf, recordOrder, addVotes, standings, toPublic } from "./votingStore";
+
+const published = () => campaignStore.list().filter((c) => c.publishStatus === "published");
 
 export function listCampaigns({ signal }: RequestOptions = {}) {
-  return mockApi(() => allCampaigns, 250, signal);
-}
-
-export function listPastCampaigns({ signal }: RequestOptions = {}) {
-  return mockApi(() => pastCampaigns, 250, signal);
+  return mockApi(() => published().map((c) => toPublic(c)), 250, signal);
 }
 
 /** A campaign with its contestants, leaderboard order. */
 export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
   return mockApi(() => {
-    const found = allCampaigns.find((c) => c.id === id);
-    if (!found) throw new ApiError("Campaign not found.", 404);
-    // Demo votes cast in this browser are added on top of the seed.
-    const tally = read<Record<string, number>>(TALLY, {});
-    const participants = (getParticipants(id) as Participant[])
-      .map((p) => ({ ...p, votes: p.votes + (tally[p.id] ?? 0) }))
-      .sort((a, b) => b.votes - a.votes);
-    const added = participants.reduce((sum, p) => sum + (tally[p.id] ?? 0), 0);
-    return { campaign: { ...found, totalVotes: (found.totalVotes ?? 0) + added }, participants };
+    const found = campaignStore.get(id);
+    if (!found || found.publishStatus !== "published") throw new ApiError("Campaign not found.", 404);
+    return { campaign: toPublic(found), participants: standings(id) };
   }, 250, signal);
 }
 
@@ -37,7 +30,6 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
      IPN webhook adds the votes, never the page.
    The mock keeps the same rules in this browser. */
 
-const TALLY = "a360:mock:vote-tally"; // participant id → demo votes added
 const FREE = (voterId: Id) => `a360:mock:free-votes:${voterId}`; // campaign id → last free vote
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -56,9 +48,16 @@ function write(key: string, value: unknown) {
     // Storage blocked: lasts for this visit only.
   }
 }
-function addVotes(participantId: Id, votes: number) {
-  const tally = read<Record<string, number>>(TALLY, {});
-  write(TALLY, { ...tally, [participantId]: (tally[participantId] ?? 0) + votes });
+
+/** Votes count only while voting is open, and only for this campaign's contestants. */
+function openCampaign(campaignId: Id, participantId?: Id) {
+  const campaign = campaignStore.get(campaignId);
+  if (!campaign || campaign.publishStatus !== "published") throw new ApiError("Campaign not found.", 404);
+  const phase = phaseOf(campaign);
+  if (phase === "upcoming") throw new ApiError("Voting hasn't opened yet.", 409, { code: "not_open" });
+  if (phase === "finished") throw new ApiError("Voting has closed for this campaign.", 409, { code: "closed" });
+  if (participantId && contestantStore.get(participantId)?.campaignId !== campaignId) throw new ApiError("That contestant isn't in this campaign.", 422);
+  return campaign;
 }
 
 const VIP = (voterId: Id) => `a360:mock:vip:${voterId}`; // campaignId -> VIP info
@@ -91,6 +90,7 @@ export function nextFreeVoteAt(voterId: Id | undefined, campaignId: Id): Date | 
 export function castFreeVote({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId: Id }) {
   return mockApi(() => {
     if (!voterId) throw new ApiError("Sign in to vote.", 401);
+    openCampaign(campaignId, participantId);
     const next = nextFreeVoteAt(voterId, campaignId);
     if (next) {
       throw new ApiError("You've used today's vote in this campaign.", 429, { code: "free_vote_used", details: { nextAt: next.toISOString() } });
@@ -106,18 +106,14 @@ export function castFreeVote({ voterId, campaignId, participantId }: { voterId?:
 /** Upgrade to VIP Voter: grants daily vote multiplier (e.g. 10 or 12 votes) + free event ticket perk. */
 export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId?: Id }) {
   return mockApi(() => {
-    const campaign = allCampaigns.find((c) => c.id === campaignId);
-    const dailyVotes = campaign?.vipDailyVotes || 10;
+    const campaign = openCampaign(campaignId, participantId);
+    const dailyVotes = campaign.vipDailyVotes || 10;
     const ticketCode = `VIP-TKT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    recordOrder({ campaignId, participantId, kind: "vip", votes: participantId ? dailyVotes : 0, amountUGX: campaign.vipPriceUGX });
 
     if (voterId) {
       const records = read<Record<string, VipRecord>>(VIP(voterId), {});
-      records[campaignId] = {
-        campaignId,
-        dailyVotes,
-        ticketCode,
-        purchasedAt: new Date().toISOString(),
-      };
+      records[campaignId] = { campaignId, dailyVotes, ticketCode, purchasedAt: new Date().toISOString() };
       write(VIP(voterId), records);
 
       // If a participant was passed, also cast today's votes immediately
@@ -129,20 +125,16 @@ export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId
       addVotes(participantId, dailyVotes);
     }
 
-    return {
-      success: true,
-      ticketCode,
-      dailyVotes,
-      participantId,
-      added: participantId ? dailyVotes : 0,
-    };
+    return { success: true, ticketCode, dailyVotes, participantId, added: participantId ? dailyVotes : 0 };
   }, 1400);
 }
 
 /** Demo checkout: the pause stands in for the PesaPal page and its IPN. No sign-in: PesaPal knows the payer. */
-export function buyVotes({ participantId, votes }: { campaignId: Id; participantId: Id; votes: number }) {
+export function buyVotes({ campaignId, participantId, votes }: { campaignId: Id; participantId: Id; votes: number }) {
   return mockApi(() => {
     if (!Number.isInteger(votes) || votes < 1 || votes > 10000) throw new ApiError("Choose between 1 and 10,000 votes.", 422);
+    const campaign = openCampaign(campaignId, participantId);
+    recordOrder({ campaignId, participantId, kind: "votes", votes, amountUGX: votes * campaign.votePriceUGX });
     addVotes(participantId, votes);
     return { participantId, added: votes };
   }, 1600);

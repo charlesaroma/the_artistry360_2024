@@ -11,9 +11,12 @@ import VotingInfoBanner from "@/pages/6.voting/sections/campaignDetail/VotingInf
 import ParticipantCard from "@/pages/6.voting/sections/campaignDetail/ParticipantCard";
 import VoteWindow from "@/pages/6.voting/sections/campaignDetail/VoteWindow";
 import ShareSection from "@/pages/6.voting/sections/campaignDetail/ShareSection";
+import { campaignEndsAt } from "@/utils/voting";
 
-const formatEndDate = (iso) =>
-  new Date(iso).toLocaleString("en-GB", {
+// Always Kampala time: the campaign closes at the same moment for everyone.
+const formatEndDate = (date) =>
+  campaignEndsAt(date).toLocaleString("en-GB", {
+    timeZone: "Africa/Kampala",
     weekday: "short",
     day: "numeric",
     month: "long",

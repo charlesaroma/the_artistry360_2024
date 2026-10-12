@@ -1,9 +1,16 @@
-// ─── Shared Voting Campaign Data ───
-// Single source of truth used by VotingEventsList + VotingCampaignDetail
+// ─── Voting Campaigns (seed) ───
+// The one campaign list: the Studio edits it, /voting reads the published
+// ones. Status (upcoming, live, ended), contestant counts, vote totals,
+// revenue and the winner are all computed in services/voting/votingStore.ts,
+// never typed here. `imported*` carries totals from before the platform
+// counted per contestant (finished campaigns only).
 
-export const allCampaigns = [
+const VOTING_DEFAULTS = { publishStatus: "published", votePriceUGX: 500, vipPriceUGX: 90000, vipDailyVotes: 10, vipTicketPerk: "", featured: false, importedVotes: 0, importedRevenueUGX: 0 };
+
+export const votingCampaignsSeed = [
   {
     id: "camp_001",
+    importedRevenueUGX: 8900000,
     title: "Rising Star: Monologue Challenge",
     description: "Vote for the most captivating dramatic monologue performance of the Spring cohort.",
     startDate: "2026-09-10",
@@ -13,9 +20,6 @@ export const allCampaigns = [
     organizer: "The Artistry360",
     organizerBadge: "official",
     featured: true,
-    status: "ongoing",
-    totalVotes: 42350,
-    participants: 12,
     votePriceUGX: 500,
     vipPriceUGX: 90000,
     vipDailyVotes: 10,
@@ -23,6 +27,7 @@ export const allCampaigns = [
   },
   {
     id: "camp_002",
+    importedRevenueUGX: 18400000,
     title: "Miss Tourism Uganda 2026",
     description: "The official public voting round for the 2026 Miss Tourism Uganda pageant. Support your favorite regional queen.",
     startDate: "2026-09-01",
@@ -31,9 +36,6 @@ export const allCampaigns = [
     category: "Beauty",
     organizer: "MTU Official",
     organizerBadge: "verified",
-    status: "ongoing",
-    totalVotes: 128900,
-    participants: 24,
     votePriceUGX: 1000,
     vipPriceUGX: 150000,
     vipDailyVotes: 12,
@@ -41,7 +43,7 @@ export const allCampaigns = [
   },
   {
     id: "camp_003",
-    slug: "best-ensemble-2026",
+    importedRevenueUGX: 950000,
     title: "Best Ensemble Performance",
     organizer: "The Artistry360",
     organizerBadge: "official",
@@ -50,15 +52,13 @@ export const allCampaigns = [
       "Vote for the group that delivered the strongest on-screen chemistry this quarter.",
     startDate: "2026-09-15",
     endDate: "2026-11-20",
-    status: "ongoing",
-    participants: 6,
-    totalVotes: 5200,
     image:
       "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&q=80&w=800",
     featured: false,
   },
   {
     id: "camp_004",
+    importedRevenueUGX: 1650000,
     title: "Kings & Queens: Film in High School",
     description: "A groundbreaking initiative to introduce film production into high schools. Vote for the best student-led short film.",
     startDate: "2026-09-20",
@@ -67,9 +67,6 @@ export const allCampaigns = [
     category: "Film",
     organizer: "The Artistry360",
     organizerBadge: "official",
-    status: "ongoing",
-    totalVotes: 8200,
-    participants: 15,
     votePriceUGX: 500,
     vipPriceUGX: 120000,
     vipDailyVotes: 10,
@@ -77,6 +74,7 @@ export const allCampaigns = [
   },
   {
     id: "camp_005",
+    publishStatus: "draft",
     title: "National Dance Battle 2026",
     description: "The ultimate street dance competition. Who will take the crown?",
     startDate: "2026-09-25",
@@ -86,9 +84,6 @@ export const allCampaigns = [
     organizer: "Dance UG",
     organizerBadge: "verified",
     featured: false,
-    status: "ongoing",
-    totalVotes: 15400,
-    participants: 16,
     votePriceUGX: 500,
     vipPriceUGX: 80000,
     vipDailyVotes: 10,
@@ -105,8 +100,6 @@ export const allCampaigns = [
     category: "Pageant",
     organizer: "The Artistry360",
     organizerBadge: "official",
-    status: "upcoming",
-    participants: 0,
     votePriceUGX: 500,
     vipPriceUGX: 100000,
     vipDailyVotes: 10,
@@ -122,8 +115,6 @@ export const allCampaigns = [
     category: "Film",
     organizer: "East Africa Film Council",
     organizerBadge: "verified",
-    status: "upcoming",
-    participants: 0,
     votePriceUGX: 1000,
     vipPriceUGX: 120000,
     vipDailyVotes: 10,
@@ -137,13 +128,12 @@ export const allCampaigns = [
     startDate: "2025-11-01",
     endDate: "2025-12-15",
     winner: "Sarah Nambooze",
+    importedVotes: 215000,
+    importedRevenueUGX: 41500000,
     image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=800",
     category: "Beauty",
     organizer: "The Artistry360",
     organizerBadge: "official",
-    status: "finished",
-    totalVotes: 215000,
-    participants: 50,
   },
   {
     id: "camp_007",
@@ -152,29 +142,39 @@ export const allCampaigns = [
     startDate: "2025-08-01",
     endDate: "2025-09-30",
     winner: "David 'Echo' K.",
+    importedVotes: 89000,
+    importedRevenueUGX: 12800000,
     image: "https://images.unsplash.com/photo-1460518451285-97b6aa326961?auto=format&fit=crop&q=80&w=800",
     category: "Music",
     organizer: "City Vibe Records",
     organizerBadge: "verified",
-    status: "finished",
-    totalVotes: 89000,
-    participants: 20,
-  }
-];
-
-export const pastCampaigns = [
-  {
-    id: "camp_prev_01",
-    title: "Winter Showcase Leads",
-    winner: "Alexon M.",
-    totalVotes: 22400,
-    organizer: "The Artistry360",
   },
   {
-    id: "camp_prev_02",
+    id: "camp_010",
+    title: "Winter Showcase Leads",
+    description: "The cohort's lead roles for the Winter Showcase, chosen by the public.",
+    startDate: "2026-01-05",
+    endDate: "2026-01-15",
+    winner: "Alexon M.",
+    importedVotes: 22400,
+    importedRevenueUGX: 4300000,
+    image: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&q=80&w=800",
+    category: "Acting",
+    organizer: "The Artistry360",
+    organizerBadge: "official",
+  },
+  {
+    id: "camp_011",
     title: "Voice Acting Standout",
+    description: "Radio and animation voice talent, voted by listeners.",
+    startDate: "2025-06-01",
+    endDate: "2025-06-30",
     winner: "Grace K.",
-    totalVotes: 11800,
+    importedVotes: 11800,
+    importedRevenueUGX: 2100000,
+    image: "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&q=80&w=800",
+    category: "Music",
     organizer: "Uganda Radio Corp",
-  }
-];
+    organizerBadge: "verified",
+  },
+].map((c) => ({ ...VOTING_DEFAULTS, ...c }));
