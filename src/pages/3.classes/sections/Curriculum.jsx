@@ -36,7 +36,7 @@ const Curriculum = () => {
       {/* ─── Right Feature List ─── */}
       <div className="w-full lg:w-[40%] bg-surface-primary p-10 md:p-14 lg:p-16 flex flex-col justify-center gap-10 border-t lg:border-t-0 lg:border-l border-border-default">
         {classesData.curriculum.map((item, index) => (
-          <div key={item.id} className="flex flex-col relative group">
+          <div key={item.id} id={item.id} className="flex flex-col relative group scroll-mt-28">
             {/* Connecting Timeline Line */}
             {index !== classesData.curriculum.length - 1 && (
               <div className="absolute left-8 top-16 w-px h-[calc(100%+2.5rem)] bg-border-default group-hover:bg-brand/30 transition-colors duration-500"></div>

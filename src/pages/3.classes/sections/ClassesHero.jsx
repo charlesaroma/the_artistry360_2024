@@ -1,56 +1,56 @@
+/* Classes Hero */
 import { useClasses } from "@/store/tanstackStore/queries/site";
 
+/**
+ * The three levels, novice to expert. Each is a link to its part of the
+ * curriculum below; hover and keyboard focus light it the same way (ring,
+ * zoom, number and title warm to brand). A line joins the steps on wider
+ * screens.
+ */
 const ClassesHero = () => {
   const { data: classesData } = useClasses();
   if (!classesData) return null;
   return (
     <div className="shell relative flex flex-col overflow-hidden page-top section-b">
-      {/* ─── Background Glows ─── */}
-      <div className="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-brand/10 rounded-full blur-[100px] pointer-events-none"></div>
+      {/* ─── Background Glow ─── */}
+      <div className="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-brand/10 rounded-full blur-[100px] pointer-events-none" aria-hidden="true"></div>
 
       {/* ─── Header Text ─── */}
-      <div className="flex flex-col mb-10 md:mb-14 relative z-10 w-full">
-        <div className="flex items-center gap-3 mb-3">
-          <p className="text-brand text-xs font-bold tracking-widest uppercase">
-            Unlocking Potential
-          </p>
-        </div>
+      <div className="flex flex-col mb-12 md:mb-16 relative z-10 w-full">
+        <p className="text-brand text-xs font-bold tracking-widest uppercase mb-3">Unlocking Potential</p>
         <h1 className="text-title text-text-primary">
           Progressing from{" "}
-          <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
-            Novice to Expert
-          </span>
+          <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">Novice to Expert</span>
         </h1>
       </div>
 
-      {/* ─── Tiers Grid ─── */}
-      <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 relative z-10">
+      {/* ─── Levels ─── */}
+      <ol className="relative z-10 grid w-full grid-cols-1 gap-12 md:grid-cols-3 md:gap-6">
+        {/* The path from one level to the next, through the circles' centres */}
+        <span className="pointer-events-none absolute left-[16.67%] right-[16.67%] top-18 hidden h-px bg-linear-to-r from-border-default via-brand/40 to-border-default md:block" aria-hidden="true" />
         {classesData.tiers.map((tier) => (
-          <div
-            key={tier.id}
-            className="relative flex flex-col items-center justify-center text-center group"
-          >
-            {/* Massive Background Number */}
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[150px] md:text-[190px] lg:text-[230px] font-black tracking-[0.2em] text-surface-card pointer-events-none select-none z-0 transition-all duration-700 group-hover:text-surface-elevated">
-              {tier.id}
-            </div>
+          <li key={tier.id} className="relative flex justify-center">
+            <a href={`#${tier.anchor}`} className="group relative flex flex-col items-center text-center outline-none">
+              {/* Step number, behind the circle */}
+              <span
+                className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 select-none font-black leading-none tracking-tighter text-[150px] text-white/[0.035] transition-colors duration-500 group-hover:text-brand/12 group-focus-visible:text-brand/12"
+                aria-hidden="true"
+              >
+                {tier.id}
+              </span>
 
-            {/* Circular Image Container */}
-            <div className="relative z-10 w-32 h-32 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full overflow-hidden border-4 border-transparent group-hover:border-brand transition-all duration-500 mb-4 shadow-[0_0_30px_rgba(0,0,0,0.5)] group-hover:shadow-[0_0_30px_color-mix(in_oklab,var(--color-brand)_30%,transparent)]">
-              <img
-                src={tier.image}
-                alt={tier.title}
-                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
-              />
-            </div>
+              <span className="relative z-10 mb-5 block h-36 w-36 overflow-hidden rounded-full border-4 border-surface-card shadow-[0_0_30px_rgba(0,0,0,0.5)] ring-2 ring-transparent transition-all duration-500 group-hover:border-brand group-hover:shadow-[0_0_30px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] group-focus-visible:border-brand group-focus-visible:ring-brand/40">
+                <img src={tier.image} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110 group-focus-visible:scale-110" />
+              </span>
 
-            {/* Tier Title */}
-            <h3 className="text-subheading relative z-10 text-text-primary text-base md:text-lg tracking-[0.15em] uppercase drop-shadow-lg group-hover:text-brand transition-colors duration-300">
-              {tier.title}
-            </h3>
-          </div>
+              <span className="relative z-10 text-subheading text-base uppercase tracking-[0.15em] text-text-primary transition-colors duration-300 group-hover:text-brand group-focus-visible:text-brand md:text-lg">
+                {tier.title}
+              </span>
+              <span className="relative z-10 mt-2 text-sm text-text-muted">{tier.tagline}</span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   );
 };

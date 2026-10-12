@@ -4,18 +4,24 @@ export const classesData = {
   tiers: [
     {
       id: "01",
+      anchor: "beginner", // the Curriculum entry it links to
+      tagline: "Foundations, voice and confidence",
       number: "1",
       title: "BEGINNER CLASSES",
       image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=500&h=500", 
     },
     {
       id: "02",
+      anchor: "intermediate", // the Curriculum entry it links to
+      tagline: "Character work and the camera",
       number: "2",
       title: "INTERMEDIATE CLASSES",
       image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=500&h=500",
     },
     {
       id: "03",
+      anchor: "advanced", // the Curriculum entry it links to
+      tagline: "Professional projects on set",
       number: "3",
       title: "ADVANCED CLASSES",
       image: "https://images.unsplash.com/photo-1543807535-eceef0bc6599?auto=format&fit=crop&q=80&w=500&h=500",
