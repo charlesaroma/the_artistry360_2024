@@ -40,7 +40,11 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 | `4.website/3.news` | Website › News & Events | `/studio/news` | Articles |
 | `4.website/4.gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility |
 | `4.website/5.live-classes` | Website › Live Classes | `/studio/live-classes` | Academy timetable shown on theartistry360.com/classes; OBS ingest |
-| `5.voting` | Voting | `/studio/voting` | Campaigns |
+| `5.voting/1.overview` | Voting › Overview | `/studio/voting` | Totals across every campaign (votes, revenue, live, contestants), live campaigns, what needs attention |
+| `5.voting/2.campaigns` | Voting › Campaigns | `/studio/voting/campaigns` | Table by status (All · Live · Upcoming · Drafts · Ended), new/edit form, campaign panel (figures, publish, end early, contestants). Deep links: `?status=`, `?open=<id>`, `&edit=1`, `?new=1` |
+| `5.voting/3.requests` | Voting › Requests | `/studio/voting/requests` | Organiser requests from /voting/organizer-signup. Approve creates a linked draft and opens it |
+| `5.voting/4.revenue` | Voting › Revenue | `/studio/voting/revenue` | Revenue per campaign (paid votes, VIP, carried over) with totals |
+| `5.voting/5.shared` | (not a page) | | `CampaignStatus`, `campaignFields` shared by the group |
 | `6.settings` | Settings | `/studio/settings` | Profile, site, notifications (local only) |
 
 Shared building blocks:

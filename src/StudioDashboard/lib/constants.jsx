@@ -1,11 +1,14 @@
 /* Studio Constants */
 import {
+  Activity,
+  Banknote,
   CalendarCheck,
   Clapperboard,
   CreditCard,
   Film,
   Globe,
   Images,
+  Inbox,
   LayoutDashboard,
   Megaphone,
   MonitorPlay,
@@ -13,6 +16,7 @@ import {
   Radio,
   Settings,
   Tags,
+  Trophy,
   UserStar,
   Vote,
 } from "lucide-react";
@@ -50,7 +54,17 @@ export const STUDIO_NAV = [
       { to: "/studio/live-classes", label: "Live Classes", icon: Radio },
     ],
   },
-  { id: "voting", items: [{ to: "/studio/voting", label: "Voting", icon: Vote }] },
+  {
+    id: "voting",
+    label: "Voting",
+    icon: Vote,
+    items: [
+      { to: "/studio/voting", label: "Overview", icon: Activity, end: true },
+      { to: "/studio/voting/campaigns", label: "Campaigns", icon: Trophy },
+      { to: "/studio/voting/requests", label: "Requests", icon: Inbox },
+      { to: "/studio/voting/revenue", label: "Revenue", icon: Banknote },
+    ],
+  },
   { id: "settings", items: [{ to: "/studio/settings", label: "Settings", icon: Settings }] },
 ];
 

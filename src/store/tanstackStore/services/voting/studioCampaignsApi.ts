@@ -4,6 +4,7 @@
 import { ApiError, mockApi } from "../api/mock";
 import type { Id, RequestOptions } from "../api/types";
 import type { Campaign, Contestant, VotingStats } from "../types";
+import { campaignEndsAt } from "@/utils/voting";
 import { campaignStore, contestantStore, orderStore, phaseOf, platformVotes, standings, toStudio } from "./votingStore";
 
 export type CampaignInput = Omit<Campaign, "id" | "importedVotes" | "importedRevenueUGX" | "closedAt" | "winner"> & { winner?: string };
@@ -17,8 +18,13 @@ const isImage = (v: string) => v === "" || /^https:\/\//.test(v) || /^data:image
 function check(data: Partial<Campaign>, current?: Campaign) {
   const next = { ...current, ...data } as Campaign;
   if (data.title !== undefined && !data.title.trim()) throw new ApiError("Give the campaign a title.", 422);
-  if (!isDay(next.startDate) || !isDay(next.endDate)) throw new ApiError("Set a start and an end date.", 422);
-  if (next.endDate < next.startDate) throw new ApiError("The end date must be on or after the start date.", 422);
+  // A draft may wait for its dates (an organiser's request rarely has them);
+  // a published campaign needs both, in order.
+  const publishing = next.publishStatus === "published";
+  for (const d of [next.startDate, next.endDate]) {
+    if ((publishing || d) && !isDay(d)) throw new ApiError("Set when voting opens and closes before publishing.", 422);
+  }
+  if (next.startDate && next.endDate && next.endDate < next.startDate) throw new ApiError("Voting must close on or after the day it opens.", 422);
   for (const k of RULE_FIELDS) {
     if (data[k] !== undefined && (!Number.isInteger(Number(data[k])) || Number(data[k]) < 1)) throw new ApiError("Prices and VIP votes must be whole numbers above 0.", 422);
   }
@@ -54,6 +60,7 @@ export const getVotingStats = ({ signal }: RequestOptions = {}) =>
       upcoming: published.filter((c) => c.status === "upcoming").length,
       ended: published.filter((c) => c.status === "finished").length,
       drafts: all.length - published.length,
+      endingSoon: published.filter((c) => c.status === "ongoing" && campaignEndsAt(c.endDate).getTime() - Date.now() < 48 * 3600_000).length,
     };
   }, 250, signal);
 

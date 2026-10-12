@@ -5,7 +5,7 @@ import { daysLeft } from "@/utils/voting";
 export default function VotingSnapshot({ voting }) {
   const max = Math.max(1, ...voting.live.map((c) => c.totalVotes));
   return (
-    <Panel title="Live campaigns" action={{ label: "Manage", to: "/studio/voting" }} className="h-full">
+    <Panel title="Live campaigns" action={{ label: "Manage", to: "/studio/voting/campaigns?status=ongoing" }} className="h-full">
       {voting.live.length ? (
         <ul className="flex flex-col gap-4">
           {voting.live.map((c) => (

@@ -42,7 +42,7 @@ the_artistry360_2024/
             ├── 2.overview/
             ├── 3.streaming/      ← group: 1.library/ 2.catalog/ 3.subscriptions/ 4.ads/ 5.stream-site/ 6.shared/
             ├── 4.website/        ← group: 1.talent/ 2.bookings/ 3.news/ 4.gallery/ 5.live-classes/
-            ├── 5.voting/
+            ├── 5.voting/         ← group: 1.overview/ 2.campaigns/ 3.requests/ 4.revenue/ 5.shared/
             └── 6.settings/
 ```
 

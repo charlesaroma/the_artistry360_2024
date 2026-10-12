@@ -1,0 +1,69 @@
+/* Voting › Revenue */
+// Revenue per campaign, from the payments ledger (paid votes and VIP
+// packages), with the total across all campaigns on top. PesaPal fees and
+// organiser payouts arrive with the payments module on the API.
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
+
+import { campaignsResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import PageHeader from "@/StudioDashboard/components/PageHeader";
+import StudioTable from "@/StudioDashboard/components/StudioTable";
+import { formatUGX } from "@/utils/formatCurrency";
+import CampaignStatus from "@/StudioDashboard/pages/5.voting/5.shared/CampaignStatus";
+
+const money = ({ getValue }) => <span className="font-mono text-sm tabular-nums text-text-secondary">{formatUGX(getValue())}</span>;
+
+function Total({ label, value, tone = "text-text-primary" }) {
+  return (
+    <div className="rounded-2xl border border-border-subtle bg-surface-card p-5">
+      <p className="mb-1 text-xs font-bold uppercase tracking-widest text-text-muted">{label}</p>
+      <p className={`font-mono text-2xl font-bold tabular-nums ${tone}`}>{value}</p>
+    </div>
+  );
+}
+
+export default function VotingRevenue() {
+  const { items, isLoading } = useCollection(campaignsResource);
+  const rows = useMemo(() => [...items].sort((a, b) => b.revenueUGX - a.revenueUGX), [items]);
+  const sum = (key) => items.reduce((s, c) => s + (c[key] ?? 0), 0);
+
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "title",
+        header: "Campaign",
+        cell: ({ row }) => (
+          <Link to={`/studio/voting/campaigns?open=${row.original.id}`} className="flex flex-col hover:text-brand">
+            <span className="text-sm font-bold text-text-primary">{row.original.title}</span>
+            <span className="text-xs text-text-muted">{row.original.organizer}</span>
+          </Link>
+        ),
+      },
+      { id: "status", header: "Status", accessorFn: (c) => c.status, cell: ({ row }) => <CampaignStatus campaign={row.original} /> },
+      { accessorKey: "revenueFromVotesUGX", header: "Paid votes", cell: money },
+      { accessorKey: "revenueFromVipUGX", header: "VIP", cell: money },
+      { accessorKey: "importedRevenueUGX", header: "Carried over", cell: money },
+      { accessorKey: "orders", header: "Payments", meta: { cellClass: "text-sm tabular-nums text-text-secondary" } },
+      {
+        accessorKey: "revenueUGX",
+        header: "Total",
+        meta: { headerClass: "text-success" },
+        cell: ({ getValue }) => <span className="font-mono text-sm font-bold tabular-nums text-success">{formatUGX(getValue())}</span>,
+      },
+    ],
+    [],
+  );
+
+  return (
+    <div className="mx-auto w-full max-w-7xl">
+      <PageHeader eyebrow="Voting" title="Revenue" description="What each campaign has earned from paid votes and VIP packages. PesaPal fees and organiser payouts arrive with the payments module." />
+      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Total label="Total revenue" value={formatUGX(sum("revenueUGX"))} tone="text-success" />
+        <Total label="Paid votes" value={formatUGX(sum("revenueFromVotesUGX"))} />
+        <Total label="VIP packages" value={formatUGX(sum("revenueFromVipUGX"))} tone="text-amber-400" />
+        <Total label="Carried over" value={formatUGX(sum("importedRevenueUGX"))} />
+      </div>
+      {isLoading ? null : <StudioTable columns={columns} data={rows} enablePagination pageSize={10} />}
+    </div>
+  );
+}

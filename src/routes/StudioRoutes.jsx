@@ -16,7 +16,10 @@ import {
   StudioNews,
   StudioGallery,
   StudioLiveClasses,
-  StudioVoting,
+  VotingOverview,
+  VotingCampaigns,
+  VotingRequests,
+  VotingRevenue,
   StudioSettings,
 } from "@/StudioDashboard/StudioPages";
 
@@ -52,7 +55,11 @@ export default function studioRoutes() {
         {/* Old address from when live classes sat under Streaming */}
         <Route path="streaming/live" element={<Navigate to="/studio/live-classes" replace />} />
 
-        <Route path="voting" element={<StudioVoting />} />
+        {/* Voting */}
+        <Route path="voting" element={<VotingOverview />} />
+        <Route path="voting/campaigns" element={<VotingCampaigns />} />
+        <Route path="voting/requests" element={<VotingRequests />} />
+        <Route path="voting/revenue" element={<VotingRevenue />} />
         <Route path="settings" element={<StudioSettings />} />
       </Route>
 

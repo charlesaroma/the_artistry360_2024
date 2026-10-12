@@ -6,8 +6,8 @@ import { ExternalLink, Pencil } from "lucide-react";
 
 import { useCampaignClosing } from "@/store/tanstackStore/queries/admin";
 import { formatUGX } from "@/utils/formatCurrency";
-import CampaignStatus from "./CampaignStatus";
-import { statusOf } from "./campaignFields";
+import CampaignStatus from "../../5.shared/CampaignStatus";
+import { statusOf } from "../../5.shared/campaignFields";
 import ContestantsPanel from "./ContestantsPanel";
 
 const day = (d) => new Date(`${d}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -42,7 +42,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
       <div className="flex flex-wrap items-center gap-3">
         <CampaignStatus campaign={campaign} />
         <span className="text-sm text-text-secondary">
-          {day(campaign.startDate)} – {day(campaign.endDate)}
+          {campaign.startDate && campaign.endDate ? `${day(campaign.startDate)} – ${day(campaign.endDate)}` : "Dates not set"}
           {campaign.closedAt && " · ended early"}
         </span>
       </div>

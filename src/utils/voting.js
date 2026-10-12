@@ -36,6 +36,7 @@ export const campaignEndsAt = (date) => new Date(isDay(date) ? `${date}T23:59:59
  */
 export const campaignPhase = ({ startDate, endDate, closedAt }, now = new Date()) => {
   if (closedAt && now >= new Date(closedAt)) return "finished";
+  if (!startDate || !endDate) return "upcoming"; // a draft still waiting for its dates
   if (now < campaignStartsAt(startDate)) return "upcoming";
   return now > campaignEndsAt(endDate) ? "finished" : "ongoing";
 };

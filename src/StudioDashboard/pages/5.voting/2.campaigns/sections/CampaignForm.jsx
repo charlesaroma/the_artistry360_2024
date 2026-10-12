@@ -6,7 +6,7 @@ import { Lock } from "lucide-react";
 import Field from "@/components/ui/Field";
 import PhotoField from "@/StudioDashboard/components/PhotoField";
 import { VOTING_CATEGORIES } from "@/utils/voting";
-import { emptyCampaign } from "./campaignFields";
+import { emptyCampaign } from "../../5.shared/campaignFields";
 
 /**
  * `locked`: voting has opened, so the price of a vote and what VIP gives are

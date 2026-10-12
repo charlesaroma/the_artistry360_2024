@@ -1,5 +1,6 @@
 /* Organiser Requests */
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Check, ChevronDown, Mail, MessageCircle, Phone, RotateCcw, X } from "lucide-react";
 
 const when = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -13,10 +14,10 @@ const STATUS = {
 /**
  * Requests from the public "Run a campaign" page. Organisers have no
  * accounts: the team calls them, then "Approve & set up" opens Create
- * Campaign pre-filled. Live, the server emails the organiser either way.
+ * a draft campaign pre-filled. Live, the server emails the organiser either way.
  */
 export default function OrganiserRequests({ requests, onApprove, onDecline, onReopen }) {
-  const [showReviewed, setShowReviewed] = useState(false);
+  const [showReviewed, setShowReviewed] = useState(true);
   const pending = requests.filter((r) => r.status === "pending");
   const reviewed = requests.filter((r) => r.status !== "pending");
 
@@ -79,8 +80,13 @@ export default function OrganiserRequests({ requests, onApprove, onDecline, onRe
                 <li key={r.id} className="flex items-center gap-3 px-5 py-3 text-sm">
                   <span className="min-w-0 flex-1 truncate text-text-primary">{r.orgName} <span className="text-text-muted">· {r.campaignName || r.campaignType}</span></span>
                   <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-widest ${STATUS[r.status]}`}>{r.status}</span>
+                  {r.status === "approved" && r.campaignId && (
+                    <Link to={`/studio/voting/campaigns?open=${r.campaignId}`} className="flex min-h-11 items-center rounded-lg px-3 text-xs font-bold text-brand hover:bg-brand/10">
+                      Open campaign
+                    </Link>
+                  )}
                   {r.status === "declined" && (
-                    <button type="button" onClick={() => onReopen(r)} aria-label={`Reopen ${r.orgName}`} className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary">
+                    <button type="button" onClick={() => onReopen(r)} aria-label={`Reopen ${r.orgName}`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary">
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}

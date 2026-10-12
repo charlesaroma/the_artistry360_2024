@@ -272,6 +272,8 @@ export interface VotingStats {
   upcoming: number;
   ended: number;
   drafts: number;
+  /** Live campaigns that close within 48 hours. */
+  endingSoon: number;
 }
 
 /** A message from the public contact form. */

@@ -27,5 +27,10 @@ export const StudioNews = lazy(() => import("./pages/4.website/3.news/news"));
 export const StudioGallery = lazy(() => import("./pages/4.website/4.gallery/gallery"));
 export const StudioLiveClasses = lazy(() => import("./pages/4.website/5.live-classes/live-classes"));
 
-export const StudioVoting = lazy(() => import("./pages/5.voting/voting"));
+// Voting
+export const VotingOverview = lazy(() => import("./pages/5.voting/1.overview/overview"));
+export const VotingCampaigns = lazy(() => import("./pages/5.voting/2.campaigns/campaigns"));
+export const VotingRequests = lazy(() => import("./pages/5.voting/3.requests/requests"));
+export const VotingRevenue = lazy(() => import("./pages/5.voting/4.revenue/revenue"));
+
 export const StudioSettings = lazy(() => import("./pages/6.settings/settings"));
