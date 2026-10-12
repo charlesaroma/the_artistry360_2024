@@ -30,6 +30,8 @@ class Boundary extends Component {
       <section role="alert" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
         <h2 className="text-heading text-text-primary">Something went wrong on our side</h2>
         <p className="max-w-md text-text-secondary">This part of the page could not load. Try again in a moment.</p>
+        {/* Dev only: what actually broke, so a report comes with its cause. */}
+        {import.meta.env.DEV && <pre className="max-w-2xl whitespace-pre-wrap text-left text-xs text-danger">{String(this.state.error?.stack || this.state.error)}</pre>}
         <button
           type="button"
           onClick={this.retry}
