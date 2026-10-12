@@ -10,6 +10,7 @@ import { campaignQueries, getVipStatus, nextFreeVoteAt, useVoting } from "./voti
 
 export const useClasses = () => useQuery(contentQueries.classes());
 export const useEvents = () => useQuery(contentQueries.events());
+export const useEvent = (id?: string) => useQuery(contentQueries.event(id));
 export const useGallery = () => useQuery(contentQueries.gallery());
 export const useProfiles = (page = 1) => useQuery(profileQueries.list(page));
 export const useProfile = (id?: string) => useQuery(profileQueries.detail(id));

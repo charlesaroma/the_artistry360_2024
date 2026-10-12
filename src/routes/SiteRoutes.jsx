@@ -4,6 +4,7 @@ import { Route } from "react-router-dom";
 import SiteLayout from "./SiteLayout";
 import {
   HomePage,
+  EventDetailPage,
   AboutPage,
   ClassesPage,
   ProfilesPage,
@@ -27,6 +28,8 @@ export default function siteRoutes() {
   return (
     <Route element={<SiteLayout />}>
       <Route index element={<HomePage />} />
+      <Route path="events/:id" element={<EventDetailPage />} />
+      <Route path="news/:id" element={<EventDetailPage />} />
       <Route path="about" element={<AboutPage />} />
       <Route path="classes" element={<ClassesPage />} />
       <Route path="profile" element={<ProfilesPage />} />

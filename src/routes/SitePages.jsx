@@ -5,6 +5,7 @@ import { lazy } from "react";
 // but their route builders.
 
 export const HomePage = lazy(() => import("@/pages/1.home/home"));
+export const EventDetailPage = lazy(() => import("@/pages/1.home/event-detail"));
 export const AboutPage = lazy(() => import("@/pages/2.about/about"));
 export const ClassesPage = lazy(() => import("@/pages/3.classes/classes"));
 export const ProfilesPage = lazy(() => import("@/pages/4.profiles/profiles"));

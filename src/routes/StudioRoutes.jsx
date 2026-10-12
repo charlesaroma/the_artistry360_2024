@@ -14,6 +14,7 @@ import {
   StudioTalent,
   StudioBookings,
   StudioNews,
+  StudioNewsPreview,
   StudioGallery,
   StudioLiveClasses,
   VotingOverview,
@@ -51,6 +52,7 @@ export default function studioRoutes() {
         <Route path="talent" element={<StudioTalent />} />
         <Route path="bookings" element={<StudioBookings />} />
         <Route path="news" element={<StudioNews />} />
+        <Route path="news/:id/preview" element={<StudioNewsPreview />} />
         <Route path="gallery" element={<StudioGallery />} />
         <Route path="live-classes" element={<StudioLiveClasses />} />
         {/* Old address from when live classes sat under Streaming */}

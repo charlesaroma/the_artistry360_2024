@@ -24,6 +24,7 @@ export const StreamingSite = lazy(() => import("./pages/3.streaming/5.stream-sit
 export const StudioTalent = lazy(() => import("./pages/4.website/1.talent/talent"));
 export const StudioBookings = lazy(() => import("./pages/4.website/2.bookings/bookings"));
 export const StudioNews = lazy(() => import("./pages/4.website/3.news/news"));
+export const StudioNewsPreview = lazy(() => import("./pages/4.website/3.news/preview"));
 export const StudioGallery = lazy(() => import("./pages/4.website/4.gallery/gallery"));
 export const StudioLiveClasses = lazy(() => import("./pages/4.website/5.live-classes/live-classes"));
 

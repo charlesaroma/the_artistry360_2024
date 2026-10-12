@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useEvents } from "@/store/tanstackStore/queries/site";
 import { formatDateRange } from "@/utils/format";
 import backgroundImage from "@/assets/images/background.jpg"; // Keep the background image
@@ -58,9 +59,10 @@ const NewAndEvents = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {displayedEvents.map((event) => (
-              <div
+              <Link
                 key={event.id}
-                className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md cursor-pointer"
+                to={`/events/${event.id}`}
+                className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md"
               >
                 {/* Event Image */}
                 <div className="w-full h-52 overflow-hidden relative">
@@ -71,7 +73,7 @@ const NewAndEvents = () => {
                   />
                   <div className="absolute top-4 left-4">
                     <span className="px-3 py-1 bg-surface-primary/80 backdrop-blur-sm text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-border-subtle">
-                      Event
+                      {event.category || "Event"}
                     </span>
                   </div>
                 </div>
@@ -94,7 +96,7 @@ const NewAndEvents = () => {
                     </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
 

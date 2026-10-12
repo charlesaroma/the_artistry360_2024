@@ -181,6 +181,8 @@ export interface Article {
   id: Id;
   title: string;
   excerpt: string;
+  content?: string;
+  location?: string;
   category: string;
   date: string; // YYYY-MM-DD; an event's first day
   endDate?: string; // a multi-day event's last day

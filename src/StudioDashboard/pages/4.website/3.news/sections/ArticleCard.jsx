@@ -1,5 +1,6 @@
 import Icon from "@/components/ui/Icon";
-import { Calendar, Pencil, Tag, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Calendar, Eye, Pencil, Tag, Trash2 } from "lucide-react";
 
 const ArticleCard = ({ article, onEdit, onDelete }) => (
   <div className="group flex items-center gap-4 p-3 bg-surface-elevated/10 hover:bg-white/5 border border-white/5 hover:border-brand/40 rounded-xl transition-all duration-300">
@@ -73,6 +74,15 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
 
     {/* Quick Actions */}
     <div className="flex items-center gap-1.5 ml-4 shrink-0">
+      {/* Opens inside the Studio, drafts included; the live page link is there once published. */}
+      <Link
+        to={`/studio/news/${article.id}/preview`}
+        className="p-2 bg-white/5 hover:bg-brand/20 text-text-muted hover:text-brand rounded-lg border border-white/5 hover:border-brand/40 transition-all cursor-pointer"
+        title="Preview page"
+        aria-label={`Preview ${article.title}`}
+      >
+        <Icon icon={Eye} className="w-4 h-4" />
+      </Link>
       <button
         onClick={() => onEdit(article)}
         className="p-2 bg-white/5 hover:bg-brand/20 text-text-muted hover:text-brand rounded-lg border border-white/5 hover:border-brand/40 transition-all cursor-pointer"

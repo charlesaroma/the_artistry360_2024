@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useCollection, newsResource } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -22,6 +23,8 @@ const StudioNews = () => {
   const [formData, setFormData] = useState({
     title: "",
     excerpt: "",
+    content: "",
+    location: "",
     category: "Blog",
     date: "",
     image: "",
@@ -36,6 +39,8 @@ const StudioNews = () => {
     setFormData({
       title: "",
       excerpt: "",
+      content: "",
+      location: "",
       category: "Blog",
       date: "",
       image: "",
@@ -63,6 +68,19 @@ const StudioNews = () => {
     setSelectedArticle(a);
     setIsEditOpen(true);
   };
+  // ?edit=<id> (the preview's Edit button) opens that article's form once.
+  const [params, setParams] = useSearchParams();
+  const editId = params.get("edit");
+  const [linkedEdit, setLinkedEdit] = useState(null);
+  if (editId && editId !== linkedEdit && articles.length) {
+    setLinkedEdit(editId);
+    const linked = articles.find((a) => a.id === editId);
+    if (linked) openEdit(linked);
+  }
+  const closeEdit = () => {
+    setIsEditOpen(false);
+    if (editId) setParams((p) => { p.delete("edit"); return p; }, { replace: true });
+  };
   const openDelete = (a) => {
     setSelectedArticle(a);
     setIsDeleteOpen(true);
@@ -81,7 +99,7 @@ const StudioNews = () => {
   const handleEdit = async (e) => {
     e.preventDefault();
     await news.update(selectedArticle.id, formData);
-    setIsEditOpen(false);
+    closeEdit();
     resetForm();
   };
 
@@ -220,7 +238,7 @@ const StudioNews = () => {
       </Modal>
       <Modal
         isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
+        onClose={closeEdit}
         title="Edit Article"
       >
         <ArticleForm

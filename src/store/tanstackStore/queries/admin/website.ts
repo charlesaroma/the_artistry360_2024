@@ -11,7 +11,7 @@ import { listProfiles } from "../../services/talent/profilesApi";
 import type { Article, Booking, GalleryItem, LiveClass, Monologue, Talent, TalentInput } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import type { Id } from "../../services/api/types";
-import { adminRoot } from "../keys";
+import { adminRoot, siteRoot } from "../keys";
 import { academyQueries } from "../site/academy";
 import { profileQueries } from "../site/talent";
 import { contentQueries } from "../site/content";
@@ -36,8 +36,8 @@ export const newsResource: CollectionResource<Article, NewRow<Article>, Partial<
   create: news.createArticle,
   update: news.updateArticle,
   remove: news.deleteArticle,
-  // The home page's News & Events strip shows the published ones.
-  alsoInvalidates: [contentQueries.events().queryKey],
+  // The home page's News & Events strip and detail pages show the published ones.
+  alsoInvalidates: [contentQueries.events().queryKey, [...siteRoot, "events"]],
 };
 
 export const galleryQueries = collectionQueries<GalleryItem>("gallery", gallery.listGalleryItems, { label: "the gallery" });

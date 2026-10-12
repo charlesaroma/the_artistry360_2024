@@ -1,6 +1,6 @@
-
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import PhotoField from "@/StudioDashboard/components/PhotoField";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 
 const inputClass =
@@ -24,11 +24,12 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
         value={formData.title}
         onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
         required
-        placeholder="Article headline..."
+        placeholder="Article headline or event title..."
       />
     </div>
+
     <div className="flex flex-col">
-      <label className={labelClass}>Excerpt</label>
+      <label className={labelClass}>Excerpt / Short Summary</label>
       <textarea
         className={inputClass + " min-h-[80px] resize-y"}
         value={formData.excerpt}
@@ -36,9 +37,22 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
           setFormData((p) => ({ ...p, excerpt: e.target.value }))
         }
         required
-        placeholder="Brief summary..."
+        placeholder="Brief summary shown on cards..."
       />
     </div>
+
+    <div className="flex flex-col">
+      <label className={labelClass}>Full Content (Optional)</label>
+      <textarea
+        className={inputClass + " min-h-[140px] resize-y"}
+        value={formData.content ?? ""}
+        onChange={(e) =>
+          setFormData((p) => ({ ...p, content: e.target.value }))
+        }
+        placeholder="Full story, schedule, workshop overview, or requirements for the preview page..."
+      />
+    </div>
+
     <div className="grid grid-cols-2 gap-4">
       <CategoryField value={formData.category} onChange={(category) => setFormData((p) => ({ ...p, category }))} />
       <div className="flex flex-col">
@@ -52,9 +66,10 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
         </StudioSelect>
       </div>
     </div>
+
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col">
-        <label htmlFor="article-date" className={labelClass}>Date</label>
+        <label htmlFor="article-date" className={labelClass}>Date / Start Date</label>
         <input
           id="article-date"
           type="date"
@@ -75,15 +90,26 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
         />
       </div>
     </div>
+
     <div className="flex flex-col">
-      <label className={labelClass}>Image URL</label>
+      <label className={labelClass}>Location / Venue (Optional)</label>
       <input
         className={inputClass}
-        value={formData.image}
-        onChange={(e) => setFormData((p) => ({ ...p, image: e.target.value }))}
-        placeholder="https://..."
+        value={formData.location ?? ""}
+        onChange={(e) => setFormData((p) => ({ ...p, location: e.target.value }))}
+        placeholder="e.g. The Artistry360 Studios, Kampala or Online"
       />
     </div>
+
+    <PhotoField
+      label="Cover image"
+      value={formData.image}
+      onChange={(image) => setFormData((p) => ({ ...p, image }))}
+      aspect="aspect-video"
+      maxWidth={1200}
+      hint="16:9 recommended. Upload from device or paste an https link."
+    />
+
     <button
       type="submit"
       className="w-full bg-brand text-surface-primary py-3 rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-brand-light transition-colors cursor-pointer mt-2"
@@ -94,3 +120,4 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
 );
 
 export default ArticleForm;
+
