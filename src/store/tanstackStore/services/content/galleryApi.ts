@@ -5,7 +5,8 @@ import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
 import type { GalleryItem, PublicGallery } from "../types";
 import { galleryItems } from "@/data/studioGallery";
-import { ALUMNI, GALLERY_CATEGORIES } from "@/utils/gallery";
+import { ALUMNI } from "@/utils/gallery";
+import { optionStore } from "../studio/optionsApi";
 
 const items = createCollection<GalleryItem>("gallery", galleryItems as GalleryItem[], { idPrefix: "gal" });
 
@@ -18,7 +19,7 @@ export function getGallery({ signal }: RequestOptions = {}): Promise<PublicGalle
     return {
       alumniImages: visible.filter((i) => i.category === ALUMNI).map(({ id, title, image }) => ({ id, name: title, image })),
       talentImages: grid.map(({ id, title, category, image }) => ({ id, title, category, image })),
-      categories: ["All", ...GALLERY_CATEGORIES.filter((c) => c !== ALUMNI && used.has(c))],
+      categories: ["All", ...optionStore.get().galleryCategories.filter((c) => c !== ALUMNI && used.has(c))],
     };
   }, 250, signal);
 }

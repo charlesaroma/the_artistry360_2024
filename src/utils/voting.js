@@ -17,9 +17,6 @@ export const BADGE_CONFIG = {
 };
 
 // ─── Category Filters ───
-/** What a campaign can be filed under (the Studio form and filters). */
-export const VOTING_CATEGORIES = ["Acting", "Beauty", "Dance", "Film", "Music", "Pageant"];
-export const CATEGORIES = ["All", ...VOTING_CATEGORIES];
 
 // ─── Campaign time ───
 // A campaign runs from 00:00 on its start date to 23:59:59 on its end date,

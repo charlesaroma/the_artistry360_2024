@@ -2,10 +2,12 @@
 import { Search } from "lucide-react";
 
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
-import { AVAILABILITY, DISCIPLINE_GROUPS } from "@/utils/talent";
+import { useOptionLists } from "@/store/tanstackStore/queries/admin";
+import { AVAILABILITY } from "@/utils/talent";
 
 /** Search plus three dropdowns; each narrows the table below. */
 export default function TalentFilters({ filters, onChange, shown, total }) {
+  const { disciplineGroups } = useOptionLists();
   const set = (key) => (e) => onChange({ ...filters, [key]: e.target.value });
   return (
     <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-card/60 p-3 lg:flex-row lg:items-center">
@@ -17,7 +19,7 @@ export default function TalentFilters({ filters, onChange, shown, total }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex">
         <StudioSelect value={filters.role} onChange={set("role")} aria-label="Filter by discipline" className="py-2.5 lg:w-56">
           <option value="">All disciplines</option>
-          {DISCIPLINE_GROUPS.map((g) => (
+          {disciplineGroups.map((g) => (
             <optgroup key={g.label} label={g.label}>
               {g.roles.map((r) => <option key={r} value={r}>{r}</option>)}
             </optgroup>

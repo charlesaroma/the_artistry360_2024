@@ -1,6 +1,5 @@
 /* Gallery Helpers */
 
-/** The categories a gallery photo can be filed under. "Alumni" photos fill the
- * alumni slider on /gallery; the rest are filters on its photo grid. */
-export const GALLERY_CATEGORIES = ["On Set", "Behind the Scenes", "Events", "Portraits", "Alumni"];
+/** Photos in this category fill the alumni slider on /gallery; the other
+ * categories (editable, data/optionLists.js) are filters on its grid. */
 export const ALUMNI = "Alumni";

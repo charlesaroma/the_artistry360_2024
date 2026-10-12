@@ -6,5 +6,6 @@ export * from "./streaming";
 export * from "./website";
 export * from "./voting";
 export * from "./uploads";
+export * from "./options";
 export { prefetchStudioPath } from "./prefetch";
 export { useNavBadges, type BadgeKey } from "./badges";

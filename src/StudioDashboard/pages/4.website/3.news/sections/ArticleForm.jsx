@@ -1,10 +1,19 @@
 
+import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 
 const inputClass =
   "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
 const labelClass =
   "text-text-secondary text-xs font-bold uppercase tracking-widest mb-1";
+
+function CategoryField({ value, onChange }) {
+  const { newsCategories } = useOptionLists();
+  const add = useAddOption("newsCategories");
+  const options = [...new Set([...newsCategories, value].filter(Boolean))].map((c) => ({ value: c, label: c }));
+  return <CreatableSelect label="Category" noun="category" value={value} onChange={onChange} options={options} onCreate={add} />;
+}
 
 const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
   <form onSubmit={onSubmit} className="flex flex-col gap-5">
@@ -31,18 +40,7 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
       />
     </div>
     <div className="grid grid-cols-2 gap-4">
-      <div className="flex flex-col">
-        <label className={labelClass}>Category</label>
-        <StudioSelect
-          value={formData.category}
-          onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
-        >
-          <option value="Event">Event</option>
-          <option value="Announcement">Announcement</option>
-          <option value="Blog">Blog</option>
-          <option value="News">News</option>
-        </StudioSelect>
-      </div>
+      <CategoryField value={formData.category} onChange={(category) => setFormData((p) => ({ ...p, category }))} />
       <div className="flex flex-col">
         <label className={labelClass}>Status</label>
         <StudioSelect

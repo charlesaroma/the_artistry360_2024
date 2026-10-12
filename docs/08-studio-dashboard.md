@@ -50,6 +50,13 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 
 Sidebar badges: an item's `badge` (lib/constants.jsx) names a count from `useNavBadges()` (queries/admin/badges.ts): unread enquiries (Overview), new bookings, pending organiser requests, pending payments. Each reads the cached list its page uses, so acting on an item updates the badge at once. A collapsed group shows its total.
 
+Adding options without leaving a form: a dropdown built with `components/CreatableSelect.jsx` ends with "+ Add a new …", a chip list ends with `components/AddChip.jsx` ("+ New …"), and `MultiSelect` takes `onCreate`. The new value is saved to its list and selected at once.
+- Collections (types, categories, content warnings) are created through their resources and appear in Types & Categories.
+- Editable lists (`data/optionLists.js` → `services/studio/optionsApi.ts`, `useOptionLists` / `useAddOption`): languages, talent locations, disciplines (added ones join the "Other" group), news, gallery and voting categories. A value that exists in another letter case is reused, not duplicated.
+- Fixed on purpose: age ratings, access tiers, availability, experience, publish states.
+
+The upload wizard names a draft after its file, except machine-made names (camera UUIDs, `IMG_…`, `VID_…`, `PXL_…`, date stamps): those start as "Untitled video" with an empty Title field to fill in.
+
 Shared building blocks:
 
 - `components/PageHeader.jsx`: eyebrow, title, one line of purpose, action.

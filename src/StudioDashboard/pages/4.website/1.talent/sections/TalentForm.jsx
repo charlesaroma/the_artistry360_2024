@@ -5,13 +5,14 @@ import { EyeOff, Globe } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
+import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import MultiSelect from "@/StudioDashboard/components/MultiSelect";
+import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import PhotoField from "@/StudioDashboard/components/PhotoField";
-import { AVAILABILITY, BASES, DISCIPLINE_GROUPS, EXPERIENCE, LANGUAGES, SKILL_SUGGESTIONS, groupOf } from "@/utils/talent";
+import { AVAILABILITY, EXPERIENCE, SKILL_SUGGESTIONS, groupOf } from "@/utils/talent";
 import { EMPTY_TALENT, talentSchema, toFormValues } from "./talentSchema";
 
 const asOptions = (list) => list.map((v) => ({ value: v, label: v }));
-const roleGroups = DISCIPLINE_GROUPS.map((g) => ({ label: g.label, options: asOptions(g.roles) }));
 
 function Section({ title, note, children }) {
   return (
@@ -36,10 +37,16 @@ export default function TalentForm({ talent, onSubmit, saving, serverError }) {
     defaultValues: talent ? toFormValues(talent) : EMPTY_TALENT,
   });
   const primaryRole = useWatch({ control, name: "primaryRole" });
+  // Editable lists: a missing discipline, location or language is added from here.
+  const { disciplineGroups, bases, languages } = useOptionLists();
+  const addDiscipline = useAddOption("disciplines");
+  const addBase = useAddOption("bases");
+  const addLanguage = useAddOption("languages");
+  const roleGroups = disciplineGroups.map((g) => ({ label: g.label, options: asOptions(g.roles) }));
   const bioLength = useWatch({ control, name: "shortBio" })?.length ?? 0;
 
   // The main discipline's skills come first in the list.
-  const own = groupOf(primaryRole);
+  const own = groupOf(primaryRole, disciplineGroups);
   const skillGroups = Object.entries(SKILL_SUGGESTIONS)
     .sort(([a], [b]) => (a === own ? -1 : b === own ? 1 : 0))
     .map(([label, options]) => ({ label, options }));
@@ -66,19 +73,23 @@ export default function TalentForm({ talent, onSubmit, saving, serverError }) {
 
       <Section title="Craft">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label="Main discipline" groups={roleGroups} input={register("primaryRole")} error={errors.primaryRole?.message} />
+          <Controller name="primaryRole" control={control} render={({ field }) => (
+            <CreatableSelect label="Main discipline" noun="discipline" value={field.value} onChange={field.onChange} groups={roleGroups} onCreate={addDiscipline} error={errors.primaryRole?.message} />
+          )} />
           <Field label="Experience" options={asOptions(EXPERIENCE)} input={register("experience")} error={errors.experience?.message} />
         </div>
-        {multi("otherRoles", { label: "Other disciplines", groups: DISCIPLINE_GROUPS.map((g) => ({ label: g.label, options: g.roles.filter((r) => r !== primaryRole) })), max: 4, placeholder: "Add a discipline…" })}
+        {multi("otherRoles", { label: "Other disciplines", groups: disciplineGroups.map((g) => ({ label: g.label, options: g.roles.filter((r) => r !== primaryRole) })), max: 4, placeholder: "Add a discipline…", onCreate: addDiscipline, noun: "discipline" })}
         {multi("skills", { label: "Skills", groups: skillGroups, max: 10, allowCustom: true, placeholder: "Add a skill…", hint: "Pick from the list or type your own." })}
       </Section>
 
       <Section title="Details">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label="Based in" options={asOptions(BASES)} input={register("base")} error={errors.base?.message} />
+          <Controller name="base" control={control} render={({ field }) => (
+            <CreatableSelect label="Based in" noun="location" value={field.value} onChange={field.onChange} options={asOptions(bases)} onCreate={addBase} error={errors.base?.message} />
+          )} />
           <Field label="Availability" options={AVAILABILITY} input={register("availability")} error={errors.availability?.message} />
         </div>
-        {multi("languages", { label: "Languages", options: LANGUAGES, max: 6, placeholder: "Add a language…" })}
+        {multi("languages", { label: "Languages", options: languages, max: 6, placeholder: "Add a language…", onCreate: addLanguage, noun: "language" })}
       </Section>
 
       <Section title="Profile">

@@ -1,18 +1,10 @@
 /* Talent Options */
-// The lists behind every talent dropdown (Studio form, filters, public
-// roster). One place, so the Studio and the site always agree on labels.
+// Fixed talent lists and helpers. Disciplines, languages and locations are
+// editable lists (data/optionLists.js, services/studio/optionsApi.ts).
 
-/** Film disciplines, grouped the way a crew list is. */
-export const DISCIPLINE_GROUPS = [
-  { label: "Performance", roles: ["Actor", "Model", "Voice artist", "Dancer", "Musician", "Presenter / Host", "Stunt performer"] },
-  { label: "Camera & light", roles: ["Director of photography (DOP)", "Camera operator", "Photographer", "Drone operator", "Gaffer / Lighting"] },
-  { label: "Direction & story", roles: ["Director", "Assistant director", "Screenwriter", "Script supervisor"] },
-  { label: "Production", roles: ["Producer", "Production manager", "Casting director", "Location manager"] },
-  { label: "Post-production", roles: ["Editor", "Colourist", "Sound designer", "Composer", "VFX / Motion artist"] },
-  { label: "Art & style", roles: ["Production designer", "Costume designer", "Makeup artist", "Hair stylist"] },
-];
-export const DISCIPLINES = DISCIPLINE_GROUPS.flatMap((g) => g.roles);
-export const groupOf = (role) => DISCIPLINE_GROUPS.find((g) => g.roles.includes(role))?.label;
+/** The main discipline's group, for ordering skill suggestions. Groups are
+ * editable (data/optionLists.js), so they are passed in. */
+export const groupOf = (role, groups = []) => groups.find((g) => g.roles.includes(role))?.label;
 
 /** Suggested skills per group; staff can also type their own. */
 export const SKILL_SUGGESTIONS = {
@@ -25,8 +17,6 @@ export const SKILL_SUGGESTIONS = {
 };
 
 export const EXPERIENCE = ["New (under 1 year)", "1–3 years", "3–5 years", "5–10 years", "10+ years"];
-export const LANGUAGES = ["English", "Luganda", "Swahili", "Runyankole", "Rukiga", "Lusoga", "Acholi", "Lango", "Ateso", "Lugbara", "French", "Other"];
-export const BASES = ["Kampala", "Entebbe", "Wakiso", "Mukono", "Jinja", "Mbarara", "Gulu", "Mbale", "Fort Portal", "Masaka", "Lira", "Arua", "Outside Uganda"];
 
 /** Can the agency put them forward right now? */
 export const AVAILABILITY = [

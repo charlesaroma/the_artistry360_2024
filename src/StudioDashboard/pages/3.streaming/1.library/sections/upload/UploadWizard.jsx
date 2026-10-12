@@ -24,8 +24,16 @@ const STEPS = ["Video", "Details", "Media", "Credits", "Access"];
 // Fields checked before leaving each step; the last step checks everything.
 const STEP_FIELDS = [[], ["title", "type", "synopsis", "description", "releaseYear"], ["trailerUrl"], ["cast", "crew"], []];
 
-const titleFromFile = (name) =>
-  name.replace(/\.[^.]+$/, "").replace(/[-_.]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
+// Camera and phone files name themselves ("254B3F75-1230-…", "IMG_4821",
+// "VID_20261012_1403", "PXL_…", "DSC0042"): never a title anyone chose.
+const MACHINE_NAME = /^(?:[0-9a-f]{8}(?:[-_ ]?[0-9a-f]{4}){3}[-_ ]?[0-9a-f]{12}|(?:img|vid|mvi|dsc|dscn|pxl|mov|gopr|dji|trim|screen[ _-]?recording)[\s_.-]*\d[\w\s.-]*|[\d\s_.-]+)$/i;
+
+/** A readable title from the file name, or "" when the name is machine-made. */
+const titleFromFile = (name) => {
+  const base = name.replace(/\.[^.]+$/, "").trim();
+  if (MACHINE_NAME.test(base)) return "";
+  return base.replace(/[-_.]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
+};
 
 /**
  * Pick a file and the transfer starts at once, in the Studio-wide uploads
@@ -49,11 +57,13 @@ export default function UploadWizard({ isOpen, onClose }) {
     setReading(true);
     const [meta, stills] = await Promise.all([readVideoMeta(file), captureFrames(file)]);
     const name = titleFromFile(file.name);
-    const draft = await titlesResource.create({ title: name, poster: stills[1] ?? "", backdrop: stills[1] ?? "" });
-    form.reset(toFormValues(draft));
+    // A machine-named file starts as "Untitled video" with an empty Title field,
+    // so the Details step asks for a real name before it can be saved.
+    const draft = await titlesResource.create({ title: name || "Untitled video", poster: stills[1] ?? "", backdrop: stills[1] ?? "" });
+    form.reset({ ...toFormValues(draft), title: name });
     setFrames(stills);
     setTitleId(draft.id);
-    uploads.start({ file, titleId: draft.id, title: name, meta });
+    uploads.start({ file, titleId: draft.id, title: name || "Untitled video", meta });
     refresh();
     setReading(false);
     setStep(1);

@@ -8,10 +8,13 @@ import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 /**
  * Many values from a dropdown: pick one and it becomes a removable chip; the
  * dropdown then lists only what's left. `groups` gives the list headed
- * sections. `allowCustom` adds a box for values not on the list.
+ * sections. `allowCustom` adds a box for values not on the list; with
+ * `onCreate` that box also saves the value to the list for everyone.
  */
-export default function MultiSelect({ label, value = [], onChange, options = [], groups, max = 10, allowCustom = false, placeholder = "Add…", hint, error }) {
+export default function MultiSelect({ label, value = [], onChange, options = [], groups, max = 10, allowCustom = false, onCreate, noun = "option", placeholder = "Add…", hint, error }) {
   const [custom, setCustom] = useState("");
+  const [problem, setProblem] = useState("");
+  const typed = allowCustom || Boolean(onCreate);
   const full = value.length >= max;
   const left = (list) => list.filter((o) => !value.includes(o));
 
@@ -20,13 +23,19 @@ export default function MultiSelect({ label, value = [], onChange, options = [],
     if (!v || full || value.some((x) => x.toLowerCase() === v.toLowerCase())) return;
     onChange([...value, v]);
   };
-  const addCustom = () => {
-    add(custom.slice(0, 30));
-    setCustom("");
+  const addCustom = async () => {
+    const name = custom.slice(0, 40);
+    setProblem("");
+    try {
+      add(onCreate ? await onCreate(name) : name);
+      setCustom("");
+    } catch (err) {
+      setProblem(err.message);
+    }
   };
 
   return (
-    <Field label={label} hint={full ? `Up to ${max}. Remove one to add another.` : hint} error={error}>
+    <Field label={label} hint={full ? `Up to ${max}. Remove one to add another.` : hint} error={problem || error}>
       {(id) => (
         <div className="flex flex-col gap-2">
           {value.length > 0 && (
@@ -52,20 +61,20 @@ export default function MultiSelect({ label, value = [], onChange, options = [],
                   ))
                 : left(options).map((o) => <option key={o} value={o}>{o}</option>)}
             </StudioSelect>
-            {allowCustom && (
+            {typed && (
               <div className="flex flex-1 gap-2">
                 <input
                   value={custom}
                   disabled={full}
-                  maxLength={30}
+                  maxLength={onCreate ? 40 : 30}
                   onChange={(e) => setCustom(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key !== "Enter") return;
                     e.preventDefault();
                     addCustom();
                   }}
-                  placeholder="Or type your own"
-                  aria-label={`Add your own ${label.toLowerCase()}`}
+                  placeholder={onCreate ? `Not listed? New ${noun}` : "Or type your own"}
+                  aria-label={onCreate ? `Add a new ${noun} to the list` : `Add your own ${label.toLowerCase()}`}
                   className="input flex-1"
                 />
                 <button type="button" onClick={addCustom} disabled={full || !custom.trim()} aria-label="Add" className="btn btn-ghost min-h-11 px-3">

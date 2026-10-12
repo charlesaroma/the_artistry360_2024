@@ -24,7 +24,6 @@ export const AGE_RATING_MEANING = {
 /** Content warnings a title can carry; same list as the stream site's utils/ageRatings.js. */
 export const ADVISORIES = ["Violence", "Language", "Sexual content", "Drug use", "Alcohol", "Smoking", "Frightening scenes", "Discrimination", "Self-harm"];
 
-export const LANGUAGES = ["English", "Luganda", "Swahili", "Runyankole", "Other"];
 
 export const PUBLISH_STATUS = {
   draft: { label: "Draft", chip: "bg-white/5 text-text-secondary border-white/10" },

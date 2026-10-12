@@ -301,6 +301,18 @@ export interface Enquiry {
   read: boolean;
 }
 
+/** Editable dropdown lists for Studio forms (data/optionLists.js). */
+export interface OptionLists {
+  languages: string[];
+  bases: string[];
+  disciplineGroups: { label: string; roles: string[] }[];
+  newsCategories: string[];
+  galleryCategories: string[];
+  votingCategories: string[];
+}
+/** The flat lists, plus "disciplines" (added to the "Other" group). */
+export type OptionListKey = Exclude<keyof OptionLists, "disciplineGroups"> | "disciplines";
+
 /* Organiser requests: the public "Run a campaign" form, reviewed in the Studio */
 export interface OrganiserRequest {
   id: Id;

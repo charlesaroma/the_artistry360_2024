@@ -5,7 +5,8 @@ import { Lock } from "lucide-react";
 
 import Field from "@/components/ui/Field";
 import PhotoField from "@/StudioDashboard/components/PhotoField";
-import { VOTING_CATEGORIES } from "@/utils/voting";
+import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
+import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import { emptyCampaign } from "../../6.shared/campaignFields";
 
 /**
@@ -14,6 +15,9 @@ import { emptyCampaign } from "../../6.shared/campaignFields";
  */
 export default function CampaignForm({ initial, locked = false, submitLabel, onSubmit }) {
   const [values, setValues] = useState(() => ({ ...emptyCampaign(), ...initial }));
+  const { votingCategories } = useOptionLists();
+  const addCategory = useAddOption("votingCategories");
+  const categories = [...new Set([...votingCategories, values.category].filter(Boolean))].map((c) => ({ value: c, label: c }));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e?.target ? (e.target.type === "checkbox" ? e.target.checked : e.target.value) : e }));
@@ -38,7 +42,7 @@ export default function CampaignForm({ initial, locked = false, submitLabel, onS
       <Field label="Description" as="textarea" rows={3} input={{ value: values.description, onChange: set("description") }} hint="One or two lines under the title on /voting." />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Category" as="select" input={{ value: values.category, onChange: set("category") }} options={VOTING_CATEGORIES.map((c) => ({ value: c, label: c }))} />
+        <CreatableSelect label="Category" noun="category" value={values.category} onChange={set("category")} options={categories} onCreate={addCategory} />
         <Field label="Organiser" input={{ value: values.organizer, onChange: set("organizer") }} hint="Shown on the campaign card." />
       </div>
       <Field

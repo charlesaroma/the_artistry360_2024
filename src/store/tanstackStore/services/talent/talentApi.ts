@@ -7,7 +7,7 @@ import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { Talent, TalentInput } from "../types";
 import { talentSeed } from "@/data/talent";
-import { DISCIPLINES } from "@/utils/talent";
+import { allDisciplines } from "../studio/optionsApi";
 
 /** Services only (profiles, bookings): the UI goes through the functions below. */
 export const talentStore = createCollection<Talent>("talent", talentSeed as Talent[], { idPrefix: "t" });
@@ -17,7 +17,7 @@ const isImage = (v: string) => v === "" || /^https:\/\//.test(v) || /^data:image
 
 function check(data: Partial<TalentInput>) {
   if (data.firstName !== undefined && !data.firstName.trim()) throw new ApiError("Enter a first name.", 422);
-  if (data.primaryRole !== undefined && !DISCIPLINES.includes(data.primaryRole)) throw new ApiError("Choose a discipline from the list.", 422);
+  if (data.primaryRole !== undefined && !allDisciplines().includes(data.primaryRole)) throw new ApiError("Choose a discipline from the list.", 422);
   for (const key of ["profileImg", "headerImage"] as const) {
     if (data[key] !== undefined && !isImage(data[key])) throw new ApiError("Photos must be an upload or an https:// link.", 422);
   }
