@@ -13,8 +13,10 @@ import { contestantsSeed } from "@/data/votingParticipants";
 import { voteOrdersSeed } from "@/data/voteOrders";
 import { campaignPhase } from "@/utils/voting";
 
-export const campaignStore = createCollection<Campaign>("voting-campaigns", votingCampaignsSeed as Campaign[], { idPrefix: "camp" });
-export const contestantStore = createCollection<Contestant>("voting-contestants", contestantsSeed as Contestant[], { idPrefix: "vp" });
+// ":2": the seed gained contestants for every campaign, and ended campaigns
+// now carry their results as contestants; older browser copies are dropped.
+export const campaignStore = createCollection<Campaign>("voting-campaigns:2", votingCampaignsSeed as Campaign[], { idPrefix: "camp" });
+export const contestantStore = createCollection<Contestant>("voting-contestants:2", contestantsSeed as Contestant[], { idPrefix: "vp" });
 /** Payments: bought votes and VIP packages. Revenue is the sum of the completed ones. */
 export const orderStore = createCollection<VoteOrder>("vote-orders", voteOrdersSeed as VoteOrder[], { idPrefix: "ord" });
 /** Votes cast on the platform, per contestant, on top of their carried-over count. */

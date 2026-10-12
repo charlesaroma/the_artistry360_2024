@@ -2,8 +2,9 @@
 // The one campaign list: the Studio edits it, /voting reads the published
 // ones. Status (upcoming, live, ended), contestant counts, vote totals,
 // revenue and the winner are all computed in services/voting/votingStore.ts,
-// never typed here. `imported*` carries totals from before the platform
-// counted per contestant (finished campaigns only).
+// never typed here. Ended campaigns keep their votes on their contestants
+// (data/votingParticipants.js); `importedRevenueUGX` carries money taken
+// before the platform handled payments.
 
 const VOTING_DEFAULTS = { publishStatus: "published", votePriceUGX: 500, vipPriceUGX: 90000, vipDailyVotes: 10, vipTicketPerk: "", featured: false, importedVotes: 0, importedRevenueUGX: 0 };
 
@@ -128,7 +129,6 @@ export const votingCampaignsSeed = [
     startDate: "2025-11-01",
     endDate: "2025-12-15",
     winner: "Sarah Nambooze",
-    importedVotes: 215000,
     importedRevenueUGX: 41500000,
     image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=800",
     category: "Beauty",
@@ -142,7 +142,6 @@ export const votingCampaignsSeed = [
     startDate: "2025-08-01",
     endDate: "2025-09-30",
     winner: "David 'Echo' K.",
-    importedVotes: 89000,
     importedRevenueUGX: 12800000,
     image: "https://images.unsplash.com/photo-1460518451285-97b6aa326961?auto=format&fit=crop&q=80&w=800",
     category: "Music",
@@ -156,7 +155,6 @@ export const votingCampaignsSeed = [
     startDate: "2026-01-05",
     endDate: "2026-01-15",
     winner: "Alexon M.",
-    importedVotes: 22400,
     importedRevenueUGX: 4300000,
     image: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&q=80&w=800",
     category: "Acting",
@@ -170,7 +168,6 @@ export const votingCampaignsSeed = [
     startDate: "2025-06-01",
     endDate: "2025-06-30",
     winner: "Grace K.",
-    importedVotes: 11800,
     importedRevenueUGX: 2100000,
     image: "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&q=80&w=800",
     category: "Music",
