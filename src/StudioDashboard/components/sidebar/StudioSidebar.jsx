@@ -5,16 +5,26 @@ import BrandLogo from "@/components/ui/brand/BrandLogo";
 import { cn } from "@/utils/cn";
 import StudioNavList from "./StudioNavList";
 
-export default function StudioSidebar({ mobileOpen, onClose, onLogout }) {
+/** The logo with "Studio" under it: the one place the product is named. */
+function StudioMark({ className }) {
+  return (
+    <span className="flex flex-col items-center gap-1.5">
+      <BrandLogo label="The Artistry360 Studio" className={className} />
+      <span className="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.3em] text-brand">Studio</span>
+    </span>
+  );
+}
+
+export default function StudioSidebar({ mobileOpen, onClose }) {
   return (
     <>
       {/* Desktop */}
       <aside className="relative z-20 hidden w-64 shrink-0 flex-col overflow-hidden border-r border-white/5 bg-surface-elevated/80 backdrop-blur-xl md:flex">
         <div className="pointer-events-none absolute -left-24 -top-24 h-48 w-48 rounded-full bg-brand/10 blur-[80px]" />
-        <div className="relative z-10 flex items-center justify-center border-b border-white/5 p-8">
-          <BrandLogo label="The Artistry360" className="h-12 w-auto" />
+        <div className="relative z-10 flex items-center justify-center border-b border-white/5 px-8 py-6">
+          <StudioMark className="h-12 w-auto" />
         </div>
-        <StudioNavList onLogout={onLogout} />
+        <StudioNavList />
       </aside>
 
       {/* Mobile drawer - always mounted so it can animate */}
@@ -33,12 +43,12 @@ export default function StudioSidebar({ mobileOpen, onClose, onLogout }) {
           )}
         >
           <div className="flex items-center justify-between border-b border-border-subtle p-6">
-            <BrandLogo label="The Artistry360" className="h-10 w-auto" />
+            <StudioMark className="h-10 w-auto" />
             <button type="button" onClick={onClose} aria-label="Close menu" className="grid h-11 w-11 cursor-pointer place-items-center text-text-muted hover:text-text-primary">
               <X className="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
-          <StudioNavList onNavigate={onClose} onLogout={onLogout} />
+          <StudioNavList onNavigate={onClose} />
         </aside>
       </div>
     </>

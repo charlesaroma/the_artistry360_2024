@@ -31,7 +31,7 @@ export default function VotingOverview() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Voting" title="Overview" description="Totals across every campaign, and what's happening now.">
+      <PageHeader title="Overview" description="Totals across every campaign, and what's happening now.">
         <Link to="/studio/voting/campaigns?new=1" className="btn btn-primary px-4 py-2">
           <Plus className="h-4 w-4" aria-hidden="true" /> New campaign
         </Link>

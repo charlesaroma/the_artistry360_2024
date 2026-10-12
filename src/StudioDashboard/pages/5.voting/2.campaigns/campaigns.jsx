@@ -96,7 +96,7 @@ export default function VotingCampaigns() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Voting" title="Campaigns" description="Every campaign and its contestants. Published campaigns show on /voting; drafts stay here.">
+      <PageHeader title="Campaigns" description="Every campaign and its contestants. Published campaigns show on /voting; drafts stay here.">
         <Button onClick={() => setParam({ new: "1", open: null, edit: null })}>
           <Plus className="h-4 w-4" aria-hidden="true" /> New campaign
         </Button>

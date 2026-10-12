@@ -34,7 +34,7 @@ export default function StudioLayout() {
   return (
     <UploadsProvider>
     <div className="flex h-dvh overflow-hidden bg-surface-secondary text-text-primary">
-      <StudioSidebar mobileOpen={menuOpen} onClose={() => setMenuOpen(false)} onLogout={handleLogout} />
+      <StudioSidebar mobileOpen={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <main ref={mainRef} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
         <StudioHeader onOpenMenu={() => setMenuOpen(true)} onLogout={handleLogout} />

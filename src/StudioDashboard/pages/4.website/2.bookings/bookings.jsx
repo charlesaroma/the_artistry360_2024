@@ -85,7 +85,7 @@ export default function StudioBookings() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Website" title="Bookings" description="Requests from guests who shortlisted talent on the website. Open one to reply, record each talent's outcome and export that guest's requests." />
+      <PageHeader title="Bookings" description="Requests from guests who shortlisted talent on the website. Open one to reply, record each talent's outcome and export that guest's requests." />
 
       <BookingsToolbar status={status} onStatus={setStatus} counts={counts} search={search} onSearch={setSearch} />
       <BulkBar

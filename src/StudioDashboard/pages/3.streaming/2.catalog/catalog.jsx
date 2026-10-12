@@ -9,7 +9,7 @@ export default function StreamingCatalog() {
   const { data: titles = [] } = useQuery(titleQueries.list());
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Streaming" title="Types & Categories" description="How the catalogue is organised on the streaming site: what each title is, and what it is about." />
+      <PageHeader title="Types & Categories" description="How the catalogue is organised on the streaming site: what each title is, and what it is about." />
       <CatalogPanel titles={titles} />
     </div>
   );

@@ -64,7 +64,7 @@ export default function VotingRevenue() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Voting" title="Revenue" description="What each campaign has earned from completed payments for votes and VIP packages. Each payment is in Transactions. PesaPal fees and organiser payouts arrive with the payments module." />
+      <PageHeader title="Revenue" description="What each campaign has earned from completed payments for votes and VIP packages. Each payment is in Transactions. PesaPal fees and organiser payouts arrive with the payments module." />
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Total label="Total revenue" value={formatUGX(sum("revenueUGX"))} tone="text-success" />
         <Total label="Paid votes" value={formatUGX(sum("revenueFromVotesUGX"))} />

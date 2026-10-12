@@ -1,7 +1,7 @@
 /* Profile Menu */
+// Who is signed in, and the one Log out in the Studio.
 import { useCallback, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import { useAuth } from "@/store/context/AuthContext";
 import { useClickOutside } from "@/StudioDashboard/lib/useClickOutside";
@@ -35,15 +35,8 @@ export default function ProfileMenu({ onLogout }) {
             <p className="text-sm font-bold text-text-primary">{admin?.name}</p>
             <p className="truncate text-xs text-text-muted">{admin?.email}</p>
           </div>
+          {/* Account only: pages (Overview, Settings) live in the sidebar. */}
           <div className="py-1">
-            <Link to="/studio" onClick={close} className={itemClass}>
-              <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Overview
-            </Link>
-            <Link to="/studio/settings" onClick={close} className={itemClass}>
-              <Settings className="h-4 w-4" aria-hidden="true" /> Settings
-            </Link>
-          </div>
-          <div className="border-t border-border-subtle py-1">
             <button type="button" onClick={onLogout} className={`${itemClass} text-danger hover:bg-danger-muted hover:text-danger`}>
               <LogOut className="h-4 w-4" aria-hidden="true" /> Log out
             </button>

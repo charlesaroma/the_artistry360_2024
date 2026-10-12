@@ -25,7 +25,7 @@ export default function StreamingLibrary() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Streaming" title="Library" description="Films, shorts, class replays and series for stream.theartistry360.com.">
+      <PageHeader title="Library" description="Films, shorts, class replays and series for stream.theartistry360.com.">
         <Button variant="ghost" onClick={() => setNaming(true)}>
           <ListVideo className="h-4 w-4" aria-hidden="true" /> New series
         </Button>

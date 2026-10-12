@@ -1,7 +1,7 @@
 /* Studio Nav List */
 import { useState } from "react";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { cn } from "@/utils/cn";
@@ -54,7 +54,7 @@ function Link({ item, nested, count, onNavigate }) {
   );
 }
 
-export default function StudioNavList({ onNavigate, onLogout }) {
+export default function StudioNavList({ onNavigate }) {
   const { pathname } = useLocation();
   // Groups start open so every module is in view; a click folds one away.
   const [manual, setManual] = useState({});
@@ -98,16 +98,6 @@ export default function StudioNavList({ onNavigate, onLogout }) {
           );
         })}
       </nav>
-      <div className="relative z-10 border-t border-white/5 p-4">
-        <button
-          type="button"
-          onClick={onLogout}
-          className="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-text-muted transition-colors hover:bg-brand/5 hover:text-brand"
-        >
-          <LogOut className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-          <span className="text-xs font-bold uppercase tracking-widest">Log out</span>
-        </button>
-      </div>
     </>
   );
 }

@@ -84,7 +84,7 @@ export default function StudioTalent() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Website" title="Talent" description="Actors, models, crew and creatives the agency represents. Switch a talent on to show them on the website roster; surnames and contacts never appear there.">
+      <PageHeader title="Talent" description="Actors, models, crew and creatives the agency represents. Switch a talent on to show them on the website roster; surnames and contacts never appear there.">
         <Button variant="ghost" onClick={exportCsv} disabled={!rows.length}><Download className="h-4 w-4" aria-hidden="true" /> Export CSV</Button>
         <Button onClick={() => setEditing("new")}><UserPlus className="h-4 w-4" aria-hidden="true" /> Add talent</Button>
       </PageHeader>

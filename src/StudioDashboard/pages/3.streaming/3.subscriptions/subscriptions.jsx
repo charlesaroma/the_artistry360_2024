@@ -39,7 +39,7 @@ export default function StreamingSubscriptions() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <PageHeader eyebrow="Streaming" title="Subscriptions" description="Plans on the pricing page, and the members paying for them through PesaPal.">
+      <PageHeader title="Subscriptions" description="Plans on the pricing page, and the members paying for them through PesaPal.">
         <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" aria-hidden="true" /> New plan</Button>
       </PageHeader>
 

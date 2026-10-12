@@ -43,7 +43,7 @@ export default function VotingRequests() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Voting" title="Requests" description="Organisers ask to run a campaign from the public site. Call them, then approve to set the campaign up as a draft." />
+      <PageHeader title="Requests" description="Organisers ask to run a campaign from the public site. Call them, then approve to set the campaign up as a draft." />
       {error && <p role="alert" className="mb-6 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
       <OrganiserRequests
         requests={requests.items}

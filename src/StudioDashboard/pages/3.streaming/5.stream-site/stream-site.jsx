@@ -20,7 +20,7 @@ export default function StreamingSite() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <PageHeader eyebrow="Streaming" title="Stream Site" description="What members see on stream.theartistry360.com. Each section saves on its own.">
+      <PageHeader title="Stream Site" description="What members see on stream.theartistry360.com. Each section saves on its own.">
         <a href="https://stream.theartistry360.com" target="_blank" rel="noreferrer" className="btn btn-ghost">
           Open site <ExternalLink className="h-4 w-4" aria-hidden="true" />
         </a>

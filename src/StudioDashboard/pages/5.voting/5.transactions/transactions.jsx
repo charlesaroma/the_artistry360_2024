@@ -60,7 +60,7 @@ export default function VotingTransactions() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader eyebrow="Voting" title="Transactions" description="Every payment for votes and VIP packages through PesaPal. Votes are added only once a payment completes." />
+      <PageHeader title="Transactions" description="Every payment for votes and VIP packages through PesaPal. Votes are added only once a payment completes." />
       {isLoading ? (
         <PageLoader className="min-h-60" />
       ) : (
