@@ -9,11 +9,7 @@
  * their fixtures for now; write each one out when its backend module lands,
  * since the fixture will be deleted then.
  */
-import type { newsEventsData } from "@/data/studioNews";
-import type { galleryItems } from "@/data/studioGallery";
 import type { classesData } from "@/data/classes";
-import type { eventsData } from "@/data/newsEvents";
-import type { galleryData } from "@/data/gallery";
 import type { adminSeed } from "@/data/admins";
 
 import type { Id } from "./api/types";
@@ -174,8 +170,25 @@ export interface AdSettings {
 
 type Row<T extends readonly unknown[]> = T[number];
 
-export type Article = Row<typeof newsEventsData>;
-export type GalleryItem = Row<typeof galleryItems>;
+/** A news story or event. Published ones show on the home page's News & Events strip. */
+export interface Article {
+  id: Id;
+  title: string;
+  excerpt: string;
+  category: string;
+  date: string; // YYYY-MM-DD; an event's first day
+  endDate?: string; // a multi-day event's last day
+  image: string;
+  status: "Published" | "Draft";
+}
+/** A gallery photo. Visible ones show on /gallery: "Alumni" in the slider, the rest in the grid. */
+export interface GalleryItem {
+  id: Id;
+  title: string;
+  category: string;
+  image: string;
+  status: "Visible" | "Hidden";
+}
 
 /* Voting: one campaign record the Studio edits and /voting reads */
 
@@ -261,6 +274,17 @@ export interface VotingStats {
   drafts: number;
 }
 
+/** A message from the public contact form. */
+export interface Enquiry {
+  id: Id;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  receivedAt: string;
+  read: boolean;
+}
+
 /* Organiser requests: the public "Run a campaign" form, reviewed in the Studio */
 export interface OrganiserRequest {
   id: Id;
@@ -311,8 +335,13 @@ export interface Talent {
 /** What the Studio sends; the server assigns id and talentId. */
 export type TalentInput = Omit<Talent, "id" | "talentId" | "projects"> & { projects?: TalentProject[] };
 export type Classes = typeof classesData;
-export type NewsEvent = Row<typeof eventsData>;
-export type PublicGallery = typeof galleryData & { categories: readonly string[] };
+/** What /gallery reads, built from the Studio's visible photos. */
+export interface PublicGallery {
+  alumniImages: { id: Id; name: string; image: string }[];
+  talentImages: { id: Id; title: string; category: string; image: string }[];
+  /** "All" first, then the grid's categories that have photos. */
+  categories: string[];
+}
 export type AdminUser = Omit<Row<typeof adminSeed>, "password">;
 
 /* Talent bookings: a guest's request for one or more talents (by talent ID) */

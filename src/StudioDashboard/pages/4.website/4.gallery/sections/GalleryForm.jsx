@@ -1,4 +1,5 @@
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import { ALUMNI, GALLERY_CATEGORIES } from "@/utils/gallery";
 
 const inputClass =
   "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
@@ -24,10 +25,9 @@ const GalleryForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
           value={formData.category}
           onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
         >
-          <option value="Events">Events</option>
-          <option value="Portraits">Portraits</option>
-          <option value="Productions">Productions</option>
-          <option value="Training">Training</option>
+          {GALLERY_CATEGORIES.map((c) => (
+            <option key={c} value={c}>{c === ALUMNI ? "Alumni (the slider)" : c}</option>
+          ))}
         </StudioSelect>
       </div>
       <div className="flex flex-col">

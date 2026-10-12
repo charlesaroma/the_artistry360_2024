@@ -47,7 +47,7 @@ const TalentGrid = () => {
           >
             <img
               src={item.image}
-              alt={`Gallery image ${item.id}`}
+              alt={item.title || `${item.category} photo`}
               className="w-full h-full object-cover brightness-[0.75] group-hover:brightness-100 transition-all duration-700 group-hover:scale-105"
             />
             {/* ─── Category Badge ─── */}

@@ -4,18 +4,23 @@ import { listLiveClasses } from "../academy/liveClassesApi";
 import { listTitles } from "../streaming/titlesApi";
 import { listStudioCampaigns } from "../voting/studioCampaignsApi";
 import type { RequestOptions } from "../api/types";
-import { members, queues, recentActivity, recentInquiries, revenueByMonth } from "@/data/studioOverview";
+import { listEnquiries } from "../contact/contactApi";
+import { listOrganiserRequests } from "../voting/organisersApi";
+import { members, queues, recentActivity, revenueByMonth } from "@/data/studioOverview";
 
 /**
- * One call for the whole Overview. Money, members and approval queues are
- * seeds until the backend's analytics module exists; streaming and voting are
- * computed from the same services the Studio edits, so they are always true.
+ * One call for the whole Overview. Money, members and payouts are seeds until
+ * the backend's analytics module exists. Streaming, voting, enquiries and the
+ * approval queues are computed from the same services the Studio edits, so
+ * they are always true.
  */
 export async function getOverview({ signal }: RequestOptions = {}) {
-  const [titles, liveClasses, campaigns] = await Promise.all([
+  const [titles, liveClasses, campaigns, enquiries, requests] = await Promise.all([
     listTitles({ signal }),
     listLiveClasses({ signal }),
     listStudioCampaigns({ signal }),
+    listEnquiries({ signal }),
+    listOrganiserRequests({ signal }),
   ]);
   const now = Date.now();
 
@@ -46,11 +51,16 @@ export async function getOverview({ signal }: RequestOptions = {}) {
   return mockApi(() => ({
     revenue: { months: revenueByMonth, thisMonth: sum(thisMonth), lastMonth: sum(lastMonth) },
     members,
-    queues,
+    queues: {
+      ...queues, // payouts: until the payments module exists
+      organisersPending: requests.filter((r) => r.status === "pending").length,
+      campaignsPendingReview: campaigns.filter((c) => c.publishStatus === "draft").length,
+      enquiriesUnread: enquiries.filter((e) => !e.read).length,
+    },
     streaming,
     academy,
     voting,
     recentActivity,
-    recentInquiries,
+    recentInquiries: enquiries.slice(0, 4),
   }), 150, signal);
 }

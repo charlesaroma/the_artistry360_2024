@@ -54,14 +54,28 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
         </StudioSelect>
       </div>
     </div>
-    <div className="flex flex-col">
-      <label className={labelClass}>Date</label>
-      <input
-        type="date"
-        className={inputClass + " cursor-pointer"}
-        value={formData.date}
-        onChange={(e) => setFormData((p) => ({ ...p, date: e.target.value }))}
-      />
+    <div className="grid grid-cols-2 gap-4">
+      <div className="flex flex-col">
+        <label htmlFor="article-date" className={labelClass}>Date</label>
+        <input
+          id="article-date"
+          type="date"
+          className={inputClass + " cursor-pointer"}
+          value={formData.date}
+          onChange={(e) => setFormData((p) => ({ ...p, date: e.target.value }))}
+        />
+      </div>
+      <div className="flex flex-col">
+        <label htmlFor="article-end" className={labelClass}>Ends (optional)</label>
+        <input
+          id="article-end"
+          type="date"
+          min={formData.date || undefined}
+          className={inputClass + " cursor-pointer"}
+          value={formData.endDate ?? ""}
+          onChange={(e) => setFormData((p) => ({ ...p, endDate: e.target.value || undefined }))}
+        />
+      </div>
     </div>
     <div className="flex flex-col">
       <label className={labelClass}>Image URL</label>

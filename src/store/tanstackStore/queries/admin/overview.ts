@@ -1,7 +1,9 @@
 /* Studio Overview Queries */
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import { getOverview } from "../../services/studio/overviewApi";
+import { setEnquiryRead } from "../../services/contact/contactApi";
+import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
 
 export const overviewQueries = {
@@ -15,3 +17,12 @@ export const overviewQueries = {
       meta: { label: "the overview" },
     }),
 };
+
+/** Mark a contact-form enquiry read (or unread); the overview's counts refresh. */
+export function useEnquiryRead() {
+  const m = useMutation({
+    mutationFn: ({ id, read }: { id: Id; read: boolean }) => setEnquiryRead(id, read),
+    meta: { invalidates: [overviewQueries.all()], handlesErrors: true },
+  });
+  return (id: Id, read = true) => m.mutate({ id, read });
+}

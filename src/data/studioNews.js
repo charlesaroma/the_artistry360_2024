@@ -1,4 +1,6 @@
-// News & Events (Blog) Data
+// News & Events (seed)
+// The one list: the Studio edits it and the home page's News & Events strip
+// shows the published ones, newest first. `endDate` is for multi-day events.
 export const newsEventsData = [
   {
     id: "ART-26-001",
@@ -34,6 +36,72 @@ export const newsEventsData = [
     category: "News",
     date: "2026-01-28",
     image: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&q=80&w=800",
+    status: "Published",
+  },
+  {
+    id: "ART-26-005",
+    title: "Kings & Queens — Introducing Film in High School",
+    excerpt: "A groundbreaking initiative bringing film production and acting workshops into secondary schools. Students will write, direct, and star in their own short films with mentorship from The Artistry360 professionals.",
+    category: "Announcement",
+    date: "2026-03-01",
+    image: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=1000",
+    status: "Published",
+  },
+  {
+    id: "ART-26-006",
+    title: "Registration for New Acting Intake",
+    excerpt: "Register now for our latest acting program intake. This is your opportunity to embark on a transformative journey and develop your craft under the guidance of our esteemed faculty.",
+    category: "Event",
+    date: "2026-02-01",
+    endDate: "2026-02-15",
+    image: "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=80&w=1000",
+    status: "Published",
+  },
+  {
+    id: "ART-26-007",
+    title: "Charity Events — Giving Back to the Community",
+    excerpt: "Our team recently participated in a series of charity events, giving back to the local community. It was a rewarding experience for all involved.",
+    category: "News",
+    date: "2026-01-15",
+    image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=1000",
+    status: "Published",
+  },
+  {
+    id: "ART-25-008",
+    title: "Michael Wawuyo Jr Acting Master Class",
+    excerpt: "We were honored to host a sold-out acting master class led by the acclaimed actor, Michael Wawuyo Jr. Participants gained invaluable insights and training.",
+    category: "Event",
+    date: "2025-12-20",
+    image: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&q=80&w=1000",
+    status: "Published",
+  },
+  {
+    id: "ART-25-009",
+    title: "Morocco Omari — Acting Master Class",
+    excerpt: "In addition, we welcomed the talented Morocco Omari to lead an engaging acting master class for our students and community.",
+    category: "Event",
+    date: "2025-11-10",
+    image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=1000",
+    status: "Published",
+  },
+  {
+    id: "ART-25-010",
+    title: "Actors Profiling at The Artistry360",
+    excerpt: "Explore the depth of your artistry at our comprehensive actor profiling event. Our team of industry experts will assess your unique talents and provide personalized guidance.",
+    category: "Event",
+    date: "2025-10-20",
+    endDate: "2025-10-27",
+    image: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=1000",
+    status: "Published",
+  },
+  {
+    id: "ART-25-011",
+    title: "Sesse Islands — Actors Camp",
+    excerpt: "Join us for an immersive 4-day actor's camp on the beautiful Sesse Islands. This retreat will focus on honing performance skills in a tranquil, inspiring setting.",
+    category: "Event",
+    date: "2025-09-06",
+    endDate: "2025-09-09",
+    image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&q=80&w=1000",
     status: "Published",
   },
 ];

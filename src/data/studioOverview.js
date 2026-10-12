@@ -33,10 +33,3 @@ export const recentActivity = [
   { action: "Enquiry received", detail: "Patricia A. asked about screen acting classes", time: "Yesterday", tone: "info" },
   { action: "Gallery updated", detail: "12 new photos in On Set", time: "2 days ago", tone: "brand" },
 ];
-
-export const recentInquiries = [
-  { name: "Nakamya Faith", email: "faith.nakamya@example.com", interest: "Acting Tier 1", time: "2 mins ago" },
-  { name: "Mugisha Brian", email: "b.mugisha@example.com", interest: "Masterclass", time: "3 hours ago" },
-  { name: "Auma Patricia", email: "p.auma@example.com", interest: "General Inquiry", time: "Yesterday" },
-  { name: "Kato Samuel", email: "s.kato@example.com", interest: "Screen Acting", time: "2 days ago" },
-];

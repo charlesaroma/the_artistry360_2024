@@ -14,6 +14,7 @@ import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
 import { academyQueries } from "../site/academy";
 import { profileQueries } from "../site/talent";
+import { contentQueries } from "../site/content";
 import { collectionQueries, type CollectionResource } from "./collection";
 
 const publicTalentKey = [...adminRoot, "public-talent"] as const;
@@ -35,6 +36,8 @@ export const newsResource: CollectionResource<Article, NewRow<Article>, Partial<
   create: news.createArticle,
   update: news.updateArticle,
   remove: news.deleteArticle,
+  // The home page's News & Events strip shows the published ones.
+  alsoInvalidates: [contentQueries.events().queryKey],
 };
 
 export const galleryQueries = collectionQueries<GalleryItem>("gallery", gallery.listGalleryItems, { label: "the gallery" });
@@ -43,6 +46,8 @@ export const galleryResource: CollectionResource<GalleryItem, NewRow<GalleryItem
   create: gallery.createGalleryItem,
   update: gallery.updateGalleryItem,
   remove: gallery.deleteGalleryItem,
+  // /gallery shows the visible ones.
+  alsoInvalidates: [contentQueries.gallery().queryKey],
 };
 
 export const liveClassQueries = {

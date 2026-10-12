@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useEvents } from "@/store/tanstackStore/queries/site";
+import { formatDateRange } from "@/utils/format";
 import backgroundImage from "@/assets/images/background.jpg"; // Keep the background image
 
 const NewAndEvents = () => {
@@ -81,7 +82,7 @@ const NewAndEvents = () => {
                     {event.title}
                   </h3>
                   <p className="text-brand/80 text-sm font-bold tracking-wider mb-4">
-                    {event.date}
+                    {formatDateRange(event.date, event.endDate)}
                   </p>
                   <p className="text-text-secondary text-sm leading-relaxed line-clamp-3">
                     {event.description}
@@ -104,7 +105,7 @@ const NewAndEvents = () => {
                 onClick={() => setShowAll(!showAll)}
                 className="px-8 py-3 bg-transparent border-2 border-brand text-brand font-bold text-sm uppercase tracking-widest rounded-xl hover:bg-brand hover:text-surface-primary hover:shadow-[0_0_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] transition-all duration-300 cursor-pointer"
               >
-                {showAll ? "Show Less Categories" : "Explore More Events"}
+                {showAll ? "Show fewer" : "Explore More Events"}
               </button>
             </div>
           )}
