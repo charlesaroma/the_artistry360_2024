@@ -1,5 +1,6 @@
 /* VIP Package Step */
 import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Sparkles, Ticket } from "lucide-react";
+import { PaymentLogos } from "@/components/ui/PaymentLogo";
 
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
 
@@ -116,6 +117,7 @@ export default function VipPackageStep({
           {upgradingVip ? "Activating VIP Package…" : `Pay ${ugx(price)} with PesaPal`}
         </button>
 
+        <PaymentLogos className="justify-center" />
         <p className="text-center text-xs leading-relaxed text-text-muted">
           Secure payment via PesaPal with MTN MoMo, Airtel Money, or bank card.
         </p>

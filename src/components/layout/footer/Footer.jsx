@@ -98,7 +98,7 @@ const Footer = () => {
           </h3>
           <div className="flex gap-4 justify-center md:justify-start mt-2">
             <a
-              href="https://www.tiktok.com/@theartistry360?_t=8jY28YJmEcg&_r=1"
+              href="https://www.tiktok.com/@theartistry360"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TikTok"
@@ -107,7 +107,7 @@ const Footer = () => {
               <Icon icon={TikTok} className="w-5 h-5" />
             </a>
             <a
-              href="https://www.instagram.com/theartistry360/?igsh=NnRmMXRkNWo3cXZs"
+              href="https://www.instagram.com/theartistry360/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -116,7 +116,7 @@ const Footer = () => {
               <Icon icon={Instagram} className="w-5 h-5" />
             </a>
             <a
-              href="https://www.youtube.com/@theartistry360/videos"
+              href="https://www.youtube.com/@theartistry360"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube"

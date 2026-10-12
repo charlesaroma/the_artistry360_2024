@@ -1,6 +1,7 @@
 /* Buy Votes Step */
 import { useState } from "react";
 import { ArrowLeft, Lock, LoaderCircle, Minus, Plus } from "lucide-react";
+import { PaymentLogos } from "@/components/ui/PaymentLogo";
 
 const MAX = 10000; // the API caps one order here
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
@@ -105,9 +106,12 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
             A payment request was sent to your phone. Approve it with your MoMo PIN to add your votes.
           </p>
         ) : (
-          <p className="text-center text-xs leading-relaxed text-text-muted">
-            You pay on PesaPal's secure page with MTN MoMo, Airtel Money or card. We never see your card or PIN.
-          </p>
+          <>
+            <PaymentLogos className="justify-center" />
+            <p className="text-center text-xs leading-relaxed text-text-muted">
+              You pay on PesaPal's secure page with MTN MoMo, Airtel Money or card. We never see your card or PIN.
+            </p>
+          </>
         )}
       </div>
     </>
