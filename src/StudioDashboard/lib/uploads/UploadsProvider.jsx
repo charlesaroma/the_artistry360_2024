@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { createUpload, requestDirectUpload, setEpisodeVideo, setTitleVideo, titleQueries, waitForProcessing } from "@/store/tanstackStore/queries/admin";
-import { UploadsContext } from "./UploadsContext";
+import { createUpload, requestDirectUpload, setEpisodeVideo, setTitleTrailer, setTitleVideo, titleQueries, waitForProcessing } from "@/store/tanstackStore/queries/admin";
+import { UploadsContext, trailerUploadId } from "./UploadsContext";
 
 /**
  * Owns every video transfer in the Studio. It sits in the Studio shell, so an
@@ -11,8 +11,9 @@ import { UploadsContext } from "./UploadsContext";
  * the wizard, go edit a news post, and the dock keeps counting.
  *
  * Each upload moves: uploading <-> paused -> processing -> ready, or failed /
- * cancelled. The title record (or, for a series, the episode) is patched at
- * each step, so the library shows the same state as the dock.
+ * cancelled. The title record (or, for a series, the episode, or a title's
+ * trailer) is patched at each step, so the library shows the same state as
+ * the dock. A trailer has its own slot, so it can upload beside the film.
  */
 export default function UploadsProvider({ children }) {
   const [uploads, setUploads] = useState({});
@@ -29,13 +30,16 @@ export default function UploadsProvider({ children }) {
   );
 
   const start = useCallback(
-    // `episodeId` targets one episode of a series; `title` is the dock's label.
-    async ({ file, titleId, episodeId = null, title, meta = {} }) => {
-      const id = episodeId ?? titleId;
-      const setVideo = (video) => (episodeId ? setEpisodeVideo(titleId, episodeId, video) : setTitleVideo(titleId, video));
+    // `episodeId` targets one episode of a series; `kind: "trailer"` the
+    // title's trailer; `title` is the dock's label.
+    async ({ file, titleId, episodeId = null, kind = "video", title, meta = {} }) => {
+      const trailer = kind === "trailer";
+      const id = trailer ? trailerUploadId(titleId) : episodeId ?? titleId;
+      const setVideo = (video) =>
+        trailer ? setTitleTrailer(titleId, video) : episodeId ? setEpisodeVideo(titleId, episodeId, video) : setTitleVideo(titleId, video);
       setUploads((all) => ({
         ...all,
-        [id]: { id, titleId, episodeId, title, fileName: file.name, total: file.size, loaded: 0, speed: 0, status: "uploading", error: null },
+        [id]: { id, titleId, episodeId, kind, title: trailer ? `${title} · trailer` : title, fileName: file.name, total: file.size, loaded: 0, speed: 0, status: "uploading", error: null },
       }));
 
       const { assetId } = await requestDirectUpload({ fileName: file.name, size: file.size });

@@ -50,7 +50,7 @@ utils/streaming.js   vocab: tiers, statuses, limits
 | `title`, `type` | `type` is the id of a video type (seeded: Film, Short Film, Class Replay, Documentary, Behind the Scenes) |
 | `synopsis` (≤200) / `description` (≤5000) | Card text / title page text |
 | `categoryIds[]`, `language`, `ageRating`, `releaseYear` | |
-| `poster` (2:3), `backdrop` (16:9), `trailerUrl` | Images are downscaled in the browser before saving |
+| `poster` (2:3), `backdrop` (16:9), `trailer` | Images are downscaled in the browser before saving. The trailer is an upload (Media step / tab), through the same direct-upload pipeline as the film, saved as `trailer: { status, assetId, fileName, size, duration, playbackUrl, autoplay }`. When `ready` it is what the stream site's home hero autoplays (muted, its first 60 s) unless `autoplay` is off, and Stream Site › Hero can switch trailers off site-wide |
 | `cast[]`, `crew[]` | `{ name, role }`; crew roles suggest Director, Writer, … Instructor |
 | `video` | `{ status, assetId, fileName, size, duration, width, height }` |
 | `access` | `{ tier: free \| subscription \| ppv, priceUGX }` (PPV ≥ UGX 500) |

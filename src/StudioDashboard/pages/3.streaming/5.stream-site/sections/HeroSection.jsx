@@ -10,15 +10,16 @@ import SaveBar from "./SaveBar";
 /** Which live titles rotate in the home page hero, in order. */
 export default function HeroSection({ value, titles, onSave }) {
   const [ids, setIds] = useState(value.featuredIds);
+  const [autoplay, setAutoplay] = useState(value.autoplayTrailers !== false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const byId = (id) => titles.find((t) => t.id === id);
   const available = titles.filter((t) => isLive(t) && !ids.includes(t.id));
-  const dirty = ids.join() !== value.featuredIds.join();
+  const dirty = ids.join() !== value.featuredIds.join() || autoplay !== (value.autoplayTrailers !== false);
 
   const save = async () => {
     setSaving(true);
-    await onSave({ hero: { featuredIds: ids } });
+    await onSave({ hero: { featuredIds: ids, autoplayTrailers: autoplay } });
     setSaving(false);
     setSaved(true);
   };
@@ -39,6 +40,8 @@ export default function HeroSection({ value, titles, onSave }) {
               <div className="h-10 w-16 shrink-0 overflow-hidden rounded-md bg-surface-card">{t?.backdrop || t?.poster ? <img src={t.backdrop || t.poster} alt="" className="h-full w-full object-cover" /> : null}</div>
               <span className="truncate text-sm font-semibold text-text-primary">{t?.title ?? "Removed title"}</span>
               {t && !t.backdrop && <span className="shrink-0 text-xs text-warning">No backdrop</span>}
+              {/* Without a ready trailer the slide shows only its backdrop. */}
+              {t && t.trailer?.status !== "ready" && <span className="shrink-0 text-xs text-text-muted">No trailer</span>}
             </div>
           );
         }}
@@ -52,6 +55,10 @@ export default function HeroSection({ value, titles, onSave }) {
           </StudioSelect>
         </label>
       )}
+      <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-text-secondary">
+        <input type="checkbox" checked={autoplay} onChange={(e) => { setAutoplay(e.target.checked); setSaved(false); }} className="h-5 w-5 accent-brand" />
+        Play trailers in the hero (muted, a moment after the page opens). A title's own trailer setting can switch it off for that title.
+      </label>
       <SaveBar dirty={dirty} saving={saving} saved={saved} onSave={save} label="Save hero" />
     </Panel>
   );

@@ -42,6 +42,12 @@ export interface Caption {
   src: string;
 }
 
+/** A title's trailer: its own upload, plus whether the hero may autoplay it. */
+export interface TitleTrailer extends TitleVideo {
+  playbackUrl: string;
+  autoplay?: boolean;
+}
+
 export interface Episode {
   id: Id;
   number: number;
@@ -71,7 +77,8 @@ export interface Title {
   /** A series has seasons of episodes, each with its own video; a film has one video. */
   format?: "film" | "series";
   seasons?: Season[];
-  trailer?: { status: VideoStatus; playbackUrl: string; autoplay?: boolean };
+  /** Uploaded like the main video; what the stream site's hero autoplays (muted). */
+  trailer?: TitleTrailer;
   playbackUrl?: string;
   captions?: Caption[];
   ratings?: Record<"meh" | "like" | "love", number>;
@@ -87,7 +94,6 @@ export interface Title {
   crew: Credit[];
   poster: string;
   backdrop: string;
-  trailerUrl: string;
   video: TitleVideo;
   access: { tier: AccessTier; priceUGX: number };
   publishStatus: PublishStatus;

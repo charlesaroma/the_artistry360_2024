@@ -12,6 +12,7 @@ import { formatBytes, formatDuration } from "@/utils/format";
 import { VIDEO_STATUS } from "@/utils/streaming";
 import StatusChip from "@/StudioDashboard/pages/3.streaming/6.shared/StatusChip";
 import AccessFields from "../titleForm/AccessFields";
+import TrailerChip from "./TrailerChip";
 import CreditsFields from "../titleForm/CreditsFields";
 import DetailsFields from "../titleForm/DetailsFields";
 import MediaFields from "../titleForm/MediaFields";
@@ -22,7 +23,7 @@ import { seriesSummary } from "../series/seriesSummary";
 const EPISODES_TAB = { id: "episodes", label: "Episodes", fields: [] };
 const TABS = [
   { id: "details", label: "Details", fields: ["title", "type", "synopsis", "description", "releaseYear"] },
-  { id: "media", label: "Media", fields: ["trailerUrl"] },
+  { id: "media", label: "Media", fields: [] },
   { id: "credits", label: "Credits", fields: ["cast", "crew"] },
   { id: "access", label: "Access", fields: ["access", "publishStatus", "releaseAt"] },
 ];
@@ -84,6 +85,7 @@ export default function TitleEditor({ title, onClose, onSave, initialTab = "deta
             {video.height > 0 && <span>{video.height}p source</span>}
           </>
         )}
+        <TrailerChip titleId={title.id} onOpen={() => setTab("media")} />
       </div>
 
       <div role="tablist" aria-label="Title sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-white/5">
@@ -111,7 +113,7 @@ export default function TitleEditor({ title, onClose, onSave, initialTab = "deta
       <FormProvider {...form}>
         <form onSubmit={submit} noValidate hidden={tab === "episodes"}>
           {tab === "details" && <DetailsFields />}
-          {tab === "media" && <MediaFields />}
+          {tab === "media" && <MediaFields titleId={title.id} />}
           {tab === "credits" && <CreditsFields />}
           {tab === "access" && <AccessFields videoReady={series ? summary.ready > 0 : video.status === "ready"} />}
         </form>

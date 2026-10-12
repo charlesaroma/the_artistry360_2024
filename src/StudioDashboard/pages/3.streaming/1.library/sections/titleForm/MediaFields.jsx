@@ -1,21 +1,21 @@
 /* Title Media Fields */
 import { useFormContext } from "react-hook-form";
 
-import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
 import ImageDrop from "./ImageDrop";
+import TrailerField from "./TrailerField";
 
 /**
- * Poster (2:3, cards), backdrop (16:9, the title page hero) and an optional
- * trailer link. `frames` are stills taken from the uploaded video, offered as
+ * Poster (2:3, cards), backdrop (16:9, the title page hero) and the trailer
+ * (an upload the stream site's home hero plays). `frames` are stills taken from the uploaded video, offered as
  * one-click posters.
  *
  * The rule: a poster is a frame from the film, not a portrait. Headshots
  * belong on talent profiles; on the stream site a wall of faces reads like a
  * talent directory, and nobody can tell what the film is.
  */
-export default function MediaFields({ frames = [] }) {
-  const { register, watch, setValue, formState: { errors } } = useFormContext();
+export default function MediaFields({ titleId, frames = [] }) {
+  const { watch, setValue } = useFormContext();
   const poster = watch("poster");
   const backdrop = watch("backdrop");
   const set = (name) => (v) => setValue(name, v, { shouldDirty: true });
@@ -52,14 +52,7 @@ export default function MediaFields({ frames = [] }) {
         </fieldset>
       )}
 
-      <Field
-        label="Trailer Link (optional)"
-        type="url"
-        placeholder="https://www.youtube.com/watch?v=…"
-        input={register("trailerUrl")}
-        error={errors.trailerUrl?.message}
-        hint="A YouTube or Vimeo link. Uploaded trailers arrive with the provider integration."
-      />
+      {titleId && <TrailerField titleId={titleId} />}
     </div>
   );
 }

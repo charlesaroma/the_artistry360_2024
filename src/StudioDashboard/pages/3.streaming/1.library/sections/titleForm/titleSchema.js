@@ -1,6 +1,5 @@
 /* Title Form Schema */
 import { z } from "zod";
-import { optionalHttpsUrl } from "@/utils/links";
 
 const person = z.object({
   name: z.string().trim().min(1, "Add a name or remove the row."),
@@ -20,7 +19,6 @@ export const titleSchema = z
     releaseYear: z.coerce.number().int().min(1950, "Check the year.").max(2100, "Check the year."),
     poster: z.string(),
     backdrop: z.string(),
-    trailerUrl: optionalHttpsUrl("Paste a full link, starting https://"),
     cast: z.array(person),
     crew: z.array(person),
     access: z.object({
@@ -55,7 +53,6 @@ export function toFormValues(title) {
     releaseYear: title.releaseYear ?? new Date().getFullYear(),
     poster: title.poster ?? "",
     backdrop: title.backdrop ?? "",
-    trailerUrl: title.trailerUrl ?? "",
     cast: title.cast ?? [],
     crew: title.crew ?? [],
     access: { tier: title.access?.tier ?? "subscription", priceUGX: title.access?.priceUGX ?? 0 },

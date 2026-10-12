@@ -2,12 +2,15 @@
 import { ApiError, mockApi } from "../api/mock";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
-import type { Episode, Season, Title, TitleVideo } from "../types";
+import type { Episode, Season, Title, TitleTrailer, TitleVideo } from "../types";
 import { streamingTitlesSeed } from "@/data/streamingTitles";
 
 const titles = createCollection<Title>("streaming-titles", streamingTitlesSeed as Title[], { idPrefix: "ttl" });
 
 const stamp = <T extends object>(data: T) => ({ ...data, updatedAt: new Date().toISOString() });
+
+// Stands in for the provider's signed HLS URL until the API hands one out.
+const DEMO_HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
 
 /* Studio (realm: admin); the stream site reads published titles only */
 
@@ -37,7 +40,6 @@ export function createTitle(data: Partial<Title> & { title: string }) {
         crew: [],
         poster: "",
         backdrop: "",
-        trailerUrl: "",
         video: { status: "none" },
         access: { tier: "subscription", priceUGX: 0 },
         publishStatus: "draft",
@@ -65,12 +67,26 @@ export function setTitleVideo(id: Id, video: Partial<TitleVideo>) {
   }, 0);
 }
 
+/**
+ * Patches the trailer the same way, at each upload step. A ready trailer gets
+ * its playback URL (the mock uses the demo stream) and autoplays in the stream
+ * site's hero unless switched off; removing one clears it.
+ */
+export function setTitleTrailer(id: Id, trailer: Partial<TitleTrailer>) {
+  return mockApi(() => {
+    const current = titles.get(id);
+    if (!current) return null;
+    const before: TitleTrailer = current.trailer ?? { status: "none", playbackUrl: "", autoplay: true };
+    const next: TitleTrailer = { ...before, ...trailer };
+    if (trailer.status === "ready" && !next.playbackUrl) next.playbackUrl = DEMO_HLS;
+    if (trailer.status === "none") Object.assign(next, { playbackUrl: "", assetId: undefined, fileName: undefined, size: undefined, duration: undefined });
+    return titles.update(id, stamp({ trailer: next }));
+  }, 0);
+}
+
 /* Series: seasons of episodes, each episode with its own upload.
    Real API: POST/PATCH/DELETE streaming/titles/:id/seasons[/:n] and
    streaming/titles/:id/episodes[/:episodeId]. */
-
-// Stands in for the provider's signed HLS URL until the API hands one out.
-const DEMO_HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
 
 /** A new series: no video of its own, one empty season to start. */
 export const createSeries = (data: Partial<Title> & { title: string }) =>

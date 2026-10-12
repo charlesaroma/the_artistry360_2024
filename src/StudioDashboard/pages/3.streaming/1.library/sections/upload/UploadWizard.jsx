@@ -22,7 +22,7 @@ import WizardStepper from "./WizardStepper";
 const STEPS = ["Video", "Details", "Media", "Credits", "Access"];
 
 // Fields checked before leaving each step; the last step checks everything.
-const STEP_FIELDS = [[], ["title", "type", "synopsis", "description", "releaseYear"], ["trailerUrl"], ["cast", "crew"], []];
+const STEP_FIELDS = [[], ["title", "type", "synopsis", "description", "releaseYear"], [], ["cast", "crew"], []];
 
 // Camera and phone files name themselves ("254B3F75-1230-…", "IMG_4821",
 // "VID_20261012_1403", "PXL_…", "DSC0042"): never a title anyone chose.
@@ -135,7 +135,7 @@ export default function UploadWizard({ isOpen, onClose }) {
           )}
           <form onSubmit={save} noValidate>
             {step === 1 && <DetailsFields />}
-            {step === 2 && <MediaFields frames={frames} />}
+            {step === 2 && <MediaFields titleId={titleId} frames={frames} />}
             {step === 3 && <CreditsFields />}
             {step === 4 && <AccessFields videoReady={upload?.status === "ready"} />}
           </form>

@@ -17,7 +17,6 @@ export const streamingTitlesSeed = [
     crew: [{ name: "Alexon Audax", role: "Director" }],
     poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=480",
     backdrop: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=1280",
-    trailerUrl: "",
     video: { status: "ready", assetId: "ast_demo_001", duration: 5580, width: 1920, height: 1080, fileName: "kings-and-queens-master.mp4", size: 4831838208 },
     access: { tier: "subscription", priceUGX: 0 },
     publishStatus: "published",
@@ -40,7 +39,6 @@ export const streamingTitlesSeed = [
     crew: [{ name: "Alexon Audax", role: "Instructor" }],
     poster: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&q=80&w=480",
     backdrop: "",
-    trailerUrl: "",
     video: { status: "ready", assetId: "ast_demo_002", duration: 3720, width: 1280, height: 720, fileName: "masterclass-2026-08-12.mp4", size: 1288490188 },
     access: { tier: "free", priceUGX: 0 },
     publishStatus: "published",
@@ -63,7 +61,6 @@ export const streamingTitlesSeed = [
     crew: [],
     poster: "https://images.unsplash.com/photo-1507924538820-ede94a04019d?auto=format&fit=crop&q=80&w=480",
     backdrop: "",
-    trailerUrl: "",
     video: { status: "processing", assetId: "ast_demo_003", duration: 0, width: 0, height: 0, fileName: "silent-echo-final.mov", size: 9663676416 },
     access: { tier: "ppv", priceUGX: 15000 },
     publishStatus: "draft",
@@ -87,7 +84,6 @@ export const streamingTitlesSeed = [
     crew: [{ name: "Alexon Audax", role: "Executive Producer" }],
     poster: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&q=80&w=480",
     backdrop: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&q=80&w=1280",
-    trailerUrl: "",
     video: { status: "none" },
     seasons: [
       {
