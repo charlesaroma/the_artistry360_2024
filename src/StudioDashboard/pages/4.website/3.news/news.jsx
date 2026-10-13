@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useCollection, newsResource } from "@/store/tanstackStore/queries/admin";
+import { useCollection, newsResource, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import NewsHeader from "@/StudioDashboard/pages/4.website/3.news/sections/NewsHeader";
@@ -9,6 +9,8 @@ import ArticleCard from "@/StudioDashboard/pages/4.website/3.news/sections/Artic
 import ArticleForm from "@/StudioDashboard/pages/4.website/3.news/sections/ArticleForm";
 import Icon from "@/components/ui/Icon";
 import { List, Newspaper, Search } from "lucide-react";
+
+const EMPTY_ARTICLE = { title: "", excerpt: "", content: "", location: "", category: "Blog", date: "", image: "", status: "Draft" };
 
 const StudioNews = () => {
   {/* State */}
@@ -20,32 +22,15 @@ const StudioNews = () => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState(null);
-  const [formData, setFormData] = useState({
-    title: "",
-    excerpt: "",
-    content: "",
-    location: "",
-    category: "Blog",
-    date: "",
-    image: "",
-    status: "Draft",
-  });
+  const [formData, setFormData] = useState(EMPTY_ARTICLE);
 
   {
     /* ─── Helpers & Filtering ─── */
   }
-  const categories = ["All", "Event", "Announcement", "Blog", "News"];
-  const resetForm = () =>
-    setFormData({
-      title: "",
-      excerpt: "",
-      content: "",
-      location: "",
-      category: "Blog",
-      date: "",
-      image: "",
-      status: "Draft",
-    });
+  // The same list the article form adds to, plus any category already in use.
+  const { newsCategories } = useOptionLists();
+  const categories = ["All", ...new Set([...newsCategories, ...articles.map((a) => a.category)].filter(Boolean))];
+  const resetForm = () => setFormData(EMPTY_ARTICLE);
 
   const filteredNews = articles.filter((item) => {
     const matchesSearch =

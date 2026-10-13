@@ -10,7 +10,7 @@ import { titleQueries } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { formatBytes, formatDuration } from "@/utils/format";
 import { VIDEO_STATUS } from "@/utils/streaming";
-import StatusChip from "@/StudioDashboard/pages/3.streaming/6.shared/StatusChip";
+import StatusChip from "@/StudioDashboard/pages/3.streaming/7.shared/StatusChip";
 import AccessFields from "../titleForm/AccessFields";
 import TrailerChip from "./TrailerChip";
 import CreditsFields from "../titleForm/CreditsFields";

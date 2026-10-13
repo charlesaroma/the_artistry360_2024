@@ -19,6 +19,7 @@ export const StreamingCatalog = lazy(() => import("./pages/3.streaming/2.catalog
 export const StreamingSubscriptions = lazy(() => import("./pages/3.streaming/3.subscriptions/subscriptions"));
 export const StreamingAds = lazy(() => import("./pages/3.streaming/4.ads/ads"));
 export const StreamingSite = lazy(() => import("./pages/3.streaming/5.stream-site/stream-site"));
+export const StreamingTransactions = lazy(() => import("./pages/3.streaming/6.transactions/transactions"));
 
 // Website
 export const StudioTalent = lazy(() => import("./pages/4.website/1.talent/talent"));

@@ -3,7 +3,7 @@ import { CalendarClock, Pencil, Trash2 } from "lucide-react";
 
 import UploadProgress from "@/StudioDashboard/components/UploadProgress";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
-import StatusChip from "@/StudioDashboard/pages/3.streaming/6.shared/StatusChip";
+import StatusChip from "@/StudioDashboard/pages/3.streaming/7.shared/StatusChip";
 import { formatDateTime, formatDuration } from "@/utils/format";
 import { VIDEO_STATUS } from "@/utils/streaming";
 

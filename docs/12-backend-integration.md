@@ -48,6 +48,7 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | `streaming.waitForProcessing` | `GET streaming/assets/:id` (updated by the provider webhook) |
 | `academy.liveClasses*` / `getIngest` | `GET academy/live-classes?upcoming=true` (public timetable), `POST/PATCH/DELETE …/:id`, `GET …/:id/ingest` (admin only, not cached) |
 | `streaming.plans*` / `listSubscribers` | `GET/POST streaming/plans`, `PATCH/DELETE …/:id`; `GET streaming/subscribers` (Finance role) |
+| `listStreamPayments` | `GET payments/orders?module=streaming` (Finance role): `{ id, reference, kind: subscription\|renewal\|ppv, payerName, payerEmail, planId?, titleId?, amountUGX, method, status, createdAt, itemName }`, newest first. Written only by the PesaPal IPN and the Apple / Google notifications. Voting's list stays `?module=voting`; the two are never mixed |
 | `streaming.ads` | `GET/PATCH streaming/ads` |
 | `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (admin) |
 | `streaming.types*` | `GET/POST streaming/types`, `PATCH/DELETE …/:id` (409 while in use) |

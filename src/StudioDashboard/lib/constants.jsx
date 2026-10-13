@@ -41,6 +41,7 @@ export const STUDIO_NAV = [
       { to: "/studio/streaming/subscriptions", label: "Subscriptions", icon: CreditCard },
       { to: "/studio/streaming/ads", label: "Ads", icon: Megaphone },
       { to: "/studio/streaming/site", label: "Stream Site", icon: MonitorPlay },
+      { to: "/studio/streaming/transactions", label: "Transactions", icon: ReceiptText },
     ],
   },
   {

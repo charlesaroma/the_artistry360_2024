@@ -14,7 +14,8 @@ import { downloadCsv } from "@/utils/csv";
 import TransactionTotals from "@/StudioDashboard/pages/5.voting/5.transactions/sections/TransactionTotals";
 import TransactionsToolbar from "@/StudioDashboard/pages/5.voting/5.transactions/sections/TransactionsToolbar";
 import { transactionColumns } from "@/StudioDashboard/pages/5.voting/5.transactions/sections/transactionColumns";
-import { PAYMENT_KIND, PAYMENT_STATUS, paidAt } from "@/StudioDashboard/pages/5.voting/5.transactions/sections/paymentFields";
+import { PAYMENT_STATUS, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
+import { PAYMENT_KIND } from "@/StudioDashboard/pages/5.voting/5.transactions/sections/paymentFields";
 
 export default function VotingTransactions() {
   const { data: orders = [], isLoading } = useQuery(campaignQueries.orders());
@@ -60,7 +61,7 @@ export default function VotingTransactions() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader title="Transactions" description="Every payment for votes and VIP packages through PesaPal. Votes are added only once a payment completes." />
+      <PageHeader title="Voting transactions" description="Money from voting only: every payment for votes and VIP packages through PesaPal. Streaming payments are under Streaming › Transactions. Votes are added only once a payment completes." />
       {isLoading ? (
         <PageLoader className="min-h-60" />
       ) : (

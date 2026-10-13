@@ -259,6 +259,31 @@ export interface VoteOrder {
   createdAt: string;
 }
 
+/**
+ * A streaming payment: a new subscription, a renewal or a pay-per-view title.
+ * Web payments come from PesaPal's IPN; app payments from Apple / Google.
+ */
+export interface StreamPayment {
+  id: Id;
+  reference: string;
+  kind: "subscription" | "renewal" | "ppv";
+  payerName: string;
+  payerEmail: string;
+  planId?: Id;
+  titleId?: Id;
+  amountUGX: number;
+  /** MTN MoMo, Airtel Money, Visa card, App Store, Google Play… */
+  method: string;
+  status: "completed" | "pending" | "failed";
+  createdAt: string;
+}
+
+/** A payment as Studio › Streaming › Transactions lists it. */
+export interface StreamPaymentRow extends StreamPayment {
+  /** The plan's or the title's name. */
+  itemName: string;
+}
+
 /** A payment as Studio › Voting › Transactions lists it. */
 export interface VoteOrderRow extends VoteOrder {
   campaignTitle: string;

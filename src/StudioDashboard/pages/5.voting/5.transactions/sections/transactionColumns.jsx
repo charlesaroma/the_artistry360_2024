@@ -2,8 +2,9 @@
 import { Link } from "react-router-dom";
 
 import { formatUGX } from "@/utils/formatCurrency";
-import PaymentStatus from "./PaymentStatus";
-import { PAYMENT_KIND, paidAt } from "./paymentFields";
+import PaymentStatus from "@/StudioDashboard/components/payments/PaymentStatus";
+import { AMOUNT_TONE, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
+import { PAYMENT_KIND } from "./paymentFields";
 
 export const transactionColumns = [
   { accessorKey: "createdAt", header: "Date", cell: ({ getValue }) => <span className="whitespace-nowrap text-sm text-text-secondary">{paidAt(getValue())}</span> },
@@ -25,7 +26,7 @@ export const transactionColumns = [
     accessorKey: "amountUGX",
     header: "Amount",
     cell: ({ row, getValue }) => (
-      <span className={`whitespace-nowrap font-mono text-sm font-bold tabular-nums ${{ completed: "text-success", pending: "text-warning", failed: "text-text-muted line-through decoration-1" }[row.original.status]}`}>{formatUGX(getValue())}</span>
+      <span className={`whitespace-nowrap font-mono text-sm font-bold tabular-nums ${AMOUNT_TONE[row.original.status]}`}>{formatUGX(getValue())}</span>
     ),
   },
   { accessorKey: "status", header: "Status", cell: ({ getValue }) => <PaymentStatus status={getValue()} /> },

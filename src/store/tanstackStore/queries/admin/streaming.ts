@@ -6,6 +6,7 @@ import { queryOptions, useMutation } from "@tanstack/react-query";
 import * as ads from "../../services/streaming/adsApi";
 import * as advisoriesApi from "../../services/streaming/advisoriesApi";
 import * as categories from "../../services/streaming/categoriesApi";
+import * as payments from "../../services/streaming/paymentsApi";
 import * as plans from "../../services/streaming/plansApi";
 import * as site from "../../services/streaming/streamSiteApi";
 import * as titles from "../../services/streaming/titlesApi";
@@ -70,6 +71,13 @@ export const planQueries = {
       queryKey: [...adminRoot, "subscribers"] as const,
       queryFn: ({ signal }) => plans.listSubscribers({ signal }),
       meta: { label: "subscribers" },
+    }),
+  /** Streaming money in (subscriptions, renewals, pay-per-view). Finance role. */
+  payments: () =>
+    queryOptions({
+      queryKey: [...adminRoot, "stream-payments"] as const,
+      queryFn: ({ signal }) => payments.listStreamPayments({ signal }),
+      meta: { label: "streaming transactions" },
     }),
 };
 export const plansResource: CollectionResource<Plan, NewRow<Plan>, Partial<Plan>> = {
