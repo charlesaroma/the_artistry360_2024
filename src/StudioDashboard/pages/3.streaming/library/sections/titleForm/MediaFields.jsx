@@ -32,7 +32,7 @@ export default function MediaFields({ titleId, frames = [] }) {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <ImageDrop label="Poster" hint="2:3, at least 600 × 900. A frame from the film, not a portrait." value={poster} onChange={set("poster")} />
-        <ImageDrop label="Backdrop" hint="16:9, at least 1920 × 1080" value={backdrop} onChange={set("backdrop")} aspect="aspect-video" maxWidth={1280} />
+        <ImageDrop label="Backdrop" hint="16:9, at least 1920 × 1080. A wide still from this title: it shows in hover previews, the hero and banners, so pick a frame that matches the poster." value={backdrop} onChange={set("backdrop")} aspect="aspect-video" maxWidth={1280} />
       </div>
 
       {frames.length > 0 && (
