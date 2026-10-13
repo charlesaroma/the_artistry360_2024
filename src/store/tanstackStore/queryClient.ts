@@ -20,6 +20,12 @@ declare module "@tanstack/react-query" {
        * is a quiet background save; skip the app-wide notice.
        */
       handlesErrors?: boolean;
+      /**
+       * A confirmation once the write lands and the page has refreshed, e.g.
+       * "Category deleted". Opt-in: the Studio's writes set it; the public
+       * site's flows (votes, payments) show their own result instead.
+       */
+      success?: string | ((data: unknown, variables: unknown) => string | undefined);
     };
   }
 }
@@ -47,14 +53,18 @@ export const queryClient: QueryClient = new QueryClient({
     // stays open with its values, so trying again costs nothing.
     onError: (error, _variables, _context, mutation) => {
       if (mutation.meta?.handlesErrors) return;
-      notify(error instanceof ApiError && error.message ? error.message : "That didn't save. Check your connection and try again.");
+      notify(error instanceof ApiError && error.message ? error.message : "That didn't save. Check your connection and try again.", { tone: "error" });
       if (import.meta.env.DEV) console.warn(error);
     },
     // A mutation names what it changes; refresh those once it lands. Returned
     // so mutateAsync resolves after the refetch, and forms close on fresh data.
-    onSuccess: (_data, _variables, _context, mutation) => {
+    // The confirmation waits for that refresh, so it arrives with the change.
+    onSuccess: async (data, variables, _context, mutation) => {
       const keys = mutation.meta?.invalidates ?? [];
-      return Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      const success = mutation.meta?.success;
+      const message = typeof success === "function" ? success(data, variables) : success;
+      if (message) notify(message, { tone: "success" });
     },
   }),
   defaultOptions: {

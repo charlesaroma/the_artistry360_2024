@@ -40,6 +40,7 @@ export const campaignQueries = {
 const alsoInvalidates = [publicCampaignQueries.all()];
 
 export const campaignsResource: CollectionResource<StudioCampaign, campaigns.CampaignInput, Partial<campaigns.CampaignInput>> = {
+  noun: "Campaign",
   queries: campaignQueries,
   create: campaigns.createStudioCampaign,
   update: campaigns.updateStudioCampaign,
@@ -53,7 +54,7 @@ export const campaignsResource: CollectionResource<StudioCampaign, campaigns.Cam
 export function useCampaignClosing() {
   const m = useMutation({
     mutationFn: ({ id, closed }: { id: Id; closed: boolean }) => campaigns.setCampaignClosed(id, closed),
-    meta: { invalidates: [campaignQueries.all(), ...alsoInvalidates] },
+    meta: { invalidates: [campaignQueries.all(), ...alsoInvalidates], success: (_, v) => ((v as { closed: boolean }).closed ? "Voting ended" : "Voting reopened") },
   });
   return { setClosed: (id: Id, closed: boolean) => m.mutateAsync({ id, closed }), busy: m.isPending };
 }
@@ -62,9 +63,9 @@ export function useCampaignClosing() {
 export function useContestants(campaignId: Id | undefined) {
   const query = useQuery(campaignQueries.contestants(campaignId));
   const meta = { invalidates: [campaignQueries.all(), ...alsoInvalidates], handlesErrors: true };
-  const create = useMutation({ mutationFn: campaigns.createContestant, meta });
-  const update = useMutation({ mutationFn: ({ id, data }: { id: Id; data: Partial<campaigns.ContestantInput> }) => campaigns.updateContestant(id, data), meta });
-  const remove = useMutation({ mutationFn: campaigns.deleteContestant, meta });
+  const create = useMutation({ mutationFn: campaigns.createContestant, meta: { ...meta, success: "Contestant added" } });
+  const update = useMutation({ mutationFn: ({ id, data }: { id: Id; data: Partial<campaigns.ContestantInput> }) => campaigns.updateContestant(id, data), meta: { ...meta, success: "Contestant updated" } });
+  const remove = useMutation({ mutationFn: campaigns.deleteContestant, meta: { ...meta, success: "Contestant deleted" } });
   return {
     items: query.data ?? [],
     isLoading: query.isLoading,
@@ -77,6 +78,7 @@ export function useContestants(campaignId: Id | undefined) {
 
 export const organiserRequestQueries = collectionQueries<OrganiserRequest>("organiser-requests", organisers.listOrganiserRequests, { label: "organiser requests" });
 export const organiserRequestsResource: CollectionResource<OrganiserRequest, never, Partial<OrganiserRequest>> = {
+  noun: "Request",
   queries: organiserRequestQueries,
   update: organisers.updateOrganiserRequest,
 };

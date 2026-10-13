@@ -63,7 +63,7 @@ export default function VideoField({ titleId, kind }) {
   const [pendingAutoplay, setPendingAutoplay] = useState(null);
   const save = useMutation({
     mutationFn: (patch) => k.write(titleId, patch),
-    meta: { invalidates: [titleQueries.all()] },
+    meta: { invalidates: [titleQueries.all()], success: "Saved" },
   });
 
   // A series has no video of its own: each episode carries one.

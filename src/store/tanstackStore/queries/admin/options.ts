@@ -12,6 +12,15 @@ export const optionQueries = {
   lists: () => queryOptions({ queryKey: optionQueries.all(), queryFn: ({ signal }) => getOptionLists({ signal }), staleTime: Infinity, meta: { label: "option lists" } }),
 };
 
+const ADDED: Record<OptionListKey, string> = {
+  languages: "Language added",
+  bases: "Location added",
+  disciplines: "Discipline added",
+  newsCategories: "Category added",
+  galleryCategories: "Category added",
+  votingCategories: "Category added",
+};
+
 const EMPTY: OptionLists = { languages: [], bases: [], disciplineGroups: [], newsCategories: [], galleryCategories: [], votingCategories: [] };
 
 /** Every editable list (empty arrays while loading). */
@@ -24,7 +33,7 @@ export function useAddOption(list: OptionListKey) {
   const m = useMutation({
     mutationFn: (value: string) => addOption(list, value),
     // A new gallery category shows as a filter on /gallery once it has photos.
-    meta: { invalidates: list === "galleryCategories" ? [optionQueries.all(), contentQueries.gallery().queryKey] : [optionQueries.all()], handlesErrors: true },
+    meta: { invalidates: list === "galleryCategories" ? [optionQueries.all(), contentQueries.gallery().queryKey] : [optionQueries.all()], handlesErrors: true, success: ADDED[list] },
   });
   return m.mutateAsync;
 }

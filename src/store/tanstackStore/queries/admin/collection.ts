@@ -45,30 +45,35 @@ export interface CollectionResource<T, C = unknown, U = unknown> {
   alsoInvalidates?: readonly QueryKey[];
   /** The page shows write errors itself (e.g. inline); skip the app-wide notice. */
   handlesErrors?: boolean;
+  /** One row, for the confirmations: "Category" → "Category added / updated / deleted". */
+  noun: string;
 }
 
 export interface DocumentResource<T, P = Partial<T>> {
   queries: DocumentQueries<T>;
   update: (patch: P) => Promise<T>;
+  /** The confirmation after a save, e.g. "Ad settings saved". */
+  saved: string;
 }
 
 /**
  * List plus create / update / remove for one Studio resource. Every write
  * names what it changes (meta.invalidates) and the query client refetches it,
- * so a module never patches its own copy of the rows. The returned functions
+ * so a module never patches its own copy of the rows, and each write ends in
+ * a confirmation ("Category deleted"). The returned functions
  * are stable, so table column definitions can depend on them.
  *
  *   const talent = useCollection(talentResource);
  *   talent.items; await talent.create(values);
  */
 export function useCollection<T, C, U>(resource: CollectionResource<T, C, U>) {
-  const { queries, create, update, remove, alsoInvalidates = [], handlesErrors = false } = resource;
+  const { queries, create, update, remove, alsoInvalidates = [], handlesErrors = false, noun } = resource;
   const query = useQuery(queries.list());
   const meta = { invalidates: [queries.all(), ...alsoInvalidates], handlesErrors };
 
-  const createM = useMutation({ mutationFn: (data: C) => create!(data), meta });
-  const updateM = useMutation({ mutationFn: ({ id, data }: { id: Id; data: U }) => update!(id, data), meta });
-  const removeM = useMutation({ mutationFn: (id: Id) => remove!(id), meta });
+  const createM = useMutation({ mutationFn: (data: C) => create!(data), meta: { ...meta, success: `${noun} added` } });
+  const updateM = useMutation({ mutationFn: ({ id, data }: { id: Id; data: U }) => update!(id, data), meta: { ...meta, success: `${noun} updated` } });
+  const removeM = useMutation({ mutationFn: (id: Id) => remove!(id), meta: { ...meta, success: `${noun} deleted` } });
 
   const { mutateAsync: updateAsync } = updateM;
   const updateFn = useCallback((id: Id, data: U) => updateAsync({ id, data }), [updateAsync]);
@@ -96,6 +101,7 @@ export function useDocument<T, P>(resource: DocumentResource<T, P>) {
   const save = useMutation({
     mutationFn: resource.update,
     scope: { id: options.queryKey.join(":") },
+    meta: { success: resource.saved },
     onSuccess: (doc) => queryClient.setQueryData(options.queryKey, doc),
   });
   return { data: query.data, isLoading: query.isLoading, save: save.mutateAsync, isSaving: save.isPending };

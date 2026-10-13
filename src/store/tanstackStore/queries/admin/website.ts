@@ -22,6 +22,7 @@ const publicTalentKey = [...adminRoot, "public-talent"] as const;
 export const talentQueries = collectionQueries<Talent>("talent", talent.listTalent, { label: "the talent roster" });
 // A talent edit changes the public roster and profile pages too.
 export const talentResource: CollectionResource<Talent, TalentInput, Partial<Talent>> = {
+  noun: "Talent",
   queries: talentQueries,
   create: talent.createTalent,
   update: talent.updateTalent,
@@ -32,6 +33,7 @@ export const talentResource: CollectionResource<Talent, TalentInput, Partial<Tal
 
 export const newsQueries = collectionQueries<Article>("news", news.listArticles, { label: "news" });
 export const newsResource: CollectionResource<Article, NewRow<Article>, Partial<Article>> = {
+  noun: "Article",
   queries: newsQueries,
   create: news.createArticle,
   update: news.updateArticle,
@@ -42,6 +44,7 @@ export const newsResource: CollectionResource<Article, NewRow<Article>, Partial<
 
 export const galleryQueries = collectionQueries<GalleryItem>("gallery", gallery.listGalleryItems, { label: "the gallery" });
 export const galleryResource: CollectionResource<GalleryItem, NewRow<GalleryItem>, Partial<GalleryItem>> = {
+  noun: "Photo",
   queries: galleryQueries,
   create: gallery.createGalleryItem,
   update: gallery.updateGalleryItem,
@@ -62,6 +65,7 @@ export const liveClassQueries = {
     }),
 };
 export const liveClassesResource: CollectionResource<LiveClass, Partial<NewRow<LiveClass>>, Partial<LiveClass>> = {
+  noun: "Live class",
   queries: liveClassQueries,
   create: live.createLiveClass,
   update: live.updateLiveClass,
@@ -73,6 +77,7 @@ export const liveClassesResource: CollectionResource<LiveClass, Partial<NewRow<L
 // Talent booking requests from the public shortlist form.
 export const bookingQueries = collectionQueries<Booking>("bookings", bookings.listBookings, { label: "booking requests" });
 export const bookingsResource: CollectionResource<Booking, never, Partial<Booking>> = {
+  noun: "Booking request",
   queries: bookingQueries,
   update: bookings.updateBooking,
   remove: bookings.deleteBooking,
@@ -82,7 +87,7 @@ export const bookingsResource: CollectionResource<Booking, never, Partial<Bookin
 export function useBookingNote() {
   const m = useMutation({
     mutationFn: ({ id, text, by }: { id: Id; text: string; by?: string }) => bookings.addBookingNote(id, text, by),
-    meta: { invalidates: [bookingQueries.all()], handlesErrors: true },
+    meta: { invalidates: [bookingQueries.all()], handlesErrors: true, success: "Note added" },
   });
   return { add: m.mutateAsync, busy: m.isPending };
 }
@@ -90,14 +95,16 @@ export function useBookingNote() {
 /** Bulk actions on selected requests; both refresh the list when they land. */
 export function useBookingBulk() {
   const meta = { invalidates: [bookingQueries.all()] };
-  const setStatus = useMutation({ mutationFn: bookings.setBookingsStatus, meta });
-  const remove = useMutation({ mutationFn: bookings.deleteBookings, meta });
+  const requests = (n: number) => (n === 1 ? "1 request" : `${n} requests`);
+  const setStatus = useMutation({ mutationFn: bookings.setBookingsStatus, meta: { ...meta, success: (_: unknown, v: unknown) => `${requests((v as { ids: Id[] }).ids.length)} updated` } });
+  const remove = useMutation({ mutationFn: bookings.deleteBookings, meta: { ...meta, success: (_: unknown, ids: unknown) => `${requests((ids as Id[]).length)} deleted` } });
   return { setStatus: setStatus.mutateAsync, remove: remove.mutateAsync, busy: setStatus.isPending || remove.isPending };
 }
 
 // Monologues shown on public profiles; a write refreshes the public copy too.
 export const monologueQueries = collectionQueries<Monologue>("monologues", monologues.listAllMonologues, { label: "monologues" });
 export const monologuesResource: CollectionResource<Monologue, NewRow<Monologue>, Partial<Monologue>> = {
+  noun: "Monologue",
   queries: monologueQueries,
   create: monologues.createMonologue,
   update: monologues.updateMonologue,
