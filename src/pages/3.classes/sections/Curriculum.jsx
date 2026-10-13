@@ -1,6 +1,10 @@
 import { useClasses } from "@/store/tanstackStore/queries/site";
 import CenterImage from "@/assets/images/img2.jpg";
+import { Hourglass, Lightbulb, Star } from "lucide-react";
 import Icon from "@/components/ui/Icon";
+
+// The data names each icon; components never go through the query cache.
+const ICONS = { star: Star, lightbulb: Lightbulb, hourglass: Hourglass };
 
 const Curriculum = () => {
   const { data: classesData } = useClasses();
@@ -45,7 +49,7 @@ const Curriculum = () => {
             {/* Icon + Title */}
             <div className="flex items-center gap-5 mb-3">
               <div className="w-16 h-16 rounded-full bg-surface-card border border-border-subtle flex items-center justify-center shrink-0 shadow-lg group-hover:border-brand group-hover:bg-brand/5 transition-all duration-300 z-10">
-                <Icon icon={item.icon} className="w-7 h-7 text-brand" />
+                <Icon icon={ICONS[item.icon]} className="w-7 h-7 text-brand" />
               </div>
               <h3 className="text-subheading text-text-primary text-lg uppercase tracking-wider group-hover:text-brand transition-colors duration-300">
                 {item.title}

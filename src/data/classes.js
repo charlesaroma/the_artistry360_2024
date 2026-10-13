@@ -1,4 +1,5 @@
-import { Hourglass, Lightbulb, Star } from "lucide-react";
+// Plain data only: this is cached as JSON (persisted query), so icons are
+// named here and resolved to components in Curriculum.jsx.
 export const classesData = {
   // Hero Section
   tiers: [
@@ -34,19 +35,19 @@ export const classesData = {
       id: "beginner",
       title: "BEGINNER CLASS",
       description: "Step into the world of acting with foundational and highly inspiring courses where you'll discover new basic acting skills and potential in an supportive environment.",
-      icon: Star,
+      icon: "star",
     },
     {
       id: "intermediate",
       title: "INTERMEDIATE",
       description: "Elevate your skills as an actor and take a deep dive into character work and film production workflows through our comprehensive hands-on instruction.",
-      icon: Lightbulb,
+      icon: "lightbulb",
     },
     {
       id: "advanced",
       title: "ADVANCED",
       description: "Take on our focused, high-level curriculum that guides aspiring masters to professional success through intense rehearsals, live and set camera projects designed to hone your on-screen instinct.",
-      icon: Hourglass,
+      icon: "hourglass",
     }
   ],
   centerImage: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600&h=1200", // Tall vertical image
