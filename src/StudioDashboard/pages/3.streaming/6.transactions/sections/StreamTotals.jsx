@@ -14,7 +14,7 @@ export default function StreamTotals({ rows }) {
     <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
       <TotalTile label="Received" value={formatUGX(sum(completed))} detail={`${completed.length} completed payments`} tone="text-success" />
       <TotalTile label="Subscriptions" value={formatUGX(sum(subs))} detail={`${subs.length} new and renewals`} />
-      <TotalTile label="Pay-per-view" value={formatUGX(sum(ppv))} detail={`${ppv.length} titles bought`} />
+      <TotalTile label="Pay-per-view" value={formatUGX(sum(ppv))} detail={`${ppv.length} ${ppv.length === 1 ? "title" : "titles"} bought`} />
       <TotalTile label="Pending" value={formatUGX(sum(pending))} detail={`${pending.length} waiting · ${failed.length} failed`} tone="text-warning" />
     </div>
   );
