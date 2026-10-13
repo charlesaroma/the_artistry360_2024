@@ -10,6 +10,8 @@ import PageLoader from "@/components/ui/PageLoader";
 import Icon from "@/components/ui/Icon";
 import EventArticle from "@/components/news/EventArticle";
 import MoreEvents from "./sections/eventDetail/MoreEvents";
+import { articleSeo } from "@/seo/seo";
+import { useSeo } from "@/seo/useSeo";
 
 export default function EventDetailPage() {
   const { id } = useParams();
@@ -17,6 +19,7 @@ export default function EventDetailPage() {
   const [copied, setCopied] = useState(false);
 
   const { data: event, isLoading } = useEvent(id);
+  useSeo(event && articleSeo(event));
   const { data: allEvents = [] } = useEvents();
 
   if (isLoading) return <PageLoader />;

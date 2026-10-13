@@ -1,7 +1,12 @@
 /* Not Found */
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+
+import { notFoundSeo } from "@/seo/seo";
+import { useSeo } from "@/seo/useSeo";
 
 export default function NotFound() {
+  // Served with status 200 by the SPA fallback, so say noindex.
+  useSeo(notFoundSeo(useLocation().pathname));
   return (
     <section className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-surface-primary px-4 text-center">
       <p className="text-sm font-bold uppercase tracking-[0.3em] text-brand">404</p>

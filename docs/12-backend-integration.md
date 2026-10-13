@@ -26,6 +26,7 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | `auth.currentUser(realm)` / `logout` | `GET auth/me`, `POST auth/logout` |
 | `content.getClasses` | `GET content/programmes` |
 | `content.listEvents` | `GET content/events?upcoming=true` |
+| `content.getEvent` | `GET content/events/:id` (published only; also read by the SEO edge function, `18-seo.md`) |
 | `news.*` | `GET/POST content/news`, `PATCH/DELETE content/news/:id` |
 | `gallery.getGallery` / Studio CRUD | `GET gallery`, `POST/PATCH/DELETE gallery/:id` (images via `media`) |
 | `profiles.listProfiles` / `getProfile` | `GET talent/profiles`, `GET talent/profiles/:slug` |

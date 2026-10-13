@@ -1,0 +1,191 @@
+/* SEO */
+// What every public page tells search engines and link previews: title,
+// description, canonical, image and structured data. Pure, with no imports,
+// so the browser (components/seo) and the edge function
+// (netlify/edge-functions/seo.js) describe pages the same way.
+// See docs/18-seo.md.
+
+export const SITE = "The Artistry360";
+export const DEFAULT_IMAGE = "/share/default.png";
+const DESCRIPTION =
+  "An acting academy and talent agency in Kampala, Uganda. Train on camera from beginner to advanced, book screen talent, and vote in our campaigns.";
+
+/** Never indexed: robots.txt disallows them and the page says noindex too. */
+export const PRIVATE_PREFIXES = ["/studio", "/profile/book"];
+
+const ORG = {
+  "@type": "EducationalOrganization",
+  name: SITE,
+  legalName: "Thee Artistry360 (U) SMC Ltd",
+  description: DESCRIPTION,
+  email: "theartistry360@gmail.com",
+  telephone: "+256 702 404 098",
+  address: { "@type": "PostalAddress", streetAddress: "Kagwa Road", addressLocality: "Kampala", addressCountry: "UG" },
+  sameAs: ["https://www.instagram.com/theartistry360/", "https://www.youtube.com/@theartistry360", "https://www.tiktok.com/@theartistry360"],
+};
+
+/** Fixed pages. Titles get " · The Artistry360" added, except the home page's. */
+export const STATIC_PAGES = {
+  "/": { title: "The Artistry360 · Acting Academy & Screen Talent in Kampala", description: DESCRIPTION, home: true },
+  "/about": { title: "About Us", description: "The story, vision and team behind The Artistry360, a Kampala academy shaping Africa's next generation of screen talent." },
+  "/classes": { title: "Acting Classes: Beginner to Advanced", description: "On-camera acting classes in Kampala for beginner, intermediate and advanced actors, plus live classes with our coaches. See the timetable." },
+  "/profile": { title: "Book Screen Talent", description: "Browse The Artistry360's roster of actors, models, presenters and crew in Uganda, shortlist the talent you need and request a booking." },
+  "/gallery": { title: "Gallery", description: "Photos from The Artistry360's sets, classes, showcases and alumni: behind the scenes, on camera and on the red carpet." },
+  "/voting": { title: "Voting Campaigns", description: "Vote for your favourite contestants in talent, film and pageant campaigns. One free vote a day; boost with MTN MoMo, Airtel Money or card." },
+  "/voting/ongoing": { title: "Live Voting Campaigns", description: "Campaigns open for votes right now. Pick a contestant, cast your free daily vote or buy votes with mobile money." },
+  "/voting/finished": { title: "Past Campaigns and Winners", description: "Final results and winners of past voting campaigns on The Artistry360." },
+  "/voting/how-to-vote": { title: "How to Vote", description: "How voting works: your free daily vote, buying votes with MTN MoMo, Airtel Money or card, and VIP voter packages." },
+  "/organizer/signup": { title: "Run a Voting Campaign", description: "Pageants, awards, festivals and school contests: request a voting campaign and our team sets it up with you, payments included." },
+  "/contact": { title: "Contact Us", description: "Find us on Kagwa Road, Kampala, call +256 702 404 098, or send a message about classes, talent bookings or voting campaigns." },
+  "/voting-terms": { title: "Voting Terms", description: "The rules for voting campaigns on The Artistry360: free votes, paid votes, VIP packages, refunds and fair play." },
+  "/user-agreement": { title: "User Agreement", description: "The terms for using The Artistry360's website, talent bookings and voting campaigns." },
+  "/privacy": { title: "Privacy Policy", description: "What The Artistry360 collects when you vote, book talent or contact us, why, and the choices you have." },
+};
+
+/** One line for a description: whitespace collapsed, cut at a word, at most 160 characters. */
+export const oneLine = (text = "", max = 160) => {
+  const t = String(text).replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ") > 80 ? cut.lastIndexOf(" ") : cut.length).replace(/[,.;:]$/, "")}…`;
+};
+
+const fullTitle = (title, home) => (home ? title : `${title} · ${SITE}`);
+const day = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+const crumbs = (items) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: path })),
+});
+
+/** A fixed page, a private one, or nothing (the caller then uses notFoundSeo or its own builder). */
+export function pageSeo(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
+    return { title: fullTitle(path.startsWith("/studio") ? "Studio" : "Request a booking"), description: DESCRIPTION, path, noindex: true };
+  }
+  const page = STATIC_PAGES[path];
+  if (!page) return null;
+  return {
+    title: fullTitle(page.title, page.home),
+    description: page.description,
+    path,
+    jsonLd: page.home ? [ORG, { "@type": "WebSite", name: SITE, url: "/" }] : [crumbs([["Home", "/"], [page.title, path]])],
+  };
+}
+
+export const notFoundSeo = (path) => ({ title: fullTitle("Page not found"), description: DESCRIPTION, path, noindex: true });
+
+/** /voting/:id. Shared to get votes, so the card leads with the call to vote. */
+export function campaignSeo(c) {
+  const path = `/voting/${c.id}`;
+  return {
+    title: fullTitle(`Vote: ${c.title}`),
+    description: oneLine(`${c.description} Voting closes ${day(c.endDate)}.`),
+    path,
+    image: c.image,
+    jsonLd: [
+      {
+        "@type": "Event",
+        name: c.title,
+        description: c.description,
+        image: c.image,
+        startDate: c.startDate,
+        endDate: c.endDate,
+        eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+        eventStatus: "https://schema.org/EventScheduled",
+        location: { "@type": "VirtualLocation", url: path },
+        organizer: { "@type": "Organization", name: c.organizer || SITE },
+      },
+      crumbs([["Home", "/"], ["Voting", "/voting"], [c.title, path]]),
+    ],
+  };
+}
+
+/** /events/:id and /news/:id (one page). An event is an Event; the rest are news. */
+export function articleSeo(a) {
+  const path = `/events/${a.id}`;
+  const excerpt = a.excerpt ?? a.description ?? ""; // the Studio's excerpt is the public page's description
+  const isEvent = a.category === "Event";
+  const data = isEvent
+    ? {
+        "@type": "Event",
+        name: a.title,
+        description: excerpt,
+        image: a.image,
+        startDate: a.date,
+        endDate: a.endDate || a.date,
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: { "@type": "Place", name: a.location || SITE, address: a.location || "Kampala, Uganda" },
+        organizer: { "@type": "Organization", name: SITE },
+      }
+    : { "@type": "NewsArticle", headline: a.title, description: excerpt, image: a.image, datePublished: a.date, publisher: { "@type": "Organization", name: SITE } };
+  return {
+    title: fullTitle(a.title),
+    description: oneLine(excerpt),
+    path,
+    image: a.image,
+    type: "article",
+    jsonLd: [data, crumbs([["Home", "/"], ["News & Events", "/#news-section"], [a.title, path]])],
+  };
+}
+
+/** /profile/:id. Public fields only: first name, ID, role, base, short bio. */
+export function profileSeo(p) {
+  const path = `/profile/${p.id}`;
+  const name = `${p.firstName}, ${p.primaryRole} (${p.talentId})`;
+  return {
+    title: fullTitle(name),
+    description: oneLine(p.shortBio || `${p.primaryRole} on The Artistry360's talent roster${p.base ? `, based in ${p.base}` : ""}. Request a booking.`),
+    path,
+    image: p.profileImg,
+    type: "profile",
+    jsonLd: [
+      { "@type": "Person", name: p.firstName, jobTitle: p.primaryRole, image: p.profileImg, homeLocation: p.base, memberOf: { "@type": "Organization", name: SITE } },
+      crumbs([["Home", "/"], ["Talent", "/profile"], [name, path]]),
+    ],
+  };
+}
+
+/** Link previews want 1200×630; Unsplash crops to that on request. */
+export function cardImage(src, origin) {
+  if (!src) return `${origin}${DEFAULT_IMAGE}`;
+  try {
+    const u = new URL(src, origin);
+    if (u.hostname === "images.unsplash.com") for (const [k, v] of Object.entries({ w: "1200", h: "630", fit: "crop", auto: "format", q: "80" })) u.searchParams.set(k, v);
+    return u.toString();
+  } catch {
+    return `${origin}${DEFAULT_IMAGE}`;
+  }
+}
+
+/**
+ * The tags for a page, as plain data: [{ tag: "meta", attrs }, …, { tag:
+ * "script", json }]. The browser turns them into elements, the edge into HTML.
+ */
+export function headTags(meta, origin) {
+  const url = `${origin}${meta.path === "/" ? "/" : meta.path}`;
+  const image = cardImage(meta.image, origin);
+  const abs = (v) => (typeof v === "string" && v.startsWith("/") ? `${origin}${v}` : v);
+  const absolute = (node) =>
+    Array.isArray(node) ? node.map(absolute) : node && typeof node === "object" ? Object.fromEntries(Object.entries(node).map(([k, v]) => [k, absolute(v)])) : abs(node);
+  const m = (attrs) => ({ tag: "meta", attrs });
+  return [
+    m({ name: "description", content: meta.description }),
+    ...(meta.noindex ? [m({ name: "robots", content: "noindex, nofollow" })] : [{ tag: "link", attrs: { rel: "canonical", href: url } }]),
+    m({ property: "og:site_name", content: SITE }),
+    m({ property: "og:type", content: meta.type || "website" }),
+    m({ property: "og:title", content: meta.title }),
+    m({ property: "og:description", content: meta.description }),
+    m({ property: "og:url", content: url }),
+    m({ property: "og:image", content: image }),
+    m({ property: "og:image:width", content: "1200" }),
+    m({ property: "og:image:height", content: "630" }),
+    m({ property: "og:image:alt", content: meta.title }),
+    m({ name: "twitter:card", content: "summary_large_image" }),
+    m({ name: "twitter:title", content: meta.title }),
+    m({ name: "twitter:description", content: meta.description }),
+    m({ name: "twitter:image", content: image }),
+    ...(meta.jsonLd ?? []).map((node) => ({ tag: "script", json: { "@context": "https://schema.org", ...absolute(node) } })),
+  ];
+}

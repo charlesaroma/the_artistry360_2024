@@ -9,7 +9,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 ## Golden Rules
 
 1. **Backend-ready.** UI never imports `src/data/`, a service or the transport. Always component → query hook → service → api, all under `src/store/` (`03-data-layer.md`, `14-state-management.md`). ESLint enforces it (`eslint.config.js`).
-2. **Numbering starts at 1, and every page folder is numbered.** Nav or sidebar order first, then pages outside the nav (`8.legal`). Where a section has auth it is always `1.auth`, and only the Studio does: the public site has no login (voters sign in with Google inside voting). Docs are `NN-kebab.md`. Anything the Studio owns, its admin login included, lives under `StudioDashboard/`.
+2. **Numbering starts at 1, and every top-level page folder is numbered** (folders inside a numbered folder are not: `3.streaming/library`). Nav or sidebar order first, then pages outside the nav (`8.legal`). Where a section has auth it is always `1.auth`, and only the Studio does: the public site has no login (voters sign in with Google inside voting). Docs are `NN-kebab.md`. Anything the Studio owns, its admin login included, lives under `StudioDashboard/`.
 3. **Split rule.** Files stay under ~250 lines. A page's private parts go in its `sections/`; anything shared goes in `src/components/`.
 4. **Comment style.** `{/* Section Name */}` above blocks, title case, no decoration. A file-top `/* Name */` line. Explain *why*, not what.
 5. **Palette.** Tokens from `src/index.css` only (`brand`, `surface-*`, `text-*`, `border-*`, semantic colours). No hex in components. For glows, use `color-mix(in_oklab,var(--color-brand)_30%,transparent)`.
@@ -33,6 +33,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | 8a | State layer: `src/store/`, TanStack query factories, TypeScript, realtime | `14-state-management.md` | done (realtime waits on the backend socket) |
 | 9 | QA & polish | `13-qa-polish.md` | in-progress |
 | 10 | API server (one Node server for every client) | `17-api-server.md` | design |
+| 10a | SEO: titles, share cards, structured data, sitemap | `18-seo.md` | done (edge reads the seed until the API) |
 | 11 | Flutter app (Android, iOS; reader app) | `16-mobile-app.md` (app repo docs) | A1 in progress |
 
 **Not done, and blocking launch.** All auth is mock and client-side: `data/admins.js` holds a development password, and nothing checks a caller on a server. Payments, OTP and uploads are simulated. These are backend work; see `12-backend-integration.md`.
@@ -64,6 +65,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | `15-legal.md` | Legal pages; the Privacy Policy shared with the stream site; pre-launch legal checklist |
 | `16-mobile-app.md` | Pointer: the Flutter app and its docs live in `Flutter Apps/the-artistry360-streaming-app/` |
 | `17-api-server.md` | The one Node server for every client: realms and sessions, payments, playback, realtime, push, build order |
+| `18-seo.md` | Page titles, descriptions, share cards (edge function), structured data, sitemap and robots |
 | `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
 | `artistry360-design.md` | Tokens and visual rules and the logo |
 | `brand/README.md` | The Orbit A logo: variations, colours, clear space, animation (`BrandLogo`), web icons. Files are in `public/brand/` |

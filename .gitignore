@@ -30,3 +30,8 @@ dist-ssr
 .env
 .env.local
 .env.*.local
+
+# Written at build time by scripts/seo-catalog.mjs
+public/seo/catalog.json
+public/sitemap.xml
+public/robots.txt

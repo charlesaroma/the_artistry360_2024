@@ -13,7 +13,7 @@ Scope: products A (website), B (voting) and C (Studio) from `PRD.md`. IDs are st
 | A-5 | Events and news list + detail, Studio-managed | partial (home strip; Studio CRUD) |
 | A-6 | Contact: validated form, map, phone, email, WhatsApp, socials | partial (form; map pending) |
 | A-7 | Legal: Voting Terms, User Agreement, Privacy Policy | partial (no Privacy Policy) |
-| A-8 | On-page SEO per route | pending |
+| A-8 | On-page SEO per route | done (`18-seo.md`) |
 | B-1 | Campaign hub, ongoing, finished, how to vote | done (mock) |
 | B-2 | Campaign page with countdown, leaderboard, share | done (mock) |
 | B-3 | Free vote, 1/day, OTP + fingerprint + hashed IP | pending (backend) |

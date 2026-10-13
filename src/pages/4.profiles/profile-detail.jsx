@@ -7,11 +7,14 @@ import { shortlist, useShortlist } from "@/store/context/shortlist";
 import Monologues from "./sections/Monologues";
 import ShortlistBar from "./sections/ShortlistBar";
 import { availabilityOf } from "@/utils/talent";
+import { profileSeo } from "@/seo/seo";
+import { useSeo } from "@/seo/useSeo";
 
 const ProfileDetail = () => {
   const { id } = useParams();
 
   const { data: profile, isLoading } = useProfile(id);
+  useSeo(profile && profileSeo(profile));
   const picked = useShortlist().includes(profile?.talentId);
   const navigate = useNavigate();
   if (isLoading) return <PageLoader />;

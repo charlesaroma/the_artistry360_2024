@@ -1,0 +1,39 @@
+# 18 — SEO: Titles, Share Cards, Structured Data, Sitemap
+
+Every public page gives search engines and link previews its own title, description, canonical address, preview image and structured data. The browser and a Netlify Edge Function use the same code, so what Google sees after rendering and what a WhatsApp preview shows can't disagree. Modelled on belioras' `docs/13-seo.md`, with an edge function instead of build-time pages: campaigns, profiles and articles are published from the Studio, and an edge function is always current where pre-built pages would wait for the next deploy. The stream site works the same way (its `docs/08-sharing-and-seo.md`).
+
+## How it works
+
+| Piece | Where | What it does |
+|---|---|---|
+| Page descriptions | `src/seo/seo.js` | Pure, no imports. `STATIC_PAGES` (hand-written title and description per fixed page), `campaignSeo`, `articleSeo`, `profileSeo`, `notFoundSeo`, `PRIVATE_PREFIXES`, and `headTags`, which turns a page's meta into tags |
+| In the browser | `src/seo/head.js`, `src/seo/useSeo.js`, `components/seo/RouteSeo.jsx` | `RouteSeo` (in `SiteLayout`) sets fixed and private pages from the path. Campaign, profile and article pages call `useSeo(…)` once their data is in; the 404 says noindex; the Studio (`useStudioPage`) says noindex. Every tag carries `data-seo`, and each page replaces the whole set |
+| At the edge | `netlify/edge-functions/seo.js` | Before the page is sent, swaps the default `<title>` and every `data-seo` tag in `index.html` for the page's own. Unknown ids keep the home card. Private pages also get `X-Robots-Tag: noindex` |
+| Data for the edge | `scripts/seo-catalog.mjs` (npm `prebuild`) | Writes `public/seo/catalog.json` (published campaigns, published talent's public fields, published articles), `public/sitemap.xml` and `public/robots.txt`. Generated, not committed |
+| Defaults | `index.html`, `public/share/default.png` | The home card (1200 × 630, the logo on black) for anything without its own |
+
+## What each page says
+
+- **Fixed pages:** their own title ("Voting Campaigns · The Artistry360") and a hand-written description of at most 160 characters. Edit them in `STATIC_PAGES`.
+- **Home:** `EducationalOrganization` (name, legal name, address on Kagwa Road, phone, email, and the Instagram, YouTube and TikTok accounts) and `WebSite`.
+- **Campaign** (`/voting/:id`): "Vote: <title>", its description plus "Voting closes <date>", its poster, `Event` (online) and a `BreadcrumbList`. This is the link contestants share to get votes.
+- **Article** (`/events/:id`, also `/news/:id`): its title, excerpt and image. Category *Event* is an `Event`; the rest are `NewsArticle`. Canonical is always `/events/:id`.
+- **Talent profile** (`/profile/:id`): "<first name>, <role> (T-001)", the short bio, the profile photo and a `Person` with the first name only. **Never** the surname, phone or email.
+- **Private** (`/studio`, `/profile/book`): disallowed in `robots.txt`, `noindex` in the page, and `X-Robots-Tag` from `_headers` and the edge.
+- **404:** `noindex` (the SPA fallback serves it with status 200).
+- **Images:** Unsplash images are cropped to 1200 × 630 on request; anything else is used as is.
+
+## Site address
+
+The sitemap uses `SITE_URL`, then Netlify's `URL` (the primary domain), then `https://theartistry360.com`. The browser uses `VITE_SITE_URL`, or the address it's served from. The edge builds links from the address that was shared, so previews work on the Netlify URL before the domain is connected.
+
+## With the backend
+
+- Set `SEO_API_BASE` (e.g. `https://api.theartistry360.com`) in Netlify. The edge function then reads `GET voting/campaigns/:id`, `GET talent/profiles/:id` and `GET content/events/:id` (public fields only) instead of the catalogue, so a Studio edit shows in previews at once.
+- Build `sitemap.xml` from the API too (a build hook on publish), or serve it from the API.
+- Add `updatedAt` to campaigns, profiles and articles; it becomes the sitemap's `lastmod`.
+
+## After launch
+
+- Verify the domain in Google Search Console and submit `/sitemap.xml`.
+- Test a campaign link in Facebook's Sharing Debugger or a WhatsApp chat to yourself (add `?v=2` to skip WhatsApp's cache), and in Google's Rich Results Test.

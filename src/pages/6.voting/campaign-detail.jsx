@@ -4,6 +4,8 @@ import { useParams, NavLink, Navigate, useSearchParams, useNavigate } from "reac
 import { ArrowLeft, Crown, Lock, Trophy, Users } from "lucide-react";
 
 import { useCampaign } from "@/store/tanstackStore/queries/site";
+import { campaignSeo } from "@/seo/seo";
+import { useSeo } from "@/seo/useSeo";
 import PageLoader from "@/components/ui/PageLoader";
 import Icon from "@/components/ui/Icon";
 import VotingCountdown from "@/pages/6.voting/sections/campaignDetail/VotingCountdown";
@@ -32,6 +34,7 @@ export default function VotingCampaignDetail() {
   const navigate = useNavigate();
   const { data, isLoading } = useCampaign(campaignId);
   const campaign = data?.campaign;
+  useSeo(campaign && campaignSeo(campaign));
 
   // The contestant whose vote window is open — kept as an id so the window
   // shows the fresh count after a vote refreshes the leaderboard.

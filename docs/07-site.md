@@ -13,6 +13,10 @@
 | `7.contact` | `/contact` | `contactApi.sendMessage` | react-hook-form + zod; honest "queued" confirmation |
 | `8.legal` | `/voting-terms`, `/user-agreement` | static | Privacy Policy page still to add (MOU 3A) |
 
+## SEO
+
+Every public page has its own title, description, share card and structured data; campaigns, profiles and articles build theirs from their data. See `18-seo.md`.
+
 ## Still to build from the MOU (3A)
 
 - Productions page (films), separate from the gallery.
@@ -20,7 +24,6 @@
 - Enrolment enquiry form on Classes.
 - Contact page map and WhatsApp link.
 - Privacy Policy page.
-- Per-page SEO (titles, descriptions, Open Graph, sitemap). belioras `docs/13-seo.md` is the model.
 
 ## Known a11y gaps
 
