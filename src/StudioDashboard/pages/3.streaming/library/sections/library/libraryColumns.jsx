@@ -4,7 +4,7 @@ import { Eye, EyeOff, Pencil, Star, Trash2 } from "lucide-react";
 import { formatDuration, formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
 import { ACCESS_TIERS, PUBLISH_STATUS, VIDEO_STATUS, labelOf } from "@/utils/streaming";
-import StatusChip from "@/StudioDashboard/pages/3.streaming/7.shared/StatusChip";
+import StatusChip from "@/StudioDashboard/pages/3.streaming/shared/StatusChip";
 import { seriesSummary } from "../series/seriesSummary";
 
 const action =

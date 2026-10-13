@@ -3,10 +3,10 @@ import { useSearchParams } from "react-router-dom";
 import { useCollection, newsResource, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import NewsHeader from "@/StudioDashboard/pages/4.website/3.news/sections/NewsHeader";
-import NewsToolbar from "@/StudioDashboard/pages/4.website/3.news/sections/NewsToolbar";
-import ArticleCard from "@/StudioDashboard/pages/4.website/3.news/sections/ArticleCard";
-import ArticleForm from "@/StudioDashboard/pages/4.website/3.news/sections/ArticleForm";
+import NewsHeader from "@/StudioDashboard/pages/4.website/news/sections/NewsHeader";
+import NewsToolbar from "@/StudioDashboard/pages/4.website/news/sections/NewsToolbar";
+import ArticleCard from "@/StudioDashboard/pages/4.website/news/sections/ArticleCard";
+import ArticleForm from "@/StudioDashboard/pages/4.website/news/sections/ArticleForm";
 import Icon from "@/components/ui/Icon";
 import { List, Newspaper, Search } from "lucide-react";
 

@@ -6,13 +6,13 @@ This module manages the content behind **stream.theartistry360.com** and the Flu
 
 It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has five sub-pages: **Library** (films and series), **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**. The stream site shows films and series only: no reels or monologues (monologues live on talent pages).
 
-**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/5.live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
+**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
 
 ## Subscriptions, Ads, Stream Site
 
-- **Subscriptions** (`4.subscriptions`): plans with price in UGX, billing interval, benefits (one per line), on-sale and recommended flags. The page also shows subscribers with status (active, past due, cancelled), payment method and renewal date, plus active count, MRR and past-due. Subscribers are read-only because PesaPal payments create them. Plan prices are placeholders until the Client confirms them (MOU 8.1).
-- **Ads** (`5.ads`): the free tier only. Web settings are the Google Ad Manager VAST tag for IMA, pre-roll, mid-roll interval and skip delay. App settings are the AdMob app and video-unit IDs, with format checks. There is also a frequency cap. The accounts are the Client's, so revenue goes to them directly (MOU 8.5).
-- **Stream Site** (`6.stream-site`) is one document (`services/streaming/streamSiteApi.js`) that the stream site reads:
+- **Subscriptions** (`subscriptions`): plans with price in UGX, billing interval, benefits (one per line), on-sale and recommended flags. The page also shows subscribers with status (active, past due, cancelled), payment method and renewal date, plus active count, MRR and past-due. Subscribers are read-only because PesaPal payments create them. Plan prices are placeholders until the Client confirms them (MOU 8.1).
+- **Ads** (`ads`): the free tier only. Web settings are the Google Ad Manager VAST tag for IMA, pre-roll, mid-roll interval and skip delay. App settings are the AdMob app and video-unit IDs, with format checks. There is also a frequency cap. The accounts are the Client's, so revenue goes to them directly (MOU 8.5).
+- **Stream Site** (`stream-site`) is one document (`services/streaming/streamSiteApi.js`) that the stream site reads:
   - `community`: the WhatsApp **Channel** (`https://whatsapp.com/channel/…`) and **Group** (`https://chat.whatsapp.com/…`) links shown on every film page, with a live preview. A button without a link shows as "Soon" on the site.
   - `hero.featuredIds`: the rotating home hero, in order. It warns when a title has no backdrop.
   - `rows`: the home rows with show/hide, rename and reorder. Add a row for any type or category. Built-in sources are `trending` (ranked by views), `continue`, `new` and `tier:free`.
@@ -23,10 +23,10 @@ It is the second sidebar group, straight after the Overview (`pages/3.streaming/
 ```
 StudioDashboard/
 ├── pages/3.streaming/                 ← a sidebar group; sub-pages below
-│   ├── 1.library/library.jsx          ← header, stats, lazy LibraryPanel + lazy wizard
-│   ├── 2.catalog/  3.subscriptions/  4.ads/  5.stream-site/
-│   ├── 6.shared/                      ← useTaxonomy, StatusChip
-│   └── (1.library/)sections/
+│   ├── library/library.jsx            ← header, stats, lazy LibraryPanel + lazy wizard
+│   ├── catalog/  subscriptions/  ads/  stream-site/  transactions/
+│   ├── shared/                        ← useTaxonomy, StatusChip
+│   └── (library/)sections/
 │       ├── StreamingStats.jsx
 │       ├── library/                  ← LibraryPanel, LibraryToolbar, libraryColumns, StatusChip
 │       ├── upload/                   ← UploadWizard (lazy), FileDropzone, WizardStepper

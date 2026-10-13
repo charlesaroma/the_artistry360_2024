@@ -11,11 +11,11 @@ import PageHeader from "@/StudioDashboard/components/PageHeader";
 import PageLoader from "@/components/ui/PageLoader";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import { downloadCsv } from "@/utils/csv";
-import TransactionTotals from "@/StudioDashboard/pages/5.voting/5.transactions/sections/TransactionTotals";
-import TransactionsToolbar from "@/StudioDashboard/pages/5.voting/5.transactions/sections/TransactionsToolbar";
-import { transactionColumns } from "@/StudioDashboard/pages/5.voting/5.transactions/sections/transactionColumns";
+import TransactionTotals from "@/StudioDashboard/pages/5.voting/transactions/sections/TransactionTotals";
+import TransactionsToolbar from "@/StudioDashboard/pages/5.voting/transactions/sections/TransactionsToolbar";
+import { transactionColumns } from "@/StudioDashboard/pages/5.voting/transactions/sections/transactionColumns";
 import { PAYMENT_STATUS, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
-import { PAYMENT_KIND } from "@/StudioDashboard/pages/5.voting/5.transactions/sections/paymentFields";
+import { PAYMENT_KIND } from "@/StudioDashboard/pages/5.voting/transactions/sections/paymentFields";
 
 export default function VotingTransactions() {
   const { data: orders = [], isLoading } = useQuery(campaignQueries.orders());

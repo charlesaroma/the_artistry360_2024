@@ -1,7 +1,7 @@
 /* Subscribers Table */
 import { useMemo } from "react";
 
-import StatusChip from "@/StudioDashboard/pages/3.streaming/7.shared/StatusChip";
+import StatusChip from "@/StudioDashboard/pages/3.streaming/shared/StatusChip";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 
 const STATUS = {

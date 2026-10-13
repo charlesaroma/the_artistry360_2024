@@ -12,10 +12,10 @@ import Modal from "@/components/ui/Modal";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import { formatUGX } from "@/utils/formatCurrency";
-import CampaignForm from "@/StudioDashboard/pages/5.voting/2.campaigns/sections/CampaignForm";
-import CampaignDetail from "@/StudioDashboard/pages/5.voting/2.campaigns/sections/CampaignDetail";
-import CampaignStatus from "@/StudioDashboard/pages/5.voting/6.shared/CampaignStatus";
-import { statusOf } from "@/StudioDashboard/pages/5.voting/6.shared/campaignFields";
+import CampaignForm from "@/StudioDashboard/pages/5.voting/campaigns/sections/CampaignForm";
+import CampaignDetail from "@/StudioDashboard/pages/5.voting/campaigns/sections/CampaignDetail";
+import CampaignStatus from "@/StudioDashboard/pages/5.voting/shared/CampaignStatus";
+import { statusOf } from "@/StudioDashboard/pages/5.voting/shared/campaignFields";
 
 const TABS = [
   { id: "all", label: "All" },

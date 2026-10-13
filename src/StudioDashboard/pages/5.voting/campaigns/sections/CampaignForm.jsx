@@ -7,7 +7,7 @@ import Field from "@/components/ui/Field";
 import PhotoField from "@/StudioDashboard/components/PhotoField";
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
-import { emptyCampaign } from "../../6.shared/campaignFields";
+import { emptyCampaign } from "../../shared/campaignFields";
 
 /**
  * `locked`: voting has opened, so the price of a vote and what VIP gives are

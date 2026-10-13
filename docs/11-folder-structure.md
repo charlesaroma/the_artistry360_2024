@@ -1,6 +1,6 @@
 # 11 — Folder Structure
 
-**Rule:** if you have to ask where something goes, the answer is here. Every page folder is numbered from 1: nav or sidebar order, then pages outside the nav. Where a section has auth, it is always `1.auth` (only the Studio does; the public site has no login).
+**Rule:** if you have to ask where something goes, the answer is here. Every top-level page folder is numbered from 1: nav or sidebar order, then pages outside the nav. Folders inside a numbered folder are not numbered (`3.streaming/library`, `5.voting/shared`). Where a section has auth, it is always `1.auth` (only the Studio does; the public site has no login).
 
 ```
 the_artistry360_2024/
@@ -40,9 +40,9 @@ the_artistry360_2024/
         └── pages/
             ├── 1.auth/           ← studio-login (admin door, /studio/login), schemas
             ├── 2.overview/
-            ├── 3.streaming/      ← group: 1.library/ 2.catalog/ 3.subscriptions/ 4.ads/ 5.stream-site/ 6.shared/
-            ├── 4.website/        ← group: 1.talent/ 2.bookings/ 3.news/ 4.gallery/ 5.live-classes/
-            ├── 5.voting/         ← group: 1.overview/ 2.campaigns/ 3.requests/ 4.revenue/ 5.transactions/ 6.shared/
+            ├── 3.streaming/      ← group: library/ catalog/ subscriptions/ ads/ stream-site/ transactions/ shared/
+            ├── 4.website/        ← group: talent/ bookings/ news/ gallery/ live-classes/
+            ├── 5.voting/         ← group: overview/ campaigns/ requests/ revenue/ transactions/ shared/
             └── 6.settings/
 ```
 

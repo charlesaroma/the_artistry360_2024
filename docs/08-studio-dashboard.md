@@ -23,7 +23,7 @@ The admin for everything on theartistry360.com and the streaming site (MOU 3C). 
 
 The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` in `lib/constants.jsx` is the source of truth.
 
-- A **group** is a numbered folder that holds numbered modules.
+- A **group** is a numbered folder (`3.streaming`); the modules inside it are not numbered (`library`, `catalog` …), in sidebar order as listed here.
 - A group without a label renders as a single link.
 - The group holding the current page opens itself. Anyone can open or close any group by hand.
 
@@ -31,24 +31,24 @@ The sidebar is grouped so Streaming never crowds everything else. `STUDIO_NAV` i
 |---|---|---|---|
 | `1.auth` | (no sidebar item) | `/studio/login` | Admin door, outside the guard; own `schemas.js` so 2FA can land here alone |
 | `2.overview` | Overview | `/studio` | Analytics overview: revenue by source, members, needs-attention queue, streaming, live-class and voting snapshots, enquiries, most booked talent (from booking requests; declined ones don't count), activity |
-| `3.streaming/1.library` | Streaming › Library | `/studio/streaming` | Titles, uploads (wizard + dock), editor |
-| `3.streaming/2.catalog` | Streaming › Types & Categories | `/studio/streaming/catalog` | Video types and categories |
-| `3.streaming/3.subscriptions` | Streaming › Subscriptions | `/studio/streaming/subscriptions` | Plans (price, interval, benefits, on sale, recommended), subscribers, MRR |
-| `3.streaming/4.ads` | Streaming › Ads | `/studio/streaming/ads` | Free-tier ads: Google Ad Manager (IMA) tag, pre/mid-roll, skip, frequency cap; AdMob IDs |
-| `3.streaming/5.stream-site` | Streaming › Stream Site | `/studio/streaming/site` | WhatsApp Channel + Group block, home hero, home rows, announcement bar |
-| `3.streaming/6.transactions` | Streaming › Transactions | `/studio/streaming/transactions` | Streaming money only, kept apart from voting: new subscriptions, renewals and pay-per-view, web (PesaPal) and app (App Store / Google Play). Totals (received, subscriptions, pay-per-view, pending), status tabs (`?status=`), search, type and channel filters, CSV |
-| `3.streaming/7.shared` | (not a page) | | `useTaxonomy`, `StatusChip` shared by the group |
-| `4.website/1.talent` | Website › Talent | `/studio/talent` | **The one talent list** (drives the public roster). Add/edit form: first name (public), surname (private), main discipline (grouped film dropdown), other disciplines, skills (list or custom), experience, base, languages, availability, bio, photos (upload or https), private phone/email, show-on-website. Table: filters (discipline, availability, visibility), publish switch, public page link, delete, CSV. Monologues panel. Options live in `utils/talent.js` |
-| `4.website/2.bookings` | Website › Bookings | `/studio/bookings` | Guest booking requests, each with a reference (BK-1004). Status tabs, search (also by reference). Detail view in work order: guest + Email / WhatsApp / Call with a pre-filled reply (a reply on a New request marks it Contacted and is logged); project; each requested talent with full name, contacts, availability, "off the website" flag, their own outcome (pending / confirmed / unavailable / declined) and a link to `/studio/talent?open=T-001`; history (received, replies, status and outcome changes, who did it) and staff notes. Export PDF is per guest ("Export guest's requests": their requests only, matched by email or phone) or of the selected rows; there is no whole-list export. Print sheet → Save as PDF; no library, data stays in the browser |
-| `4.website/3.news` | Website › News & Events | `/studio/news` | Articles. Categories come from the `newsCategories` option list: added from the article form's Category field ("+ Add"); the page's filter tabs read the same list |
-| `4.website/4.gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility. Photo via `PhotoField`: upload from the device (downscaled to 1600 px in the browser) or paste a link; a photo is required |
-| `4.website/5.live-classes` | Website › Live Classes | `/studio/live-classes` | Academy timetable shown on theartistry360.com/classes; OBS ingest |
-| `5.voting/1.overview` | Voting › Overview | `/studio/voting` | Totals across every campaign (votes, revenue, live, contestants), live campaigns, what needs attention |
-| `5.voting/2.campaigns` | Voting › Campaigns | `/studio/voting/campaigns` | Table by status (All · Live · Upcoming · Drafts · Ended), new/edit form, campaign panel (figures, publish, end early, contestants). Deep links: `?status=`, `?open=<id>`, `&edit=1`, `?new=1` |
-| `5.voting/3.requests` | Voting › Requests | `/studio/voting/requests` | Organiser requests from /voting/organizer-signup. Approve creates a linked draft and opens it |
-| `5.voting/4.revenue` | Voting › Revenue | `/studio/voting/revenue` | Revenue per campaign (paid votes, VIP, carried over) with totals |
-| `5.voting/5.transactions` | Voting › Transactions | `/studio/voting/transactions` | Every vote and VIP payment: totals (received, votes bought, pending, failed), status tabs, campaign/type/search filters, CSV export. Deep links: `?status=`, `?campaign=<id>` |
-| `5.voting/6.shared` | (not a page) | | `CampaignStatus`, `campaignFields` shared by the group |
+| `3.streaming/library` | Streaming › Library | `/studio/streaming` | Titles, uploads (wizard + dock), editor |
+| `3.streaming/catalog` | Streaming › Types & Categories | `/studio/streaming/catalog` | Video types and categories |
+| `3.streaming/subscriptions` | Streaming › Subscriptions | `/studio/streaming/subscriptions` | Plans (price, interval, benefits, on sale, recommended), subscribers, MRR |
+| `3.streaming/ads` | Streaming › Ads | `/studio/streaming/ads` | Free-tier ads: Google Ad Manager (IMA) tag, pre/mid-roll, skip, frequency cap; AdMob IDs |
+| `3.streaming/stream-site` | Streaming › Stream Site | `/studio/streaming/site` | WhatsApp Channel + Group block, home hero, home rows, announcement bar |
+| `3.streaming/transactions` | Streaming › Transactions | `/studio/streaming/transactions` | Streaming money only, kept apart from voting: new subscriptions, renewals and pay-per-view, web (PesaPal) and app (App Store / Google Play). Totals (received, subscriptions, pay-per-view, pending), status tabs (`?status=`), search, type and channel filters, CSV |
+| `3.streaming/shared` | (not a page) | | `useTaxonomy`, `StatusChip` shared by the group |
+| `4.website/talent` | Website › Talent | `/studio/talent` | **The one talent list** (drives the public roster). Add/edit form: first name (public), surname (private), main discipline (grouped film dropdown), other disciplines, skills (list or custom), experience, base, languages, availability, bio, photos (upload or https), private phone/email, show-on-website. Table: filters (discipline, availability, visibility), publish switch, public page link, delete, CSV. Monologues panel. Options live in `utils/talent.js` |
+| `4.website/bookings` | Website › Bookings | `/studio/bookings` | Guest booking requests, each with a reference (BK-1004). Status tabs, search (also by reference). Detail view in work order: guest + Email / WhatsApp / Call with a pre-filled reply (a reply on a New request marks it Contacted and is logged); project; each requested talent with full name, contacts, availability, "off the website" flag, their own outcome (pending / confirmed / unavailable / declined) and a link to `/studio/talent?open=T-001`; history (received, replies, status and outcome changes, who did it) and staff notes. Export PDF is per guest ("Export guest's requests": their requests only, matched by email or phone) or of the selected rows; there is no whole-list export. Print sheet → Save as PDF; no library, data stays in the browser |
+| `4.website/news` | Website › News & Events | `/studio/news` | Articles. Categories come from the `newsCategories` option list: added from the article form's Category field ("+ Add"); the page's filter tabs read the same list |
+| `4.website/gallery` | Website › Gallery | `/studio/gallery` | Gallery items, visibility. Photo via `PhotoField`: upload from the device (downscaled to 1600 px in the browser) or paste a link; a photo is required |
+| `4.website/live-classes` | Website › Live Classes | `/studio/live-classes` | Academy timetable shown on theartistry360.com/classes; OBS ingest |
+| `5.voting/overview` | Voting › Overview | `/studio/voting` | Totals across every campaign (votes, revenue, live, contestants), live campaigns, what needs attention |
+| `5.voting/campaigns` | Voting › Campaigns | `/studio/voting/campaigns` | Table by status (All · Live · Upcoming · Drafts · Ended), new/edit form, campaign panel (figures, publish, end early, contestants). Deep links: `?status=`, `?open=<id>`, `&edit=1`, `?new=1` |
+| `5.voting/requests` | Voting › Requests | `/studio/voting/requests` | Organiser requests from /voting/organizer-signup. Approve creates a linked draft and opens it |
+| `5.voting/revenue` | Voting › Revenue | `/studio/voting/revenue` | Revenue per campaign (paid votes, VIP, carried over) with totals |
+| `5.voting/transactions` | Voting › Transactions | `/studio/voting/transactions` | Every vote and VIP payment: totals (received, votes bought, pending, failed), status tabs, campaign/type/search filters, CSV export. Deep links: `?status=`, `?campaign=<id>` |
+| `5.voting/shared` | (not a page) | | `CampaignStatus`, `campaignFields` shared by the group |
 | `6.settings` | Settings | `/studio/settings` | Profile, site, notifications (local only) |
 
 Sidebar badges: an item's `badge` (lib/constants.jsx) names a count from `useNavBadges()` (queries/admin/badges.ts): unread enquiries (Overview), new bookings, pending organiser requests, pending payments. Each reads the cached list its page uses, so acting on an item updates the badge at once. A collapsed group shows its total.

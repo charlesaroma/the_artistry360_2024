@@ -23,10 +23,10 @@ import {
 } from "lucide-react";
 
 /**
- * Sidebar order, in groups. Folder numbers under pages/ follow this list,
- * one past the sidebar position because 1.auth comes first: a group is a
- * numbered folder (3.streaming) holding numbered modules
- * (1.library, 3.catalog …). A group without a label renders as a
+ * Sidebar order, in groups. Top-level folders under pages/ are numbered in
+ * this order, one past the sidebar position because 1.auth comes first; the
+ * modules inside a group are not numbered (3.streaming/library). A group
+ * without a label renders as a
  * plain link. `badge` names a count from useNavBadges (things waiting there).
  */
 export const STUDIO_NAV = [

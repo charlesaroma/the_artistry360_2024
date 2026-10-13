@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useCollection, galleryResource } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import GalleryHeader from "@/StudioDashboard/pages/4.website/4.gallery/sections/GalleryHeader";
-import GalleryToolbar from "@/StudioDashboard/pages/4.website/4.gallery/sections/GalleryToolbar";
-import GalleryCard from "@/StudioDashboard/pages/4.website/4.gallery/sections/GalleryCard";
-import GalleryForm from "@/StudioDashboard/pages/4.website/4.gallery/sections/GalleryForm";
+import GalleryHeader from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryHeader";
+import GalleryToolbar from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryToolbar";
+import GalleryCard from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryCard";
+import GalleryForm from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryForm";
 
 const StudioGallery = () => {
   {/* State */}

@@ -10,7 +10,7 @@ import PageHeader from "@/StudioDashboard/components/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
 import { formatUGX } from "@/utils/formatCurrency";
 import { timeLeftLabel } from "@/utils/voting";
-import VotingStatsGrid from "@/StudioDashboard/pages/5.voting/1.overview/sections/VotingStatsGrid";
+import VotingStatsGrid from "@/StudioDashboard/pages/5.voting/overview/sections/VotingStatsGrid";
 
 export default function VotingOverview() {
   const { data: stats } = useQuery(campaignQueries.stats());

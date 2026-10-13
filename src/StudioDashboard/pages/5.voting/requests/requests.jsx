@@ -6,8 +6,8 @@ import { useNavigate } from "react-router-dom";
 
 import { campaignsResource, organiserRequestsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import PageHeader from "@/StudioDashboard/components/PageHeader";
-import OrganiserRequests from "@/StudioDashboard/pages/5.voting/3.requests/sections/OrganiserRequests";
-import { emptyCampaign } from "@/StudioDashboard/pages/5.voting/6.shared/campaignFields";
+import OrganiserRequests from "@/StudioDashboard/pages/5.voting/requests/sections/OrganiserRequests";
+import { emptyCampaign } from "@/StudioDashboard/pages/5.voting/shared/campaignFields";
 
 export default function VotingRequests() {
   const requests = useCollection(organiserRequestsResource);

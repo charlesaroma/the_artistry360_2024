@@ -9,7 +9,7 @@ import { campaignsResource, useCollection } from "@/store/tanstackStore/queries/
 import PageHeader from "@/StudioDashboard/components/PageHeader";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 import { formatUGX } from "@/utils/formatCurrency";
-import CampaignStatus from "@/StudioDashboard/pages/5.voting/6.shared/CampaignStatus";
+import CampaignStatus from "@/StudioDashboard/pages/5.voting/shared/CampaignStatus";
 
 const money = ({ getValue }) => <span className="font-mono text-sm tabular-nums text-text-secondary">{formatUGX(getValue())}</span>;
 
