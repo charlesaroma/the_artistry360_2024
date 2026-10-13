@@ -1,7 +1,7 @@
 /* Bookings Table */
 import { useEffect, useRef } from "react";
 
-import TablePager from "@/StudioDashboard/components/TablePager";
+import TablePager, { TableSummary } from "@/StudioDashboard/components/TablePager";
 import { usePaging } from "@/StudioDashboard/lib/usePaging";
 import { cn } from "@/utils/cn";
 import StatusChip from "./StatusChip";
@@ -25,6 +25,7 @@ export default function BookingsTable({ rows, resetKey, selected, onToggle, onTo
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border-default bg-surface-card/60">
+      <TableSummary paging={paging} noun="requests" />
       <div className="overflow-x-auto">
         <table className="w-full min-w-180 text-left">
           <thead>
@@ -68,7 +69,7 @@ export default function BookingsTable({ rows, resetKey, selected, onToggle, onTo
           </tbody>
         </table>
       </div>
-      <TablePager paging={paging} noun="requests" />
+      <TablePager paging={paging} />
     </div>
   );
 }

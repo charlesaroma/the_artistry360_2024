@@ -4,11 +4,12 @@ import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from "@
 import { ChevronDown, ChevronUp, ChevronsUpDown, Search, X } from "lucide-react";
 
 import { usePaging } from "@/StudioDashboard/lib/usePaging";
-import TablePager from "./TablePager";
+import TablePager, { TableSummary } from "./TablePager";
 
 /**
  * The Studio's table: sortable columns (click or keyboard), an optional
- * search, and the shared pager (rows per page remembered).
+ * search, the count and rows per page above (remembered), and previous /
+ * next below.
  *
  *   search     { placeholder, text: (row) => [fields…] }: a search box over those fields
  *   resetKey   the page's own filters (a tab, a toolbar); a change goes back to page 1
@@ -53,6 +54,7 @@ export default function StudioTable({ columns, data, search, resetKey = "", noun
         </label>
       )}
       <div className="relative w-full overflow-hidden rounded-2xl border border-white/5 bg-surface-elevated/40 shadow-2xl backdrop-blur-md">
+        <TableSummary paging={paging} noun={noun} />
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left font-sans">
             <thead>
@@ -113,7 +115,7 @@ export default function StudioTable({ columns, data, search, resetKey = "", noun
             </tbody>
           </table>
         </div>
-        <TablePager paging={paging} noun={noun} />
+        <TablePager paging={paging} />
       </div>
     </div>
   );

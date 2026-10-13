@@ -1,7 +1,7 @@
 /* Talent Table */
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 
-import TablePager from "@/StudioDashboard/components/TablePager";
+import TablePager, { TableSummary } from "@/StudioDashboard/components/TablePager";
 import { usePaging } from "@/StudioDashboard/lib/usePaging";
 import { cn } from "@/utils/cn";
 import { availabilityOf, rolesLine, talentSlug } from "@/utils/talent";
@@ -17,6 +17,7 @@ export default function TalentTable({ rows, resetKey, onEdit, onDelete, onToggle
   }
   return (
     <div className="overflow-hidden rounded-2xl border border-border-default bg-surface-card/60">
+      <TableSummary paging={paging} noun="talents" />
       <div className="overflow-x-auto">
         <table className="w-full min-w-200 text-left">
           <thead>
@@ -85,7 +86,7 @@ export default function TalentTable({ rows, resetKey, onEdit, onDelete, onToggle
           </tbody>
         </table>
       </div>
-      <TablePager paging={paging} noun="talents" />
+      <TablePager paging={paging} />
     </div>
   );
 }
