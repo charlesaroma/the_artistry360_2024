@@ -33,7 +33,7 @@ const ClassesHero = () => {
             <a href={`#${tier.anchor}`} className="group relative flex flex-col items-center text-center outline-none">
               {/* Step number, behind the circle */}
               <span
-                className="pointer-events-none absolute -top-14 left-1/2 -translate-x-[95%] select-none font-black leading-none tracking-tighter text-[150px] text-white/[0.09] transition-[color,text-shadow] duration-500 group-hover:text-brand/35 group-hover:[text-shadow:0_0_40px_color-mix(in_oklab,var(--color-brand)_45%,transparent)] group-focus-visible:text-brand/35 group-focus-visible:[text-shadow:0_0_40px_color-mix(in_oklab,var(--color-brand)_45%,transparent)]"
+                className="pointer-events-none absolute -top-14 left-1/2 -translate-x-[95%] select-none font-black leading-none tracking-tighter text-[150px] text-white/[0.09] transition-colors duration-500 group-hover:text-brand/45 group-focus-visible:text-brand/45"
                 aria-hidden="true"
               >
                 {tier.id}
