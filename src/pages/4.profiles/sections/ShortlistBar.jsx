@@ -24,7 +24,7 @@ export default function ShortlistBar() {
         <button type="button" onClick={shortlist.clear} className="min-h-11 shrink-0 px-2 text-sm font-semibold text-text-muted hover:text-text-primary">
           Clear
         </button>
-        <Link to="/profile/book" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-black hover:bg-brand-light">
+        <Link to="/profile/book" className="btn btn-primary shrink-0">
           <Send className="h-4 w-4" aria-hidden="true" /> Request booking
         </Link>
       </div>

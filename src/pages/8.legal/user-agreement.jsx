@@ -140,14 +140,14 @@ const UserAgreement = () => {
         <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
           <NavLink
             to="/voting-terms"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-surface-card/60 hover:bg-brand/10 text-text-secondary hover:text-brand border border-border-default hover:border-brand/30 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300"
+            className="btn btn-ghost btn-sm"
           >
             <Icon icon={Vote} className="w-4 h-4" />
             Voting Platform Terms
           </NavLink>
           <NavLink
             to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300"
+            className="btn btn-soft btn-sm"
           >
             <Icon icon={Mail} className="w-4 h-4" />
             Contact Us

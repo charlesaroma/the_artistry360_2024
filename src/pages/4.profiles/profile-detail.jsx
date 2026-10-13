@@ -140,7 +140,7 @@ const ProfileDetail = () => {
               type="button"
               onClick={() => shortlist.toggle(profile.talentId)}
               aria-pressed={picked}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border-default px-6 text-xs font-bold uppercase tracking-widest text-text-primary transition-colors hover:border-brand"
+              className="btn btn-ghost w-full"
             >
               <Icon icon={picked ? Check : Plus} className="h-4 w-4" />
               <span>{picked ? "On your shortlist" : "Add to shortlist"}</span>

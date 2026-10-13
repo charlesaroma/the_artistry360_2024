@@ -107,7 +107,7 @@ export default function VipPackageStep({
           type="button"
           onClick={onUpgrade}
           disabled={upgradingVip}
-          className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-amber-400 to-amber-500 px-4 font-bold text-black shadow-lg shadow-amber-500/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-primary btn-lg"
         >
           {upgradingVip ? (
             <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />

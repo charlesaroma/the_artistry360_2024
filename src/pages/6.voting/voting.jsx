@@ -125,7 +125,7 @@ export default function VotingPage() {
                     <div className="mt-8 flex justify-center">
                       <Link
                         to="/voting/finished"
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/6 px-6 text-xs font-bold uppercase tracking-widest text-text-secondary ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-text-primary"
+                        className="btn btn-ghost"
                       >
                         View all past campaigns
                       </Link>

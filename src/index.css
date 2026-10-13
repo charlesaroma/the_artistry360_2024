@@ -286,16 +286,42 @@ html, body {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-sm px-6 py-3 text-sm font-bold uppercase tracking-widest transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-2 text-center text-sm leading-tight font-bold uppercase tracking-widest transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
   }
+  /*
+   * Website buttons: one pill, five looks, three sizes.
+   *   btn-primary  the main action on a screen (one per view)
+   *   btn-ghost    secondary actions, outlined
+   *   btn-soft     a brand-tinted action that should not compete with primary
+   *   btn-vip      voting VIP only (gold)
+   *   btn-danger   destructive
+   *   btn-sm / btn-lg  40px / 52px tall (default 44px)
+   * Third-party sign-in buttons (Google, Apple) keep their own colours.
+   */
   .btn-primary {
-    @apply bg-brand text-black hover:bg-white;
+    @apply bg-brand text-black hover:bg-brand-light;
   }
   .btn-ghost {
     @apply border border-border-subtle bg-transparent text-text-primary hover:border-brand hover:text-brand;
   }
+  .btn-soft {
+    @apply border border-brand/40 bg-brand/10 text-brand hover:border-brand hover:bg-brand/20;
+  }
+  .btn-vip {
+    @apply border border-amber-400/50 bg-amber-400/15 text-amber-300 hover:border-amber-400 hover:bg-amber-400/25;
+  }
   .btn-danger {
     @apply bg-danger text-white hover:bg-danger/80;
+  }
+  .btn-sm {
+    @apply min-h-10 px-4 text-xs;
+  }
+  .btn-lg {
+    @apply min-h-13 px-8;
+  }
+  /* The Studio keeps its squarer, denser buttons. */
+  [data-app="studio"] .btn {
+    @apply rounded-sm py-3;
   }
   .input {
     @apply w-full rounded-sm border border-border-subtle bg-surface-primary px-4 py-3 text-text-primary placeholder:text-text-muted transition-colors focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40;

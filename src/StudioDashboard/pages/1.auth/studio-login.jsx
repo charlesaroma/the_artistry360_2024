@@ -9,12 +9,14 @@ import StudioSplash from "@/StudioDashboard/components/auth/StudioSplash";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { useAuth } from "@/store/context/AuthContext";
+import { useStudioPage } from "@/StudioDashboard/lib/useStudioPage";
 import { studioLoginSchema } from "./schemas";
 
 // The admin door, kept apart from the member login so 2FA and rate limiting
 // can attach here alone when the backend lands.
 export default function StudioLoginPage() {
   const { admin, signIn } = useAuth();
+  useStudioPage();
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState("");

@@ -78,7 +78,8 @@ export default function EventDetailPage() {
 
             <button
               onClick={handleShare}
-              className="flex items-center gap-1.5 px-3 py-1 bg-surface-card border border-border-default hover:border-brand/40 text-text-secondary hover:text-brand rounded-full text-xs font-bold tracking-wider transition-all cursor-pointer"
+              type="button"
+              className="btn btn-ghost btn-sm"
               title="Share event"
             >
               <Icon icon={copied ? Check : Share2} className="w-3.5 h-3.5" />

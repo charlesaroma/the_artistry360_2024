@@ -17,7 +17,7 @@ const RunCampaignCTA = () => (
       </div>
       <NavLink
         to="/organizer/signup"
-        className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-brand px-7 text-sm font-bold text-surface-primary transition-colors hover:bg-brand-light"
+        className="btn btn-primary shrink-0"
       >
         Request a campaign <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </NavLink>

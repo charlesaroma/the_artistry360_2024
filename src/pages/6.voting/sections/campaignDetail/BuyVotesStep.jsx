@@ -95,7 +95,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
           type="button"
           onClick={() => onBuy(votes)}
           disabled={buying || !valid}
-          className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand px-4 font-bold text-surface-primary transition-colors hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-wait"
+          className="btn btn-primary btn-lg aria-busy:cursor-wait"
           aria-busy={buying || undefined}
         >
           {buying ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}

@@ -163,7 +163,7 @@ export default function VotingCampaignDetail() {
                 <button
                   type="button"
                   onClick={openVip}
-                  className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-400/35 bg-amber-400/10 px-4 py-3 text-sm font-bold text-amber-300 transition-all hover:border-amber-400/60 hover:bg-amber-400/15"
+                  className="btn btn-vip mt-4 w-full"
                 >
                   <Crown className="h-4 w-4 text-amber-400" aria-hidden="true" />
                   Become a VIP Voter · UGX {(campaign.vipPriceUGX || 90000).toLocaleString()}

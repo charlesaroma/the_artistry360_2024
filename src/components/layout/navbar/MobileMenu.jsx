@@ -48,7 +48,7 @@ export default function MobileMenu({ open, onClose }) {
         <NavLink
           to={NAV_CTA.path}
           onClick={onClose}
-          className="inline-flex min-h-11 items-center rounded-full bg-brand px-8 text-xs font-bold uppercase tracking-[0.15em] text-surface-primary shadow-[0_2px_16px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] transition-colors hover:bg-brand-light"
+          className="btn btn-primary"
         >
           {NAV_CTA.title}
         </NavLink>

@@ -58,7 +58,7 @@ export default function EventBrief({ event }) {
         <div className="pt-2">
           <NavLink
             to="/contact"
-            className="w-full py-3.5 px-4 bg-brand hover:bg-brand-light text-surface-primary font-bold text-xs uppercase tracking-widest rounded-xl transition-all shadow-[0_0_20px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] flex items-center justify-center gap-2 cursor-pointer text-center"
+            className="btn btn-primary w-full"
           >
             <span>Register / Inquire Now</span>
             <Icon icon={ExternalLink} className="w-3.5 h-3.5" />

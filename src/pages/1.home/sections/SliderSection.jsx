@@ -55,7 +55,7 @@ const SliderSection = () => {
 
           <NavLink
             to="/contact"
-            className="w-fit px-8 py-3 bg-surface-card border border-border-default text-text-primary font-bold text-sm uppercase tracking-widest rounded-xl hover:border-brand/50 hover:bg-brand/10 hover:text-brand-light transition-all duration-300 shadow-lg cursor-pointer"
+            className="btn btn-ghost w-fit"
           >
             Join the Roster
           </NavLink>

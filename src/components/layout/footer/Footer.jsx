@@ -83,7 +83,7 @@ const Footer = () => {
             </p>
             <NavLink
               to="/organizer/signup"
-              className="inline-flex min-h-11 items-center gap-2 px-5 bg-brand/10 hover:bg-brand/20 border border-brand/30 text-brand text-xs font-bold uppercase tracking-widest rounded-full transition-all duration-300 hover:-translate-y-0.5"
+              className="btn btn-soft btn-sm"
             >
               <Icon icon={Zap} className="w-3.5 h-3.5" />
               Run a Campaign

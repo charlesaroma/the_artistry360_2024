@@ -10,6 +10,7 @@ import StudioHeader from "./components/header/StudioHeader";
 import StudioSidebar from "./components/sidebar/StudioSidebar";
 import UploadDock from "./components/UploadDock";
 import UploadsProvider from "./lib/uploads/UploadsProvider";
+import { useStudioPage } from "./lib/useStudioPage";
 
 export default function StudioLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -19,6 +20,8 @@ export default function StudioLayout() {
   const { pathname } = useLocation();
   // Admin change events (another editor's save, an upload finishing encoding).
   useLiveInvalidation("admin");
+
+  useStudioPage();
 
   // The main pane scrolls, not the window, so reset it per module.
   useEffect(() => {

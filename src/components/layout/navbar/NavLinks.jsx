@@ -34,7 +34,7 @@ export default function NavLinks() {
       </ul>
       <NavLink
         to={NAV_CTA.path}
-        className="hidden min-h-11 items-center rounded-full bg-brand px-5 text-xs font-bold uppercase tracking-[0.15em] text-surface-primary shadow-[0_2px_12px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] transition-all duration-200 hover:bg-brand-light hover:shadow-[0_4px_20px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] lg:inline-flex"
+        className="btn btn-primary btn-sm hidden lg:inline-flex"
       >
         {NAV_CTA.title}
       </NavLink>

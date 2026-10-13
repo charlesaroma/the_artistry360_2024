@@ -33,7 +33,7 @@ export default function BookingSent({ result }) {
           </li>
         ))}
       </ol>
-      <Link to="/profile" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-border-default px-5 text-sm font-semibold hover:border-brand">
+      <Link to="/profile" className="btn btn-ghost mt-4">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to the roster
       </Link>
     </section>

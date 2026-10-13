@@ -79,14 +79,8 @@ const ActingPotential = () => {
 
       {/* ─── Call to Action ─── */}
       <div className="relative z-10 flex items-center justify-center">
-        <NavLink
-          to="/contact"
-          className="group relative px-8 py-4 bg-surface-card border border-border-default hover:border-brand/40 shadow-xl overflow-hidden rounded-xl transition-all duration-300"
-        >
-          <div className="absolute inset-0 bg-brand/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-          <span className="relative text-brand font-bold text-sm uppercase tracking-widest group-hover:text-brand-light transition-colors duration-300">
-            Join Us Now
-          </span>
+        <NavLink to="/contact" className="btn btn-primary btn-lg">
+          Join Us Now
         </NavLink>
       </div>
     </div>

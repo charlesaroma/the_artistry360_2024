@@ -28,7 +28,7 @@ export default function OrganizerSubmitted({ orgName, email, phone }) {
             </li>
           ))}
         </ol>
-        <NavLink to="/voting" className="btn btn-ghost rounded-full">
+        <NavLink to="/voting" className="btn btn-ghost">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to voting
         </NavLink>
       </div>

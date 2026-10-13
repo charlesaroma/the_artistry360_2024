@@ -115,7 +115,7 @@ export default function CampaignCard({ campaign }) {
           {!finished && !upcoming && (
             <Link
               to={`/voting/${campaign.id}`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-caption font-bold uppercase tracking-wider text-black transition-colors hover:bg-brand-light"
+              className="btn btn-primary btn-sm shrink-0"
             >
               Vote Now <Icon icon={ArrowRight} className="h-3.5 w-3.5" />
             </Link>
@@ -123,7 +123,7 @@ export default function CampaignCard({ campaign }) {
           {finished && (
             <Link
               to={`/voting/${campaign.id}`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/8 px-4 py-2 text-caption font-bold uppercase tracking-wider text-text-secondary transition-colors hover:bg-white/12"
+              className="btn btn-ghost btn-sm shrink-0"
             >
               Results <Icon icon={ArrowRight} className="h-3.5 w-3.5" />
             </Link>
@@ -131,7 +131,7 @@ export default function CampaignCard({ campaign }) {
           {upcoming && (
             <Link
               to={`/voting/${campaign.id}`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-info/15 px-4 py-2 text-caption font-bold uppercase tracking-wider text-info ring-1 ring-info/30 transition-colors hover:bg-info/25"
+              className="btn btn-ghost btn-sm shrink-0"
             >
               Preview <Icon icon={ArrowRight} className="h-3.5 w-3.5" />
             </Link>

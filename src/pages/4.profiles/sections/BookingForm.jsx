@@ -60,7 +60,7 @@ export default function BookingForm({ talentIds, onSent }) {
       {errors.consent && <p role="alert" className="-mt-3 text-xs font-semibold text-danger">{errors.consent.message}</p>}
 
       {serverError && <p role="alert" className="text-sm font-semibold text-danger">{serverError}</p>}
-      <button type="submit" disabled={isSubmitting} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-brand-light disabled:opacity-60">
+      <button type="submit" disabled={isSubmitting} className="btn btn-primary btn-lg">
         <Send className="h-4 w-4" aria-hidden="true" /> {isSubmitting ? "Sending…" : "Send booking request"}
       </button>
     </form>

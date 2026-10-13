@@ -32,7 +32,7 @@ export default function BookTalentPage() {
       {ids.length === 0 ? (
         <div className="mt-10 rounded-3xl border border-dashed border-border-default p-10 text-center">
           <p className="text-text-secondary">Your shortlist is empty. Add talents from the roster with the + button.</p>
-          <Link to="/profile" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-sm font-bold text-black">Browse the roster</Link>
+          <Link to="/profile" className="btn btn-primary mt-5">Browse the roster</Link>
         </div>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">

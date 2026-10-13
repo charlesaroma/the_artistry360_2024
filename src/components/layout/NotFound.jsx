@@ -11,7 +11,7 @@ export default function NotFound() {
       </p>
       <Link
         to="/"
-        className="min-h-11 rounded-sm bg-brand px-6 py-3 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="btn btn-primary"
       >
         Back to home
       </Link>

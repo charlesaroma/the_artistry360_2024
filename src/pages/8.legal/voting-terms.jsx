@@ -165,7 +165,7 @@ const VotingTerms = () => {
           </p>
           <NavLink
             to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-300 hover:-translate-y-0.5"
+            className="btn btn-soft btn-sm"
           >
             <Icon icon={Mail} className="w-4 h-4" />
             Contact Us

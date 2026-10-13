@@ -73,7 +73,7 @@ const Hero = () => {
           <button
             type="button"
             onClick={scrollToTalent}
-            className="px-8 py-4 bg-brand text-surface-primary font-bold text-sm uppercase tracking-widest rounded-xl hover:bg-brand-light hover:scale-105 transition-all duration-300 shadow-[0_0_30px_color-mix(in_oklab,var(--color-brand)_40%,transparent)] cursor-pointer backdrop-blur-md"
+            className="btn btn-primary btn-lg"
           >
             Explore More
           </button>
@@ -81,7 +81,7 @@ const Hero = () => {
           {/* Secondary CTA */}
           <NavLink
             to="/gallery"
-            className="px-8 py-4 bg-surface-card/40 border-2 border-border-subtle text-text-primary font-bold text-sm uppercase tracking-widest rounded-xl hover:border-brand/60 hover:bg-surface-elevated/80 hover:text-brand-light transition-all duration-300 backdrop-blur-md shadow-lg"
+            className="btn btn-ghost btn-lg bg-surface-card/40 backdrop-blur-md"
           >
             View Gallery
           </NavLink>

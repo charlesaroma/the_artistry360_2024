@@ -81,11 +81,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
               type="button"
               onClick={onFreeVote}
               disabled={voting}
-              className={`flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 font-bold transition-colors disabled:cursor-wait disabled:opacity-70 ${
-                isVip
-                  ? "border-amber-400/60 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25"
-                  : "border-brand/50 bg-brand/10 text-brand hover:border-brand hover:bg-brand/20"
-              }`}
+              className={`btn btn-lg disabled:cursor-wait ${isVip ? "btn-vip" : "btn-soft"}`}
             >
               {voting ? (
                 <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -102,7 +98,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
           <button
             type="button"
             onClick={onBuy}
-            className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-brand px-4 font-bold text-surface-primary transition-colors hover:bg-brand-light"
+            className="btn btn-primary btn-lg"
           >
             <Zap className="h-5 w-5 fill-current" aria-hidden="true" /> Boost / Buy votes
           </button>
@@ -121,7 +117,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
             <button
               type="button"
               onClick={onVip}
-              className="flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-400/40 bg-linear-to-r from-amber-500/20 via-amber-500/10 to-amber-600/20 px-4 font-bold text-amber-300 transition-all hover:border-amber-400 hover:bg-amber-500/25"
+              className="btn btn-vip btn-lg"
             >
               <Crown className="h-5 w-5 text-amber-400" aria-hidden="true" />
               <span>Become a VIP Voter · UGX {vipPrice.toLocaleString()}</span>
@@ -175,7 +171,7 @@ export function SignInStep({ titleId, participant, signingIn, voting, error, onS
               type="button"
               onClick={() => onSignIn(id)}
               disabled={busy}
-              className={`flex min-h-13 cursor-pointer items-center justify-center gap-3 rounded-2xl px-4 text-sm font-bold transition-colors disabled:cursor-wait disabled:opacity-60 ${className}`}
+              className={`btn btn-lg gap-3 normal-case tracking-normal disabled:cursor-wait ${className}`}
             >
               {signingIn === id ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Logo className="h-5 w-5" />}
               {signingIn === id ? (voting ? "Counting your vote…" : "Signing in…") : label}
@@ -269,14 +265,14 @@ export function DoneStep({ titleId, participant, done, freeVoteOpensAt, onBuyMor
         <button
           type="button"
           onClick={onBuyMore}
-          className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-brand/50 px-4 text-sm font-bold text-brand transition-colors hover:bg-brand/10"
+          className="btn btn-soft flex-1"
         >
           <Zap className="h-4 w-4" aria-hidden="true" /> Boost / Buy more
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-2xl bg-brand px-4 text-sm font-bold text-surface-primary transition-colors hover:bg-brand-light"
+          className="btn btn-primary flex-1"
         >
           Done
         </button>
