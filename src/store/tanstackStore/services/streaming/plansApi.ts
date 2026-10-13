@@ -5,7 +5,7 @@ import { createCollection, type NewRow } from "../store/collectionStore";
 import type { Plan, Subscriber } from "../types";
 import { streamingPlansSeed, subscribersSeed } from "@/data/streamingPlans";
 
-const plans = createCollection<Plan>("streaming-plans", streamingPlansSeed as Plan[], { idPrefix: "plan" });
+const plans = createCollection<Plan>("streaming-plans:2", streamingPlansSeed as Plan[], { idPrefix: "plan" });
 
 export const listPlans = ({ signal }: RequestOptions = {}) => mockApi(plans.list, 250, signal);
 export const createPlan = (data: NewRow<Plan>) => mockApi(() => plans.create(data));

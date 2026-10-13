@@ -2,11 +2,11 @@
 
 **Rule:** a video upload must never be lost to a closed dialog, a page change or an unclear status. The Studio shows what is happening to every byte, from the file picker to "Ready to stream".
 
-This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, shorts, class replays, series, and the video types and categories that organise them. The Artistry360 works in screen film, not theatre, so there are no stage-play types.
+This module manages the content behind **stream.theartistry360.com** and the Flutter app (MOU 3D, 3E): films, series, shorts, documentaries and behind the scenes, and the video types and categories that organise them. The Artistry360 works in screen film, not theatre, so there are no stage-play types.
 
 It is the second sidebar group, straight after the Overview (`pages/3.streaming/`). It has five sub-pages: **Library** (films and series), **Types & Categories**, **Subscriptions**, **Ads** and **Stream Site**. The stream site shows films and series only: no reels or monologues (monologues live on talent pages).
 
-**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. Recorded classes stay as ordinary titles (type *Class Replay*). Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
+**The stream site is strictly streaming** (Client decision, 25 Sept 2026): it shows no class timetable or academy features. **No classes at all** (Alexon, 13 Oct 2026): no class replays or masterclasses either; the stream site is films, series, shorts, documentaries and behind the scenes. Live classes belong to the academy on theartistry360.com, managed in **Website › Live Classes** (`pages/4.website/live-classes`, service `services/academy/liveClassesApi.js`). See `08-studio-dashboard.md` for routes.
 
 ## Subscriptions, Ads, Stream Site
 
@@ -47,7 +47,7 @@ utils/streaming.js   vocab: tiers, statuses, limits
 
 | Field | Notes |
 |---|---|
-| `title`, `type` | `type` is the id of a video type (seeded: Film, Short Film, Class Replay, Documentary, Behind the Scenes) |
+| `title`, `type` | `type` is the id of a video type (seeded: Film, Series, Short Film, Documentary, Behind the Scenes) |
 | `synopsis` (≤200) / `description` (≤5000) | Card text / title page text |
 | `categoryIds[]`, `language`, `ageRating`, `releaseYear` | |
 | `poster` (2:3), `backdrop` (16:9), `trailer` | Images are downscaled in the browser before saving. The trailer is an upload (Media step / tab), through the same direct-upload pipeline as the film, saved as `trailer: { status, assetId, fileName, size, duration, playbackUrl, autoplay }`. When `ready` it is what the stream site's home hero autoplays (muted, its first 60 s) unless `autoplay` is off, and Stream Site › Hero can switch trailers off site-wide |
@@ -121,7 +121,7 @@ Moved to the academy: Studio › Website › Live Classes, shown on theartistry3
 |---|---|---|
 | Means | What a title *is* | What a title is *about* |
 | Per title | Exactly one | Any number |
-| Seed | Film, Short Film, Class Replay, Documentary, Behind the Scenes | Drama, Comedy, Thriller, Masterclass, Screen Acting |
+| Seed | Film, Series, Short Film, Documentary, Behind the Scenes | Drama, Comedy, Thriller, Making Of, Made in Uganda |
 | Delete | Blocked while any title uses it (the button is disabled, and the service refuses with 409) | Allowed; titles just lose the tag |
 
 Both lists support add, rename (Enter saves, Escape cancels) and delete, show a live title count, and reject duplicate names. Edits refresh the upload wizard, the editor, the library filter and the table at once, because they share the same React Query keys (`useTaxonomy.js`).

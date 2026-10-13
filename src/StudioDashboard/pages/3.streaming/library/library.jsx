@@ -14,7 +14,7 @@ const LibraryPanel = lazy(() => import("./sections/library/LibraryPanel"));
 const UploadWizard = lazy(() => import("./sections/upload/UploadWizard"));
 const NewSeriesDialog = lazy(() => import("./sections/series/NewSeriesDialog"));
 
-/** Films, shorts, class replays and series on stream.theartistry360.com (MOU 3D). */
+/** Films, series, shorts, documentaries and behind the scenes on stream.theartistry360.com (MOU 3D). No classes: those stay on theartistry360.com. */
 export default function StreamingLibrary() {
   const [params] = useSearchParams();
   const [uploading, setUploading] = useState(() => params.get("upload") === "1");
@@ -25,7 +25,7 @@ export default function StreamingLibrary() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader title="Library" description="Films, shorts, class replays and series for stream.theartistry360.com.">
+      <PageHeader title="Library" description="Films, series, shorts, documentaries and behind the scenes for stream.theartistry360.com.">
         <Button variant="ghost" onClick={() => setNaming(true)}>
           <ListVideo className="h-4 w-4" aria-hidden="true" /> New series
         </Button>

@@ -6,7 +6,7 @@ import type { VideoType } from "../types";
 import { streamingTypesSeed } from "@/data/streamingTypes";
 import { countTitles } from "./titlesApi";
 
-const types = createCollection<VideoType>("streaming-types", streamingTypesSeed, { idPrefix: "type" });
+const types = createCollection<VideoType>("streaming-types:2", streamingTypesSeed, { idPrefix: "type" });
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

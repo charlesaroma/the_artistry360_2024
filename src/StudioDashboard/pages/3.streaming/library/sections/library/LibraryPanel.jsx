@@ -55,7 +55,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
       <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-white/10 py-20 text-center">
         <Clapperboard className="h-10 w-10 text-text-muted" aria-hidden="true" />
         <p className="text-lg font-bold text-text-primary">Nothing to stream yet</p>
-        <p className="max-w-sm text-sm text-text-muted">Upload a film, a short or a class replay to start the library.</p>
+        <p className="max-w-sm text-sm text-text-muted">Upload a film, an episode or a documentary to start the library.</p>
         <button type="button" onClick={onUpload} className="btn btn-primary">Upload video</button>
       </div>
     );

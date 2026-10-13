@@ -1,4 +1,4 @@
-// Streaming library seed: films, shorts, class replays and a series.
+// Streaming library seed: films, series, shorts, documentaries and behind the scenes.
 // Stands in for the provider's signed HLS URL until the API hands one out.
 const DEMO_HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
 
@@ -27,19 +27,19 @@ export const streamingTitlesSeed = [
   },
   {
     id: "ttl_002",
-    title: "Monologue Masterclass: Finding the Want",
-    type: "class",
-    synopsis: "Alexon breaks down how an actor finds the objective under every line.",
-    description: "Replay of the live masterclass. Covers objectives, obstacles and tactics, with three students working monologues on the floor.",
-    categoryIds: ["cat_masterclass", "cat_screen"],
+    title: "Finding the Want: On Set with Alexon",
+    type: "bts",
+    synopsis: "Alexon Audax directs three actors through one scene, from the first read to the final take.",
+    description: "Behind the scenes on an Artistry360 shoot: how a scene finds its want, its obstacle and its turn, told by the director and cast between takes.",
+    categoryIds: ["cat_makingof", "cat_local"],
     language: "English",
     ageRating: "G",
     releaseYear: 2026,
     cast: [],
-    crew: [{ name: "Alexon Audax", role: "Instructor" }],
+    crew: [{ name: "Alexon Audax", role: "Director" }],
     poster: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&q=80&w=480",
     backdrop: "",
-    video: { status: "ready", assetId: "ast_demo_002", duration: 3720, width: 1280, height: 720, fileName: "masterclass-2026-08-12.mp4", size: 1288490188 },
+    video: { status: "ready", assetId: "ast_demo_002", duration: 3720, width: 1280, height: 720, fileName: "on-set-2026-08-12.mp4", size: 1288490188 },
     access: { tier: "free", priceUGX: 0 },
     publishStatus: "published",
     releaseAt: "2026-08-13T08:00:00.000Z",

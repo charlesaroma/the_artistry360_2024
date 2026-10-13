@@ -7,7 +7,7 @@ import { createDocument, type DocumentPatch } from "../store/collectionStore";
 import type { StreamSite } from "../types";
 import { streamSiteSeed } from "@/data/streamSite";
 
-const site = createDocument<StreamSite>("stream-site", streamSiteSeed);
+const site = createDocument<StreamSite>("stream-site:2", streamSiteSeed);
 
 export const getStreamSite = ({ signal }: RequestOptions = {}) => mockApi(site.get, 250, signal);
 export const updateStreamSite = (patch: DocumentPatch<StreamSite>) => mockApi(() => site.update(patch));

@@ -31,7 +31,7 @@ export default function AnnouncementSection({ value, onSave }) {
           <input type="checkbox" className="h-5 w-5 accent-(--color-brand)" {...register("enabled")} />
           <span className="text-sm text-text-primary">Show a bar above the stream site's navigation</span>
         </label>
-        <Field label="Message" placeholder="New masterclass every Saturday at 6pm" input={register("text")} error={errors.text?.message} />
+        <Field label="Message" placeholder="New film every Friday at 8pm" input={register("text")} error={errors.text?.message} />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label="Link text (optional)" placeholder="See the timetable" input={register("linkLabel")} error={errors.linkLabel?.message} />
           <Field label="Link (optional)" inputMode="url" placeholder="https://… or /films" input={register("linkUrl")} error={errors.linkUrl?.message} />

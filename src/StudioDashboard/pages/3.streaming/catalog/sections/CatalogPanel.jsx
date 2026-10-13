@@ -17,7 +17,7 @@ export default function CatalogPanel({ titles }) {
       <TaxonomyList
         title="Video Types"
         noun="type"
-        description="What a title is. Every title has exactly one, e.g. Film, Short Film or Class Replay."
+        description="What a title is. Every title has exactly one, e.g. Film, Series or Documentary."
         collection={types}
         countFor={(id) => titles.filter((t) => t.type === id).length}
         lockInUse

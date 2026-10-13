@@ -5,7 +5,7 @@ import { createCollection } from "../store/collectionStore";
 import type { Category } from "../types";
 import { streamingCategoriesSeed } from "@/data/streamingCategories";
 
-const categories = createCollection<Category>("streaming-categories", streamingCategoriesSeed, { idPrefix: "cat" });
+const categories = createCollection<Category>("streaming-categories:2", streamingCategoriesSeed, { idPrefix: "cat" });
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

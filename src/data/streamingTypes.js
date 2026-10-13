@@ -3,7 +3,6 @@
 export const streamingTypesSeed = [
   { id: "film", name: "Film", slug: "film" },
   { id: "short", name: "Short Film", slug: "short-film" },
-  { id: "class", name: "Class Replay", slug: "class-replay" },
   { id: "documentary", name: "Documentary", slug: "documentary" },
   { id: "bts", name: "Behind the Scenes", slug: "behind-the-scenes" },
   { id: "series", name: "Series", slug: "series" },
