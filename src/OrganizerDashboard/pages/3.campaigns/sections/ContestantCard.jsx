@@ -35,7 +35,7 @@ export default function ContestantCard({ contestant: p, first, last, busy, onEdi
             onClick={onRemove}
             disabled={p.votes > 0 || busy}
             aria-label={`Remove ${p.fullName}`}
-            title={p.votes > 0 ? "Contestants with votes stay, so the result adds up" : undefined}
+            title={p.votes > 0 ? "Participants with votes stay, so the result adds up" : undefined}
             className={`${iconBtn} hover:text-danger`}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />

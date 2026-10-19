@@ -65,7 +65,7 @@ export default function PromoteTab({ campaign: c }) {
             <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm"><MessageCircle className="h-4 w-4" aria-hidden="true" /> Share on WhatsApp</a>
             <CopyButton text={message} label="Copy message" />
           </div>
-          <p className="text-xs text-text-muted">Each contestant's own posters below carry the same link, so every share brings voters to the campaign.</p>
+          <p className="text-xs text-text-muted">Each participant's own posters below carry the same link, so every share brings voters to the campaign.</p>
         </div>
         {qr && (
           <div className="flex flex-col items-center gap-2">
@@ -79,7 +79,7 @@ export default function PromoteTab({ campaign: c }) {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="posters-title" className="text-subheading font-bold">Posters</h2>
-            <p className="mt-1 text-sm text-text-muted">Send each contestant their poster so they can ask their friends to vote.</p>
+            <p className="mt-1 text-sm text-text-muted">Send each participant their poster so they can ask their friends to vote.</p>
           </div>
           <div role="radiogroup" aria-label="Poster size" className="flex gap-1 rounded-full border border-white/10 p-1">
             {Object.entries(FORMATS).map(([id, f]) => (

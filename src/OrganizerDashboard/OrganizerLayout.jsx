@@ -11,12 +11,12 @@ import { useLiveInvalidation } from "@/store/tanstackStore/realtime/useLiveInval
 import { cn } from "@/utils/cn";
 import { ORGANIZER_NAV } from "./components/nav";
 
-/** The logo with "Organiser" under it. */
+/** The logo with the workspace name under it. */
 function Mark({ className }) {
   return (
-    <Link to="/organizer" className="flex flex-col items-center gap-1.5" aria-label="Organiser dashboard home">
+    <Link to="/organizer" className="flex flex-col items-center gap-1.5" aria-label="Campaign Manager home">
       <BrandLogo label="The Artistry360" className={className} />
-      <span className="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.3em] text-brand">Organiser</span>
+      <span className="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.3em] text-brand">Campaign Manager</span>
     </Link>
   );
 }
@@ -51,7 +51,7 @@ export default function OrganizerLayout() {
         <div className="flex justify-center border-b border-white/5 px-6 py-6">
           <Mark className="h-11 w-auto" />
         </div>
-        <nav aria-label="Organiser" className="flex flex-1 flex-col gap-1 p-3">
+        <nav aria-label="Campaign Manager" className="flex flex-1 flex-col gap-1 p-3">
           {ORGANIZER_NAV.map((item) => (
             <Link
               key={item.to}
@@ -87,7 +87,7 @@ export default function OrganizerLayout() {
       </main>
 
       {/* Bottom tabs (phones) */}
-      <nav aria-label="Organiser" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-surface-elevated/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      <nav aria-label="Campaign Manager" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-surface-elevated/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         {ORGANIZER_NAV.map((item) => (
           <Link key={item.to} to={item.to} aria-current={active(item) ? "page" : undefined} className={cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold", active(item) ? "text-brand" : "text-text-muted")}>
             <item.icon className="h-5 w-5" aria-hidden="true" />

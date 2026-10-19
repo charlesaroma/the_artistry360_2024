@@ -8,8 +8,8 @@ const STEPS = [
   { key: "details", label: "Title and description", tab: "setup" },
   { key: "banner", label: "Banner image", tab: "setup" },
   { key: "dates", label: "Voting dates", tab: "setup" },
-  { key: "contestants", label: "At least 2 contestants", tab: "contestants" },
-  { key: "photos", label: "A photo for every contestant", tab: "contestants" },
+  { key: "contestants", label: "At least 2 participants", tab: "contestants" },
+  { key: "photos", label: "A photo for every participant", tab: "contestants" },
 ];
 
 /** What's left before a draft can go live; each step links to where it's done. */

@@ -9,7 +9,7 @@ import Field from "@/components/ui/Field";
 import { useAuth } from "@/store/context/AuthContext";
 import { useOrganizerPage } from "@/OrganizerDashboard/lib/useOrganizerPage";
 
-const TEAM_WHATSAPP = "https://wa.me/256702404098?text=" + encodeURIComponent("Hello, I need help signing in to my organiser dashboard.");
+const TEAM_WHATSAPP = "https://wa.me/256702404098?text=" + encodeURIComponent("Hello, I need help signing in to Campaign Manager.");
 
 /**
  * The organiser door. Partners have no public sign-up: an admin approves
@@ -42,7 +42,7 @@ export default function OrganizerLoginPage() {
 
   return (
     <AuthCard
-      title="Organiser dashboard"
+      title="Campaign Manager"
       subtitle="For partners running a voting campaign with The Artistry360"
       footer={
         <span className="flex flex-col gap-2">

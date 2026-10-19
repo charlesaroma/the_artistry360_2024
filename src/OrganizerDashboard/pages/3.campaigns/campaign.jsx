@@ -15,7 +15,7 @@ import SetupTab from "./sections/SetupTab";
 
 const TABS = [
   { id: "setup", label: "Setup", Panel: SetupTab },
-  { id: "contestants", label: "Contestants", Panel: ContestantsTab },
+  { id: "contestants", label: "Participants", Panel: ContestantsTab },
   { id: "results", label: "Results", Panel: ResultsTab },
   { id: "promote", label: "Promote", Panel: PromoteTab },
 ];

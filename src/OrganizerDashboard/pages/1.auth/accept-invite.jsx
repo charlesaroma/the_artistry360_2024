@@ -56,7 +56,7 @@ export default function AcceptInvitePage() {
   };
 
   return (
-    <AuthCard title={`Welcome, ${invite.data.orgName}`} subtitle="Set a password to open your organiser dashboard.">
+    <AuthCard title={`Welcome, ${invite.data.orgName}`} subtitle="Set a password to open Campaign Manager.">
       <form className="flex flex-col gap-6" onSubmit={submit} noValidate>
         <Field label="Email address" input={{ value: invite.data.email, readOnly: true }} hint="You'll sign in with this address." />
         <Field label="Your name" autoComplete="name" input={{ value: contactName, onChange: (e) => setName(e.target.value) }} />

@@ -1,4 +1,4 @@
-/* Contestants Tab */
+/* Participants Tab */
 import { useState } from "react";
 import { ImageOff, ListPlus, Plus } from "lucide-react";
 
@@ -34,29 +34,29 @@ export default function ContestantsTab({ campaign }) {
   if (list.isLoading) return <PageLoader className="min-h-60" />;
 
   return (
-    <section aria-labelledby="contestants-title" className="flex flex-col gap-6">
+    <section aria-labelledby="participants-title" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="contestants-title" className="text-subheading font-bold">Contestants ({list.items.length})</h2>
-          <p className="mt-1 text-sm text-text-muted">Their number is their place on the ballot. Full names and photos are public.</p>
+          <h2 id="participants-title" className="text-subheading font-bold">Participants ({list.items.length})</h2>
+          <p className="mt-1 text-sm text-text-muted">Manage everyone on the ballot. Their number is their place in voting; names and photos are public.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={() => setBulk(true)} className="btn-sm"><ListPlus className="h-4 w-4" aria-hidden="true" /> Add many</Button>
-          <Button onClick={() => setEditing({})} className="btn-sm"><Plus className="h-4 w-4" aria-hidden="true" /> Add contestant</Button>
+          <Button onClick={() => setEditing({})} className="btn-sm"><Plus className="h-4 w-4" aria-hidden="true" /> Add participant</Button>
         </div>
       </div>
 
       {missing > 0 && (
         <p className="flex items-center gap-2 rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
-          <ImageOff className="h-4 w-4 shrink-0" aria-hidden="true" /> {missing} contestant{missing > 1 ? "s need" : " needs"} a photo before the campaign can be published.
+          <ImageOff className="h-4 w-4 shrink-0" aria-hidden="true" /> {missing} participant{missing > 1 ? "s need" : " needs"} a photo before the campaign can be published.
         </p>
       )}
       {error && <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
       {list.items.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-          <p className="font-bold">No contestants yet</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">Add them one by one, or paste the whole list with "Add many" and drop in their photos.</p>
+          <p className="font-bold">No participants yet</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">Add participants one by one, or paste the whole list with "Add many" and drop in their photos.</p>
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -89,7 +89,7 @@ export default function ContestantsTab({ campaign }) {
         isOpen={Boolean(removing)}
         onClose={() => setRemoving(null)}
         onConfirm={() => run(async () => { await list.remove(removing.id); setRemoving(null); })}
-        title="Remove contestant"
+        title="Remove participant"
         itemName={removing?.fullName}
         confirmLabel="Remove"
         loading={list.busy}

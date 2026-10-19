@@ -10,7 +10,7 @@ import PageLoader from "@/components/ui/PageLoader";
 import { useChangeMyPassword, useMyProfile, useUpdateMyProfile } from "@/store/tanstackStore/queries/organizer";
 import { useOrganizerPage } from "@/OrganizerDashboard/lib/useOrganizerPage";
 
-const card = "flex flex-col gap-5 rounded-3xl border border-white/8 bg-surface-card/60 p-5 md:p-7";
+const card = "flex flex-col gap-5 rounded-3xl border border-white/8 bg-surface-card/60 p-5 md:p-6";
 
 function ProfileForm({ profile }) {
   const { save, busy } = useUpdateMyProfile();
@@ -72,14 +72,16 @@ function PasswordForm() {
 }
 
 export default function OrganizerAccount() {
-  useOrganizerPage("Account");
+  useOrganizerPage("Settings");
   const { data: profile, isLoading } = useMyProfile();
   if (isLoading || !profile) return <PageLoader className="min-h-[60vh]" />;
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader title="Account" description="Your organisation as voters see it, and your sign-in." />
-      <ProfileForm profile={profile} />
-      <PasswordForm />
+    <div className="mx-auto w-full max-w-5xl">
+      <PageHeader title="Account & settings" description="Manage your organisation profile, contact details, and sign-in." />
+      <div className="flex flex-col gap-6">
+        <ProfileForm profile={profile} />
+        <PasswordForm />
+      </div>
     </div>
   );
 }

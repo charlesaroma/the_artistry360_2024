@@ -61,7 +61,7 @@ export default function ResultsTab({ campaign }) {
       <section aria-labelledby="board-title" className="rounded-3xl border border-white/8 bg-surface-card/60">
         <h2 id="board-title" className="border-b border-white/8 px-5 py-4 text-sm font-bold text-text-primary">Leaderboard</h2>
         {r.standings.length === 0 ? (
-          <p className="p-5 text-sm text-text-muted">No contestants yet.</p>
+          <p className="p-5 text-sm text-text-muted">No participants yet.</p>
         ) : (
           <ol className="divide-y divide-white/5">
             {r.standings.map((p, i) => (

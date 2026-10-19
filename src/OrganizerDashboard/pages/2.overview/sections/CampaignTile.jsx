@@ -1,6 +1,6 @@
 /* Campaign Tile */
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, ImageOff, TriangleAlert } from "lucide-react";
+import { ArrowRight, CalendarDays, ImageOff, TriangleAlert, UsersRound } from "lucide-react";
 
 import CampaignStatusChip from "@/OrganizerDashboard/components/CampaignStatusChip";
 import SetupChecklist from "@/OrganizerDashboard/components/SetupChecklist";
@@ -8,11 +8,18 @@ import { day, stateOf } from "@/OrganizerDashboard/lib/campaignState";
 import { formatUGX } from "@/utils/formatCurrency";
 import { daysLeft } from "@/utils/voting";
 
-function Stat({ label, value }) {
+function Stat({ label, value, to }) {
   return (
     <div>
       <dt className="text-xs uppercase tracking-widest text-text-muted">{label}</dt>
-      <dd className="mt-0.5 font-mono text-lg font-bold tabular-nums text-text-primary">{value}</dd>
+      <dd className="mt-0.5 font-mono text-lg font-bold tabular-nums text-text-primary">
+        {to ? (
+          <Link to={to} className="group/link inline-flex flex-col items-start rounded-sm outline-offset-4 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+            <span>{value}</span>
+            <span className="font-sans text-xs font-semibold text-brand">View participants</span>
+          </Link>
+        ) : value}
+      </dd>
     </div>
   );
 }
@@ -47,14 +54,19 @@ export default function CampaignTile({ campaign: c }) {
         ) : (
           <dl className="grid grid-cols-3 gap-3">
             <Stat label="Votes" value={c.totalVotes.toLocaleString()} />
-            <Stat label="Contestants" value={c.participants} />
+            <Stat label="Participants" value={c.participants} to={`/organizer/campaigns/${c.id}/contestants`} />
             <Stat label="Revenue" value={formatUGX(c.revenueFromVotesUGX + c.revenueFromVipUGX).replace("UGX", "").trim()} />
           </dl>
         )}
 
-        <Link to={`/organizer/campaigns/${c.id}`} className="btn btn-ghost btn-sm mt-auto self-start">
-          {state === "draft" ? "Continue setting up" : "Manage campaign"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        <div className="mt-auto flex flex-wrap gap-2">
+          <Link to={`/organizer/campaigns/${c.id}`} className="btn btn-ghost btn-sm">
+            {state === "draft" ? "Continue setting up" : "Manage campaign"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link to={`/organizer/campaigns/${c.id}/contestants`} className="btn btn-ghost btn-sm">
+            <UsersRound className="h-4 w-4" aria-hidden="true" /> Participants
+          </Link>
+        </div>
       </div>
     </article>
   );

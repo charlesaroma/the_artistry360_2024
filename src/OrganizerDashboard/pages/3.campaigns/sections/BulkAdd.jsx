@@ -8,7 +8,7 @@ import { imageToDataUrl } from "@/utils/image";
 import { matchPhotos, parseContestants } from "@/OrganizerDashboard/lib/csv";
 
 /**
- * Many contestants at once: paste names (one per line, "Name, short bio"),
+ * Many participants at once: paste names (one per line, "Name, short bio"),
  * or upload a CSV; then drop all their photos, which pair up by file name
  * ("Aisha Nakamura.jpg") or line number ("3.jpg"). Nothing is added until
  * the preview is confirmed.
@@ -47,7 +47,7 @@ export default function BulkAdd({ isOpen, onClose, onAdd }) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title="Add many contestants" size="lg" dismissable={!busy}>
+    <Modal isOpen={isOpen} onClose={close} title="Add many participants" size="lg" dismissable={!busy}>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <label htmlFor="bulk-names" className="text-xs font-bold uppercase tracking-widest text-text-secondary">Names, one per line</label>
@@ -63,7 +63,7 @@ export default function BulkAdd({ isOpen, onClose, onAdd }) {
           <label className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-white/15 p-4 text-center text-sm text-text-secondary hover:border-brand/50">
             <ImageUp className="h-5 w-5" aria-hidden="true" />
             {files.length ? `${files.length} photos chosen` : "Choose all the photos at once"}
-            <span className="text-xs text-text-muted">Name each file after the contestant ("Aisha Nakamura.jpg") or their line number ("3.jpg").</span>
+            <span className="text-xs text-text-muted">Name each file after a participant ("Aisha Nakamura.jpg") or their line number ("3.jpg").</span>
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setFiles([...(e.target.files ?? [])])} className="sr-only" />
           </label>
         </div>
@@ -90,7 +90,7 @@ export default function BulkAdd({ isOpen, onClose, onAdd }) {
         {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
 
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button onClick={submit} loading={busy} disabled={!rows.length} className="flex-1">{rows.length ? `Add ${rows.length} contestant${rows.length > 1 ? "s" : ""}` : "Add contestants"}</Button>
+          <Button onClick={submit} loading={busy} disabled={!rows.length} className="flex-1">{rows.length ? `Add ${rows.length} participant${rows.length > 1 ? "s" : ""}` : "Add participants"}</Button>
           <Button variant="ghost" onClick={close} disabled={busy} className="flex-1">Cancel</Button>
         </div>
       </div>

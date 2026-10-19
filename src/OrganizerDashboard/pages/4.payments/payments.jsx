@@ -1,4 +1,4 @@
-/* Organiser Money */
+/* Organiser Finances */
 import { Download } from "lucide-react";
 
 import DataTable from "@/components/dashboard/DataTable";
@@ -13,9 +13,9 @@ import { useOrganizerPage } from "@/OrganizerDashboard/lib/useOrganizerPage";
 import { KIND, paymentColumns } from "./sections/paymentColumns";
 import PayoutsPanel from "./sections/PayoutsPanel";
 
-/** Money: payouts first (what's yours), then every payment behind it. */
+/** Finances: payouts first (what's yours), then every payment behind it. */
 export default function OrganizerPayments() {
-  useOrganizerPage("Money");
+  useOrganizerPage("Finances");
   const payments = useMyPayments();
   const payouts = useMyPayouts();
   const { data: profile } = useMyProfile();
@@ -33,7 +33,7 @@ export default function OrganizerPayments() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
-      <PageHeader title="Money" description="What your campaigns have taken, your share, and every payment behind it." />
+      <PageHeader title="Finances" description="What your campaigns have taken, your share, and every payment behind it." />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <TotalTile label="Revenue" value={formatUGX(done.reduce((s, p) => s + p.amountUGX, 0))} tone="text-success" detail={`${done.length} completed payments`} />
         <TotalTile label="Votes bought" value={done.reduce((s, p) => s + (p.kind === "votes" ? p.votes : 0), 0).toLocaleString()} />
@@ -51,7 +51,7 @@ export default function OrganizerPayments() {
           </div>
           {rows.length > 0 && <button type="button" onClick={exportCsv} className="btn btn-ghost btn-sm"><Download className="h-4 w-4" aria-hidden="true" /> Export CSV</button>}
         </div>
-        <DataTable columns={paymentColumns} data={rows} noun="payments" pageSize={25} emptyText="No payments yet. They appear here as people buy votes." search={{ placeholder: "Search reference or contestant", text: (p) => [p.reference, p.contestantName, p.campaignTitle] }} />
+        <DataTable columns={paymentColumns} data={rows} noun="payments" pageSize={25} emptyText="No payments yet. They appear here as people buy votes." search={{ placeholder: "Search reference or participant", text: (p) => [p.reference, p.contestantName, p.campaignTitle] }} />
       </section>
     </div>
   );

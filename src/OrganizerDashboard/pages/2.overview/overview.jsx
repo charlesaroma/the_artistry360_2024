@@ -18,7 +18,7 @@ export default function OrganizerOverview() {
 
   return (
     <div className="mx-auto w-full max-w-6xl">
-      <PageHeader title={`Hello, ${organizer?.contactName?.split(" ")[0] || organizer?.orgName}`} description="Your voting campaigns. Set them up, add your contestants, share them and follow the votes.">
+      <PageHeader title={`Hello, ${organizer?.contactName?.split(" ")[0] || organizer?.orgName}`} description="Your voting campaigns. Set them up, add participants, share them and follow the votes.">
         <a href={TEAM_WHATSAPP} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm"><MessageCircle className="h-4 w-4" aria-hidden="true" /> New campaign</a>
       </PageHeader>
       {isLoading ? (
@@ -26,7 +26,7 @@ export default function OrganizerOverview() {
       ) : campaigns.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
           <p className="text-subheading font-bold">No campaigns yet</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">The Artistry360 team sets up your first campaign when your request is approved. It will appear here, ready for your banner and contestants.</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-text-secondary">The Artistry360 team sets up your first campaign when your request is approved. It will appear here, ready for your banner and participants.</p>
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">{campaigns.map((c) => <CampaignTile key={c.id} campaign={c} />)}</div>
