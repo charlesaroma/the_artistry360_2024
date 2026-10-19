@@ -7,9 +7,9 @@ import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { planQueries } from "@/store/tanstackStore/queries/admin";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import PageLoader from "@/components/ui/PageLoader";
-import StudioTable from "@/StudioDashboard/components/StudioTable";
+import DataTable from "@/components/dashboard/DataTable";
 import { PAYMENT_STATUS, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
 import { downloadCsv } from "@/utils/csv";
 import StreamToolbar from "./sections/StreamToolbar";
@@ -67,7 +67,7 @@ export default function StreamingTransactions() {
           {rows.length === 0 ? (
             <p className="rounded-2xl border border-border-subtle bg-surface-card p-8 text-center text-sm text-text-muted">No payments match these filters.</p>
           ) : (
-            <StudioTable columns={streamColumns} data={rows} resetKey={`${filters.status}|${local.kind}|${local.channel}|${local.q}`} noun="payments" pageSize={25} />
+            <DataTable columns={streamColumns} data={rows} resetKey={`${filters.status}|${local.kind}|${local.channel}|${local.q}`} noun="payments" pageSize={25} />
           )}
         </>
       )}

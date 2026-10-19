@@ -4,7 +4,7 @@ import { CalendarPlus, KeyRound, Pencil, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import StudioTable from "@/StudioDashboard/components/StudioTable";
+import DataTable from "@/components/dashboard/DataTable";
 import { useCollection, liveClassesResource } from "@/store/tanstackStore/queries/admin";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
@@ -78,7 +78,7 @@ export default function LivePanel() {
           <CalendarPlus className="h-4 w-4" aria-hidden="true" /> Schedule class
         </Button>
       </div>
-      <StudioTable columns={columns} data={classes.items} noun="classes" search={{ placeholder: "Search classes", text: (c) => [c.title, c.instructor, c.tier] }} emptyText="No classes scheduled. Schedule one to put it on the timetable." />
+      <DataTable columns={columns} data={classes.items} noun="classes" search={{ placeholder: "Search classes", text: (c) => [c.title, c.instructor, c.tier] }} emptyText="No classes scheduled. Schedule one to put it on the timetable." />
 
       {/* Dialogs: the class form, the streaming setup, and the cancel confirm. */}
       {form && <LiveClassForm initial={form === "new" ? null : form} onClose={() => setForm(null)} onSave={save} />}

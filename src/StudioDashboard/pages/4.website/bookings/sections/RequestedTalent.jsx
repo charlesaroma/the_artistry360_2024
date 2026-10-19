@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { ExternalLink, Mail, Phone } from "lucide-react";
 
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 import { cn } from "@/utils/cn";
 import { availabilityOf } from "@/utils/talent";
 import { TALENT_OUTCOMES } from "./bookingStatus";
@@ -47,7 +47,7 @@ export default function RequestedTalent({ booking, roster, busy, onOutcome }) {
             </span>
             <span className="flex items-center gap-2">
               {/* This talent's own outcome; no outcome yet reads as Pending. */}
-              <StudioSelect
+              <Select
                 aria-label={`Outcome for ${id}`}
                 value={booking.talentOutcomes?.[id] ?? "pending"}
                 disabled={busy}
@@ -56,7 +56,7 @@ export default function RequestedTalent({ booking, roster, busy, onOutcome }) {
                 className="py-2 text-xs"
               >
                 {TALENT_OUTCOMES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </StudioSelect>
+              </Select>
               {/* Opens their record in Talent (?open= opens the form on arrival). */}
               {t && (
                 <Link to={`/studio/talent?open=${id}`} aria-label={`Open ${id} in Talent`} className="grid h-11 w-11 place-items-center rounded-xl text-text-muted hover:bg-white/8 hover:text-text-primary">

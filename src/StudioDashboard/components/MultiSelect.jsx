@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 
 import Field from "@/components/ui/Field";
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 
 /**
  * Many values from a dropdown: pick one and it becomes a removable chip; the
@@ -56,7 +56,7 @@ export default function MultiSelect({ label, value = [], onChange, options = [],
           )}
           <div className="flex flex-col gap-2 sm:flex-row">
             {/* Value stays empty: the select is a picker, not a holder, so it resets after each choice. */}
-            <StudioSelect id={id} value="" disabled={full} onChange={(e) => add(e.target.value)} wrapperClassName="flex-1">
+            <Select id={id} value="" disabled={full} onChange={(e) => add(e.target.value)} wrapperClassName="flex-1">
               <option value="">{placeholder}</option>
               {groups
                 // Drop a group heading once all of its options are chosen.
@@ -66,7 +66,7 @@ export default function MultiSelect({ label, value = [], onChange, options = [],
                     </optgroup>
                   ))
                 : left(options).map((o) => <option key={o} value={o}>{o}</option>)}
-            </StudioSelect>
+            </Select>
             {typed && (
               <div className="flex flex-1 gap-2">
                 <input

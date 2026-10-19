@@ -6,7 +6,7 @@ import { CircleCheck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import PageLoader from "@/components/ui/PageLoader";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
 import { adsResource, useDocument } from "@/store/tanstackStore/queries/admin";
 import { adsSchema } from "./sections/adsSchema";

@@ -1,7 +1,7 @@
 /* Studio Settings */
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 import SettingSection from "./sections/SettingSection";
 import { inputClass, labelClass } from "./sections/settingsStyles";
 import { Bell, CircleCheck, CircleUserRound, Save, Settings } from "lucide-react";
@@ -143,25 +143,25 @@ const StudioSettings = () => {
               </div>
               <div>
                 <label className={labelClass}>Default Currency</label>
-                <StudioSelect
+                <Select
                   value={siteSettings.currency}
                   onChange={(e) => setSiteSettings((p) => ({ ...p, currency: e.target.value }))}
                 >
                   <option value="UGX">UGX — Ugandan Shilling</option>
                   <option value="KES">KES — Kenyan Shilling</option>
                   <option value="USD">USD — US Dollar</option>
-                </StudioSelect>
+                </Select>
               </div>
               <div>
                 <label className={labelClass}>Timezone</label>
-                <StudioSelect
+                <Select
                   value={siteSettings.timezone}
                   onChange={(e) => setSiteSettings((p) => ({ ...p, timezone: e.target.value }))}
                 >
                   <option value="Africa/Kampala">Africa/Kampala (EAT)</option>
                   <option value="Africa/Nairobi">Africa/Nairobi (EAT)</option>
                   <option value="UTC">UTC</option>
-                </StudioSelect>
+                </Select>
               </div>
             </div>
           </SettingSection>

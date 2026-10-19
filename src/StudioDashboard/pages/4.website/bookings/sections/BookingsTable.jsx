@@ -1,8 +1,8 @@
 /* Bookings Table */
 import { useEffect, useRef } from "react";
 
-import TablePager, { TableSummary } from "@/StudioDashboard/components/TablePager";
-import { usePaging } from "@/StudioDashboard/lib/usePaging";
+import TablePager, { TableSummary } from "@/components/dashboard/TablePager";
+import { usePaging } from "@/components/dashboard/usePaging";
 import { cn } from "@/utils/cn";
 import StatusChip from "./StatusChip";
 import { formatReceived } from "./bookingStatus";

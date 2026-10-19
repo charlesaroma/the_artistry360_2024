@@ -2,7 +2,7 @@
 import { Download, Search } from "lucide-react";
 
 import StatusTabs from "@/StudioDashboard/components/payments/StatusTabs";
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 import { STREAM_KIND } from "./streamPaymentFields";
 
 export default function StreamToolbar({ filters, onChange, counts, onExport }) {
@@ -17,15 +17,15 @@ export default function StreamToolbar({ filters, onChange, counts, onExport }) {
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
           <input type="search" value={filters.q} onChange={set("q")} placeholder="Reference, viewer, email, plan or title" className="input min-h-11 rounded-xl pl-11" />
         </label>
-        <StudioSelect aria-label="Type" value={filters.kind} onChange={set("kind")} wrapperClassName="md:w-52">
+        <Select aria-label="Type" value={filters.kind} onChange={set("kind")} wrapperClassName="md:w-52">
           <option value="">All types</option>
           {Object.entries(STREAM_KIND).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-        </StudioSelect>
-        <StudioSelect aria-label="Channel" value={filters.channel} onChange={set("channel")} wrapperClassName="md:w-44">
+        </Select>
+        <Select aria-label="Channel" value={filters.channel} onChange={set("channel")} wrapperClassName="md:w-44">
           <option value="">Web and app</option>
           <option value="web">Web (PesaPal)</option>
           <option value="app">App stores</option>
-        </StudioSelect>
+        </Select>
         {/* Exports exactly the rows the filters show. */}
         <button type="button" onClick={onExport} className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-subtle px-4 text-sm font-bold text-text-primary hover:bg-surface-card">
           <Download className="h-4 w-4" aria-hidden="true" /> Export CSV

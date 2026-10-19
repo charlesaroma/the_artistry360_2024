@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
 import PageLoader from "@/components/ui/PageLoader";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import { useAuth } from "@/store/context/AuthContext";
 import { bookingsResource, talentQueries, useBookingBulk, useBookingNote, useCollection } from "@/store/tanstackStore/queries/admin";
 import BookingDetail from "./sections/BookingDetail";

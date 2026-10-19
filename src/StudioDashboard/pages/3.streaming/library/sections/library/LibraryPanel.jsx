@@ -3,7 +3,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import { Clapperboard } from "lucide-react";
 
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import StudioTable from "@/StudioDashboard/components/StudioTable";
+import DataTable from "@/components/dashboard/DataTable";
 import { nameOf, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/shared/useTaxonomy";
 import LibraryToolbar from "./LibraryToolbar";
 import { libraryColumns } from "./libraryColumns";
@@ -68,7 +68,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
     <>
       <LibraryToolbar types={types} search={search} onSearch={setSearch} type={type} onType={setType} status={status} onStatus={setStatus} />
       {/* resetKey sends the pager back to page one whenever a filter changes. */}
-      <StudioTable columns={columns} data={rows} resetKey={`${search}|${type}|${status}`} noun="titles" emptyText="No titles match these filters." />
+      <DataTable columns={columns} data={rows} resetKey={`${search}|${type}|${status}`} noun="titles" emptyText="No titles match these filters." />
 
       {/* Title Editor: keyed by title so switching rows starts fresh. */}
       {editing && (

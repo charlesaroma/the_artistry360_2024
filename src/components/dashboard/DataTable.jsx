@@ -1,13 +1,13 @@
-/* Studio Table */
+/* Data Table */
 import { useMemo, useState } from "react";
 import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Search, X } from "lucide-react";
 
-import { usePaging } from "@/StudioDashboard/lib/usePaging";
+import { usePaging } from "@/components/dashboard/usePaging";
 import TablePager, { TableSummary } from "./TablePager";
 
 /**
- * The Studio's table: sortable columns (click or keyboard), an optional
+ * The dashboards' table (Studio and organiser): sortable columns (click or keyboard), an optional
  * search, the count and rows per page above (remembered), and previous /
  * next below.
  *
@@ -19,7 +19,7 @@ import TablePager, { TableSummary } from "./TablePager";
  * Rows are keyed by their `id`, so switching a tab never reuses another
  * row's element, and rows animate colour only (no border flashes).
  */
-export default function StudioTable({ columns, data, search, resetKey = "", noun = "rows", emptyText = "Nothing here yet.", pageSize = 10, enableSorting = true }) {
+export default function DataTable({ columns, data, search, resetKey = "", noun = "rows", emptyText = "Nothing here yet.", pageSize = 10, enableSorting = true }) {
   const [q, setQ] = useState("");
   const [sorting, setSorting] = useState([]);
   const query = q.trim().toLowerCase();

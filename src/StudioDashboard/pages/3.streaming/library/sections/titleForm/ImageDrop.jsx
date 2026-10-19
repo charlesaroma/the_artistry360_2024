@@ -2,7 +2,7 @@
 import { useId, useRef, useState } from "react";
 import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 
-import { imageToDataUrl } from "@/StudioDashboard/lib/media";
+import { imageToDataUrl } from "@/utils/image";
 import { cn } from "@/utils/cn";
 
 const MAX_IMAGE_BYTES = 10 * 1024 ** 2;

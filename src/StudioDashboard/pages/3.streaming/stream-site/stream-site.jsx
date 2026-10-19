@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 
 import PageLoader from "@/components/ui/PageLoader";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import { streamSiteResource, titleQueries, useDocument } from "@/store/tanstackStore/queries/admin";
 import { useCategories, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/shared/useTaxonomy";
 import AnnouncementSection from "./sections/AnnouncementSection";

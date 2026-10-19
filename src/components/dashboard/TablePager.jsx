@@ -1,7 +1,7 @@
 /* Table Pager */
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { PAGE_SIZES } from "@/StudioDashboard/lib/usePaging";
+import { PAGE_SIZES } from "@/components/dashboard/usePaging";
 
 const step = "grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-text-primary transition-colors hover:border-brand hover:bg-brand hover:text-surface-primary disabled:cursor-not-allowed disabled:border-white/5 disabled:bg-transparent disabled:text-text-muted disabled:opacity-40";
 

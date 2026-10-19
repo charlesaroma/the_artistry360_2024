@@ -1,7 +1,7 @@
 /* Bookings Bulk Bar */
 import { FileDown, Trash2, X } from "lucide-react";
 
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 import { BOOKING_STATUSES } from "./bookingStatus";
 
 /** Shown while requests are selected: set status, export, delete, clear. */
@@ -13,7 +13,7 @@ export default function BulkBar({ count, busy, onStatus, onExport, onDelete, onC
       <p className="mr-auto text-sm font-semibold text-text-primary"><span className="text-brand">{count}</span> selected</p>
       <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-muted">
         Mark as
-        <StudioSelect
+        <Select
           // Always shows Choose: picking a status applies it, then the select resets.
           value=""
           disabled={busy}
@@ -23,7 +23,7 @@ export default function BulkBar({ count, busy, onStatus, onExport, onDelete, onC
         >
           <option value="">Choose…</option>
           {BOOKING_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </StudioSelect>
+        </Select>
       </label>
       <button type="button" onClick={onExport} className="btn btn-ghost min-h-10 px-4"><FileDown className="h-4 w-4" aria-hidden="true" /> Export PDF</button>
       <button type="button" onClick={onDelete} disabled={busy} className="btn btn-danger min-h-10 px-4"><Trash2 className="h-4 w-4" aria-hidden="true" /> Delete</button>

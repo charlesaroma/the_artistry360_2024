@@ -1,8 +1,8 @@
 /* Talent Table */
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 
-import TablePager, { TableSummary } from "@/StudioDashboard/components/TablePager";
-import { usePaging } from "@/StudioDashboard/lib/usePaging";
+import TablePager, { TableSummary } from "@/components/dashboard/TablePager";
+import { usePaging } from "@/components/dashboard/usePaging";
 import { cn } from "@/utils/cn";
 import { availabilityOf, rolesLine, talentSlug } from "@/utils/talent";
 

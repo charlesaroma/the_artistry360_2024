@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
 
 import Field from "@/components/ui/Field";
-import { imageToDataUrl } from "@/StudioDashboard/lib/media";
+import { imageToDataUrl } from "@/utils/image";
 import { cn } from "@/utils/cn";
 
 const MAX_BYTES = 10 * 1024 * 1024;

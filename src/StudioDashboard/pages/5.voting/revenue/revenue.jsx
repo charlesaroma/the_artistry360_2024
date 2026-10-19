@@ -6,8 +6,8 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 
 import { campaignsResource, useCollection } from "@/store/tanstackStore/queries/admin";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
-import StudioTable from "@/StudioDashboard/components/StudioTable";
+import PageHeader from "@/components/dashboard/PageHeader";
+import DataTable from "@/components/dashboard/DataTable";
 import { formatUGX } from "@/utils/formatCurrency";
 import CampaignStatus from "@/StudioDashboard/pages/5.voting/shared/CampaignStatus";
 
@@ -75,7 +75,7 @@ export default function VotingRevenue() {
         <Total label="VIP packages" value={formatUGX(sum("revenueFromVipUGX"))} tone="text-amber-400" />
         <Total label="Carried over" value={formatUGX(sum("importedRevenueUGX"))} />
       </div>
-      {isLoading ? null : <StudioTable columns={columns} data={rows} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer] }} emptyText="No campaigns yet." />}
+      {isLoading ? null : <DataTable columns={columns} data={rows} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer] }} emptyText="No campaigns yet." />}
     </div>
   );
 }

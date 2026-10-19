@@ -5,7 +5,7 @@ import { CloudUpload, ListVideo } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import PageLoader from "@/components/ui/PageLoader";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import { useCollection, titlesResource } from "@/store/tanstackStore/queries/admin";
 import StreamingStats from "./sections/StreamingStats";
 

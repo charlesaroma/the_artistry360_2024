@@ -2,8 +2,8 @@
 import { useState } from "react";
 
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
-import PhotoField from "@/StudioDashboard/components/PhotoField";
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import PhotoField from "@/components/dashboard/PhotoField";
+import Select from "@/components/dashboard/Select";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import { ALUMNI } from "@/utils/gallery";
 
@@ -48,13 +48,13 @@ const GalleryForm = ({ formData, setFormData, onSubmit, submitLabel }) => {
         <CategoryField value={formData.category} onChange={(category) => setFormData((p) => ({ ...p, category }))} />
         <div className="flex flex-col">
           <label className={labelClass}>Visibility</label>
-          <StudioSelect
+          <Select
             value={formData.status}
             onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
           >
             <option value="Visible">Visible</option>
             <option value="Hidden">Hidden</option>
-          </StudioSelect>
+          </Select>
         </div>
       </div>
       {/* Upload a photo or paste a link; the grid shows it at 3:4, the lightbox full size. */}

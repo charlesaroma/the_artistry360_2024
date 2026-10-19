@@ -1,5 +1,5 @@
 /* Live Classes */
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import LivePanel from "./sections/LivePanel";
 
 export default function StudioLiveClasses() {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2, User } from "lucide-react";
 
 import Field from "@/components/ui/Field";
-import PhotoField from "@/StudioDashboard/components/PhotoField";
+import PhotoField from "@/components/dashboard/PhotoField";
 import { useContestants } from "@/store/tanstackStore/queries/admin";
 
 const blank = { fullName: "", photo: "", bio: "" };

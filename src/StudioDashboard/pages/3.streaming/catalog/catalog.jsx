@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { titleQueries } from "@/store/tanstackStore/queries/admin";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import CatalogPanel from "./sections/CatalogPanel";
 
 export default function StreamingCatalog() {

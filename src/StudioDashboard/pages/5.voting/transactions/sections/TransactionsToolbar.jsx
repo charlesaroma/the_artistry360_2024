@@ -1,7 +1,7 @@
 /* Transactions Toolbar */
 import { Download, Search } from "lucide-react";
 
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 import StatusTabs from "@/StudioDashboard/components/payments/StatusTabs";
 
 export default function TransactionsToolbar({ filters, onChange, campaigns, counts, onExport }) {
@@ -16,15 +16,15 @@ export default function TransactionsToolbar({ filters, onChange, campaigns, coun
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
           <input type="search" value={filters.q} onChange={set("q")} placeholder="Reference, campaign or contestant" className="input min-h-11 rounded-xl pl-11" />
         </label>
-        <StudioSelect aria-label="Campaign" value={filters.campaign} onChange={set("campaign")} wrapperClassName="md:w-64">
+        <Select aria-label="Campaign" value={filters.campaign} onChange={set("campaign")} wrapperClassName="md:w-64">
           <option value="">All campaigns</option>
           {campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-        </StudioSelect>
-        <StudioSelect aria-label="Type" value={filters.kind} onChange={set("kind")} wrapperClassName="md:w-44">
+        </Select>
+        <Select aria-label="Type" value={filters.kind} onChange={set("kind")} wrapperClassName="md:w-44">
           <option value="">Votes and VIP</option>
           <option value="votes">Votes</option>
           <option value="vip">VIP packages</option>
-        </StudioSelect>
+        </Select>
         {/* Exports exactly the rows the filters show. */}
         <button type="button" onClick={onExport} className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-subtle px-4 text-sm font-bold text-text-primary hover:bg-surface-card">
           <Download className="h-4 w-4" aria-hidden="true" /> Export CSV

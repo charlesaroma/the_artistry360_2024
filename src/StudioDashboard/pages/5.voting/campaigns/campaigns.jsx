@@ -9,8 +9,8 @@ import { Plus } from "lucide-react";
 import { campaignsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
-import StudioTable from "@/StudioDashboard/components/StudioTable";
+import PageHeader from "@/components/dashboard/PageHeader";
+import DataTable from "@/components/dashboard/DataTable";
 import { formatUGX } from "@/utils/formatCurrency";
 import CampaignForm from "@/StudioDashboard/pages/5.voting/campaigns/sections/CampaignForm";
 import CampaignDetail from "@/StudioDashboard/pages/5.voting/campaigns/sections/CampaignDetail";
@@ -119,7 +119,7 @@ export default function VotingCampaigns() {
         ))}
       </div>
 
-      <StudioTable columns={columns} data={rows} resetKey={tab} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer, c.category] }} emptyText={tab === "all" ? "No campaigns yet. Create one, or approve an organiser request." : "No campaigns with this status."} />
+      <DataTable columns={columns} data={rows} resetKey={tab} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer, c.category] }} emptyText={tab === "all" ? "No campaigns yet. Create one, or approve an organiser request." : "No campaigns with this status."} />
 
       {/* Campaign Form: new, or editing the open campaign. */}
       <Modal isOpen={creating || (editing && Boolean(open))} onClose={() => setParam({ new: null, edit: null })} title={creating ? "New campaign" : `Edit ${open?.title ?? "campaign"}`}>

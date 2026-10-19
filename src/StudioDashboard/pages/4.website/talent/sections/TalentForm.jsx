@@ -8,7 +8,7 @@ import Field from "@/components/ui/Field";
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import MultiSelect from "@/StudioDashboard/components/MultiSelect";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
-import PhotoField from "@/StudioDashboard/components/PhotoField";
+import PhotoField from "@/components/dashboard/PhotoField";
 import { AVAILABILITY, EXPERIENCE, SKILL_SUGGESTIONS, groupOf } from "@/utils/talent";
 import { EMPTY_TALENT, talentSchema, toFormValues } from "./talentSchema";
 

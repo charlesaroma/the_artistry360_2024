@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import Panel from "@/StudioDashboard/components/Panel";
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 import OrderList from "./OrderList";
 import SaveBar from "./SaveBar";
 
@@ -61,7 +61,7 @@ export default function RowsSection({ value, types, categories, onSave }) {
       {options.length > 0 && (
         <label className="mt-4 flex items-center gap-3">
           <span className="text-xs font-bold uppercase tracking-widest text-text-muted">Add row</span>
-          <StudioSelect
+          <Select
             wrapperClassName="max-w-sm"
             className="py-2 text-sm"
             value=""
@@ -72,7 +72,7 @@ export default function RowsSection({ value, types, categories, onSave }) {
           >
             <option value="">Choose a type or category…</option>
             {options.map((o) => <option key={o.source} value={o.source}>{o.label}</option>)}
-          </StudioSelect>
+          </Select>
         </label>
       )}
       <SaveBar dirty={dirty} saving={saving} saved={saved} onSave={save} label="Save rows" />

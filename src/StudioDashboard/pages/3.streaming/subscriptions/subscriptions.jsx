@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
 import { planQueries, plansResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { formatUGXCompact } from "@/utils/formatCurrency";

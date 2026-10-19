@@ -1,7 +1,7 @@
 /* Booking Detail */
 import { FileDown } from "lucide-react";
 
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 import BookingActivity from "./BookingActivity";
 import { BOOKING_STATUSES, formatReceived } from "./bookingStatus";
 import ReplyActions from "./ReplyActions";
@@ -20,9 +20,9 @@ export default function BookingDetail({ booking, roster, names, busy, noteBusy, 
         <p className="text-xs text-text-muted"><span className="font-mono font-bold text-brand">{booking.reference}</span> · received {formatReceived(booking.createdAt)}</p>
         <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-muted">
           Status
-          <StudioSelect value={booking.status} disabled={busy} onChange={(e) => onUpdate({ status: e.target.value })} wrapperClassName="w-auto" className="py-2 text-xs normal-case tracking-normal">
+          <Select value={booking.status} disabled={busy} onChange={(e) => onUpdate({ status: e.target.value })} wrapperClassName="w-auto" className="py-2 text-xs normal-case tracking-normal">
             {BOOKING_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </StudioSelect>
+          </Select>
         </label>
       </div>
 

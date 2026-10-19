@@ -1,4 +1,4 @@
-/* Studio Select: styled replacement for raw <select> across the Studio */
+/* Select: styled replacement for raw <select> in the dashboards */
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/utils/cn";
 
@@ -7,7 +7,7 @@ import { cn } from "@/utils/cn";
  * native arrow, and places a consistent ChevronDown icon on the right.
  * Pass `className` to override sizing or spacing for inline / compact uses.
  */
-export default function StudioSelect({ className, wrapperClassName, children, ...props }) {
+export default function Select({ className, wrapperClassName, children, ...props }) {
   return (
     <div className={cn("relative", wrapperClassName)}>
       <select

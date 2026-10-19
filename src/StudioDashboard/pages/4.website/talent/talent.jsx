@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
 import PageLoader from "@/components/ui/PageLoader";
-import PageHeader from "@/StudioDashboard/components/PageHeader";
+import PageHeader from "@/components/dashboard/PageHeader";
 import { talentResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { downloadCsv } from "@/utils/csv";
 import { availabilityOf } from "@/utils/talent";

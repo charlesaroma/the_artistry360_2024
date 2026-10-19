@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Lock } from "lucide-react";
 
 import Field from "@/components/ui/Field";
-import PhotoField from "@/StudioDashboard/components/PhotoField";
+import PhotoField from "@/components/dashboard/PhotoField";
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import { emptyCampaign } from "../../shared/campaignFields";

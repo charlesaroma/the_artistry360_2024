@@ -1,7 +1,7 @@
 /* Article Form */
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
-import PhotoField from "@/StudioDashboard/components/PhotoField";
+import Select from "@/components/dashboard/Select";
+import PhotoField from "@/components/dashboard/PhotoField";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 
 const inputClass =
@@ -61,13 +61,13 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
       <CategoryField value={formData.category} onChange={(category) => setFormData((p) => ({ ...p, category }))} />
       <div className="flex flex-col">
         <label className={labelClass}>Status</label>
-        <StudioSelect
+        <Select
           value={formData.status}
           onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value }))}
         >
           <option value="Draft">Draft</option>
           <option value="Published">Published</option>
-        </StudioSelect>
+        </Select>
       </div>
     </div>
 

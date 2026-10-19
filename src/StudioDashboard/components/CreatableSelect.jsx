@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Check, X } from "lucide-react";
 
 import Field from "@/components/ui/Field";
-import StudioSelect from "@/StudioDashboard/components/StudioSelect";
+import Select from "@/components/dashboard/Select";
 
 // A sentinel option value no real item can have.
 const NEW = "__new__";
@@ -75,7 +75,7 @@ export default function CreatableSelect({ label, value, onChange, options, group
           </div>
         ) : (
           // Picking the sentinel switches to the name box instead of changing the value.
-          <StudioSelect id={givenId ?? id} value={value ?? ""} onChange={(e) => (e.target.value === NEW ? setAdding(true) : onChange(e.target.value))} aria-invalid={Boolean(error) || undefined}>
+          <Select id={givenId ?? id} value={value ?? ""} onChange={(e) => (e.target.value === NEW ? setAdding(true) : onChange(e.target.value))} aria-invalid={Boolean(error) || undefined}>
             {placeholder && <option value="">{placeholder}</option>}
             {groups
               ? groups.map((g) => (
@@ -86,7 +86,7 @@ export default function CreatableSelect({ label, value, onChange, options, group
               : options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             {/* Always last, after every real option. */}
             <option value={NEW}>+ Add a new {noun}…</option>
-          </StudioSelect>
+          </Select>
         )
       }
     </Field>
