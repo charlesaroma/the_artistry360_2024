@@ -1,5 +1,7 @@
 /* Studio Constants */
 import {
+  HandCoins,
+  Handshake,
   Activity,
   Banknote,
   CalendarCheck,
@@ -64,8 +66,10 @@ export const STUDIO_NAV = [
       { to: "/studio/voting", label: "Overview", icon: Activity, end: true },
       { to: "/studio/voting/campaigns", label: "Campaigns", icon: Trophy },
       { to: "/studio/voting/requests", label: "Requests", icon: Inbox, badge: "requests" },
+      { to: "/studio/voting/organisers", label: "Organisers", icon: Handshake },
       { to: "/studio/voting/revenue", label: "Revenue", icon: Banknote },
       { to: "/studio/voting/transactions", label: "Transactions", icon: ReceiptText, badge: "payments" },
+      { to: "/studio/voting/payouts", label: "Payouts", icon: HandCoins, badge: "payouts" },
     ],
   },
   { id: "settings", items: [{ to: "/studio/settings", label: "Settings", icon: Settings }] },

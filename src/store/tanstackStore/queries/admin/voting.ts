@@ -50,6 +50,14 @@ export const campaignsResource: CollectionResource<StudioCampaign, campaigns.Cam
   handlesErrors: true,
 };
 
+/** Take an organiser's campaign off /voting with a reason, or put it back. */
+export function useCampaignTakeDown() {
+  const meta = { invalidates: [campaignQueries.all(), ...alsoInvalidates], handlesErrors: true };
+  const down = useMutation({ mutationFn: ({ id, reason }: { id: Id; reason: string }) => campaigns.takeDownCampaign(id, reason), meta: { ...meta, success: "Campaign taken down" } });
+  const up = useMutation({ mutationFn: (id: Id) => campaigns.restoreCampaign(id), meta: { ...meta, success: "Campaign restored to /voting" } });
+  return { takeDown: (id: Id, reason: string) => down.mutateAsync({ id, reason }), restore: up.mutateAsync, busy: down.isPending || up.isPending };
+}
+
 /** End voting now, or reopen a campaign ended early. */
 export function useCampaignClosing() {
   const m = useMutation({

@@ -91,6 +91,25 @@ export const setCampaignClosed = (id: Id, closed: boolean) =>
     return toStudio(campaignStore.update(id, { closedAt: closed ? new Date().toISOString() : null })!);
   });
 
+/**
+ * Take an organiser's campaign off /voting (it goes back to draft, and the
+ * organiser sees the reason and can't republish), or put it back.
+ */
+export const takeDownCampaign = (id: Id, reason: string) =>
+  mockApi(() => {
+    const current = campaignStore.get(id);
+    if (!current) throw new ApiError("Campaign not found.", 404);
+    if (!reason.trim()) throw new ApiError("Say why, so the organiser knows what to fix.", 422);
+    return toStudio(campaignStore.update(id, { publishStatus: "draft", takenDown: { at: new Date().toISOString(), reason: reason.trim() } })!);
+  });
+
+export const restoreCampaign = (id: Id) =>
+  mockApi(() => {
+    const current = campaignStore.get(id);
+    if (!current?.takenDown) throw new ApiError("This campaign isn't taken down.", 409);
+    return toStudio(campaignStore.update(id, { publishStatus: "published", takenDown: null })!);
+  });
+
 /** Only a campaign nobody has voted in or paid for can be deleted. */
 export const deleteStudioCampaign = (id: Id) =>
   mockApi(() => {

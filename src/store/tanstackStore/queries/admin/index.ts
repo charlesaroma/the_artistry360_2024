@@ -5,6 +5,7 @@ export * from "./overview";
 export * from "./streaming";
 export * from "./website";
 export * from "./voting";
+export * from "./organizers";
 export * from "./uploads";
 export * from "./options";
 export { prefetchStudioPath } from "./prefetch";

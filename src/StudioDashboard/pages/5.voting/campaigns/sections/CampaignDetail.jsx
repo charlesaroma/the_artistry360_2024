@@ -9,6 +9,7 @@ import { formatUGX } from "@/utils/formatCurrency";
 import CampaignStatus from "../../shared/CampaignStatus";
 import { statusOf } from "../../shared/campaignFields";
 import ContestantsPanel from "./ContestantsPanel";
+import OwnerPanel from "./OwnerPanel";
 
 const day = (d) => new Date(`${d}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -96,6 +97,8 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
           </a>
         )}
       </div>
+
+      <OwnerPanel campaign={campaign} />
 
       <ContestantsPanel campaignId={campaign.id} />
 
