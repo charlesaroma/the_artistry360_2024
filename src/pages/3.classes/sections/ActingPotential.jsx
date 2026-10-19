@@ -1,3 +1,4 @@
+/* Acting Potential */
 import { NavLink } from "react-router-dom";
 import Carousel from "@/components/ui/Carousel";
 
@@ -27,10 +28,10 @@ const images = [
 const ActingPotential = () => {
   return (
     <div className="w-full section-y bg-surface-primary flex flex-col items-center justify-center text-center relative overflow-hidden">
-      {/* ─── Background Accents ─── */}
+      {/* Background Accents */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[120px] pointer-events-none"></div>
 
-      {/* ─── Title ─── */}
+      {/* Title */}
       <div className="flex flex-col items-center gap-4 mb-16 relative z-10 shell [--shell-max:56rem]">
         <div className="flex items-center gap-3">
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
@@ -45,7 +46,7 @@ const ActingPotential = () => {
         </h2>
       </div>
 
-      {/* ─── Full-width Image Slider ─── */}
+      {/* Full-width Image Slider */}
       <div className="w-full mb-16 relative z-10">
         <Carousel
           label="The Artistry360 actors"
@@ -65,7 +66,7 @@ const ActingPotential = () => {
         />
       </div>
 
-      {/* ─── Description Text ─── */}
+      {/* Description Text */}
       <div className="relative z-10 shell [--shell-max:56rem] mb-12">
         <p className="text-text-secondary text-base lg:text-lg leading-relaxed">
           The Artistry360 Academy cultivates raw talent. This program features
@@ -77,7 +78,7 @@ const ActingPotential = () => {
         </p>
       </div>
 
-      {/* ─── Call to Action ─── */}
+      {/* Call to Action */}
       <div className="relative z-10 flex items-center justify-center">
         <NavLink to="/contact" className="btn btn-primary btn-lg">
           Join Us Now

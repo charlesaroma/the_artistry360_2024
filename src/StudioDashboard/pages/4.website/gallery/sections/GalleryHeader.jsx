@@ -1,3 +1,4 @@
+/* Gallery Header */
 import Icon from "@/components/ui/Icon";
 import { ImagePlus } from "lucide-react";
 

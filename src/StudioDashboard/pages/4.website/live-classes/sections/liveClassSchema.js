@@ -1,3 +1,4 @@
+/* Live Class Schema */
 import { z } from "zod";
 
 export const liveClassSchema = z

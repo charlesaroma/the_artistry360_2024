@@ -12,10 +12,10 @@ const ClassesHero = () => {
   if (!classesData) return null;
   return (
     <div className="shell relative flex flex-col overflow-hidden page-top section-b">
-      {/* ─── Background Glow ─── */}
+      {/* Background Glow */}
       <div className="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-brand/10 rounded-full blur-[100px] pointer-events-none" aria-hidden="true"></div>
 
-      {/* ─── Header Text ─── */}
+      {/* Header Text */}
       <div className="flex flex-col mb-12 md:mb-16 relative z-10 w-full">
         <p className="text-brand text-xs font-bold tracking-widest uppercase mb-3">Unlocking Potential</p>
         <h1 className="text-title text-text-primary">
@@ -24,7 +24,7 @@ const ClassesHero = () => {
         </h1>
       </div>
 
-      {/* ─── Levels ─── */}
+      {/* Levels */}
       <ol className="relative z-10 grid w-full grid-cols-1 gap-12 md:grid-cols-3 md:gap-6">
         {/* The path from one level to the next, through the circles' centres */}
         <span className="pointer-events-none absolute left-[16.67%] right-[16.67%] top-18 hidden h-px bg-linear-to-r from-border-default via-brand/40 to-border-default md:block" aria-hidden="true" />

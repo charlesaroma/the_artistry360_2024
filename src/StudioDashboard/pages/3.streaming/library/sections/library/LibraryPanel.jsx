@@ -18,6 +18,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
   const [deleting, setDeleting] = useState(null);
   const { data: types = [] } = useTitleTypes();
 
+  // Type and status first, then a text search over title, synopsis, cast and crew.
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return titles.items.filter((t) => {
@@ -37,6 +38,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
         onEdit: (t) => onEdit({ title: t, tab: "details" }),
         onDelete: setDeleting,
         onTogglePublish: (t) =>
+          // Publishing stamps a release date if there isn't one; unpublishing keeps the date.
           update(t.id, {
             publishStatus: t.publishStatus === "published" ? "draft" : "published",
             releaseAt: t.publishStatus === "published" ? t.releaseAt : t.releaseAt ?? new Date().toISOString(),
@@ -50,6 +52,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
     setDeleting(null);
   };
 
+  // An empty library gets a call to upload rather than an empty table.
   if (!titles.isLoading && !titles.items.length) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-white/10 py-20 text-center">
@@ -64,8 +67,10 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
   return (
     <>
       <LibraryToolbar types={types} search={search} onSearch={setSearch} type={type} onType={setType} status={status} onStatus={setStatus} />
+      {/* resetKey sends the pager back to page one whenever a filter changes. */}
       <StudioTable columns={columns} data={rows} resetKey={`${search}|${type}|${status}`} noun="titles" emptyText="No titles match these filters." />
 
+      {/* Title Editor: keyed by title so switching rows starts fresh. */}
       {editing && (
         <Suspense fallback={null}>
           <TitleEditor key={editing.title.id} title={editing.title} initialTab={editing.tab} onClose={() => onEdit(null)} onSave={titles.update} />

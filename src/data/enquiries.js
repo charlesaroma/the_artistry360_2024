@@ -1,4 +1,4 @@
-// Enquiries (seed)
+/* Enquiries Seed */
 // Messages from the public contact form. The Studio's Overview lists the
 // newest and counts the unread; the contact form adds to this list.
 const hoursAgo = (h) => new Date(Date.now() - h * 3600_000).toISOString();

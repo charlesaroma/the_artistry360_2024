@@ -34,6 +34,7 @@ export default function StudioTalent() {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
 
+  // Discipline, availability and visibility first, then a text search over names, ID, base, roles and skills.
   const rows = useMemo(() => {
     const q = filters.q.trim().toLowerCase();
     return talent.items.filter((t) => {
@@ -45,6 +46,7 @@ export default function StudioTalent() {
     });
   }, [talent.items, filters]);
 
+  // Closing also drops ?open= so a refresh doesn't reopen the form.
   const close = () => {
     setEditing(null);
     if (linked) setParams((p) => { p.delete("open"); return p; }, { replace: true });
@@ -89,11 +91,13 @@ export default function StudioTalent() {
         <Button onClick={() => setEditing("new")}><UserPlus className="h-4 w-4" aria-hidden="true" /> Add talent</Button>
       </PageHeader>
 
+      {/* Filters, the roster, then the showcase clips. */}
       <TalentFilters filters={filters} onChange={setFilters} shown={rows.length} total={talent.items.length} />
       <TalentTable rows={rows} resetKey={JSON.stringify(filters)} onEdit={setEditing} onDelete={setDeleting} onTogglePublished={togglePublished} busyId={busyId} />
       <MonologuesPanel />
 
       <Modal isOpen={Boolean(editing)} onClose={close} title={editing === "new" ? "Add talent" : `Edit ${editing?.talentId ?? ""}`} size="lg" dismissable={!talent.isSaving}>
+        {/* Keyed so switching talent starts a fresh form. */}
         {editing && <TalentForm key={editing === "new" ? "new" : editing.id} talent={editing === "new" ? null : editing} onSubmit={save} saving={talent.isSaving} serverError={error} />}
       </Modal>
       <ConfirmDialog

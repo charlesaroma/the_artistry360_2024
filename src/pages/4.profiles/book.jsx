@@ -17,6 +17,7 @@ export default function BookTalentPage() {
   const ids = useShortlist();
   const [sent, setSent] = useState(null);
 
+  // Once sent, the confirmation replaces the form.
   if (sent) return <BookingSent result={sent} />;
 
   return (
@@ -29,6 +30,7 @@ export default function BookTalentPage() {
         Tell us about your project and how to reach you. One request covers every talent on your shortlist; our agency handles every booking.
       </p>
 
+      {/* Empty shortlist: send them back to pick talent. */}
       {ids.length === 0 ? (
         <div className="mt-10 rounded-3xl border border-dashed border-border-default p-10 text-center">
           <p className="text-text-secondary">Your shortlist is empty. Add talents from the roster with the + button.</p>
@@ -36,6 +38,7 @@ export default function BookTalentPage() {
         </div>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+          {/* Shortlist: each chip can be removed here. */}
           <aside aria-label="Your shortlist">
             <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-text-muted">
               Your shortlist ({ids.length})
@@ -47,6 +50,7 @@ export default function BookTalentPage() {
           </aside>
           <BookingForm
             talentIds={ids}
+            // The shortlist is spent once the request is sent.
             onSent={(result) => {
               shortlist.clear();
               setSent(result);

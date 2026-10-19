@@ -1,3 +1,4 @@
+/* Voting Terms */
 import { NavLink } from "react-router-dom";
 import Icon from "@/components/ui/Icon";
 import { Banknote, ClipboardCheck, FilePen, Mail, Scale, ShieldUser, UserCheck, Vote } from "lucide-react";
@@ -97,14 +98,14 @@ const VotingTerms = () => {
 
   return (
     <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b relative z-0 overflow-hidden">
-      {/* ─── Background ─── */}
+      {/* Background */}
       <div className="absolute inset-0 z-[-1] overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/3 w-[400px] h-[400px] bg-brand/6 rounded-full blur-[120px]"></div>
         <div className="absolute bottom-0 right-1/4 w-[300px] h-[300px] bg-brand/4 rounded-full blur-[100px]"></div>
       </div>
 
       <div className="w-full shell [--shell-max:56rem]">
-        {/* ─── Header ─── */}
+        {/* Header */}
         <div className="flex flex-col items-center text-center mb-16">
           <div className="flex items-center gap-3 mb-4">
             <p className="text-brand text-xs font-bold tracking-widest uppercase">
@@ -128,7 +129,7 @@ const VotingTerms = () => {
           </div>
         </div>
 
-        {/* ─── Sections ─── */}
+        {/* Sections */}
         <div className="flex flex-col gap-8">
           {sections.map((section) => (
             <div
@@ -158,7 +159,7 @@ const VotingTerms = () => {
           ))}
         </div>
 
-        {/* ─── Contact for Questions ─── */}
+        {/* Contact for Questions */}
         <div className="mt-12 text-center">
           <p className="text-text-muted text-sm mb-4">
             Questions about these terms?

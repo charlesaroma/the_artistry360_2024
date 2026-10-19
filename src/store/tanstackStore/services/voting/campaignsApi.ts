@@ -21,7 +21,7 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
   }, 250, signal);
 }
 
-/* ── Voting (mock) ──
+/* Voting (mock)
    Live, both go to the API (docs/12-backend-integration.md):
    - a free vote: `POST voting/campaigns/:id/votes` with the voter's token.
      The server allows one per campaign every 24 hours and checks the device

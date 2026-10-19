@@ -19,6 +19,7 @@ export default function CatalogPanel({ titles }) {
         noun="type"
         description="What a title is. Every title has exactly one, e.g. Film, Series or Documentary."
         collection={types}
+        // A type in use can't be deleted: every title needs one.
         countFor={(id) => titles.filter((t) => t.type === id).length}
         lockInUse
       />
@@ -35,6 +36,7 @@ export default function CatalogPanel({ titles }) {
         noun="warning"
         description="Viewer advisories you can tag on any title. Shown before playback and on the title page. Must comply with Ugandan media law — nudity is prohibited. To rename a warning, remove it from all titles first."
         collection={advisories}
+        // Titles store warnings by name, not id, so count by the name.
         countFor={(id) => {
           const name = advisories.items.find((a) => a.id === id)?.name;
           return name ? titles.filter((t) => t.advisories?.includes(name)).length : 0;

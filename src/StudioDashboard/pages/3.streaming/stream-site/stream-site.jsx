@@ -29,6 +29,7 @@ export default function StreamingSite() {
         <PageLoader className="min-h-60" />
       ) : (
         <>
+          {/* One document, four forms: each saves only its own part. */}
           <CommunitySection value={doc.data.community} onSave={doc.save} />
           <HeroSection value={doc.data.hero} titles={titles} onSave={doc.save} />
           <RowsSection value={doc.data.rows} types={types} categories={categories} onSave={doc.save} />

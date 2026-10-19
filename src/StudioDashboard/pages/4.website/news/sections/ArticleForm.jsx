@@ -1,3 +1,4 @@
+/* Article Form */
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 import PhotoField from "@/StudioDashboard/components/PhotoField";
@@ -8,6 +9,7 @@ const inputClass =
 const labelClass =
   "text-text-secondary text-xs font-bold uppercase tracking-widest mb-1";
 
+// News categories are a shared, editable list. The current value stays listed even if it was removed from the list.
 function CategoryField({ value, onChange }) {
   const { newsCategories } = useOptionLists();
   const add = useAddOption("newsCategories");
@@ -15,6 +17,7 @@ function CategoryField({ value, onChange }) {
   return <CreatableSelect label="Category" noun="category" value={value} onChange={onChange} options={options} onCreate={add} />;
 }
 
+// The article or event editor. The parent owns formData, so the same form serves New and Edit.
 const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
   <form onSubmit={onSubmit} className="flex flex-col gap-5">
     <div className="flex flex-col">
@@ -41,6 +44,7 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
       />
     </div>
 
+    {/* Shown on the article's preview page; the excerpt is what cards show. */}
     <div className="flex flex-col">
       <label className={labelClass}>Full Content (Optional)</label>
       <textarea
@@ -67,6 +71,7 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
       </div>
     </div>
 
+    {/* Dates: one day, or a range for a multi-day event. The end can't be before the start. */}
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col">
         <label htmlFor="article-date" className={labelClass}>Date / Start Date</label>
@@ -86,6 +91,7 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
           min={formData.date || undefined}
           className={inputClass + " cursor-pointer"}
           value={formData.endDate ?? ""}
+          // A cleared end date is removed rather than saved as empty.
           onChange={(e) => setFormData((p) => ({ ...p, endDate: e.target.value || undefined }))}
         />
       </div>
@@ -101,6 +107,7 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
       />
     </div>
 
+    {/* Cover Image */}
     <PhotoField
       label="Cover image"
       value={formData.image}

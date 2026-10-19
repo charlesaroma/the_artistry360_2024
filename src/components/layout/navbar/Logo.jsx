@@ -1,3 +1,4 @@
+/* Logo */
 import { Link } from "react-router-dom";
 
 import BrandLogo from "@/components/ui/brand/BrandLogo";

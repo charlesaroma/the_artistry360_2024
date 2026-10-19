@@ -9,6 +9,7 @@ export default function WizardStepper({ steps, current, onJump, canJump }) {
       {steps.map((label, i) => {
         const done = i < current;
         const active = i === current;
+        // Once the upload has a title to attach to, any later step can be reopened. The Video step can't: the file is already sent.
         const clickable = canJump && i > 0 && i !== current;
         return (
           <li key={label} className="flex shrink-0 items-center gap-2">
@@ -30,6 +31,7 @@ export default function WizardStepper({ steps, current, onJump, canJump }) {
               </span>
               {label}
             </button>
+            {/* Connector line between steps. */}
             {i < steps.length - 1 && <span className="h-px w-4 bg-white/10" aria-hidden="true" />}
           </li>
         );

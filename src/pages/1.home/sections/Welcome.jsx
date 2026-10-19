@@ -1,15 +1,16 @@
+/* Welcome */
 import { NavLink } from "react-router-dom";
 
 const Welcome = () => {
   return (
     <div className="w-full relative bg-surface-primary section-y overflow-hidden">
-      {/* ─── Background Elements ─── */}
+      {/* Background Elements */}
       <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-brand/5 rounded-full blur-[100px] pointer-events-none"></div>
 
-      {/* ─── Main Content Wrapper ─── */}
+      {/* Main Content Wrapper */}
       <div className="shell">
         <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-24 relative z-10">
-          {/* ─── Left Selection: Titles ─── */}
+          {/* Left Selection: Titles */}
           <div className="w-full lg:w-1/2 flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <span className="text-brand font-bold uppercase tracking-widest text-xs">
@@ -25,7 +26,7 @@ const Welcome = () => {
             </h2>
           </div>
 
-          {/* ─── Right Section: Body & CTA ─── */}
+          {/* Right Section: Body & CTA */}
           <div className="w-full lg:w-1/2 flex flex-col gap-8 justify-center mt-4 lg:mt-12">
             <p className="text-text-secondary text-base lg:text-lg leading-relaxed text-justify relative">
               <span className="absolute -top-10 -left-6 text-6xl text-surface-card font-serif opacity-50 z-[-1]">

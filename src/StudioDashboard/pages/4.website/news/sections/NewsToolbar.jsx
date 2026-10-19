@@ -1,3 +1,4 @@
+/* News Toolbar */
 import Icon from "@/components/ui/Icon";
 import { Search } from "lucide-react";
 
@@ -22,6 +23,7 @@ const NewsToolbar = ({
         className="w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:border-brand transition-colors"
       />
     </div>
+    {/* Category Filters: the page's list includes All. */}
     <div className="flex gap-2 flex-wrap">
       {categories.map((cat) => (
         <button

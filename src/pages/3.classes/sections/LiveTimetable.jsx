@@ -5,9 +5,11 @@ import { CalendarClock, Clock, Radio } from "lucide-react";
 import { useUpcomingClasses } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
 
+// Formatters made once, not per render.
 const day = new Intl.DateTimeFormat("en-UG", { weekday: "short", day: "numeric", month: "short" });
 const weekday = new Intl.DateTimeFormat("en-UG", { weekday: "short" });
 const time = new Intl.DateTimeFormat("en-UG", { hour: "numeric", minute: "2-digit" });
+// Short labels; pay-per-view shows its price instead.
 const ACCESS = { free: "Free", subscription: "Members" };
 
 /**
@@ -31,6 +33,7 @@ export default function LiveTimetable() {
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {classes.map((c) => (
             <li key={c.id} className="flex gap-5 rounded-2xl border border-border-default bg-surface-card/60 p-5 md:p-6">
+              {/* Date Block: weekday over day of the month, like a tear-off calendar. */}
               <div className="flex w-20 shrink-0 flex-col items-center justify-center rounded-xl bg-brand/10 py-3 text-center">
                 <span className="text-xs font-bold uppercase tracking-widest text-brand">{weekday.format(new Date(c.startsAt))}</span>
                 <span className="text-heading text-text-primary">{new Date(c.startsAt).getDate()}</span>
@@ -48,6 +51,7 @@ export default function LiveTimetable() {
           ))}
         </ul>
       ) : (
+        // Nothing scheduled: point to the contact page instead.
         <p className="text-text-secondary">No live classes are scheduled right now. <Link to="/contact" className="text-brand hover:underline">Ask about the next intake</Link>.</p>
       )}
     </section>

@@ -1,4 +1,4 @@
-// Organiser Requests (seed)
+/* Organiser Requests Seed */
 // Requests from the "Run a campaign" form, waiting for the Studio team.
 export const organiserRequests = [
   {

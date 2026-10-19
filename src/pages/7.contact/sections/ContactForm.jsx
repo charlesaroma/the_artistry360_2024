@@ -33,6 +33,7 @@ export default function ContactForm() {
   const onSubmit = async ({ firstName, lastName, ...rest }) => {
     setServerError("");
     try {
+      // The Studio stores one name, so the two fields are joined.
       await sendMessage.mutateAsync({ name: `${firstName} ${lastName}`, ...rest });
       setSent(true);
       reset(EMPTY);
@@ -56,6 +57,7 @@ export default function ContactForm() {
         </div>
       )}
 
+      {/* The form stays in place after sending, emptied, so another message can follow. */}
       <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="First Name" autoComplete="given-name" placeholder="John" input={register("firstName")} error={errors.firstName?.message} />

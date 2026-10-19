@@ -5,6 +5,7 @@ import { CalendarClock } from "lucide-react";
 import Panel from "@/StudioDashboard/components/Panel";
 import { formatDateTime } from "@/utils/format";
 
+// The next scheduled live classes, with a way to schedule one when there are none.
 export default function ClassesSnapshot({ academy }) {
   const list = academy.upcomingClasses;
   return (

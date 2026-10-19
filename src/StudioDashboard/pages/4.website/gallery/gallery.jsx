@@ -1,3 +1,4 @@
+/* Studio Gallery */
 import { useState } from "react";
 import { useCollection, galleryResource } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
@@ -25,7 +26,7 @@ const StudioGallery = () => {
   });
 
   {
-    /* ─── Helpers & Filtering ─── */
+    /* Helpers & Filtering */
   }
   const categories = ["All", ...new Set(items.map((i) => i.category))];
   const resetForm = () =>
@@ -46,7 +47,7 @@ const StudioGallery = () => {
   });
 
   {
-    /* ─── Handlers ─── */
+    /* Handlers */
   }
   const openUpload = () => {
     resetForm();
@@ -90,12 +91,12 @@ const StudioGallery = () => {
 
   return (
     <div className="w-full flex justify-center py-2 relative z-0 overflow-hidden">
-      {/* ─── Background Elements ─── */}
+      {/* Background Elements */}
       <div className="absolute inset-0 z-[-1] pointer-events-none">
         <div className="absolute bottom-1/4 left-1/4 w-[300px] h-[300px] bg-info/5 rounded-full blur-[80px]"></div>
       </div>
 
-      {/* ─── Main Content ─── */}
+      {/* Main Content */}
       <div className="w-full max-w-7xl mx-auto">
         <GalleryHeader onUpload={openUpload} />
         <GalleryToolbar
@@ -106,7 +107,7 @@ const StudioGallery = () => {
           onFilterChange={setFilterCategory}
         />
 
-        {/* ─── Gallery Grid ─── */}
+        {/* Gallery Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredGallery.map((item) => (
             <GalleryCard
@@ -125,7 +126,7 @@ const StudioGallery = () => {
         </div>
       </div>
 
-      {/* ─── Modals ─── */}
+      {/* Modals */}
       <Modal
         isOpen={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}

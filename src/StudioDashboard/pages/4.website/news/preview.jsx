@@ -21,6 +21,7 @@ export default function StudioNewsPreview() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
+      {/* Preview Bar: back, whether it is live, and Edit or Open live page. */}
       <div className="sticky top-16 z-20 -mx-4 mb-8 flex flex-wrap items-center gap-3 border-b border-border-subtle bg-surface-primary/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
         <Link to="/studio/news" className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-muted hover:text-brand">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> News & Events

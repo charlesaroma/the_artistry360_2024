@@ -11,6 +11,7 @@ import StudioTable from "@/StudioDashboard/components/StudioTable";
 import { formatUGX } from "@/utils/formatCurrency";
 import CampaignStatus from "@/StudioDashboard/pages/5.voting/shared/CampaignStatus";
 
+// A shared table cell for UGX amounts.
 const money = ({ getValue }) => <span className="font-mono text-sm tabular-nums text-text-secondary">{formatUGX(getValue())}</span>;
 
 function Total({ label, value, tone = "text-text-primary" }) {
@@ -24,6 +25,7 @@ function Total({ label, value, tone = "text-text-primary" }) {
 
 export default function VotingRevenue() {
   const { items, isLoading } = useCollection(campaignsResource);
+  // Highest earning first; totals cover every campaign, whatever the search.
   const rows = useMemo(() => [...items].sort((a, b) => b.revenueUGX - a.revenueUGX), [items]);
   const sum = (key) => items.reduce((s, c) => s + (c[key] ?? 0), 0);
 
@@ -44,6 +46,7 @@ export default function VotingRevenue() {
       { accessorKey: "revenueFromVipUGX", header: "VIP", cell: money },
       { accessorKey: "importedRevenueUGX", header: "Carried over", cell: money },
       {
+        // The payment count links to those payments in Transactions.
         accessorKey: "orders",
         header: "Payments",
         cell: ({ row, getValue }) => (
@@ -65,6 +68,7 @@ export default function VotingRevenue() {
   return (
     <div className="mx-auto w-full max-w-7xl">
       <PageHeader title="Revenue" description="What each campaign has earned from completed payments for votes and VIP packages. Each payment is in Transactions. PesaPal fees and organiser payouts arrive with the payments module." />
+      {/* Totals */}
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Total label="Total revenue" value={formatUGX(sum("revenueUGX"))} tone="text-success" />
         <Total label="Paid votes" value={formatUGX(sum("revenueFromVotesUGX"))} />

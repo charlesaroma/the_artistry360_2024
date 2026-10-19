@@ -49,10 +49,12 @@ export default function GalleryLightbox({ images, index, onIndex, onClose }) {
   }, [index]);
 
   if (!photo) return null;
+  // Untitled photos are named by their category.
   const caption = photo.title || `${photo.category} photo`;
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`Photo ${index + 1} of ${count}: ${caption}`} className="fixed inset-0 z-9999 flex flex-col bg-surface-primary/95 backdrop-blur-xl" onClick={onClose}>
+      {/* Top Bar: caption, position and Close. Clicks here don't reach the backdrop, which closes. */}
       <div className="flex items-center justify-between gap-4 p-4 sm:p-6" onClick={(e) => e.stopPropagation()}>
         <p className="min-w-0 text-sm">
           <span className="block truncate font-bold text-text-primary">{caption}</span>
@@ -65,6 +67,7 @@ export default function GalleryLightbox({ images, index, onIndex, onClose }) {
 
       <div
         className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20"
+        // Swipe left or right past SWIPE_PX to change photo.
         onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
         onTouchEnd={(e) => {
           const dx = e.changedTouches[0].clientX - (touchX.current ?? 0);
@@ -73,6 +76,7 @@ export default function GalleryLightbox({ images, index, onIndex, onClose }) {
         }}
       >
         <img key={photo.id} src={photo.image} alt={caption} onClick={(e) => e.stopPropagation()} className="max-h-full max-w-full rounded-2xl border border-border-default object-contain shadow-2xl" />
+        {/* Previous and Next, only when there is more than one photo. */}
         {count > 1 && (
           <>
             <button type="button" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous photo" className="absolute left-2 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-border-default bg-surface-card/80 text-text-primary transition-colors hover:border-brand hover:bg-brand hover:text-surface-primary sm:left-6">
@@ -85,6 +89,7 @@ export default function GalleryLightbox({ images, index, onIndex, onClose }) {
         )}
       </div>
 
+      {/* Thumbnail Strip: the current one is marked and kept in view. */}
       {count > 1 && (
         <div ref={stripRef} role="group" aria-label="All photos" className="flex shrink-0 gap-2 overflow-x-auto px-4 py-4 sm:justify-center sm:px-6" onClick={(e) => e.stopPropagation()}>
           {images.map((img, i) => (

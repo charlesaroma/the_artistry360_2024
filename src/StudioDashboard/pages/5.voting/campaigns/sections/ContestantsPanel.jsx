@@ -15,6 +15,7 @@ export default function ContestantsPanel({ campaignId }) {
   const [form, setForm] = useState(blank);
   const [error, setError] = useState("");
 
+  // Run a change and show its error in the panel; true when it worked.
   const run = async (action) => {
     setError("");
     try {
@@ -47,6 +48,7 @@ export default function ContestantsPanel({ campaignId }) {
 
       {error && <p role="alert" className="m-4 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
+      {/* Add Form: replaces the Add button until saved or cancelled. */}
       {adding && (
         <form onSubmit={add} className="flex flex-col gap-4 border-b border-border-subtle p-4">
           <Field label="Full name" input={{ value: form.fullName, onChange: (e) => setForm((f) => ({ ...f, fullName: e.target.value })) }} hint="Public: voting shows full names." />
@@ -59,6 +61,7 @@ export default function ContestantsPanel({ campaignId }) {
         </form>
       )}
 
+      {/* Contestant List: numbered in the order they were added. */}
       {contestants.isLoading ? (
         <p className="p-4 text-sm text-text-muted">Loading…</p>
       ) : contestants.items.length === 0 ? (
@@ -78,6 +81,7 @@ export default function ContestantsPanel({ campaignId }) {
                 onClick={() => run(() => contestants.remove(c.id))}
                 disabled={contestants.busy}
                 aria-label={`Remove ${c.fullName}`}
+                // The service refuses to remove a contestant with votes; the tooltip says why first.
                 title={c.votes > 0 ? "Contestants with votes can't be removed" : undefined}
                 className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl text-text-muted hover:bg-danger/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
               >

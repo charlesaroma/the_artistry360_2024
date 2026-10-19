@@ -15,6 +15,7 @@ import MonologueForm from "./MonologueForm";
 export default function MonologuesPanel() {
   const monologues = useCollection(monologuesResource);
   const { data: talent = [] } = useQuery(publicTalentQueries.list());
+  // Talent IDs to first names, for each row's label.
   const names = useMemo(() => new Map(talent.map((t) => [t.talentId, t.firstName])), [talent]);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
@@ -39,11 +40,13 @@ export default function MonologuesPanel() {
       <ul className="flex flex-col divide-y divide-border-default">
         {monologues.items.map((m) => (
           <li key={m.id} className="flex items-center gap-3 py-3">
+            {/* Where the clip lives: YouTube or an uploaded file. */}
             {m.source === "youtube" ? <YouTube className="h-5 w-5 shrink-0 text-danger" aria-label="YouTube" /> : <Film className="h-5 w-5 shrink-0 text-brand" aria-label="Upload" />}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-text-primary">{m.title}</span>
               <span className="block text-xs text-text-muted"><span className="font-mono">{m.talentId}</span> · {names.get(m.talentId) ?? "Unknown talent"}</span>
             </span>
+            {/* Opens the public talent page in a new tab, to check the clip in place. */}
             <a href={`/profile/${m.talentId.toLowerCase()}`} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-brand hover:underline">Open page</a>
             <button type="button" onClick={() => setRemoving(m)} aria-label={`Remove ${m.title}`} className="grid h-10 w-10 place-items-center rounded-lg text-text-muted hover:bg-danger-muted hover:text-danger">
               <Trash2 className="h-4 w-4" aria-hidden="true" />

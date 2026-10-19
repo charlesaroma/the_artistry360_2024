@@ -13,7 +13,7 @@ import EventBrief from "./EventBrief";
 export default function EventArticle({ event }) {
   return (
     <>
-      {/* ─── Headline & Hero Meta ─── */}
+      {/* Headline & Hero Meta */}
       <div className="max-w-4xl mb-12">
         <div className="flex items-center gap-3 text-text-muted text-xs font-bold uppercase tracking-widest mb-3">
           <span className="flex items-center gap-1.5 text-brand">

@@ -38,6 +38,7 @@ export default function VotingRequests() {
       requestId: request.id,
     });
     await requests.update(request.id, { status: "approved", campaignId: created.id });
+    // Straight into the new draft's editor to add dates and contestants.
     navigate(`/studio/voting/campaigns?open=${created.id}&edit=1`);
   };
 
@@ -45,6 +46,7 @@ export default function VotingRequests() {
     <div className="mx-auto w-full max-w-7xl">
       <PageHeader title="Requests" description="Organisers ask to run a campaign from the public site. Call them, then approve to set the campaign up as a draft." />
       {error && <p role="alert" className="mb-6 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
+      {/* Declined requests can be reopened back to pending. */}
       <OrganiserRequests
         requests={requests.items}
         onApprove={approve}

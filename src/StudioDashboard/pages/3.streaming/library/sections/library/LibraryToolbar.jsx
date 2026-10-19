@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 import { PUBLISH_STATUS } from "@/utils/streaming";
 
+// Search and the two filters above the library table. State lives in LibraryPanel.
 export default function LibraryToolbar({ types, search, onSearch, type, onType, status, onStatus }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">

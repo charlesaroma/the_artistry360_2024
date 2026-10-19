@@ -1,3 +1,4 @@
+/* Curriculum */
 import { useClasses } from "@/store/tanstackStore/queries/site";
 import CenterImage from "@/assets/images/img2.jpg";
 import { Hourglass, Lightbulb, Star } from "lucide-react";
@@ -11,7 +12,7 @@ const Curriculum = () => {
   if (!classesData) return null;
   return (
     <div className="w-full bg-surface-secondary flex flex-col lg:flex-row min-h-screen">
-      {/* ─── Left Text Block ─── */}
+      {/* Left Text Block */}
       <div className="w-full lg:w-[30%] pl-shell pr-[clamp(1rem,4vw,3.5rem)] py-[clamp(2.5rem,6vw,4rem)] flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-border-default">
         <h2 className="text-title text-brand mb-6 uppercase">
           Classes
@@ -27,7 +28,7 @@ const Curriculum = () => {
         </p>
       </div>
 
-      {/* ─── Center Hero Image ─── */}
+      {/* Center Hero Image */}
       <div className="w-full lg:w-[30%] min-h-[400px] lg:min-h-full relative overflow-hidden group">
         <img
           src={CenterImage}
@@ -37,7 +38,7 @@ const Curriculum = () => {
         <div className="absolute inset-0 bg-linear-to-t from-surface-primary/95 via-transparent to-surface-primary/30"></div>
       </div>
 
-      {/* ─── Right Feature List ─── */}
+      {/* Right Feature List */}
       <div className="w-full lg:w-[40%] bg-surface-primary p-10 md:p-14 lg:p-16 flex flex-col justify-center gap-10 border-t lg:border-t-0 lg:border-l border-border-default">
         {classesData.curriculum.map((item, index) => (
           <div key={item.id} id={item.id} className="flex flex-col relative group scroll-mt-28">

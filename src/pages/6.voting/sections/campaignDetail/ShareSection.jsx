@@ -1,3 +1,4 @@
+/* Share Section */
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { Link } from "lucide-react";

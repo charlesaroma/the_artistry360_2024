@@ -1,3 +1,4 @@
+/* Gallery Card */
 import Icon from "@/components/ui/Icon";
 import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 
@@ -9,7 +10,7 @@ const GalleryCard = ({ item, onEdit, onToggleVisibility, onDelete }) => (
       className="w-full h-40 sm:h-52 object-cover group-hover:scale-105 transition-transform duration-500"
     />
 
-    {/* ─── Hover Overlay (desktop only) ─── */}
+    {/* Hover Overlay (desktop only) */}
     <div className="absolute inset-0 bg-surface-primary/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:flex flex-col items-center justify-center gap-3 p-4">
       <h4 className="text-text-primary font-bold text-sm text-center leading-tight">
         {item.title}
@@ -58,7 +59,7 @@ const GalleryCard = ({ item, onEdit, onToggleVisibility, onDelete }) => (
       </span>
     </div>
 
-    {/* ─── Mobile Action Bar (always visible on small screens) ─── */}
+    {/* Mobile Action Bar (always visible on small screens) */}
     <div className="sm:hidden flex items-center justify-between p-2.5 border-t border-border-subtle bg-surface-card">
       <div className="flex flex-col min-w-0">
         <h4 className="text-text-primary font-bold text-xs truncate">

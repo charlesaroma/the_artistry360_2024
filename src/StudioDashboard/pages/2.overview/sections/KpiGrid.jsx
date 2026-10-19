@@ -5,6 +5,7 @@ import { Banknote, Eye, GraduationCap, Mail, UserCheck, Vote } from "lucide-reac
 import { cn } from "@/utils/cn";
 import { formatUGXCompact } from "@/utils/formatCurrency";
 
+// One headline figure. Tiles with a `to` open the page behind the number.
 function Tile({ label, value, detail, trend, icon: Glyph, to }) {
   const body = (
     <>
@@ -25,6 +26,7 @@ function Tile({ label, value, detail, trend, icon: Glyph, to }) {
 }
 
 export default function KpiGrid({ revenue, members, streaming, voting, queues }) {
+  // Month-on-month change in whole percent; 0 when there is no last month to compare.
   const change = revenue.lastMonth ? Math.round(((revenue.thisMonth - revenue.lastMonth) / revenue.lastMonth) * 100) : 0;
 
   return (

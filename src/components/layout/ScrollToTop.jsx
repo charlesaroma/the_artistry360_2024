@@ -1,9 +1,9 @@
-// src/components/ScrollToTop.jsx
+/* Scroll To Top */
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 /**
- * ScrollToTop – ensures the window scrolls to the top whenever the route changes.
+ * Scrolls the window to the top whenever the route changes.
  * This component should be placed inside the BrowserRouter so it has access to the location.
  */
 const ScrollToTop = () => {

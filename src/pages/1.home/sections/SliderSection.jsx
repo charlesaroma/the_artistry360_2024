@@ -1,3 +1,4 @@
+/* Slider Section */
 import { NavLink } from "react-router-dom";
 import Carousel from "@/components/ui/Carousel";
 
@@ -30,9 +31,9 @@ const SliderSection = () => {
       id="slider-section"
       className="w-full flex flex-col bg-surface-primary section-y overflow-hidden"
     >
-      {/* ─── Main Content Wrapper ─── */}
+      {/* Main Content Wrapper */}
       <div className="shell flex flex-col lg:flex-row items-center gap-16">
-        {/* ─── Text & Call to Action ─── */}
+        {/* Text & Call to Action */}
         <div className="w-full lg:w-[40%] flex flex-col justify-center gap-6">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-brand font-bold uppercase tracking-widest text-xs">
@@ -61,7 +62,7 @@ const SliderSection = () => {
           </NavLink>
         </div>
 
-        {/* ─── Image Slider ─── */}
+        {/* Image Slider */}
         <div className="w-full lg:w-[60%] relative">
           {/* Subtle background glow */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-brand/10 rounded-full blur-[100px] z-0 pointer-events-none"></div>

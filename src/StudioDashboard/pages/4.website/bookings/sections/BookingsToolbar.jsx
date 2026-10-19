@@ -22,6 +22,7 @@ export default function BookingsToolbar({ status, onStatus, counts, search, onSe
               status === t.value ? "bg-brand text-black" : "text-text-muted hover:text-text-primary",
             )}
           >
+            {/* Count beside each label. */}
             {t.label} <span className="tabular-nums opacity-70">{counts[t.value] ?? 0}</span>
           </button>
         ))}

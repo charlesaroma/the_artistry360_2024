@@ -99,6 +99,7 @@ export default function UploadWizard({ isOpen, onClose }) {
     onClose();
   };
 
+  // No footer on the file step: picking a file is the only way forward. Back stops at Details.
   const footer = step > 0 && (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="ghost" onClick={() => setStep((s) => s - 1)} disabled={step === 1}>
@@ -119,10 +120,12 @@ export default function UploadWizard({ isOpen, onClose }) {
     <Modal isOpen={isOpen} onClose={close} title="Upload to Streaming" size="lg" dismissable={!reading} footer={footer}>
       <WizardStepper steps={STEPS} current={step} canJump={Boolean(titleId)} onJump={setStep} />
 
+      {/* Step 0: choose the file. The upload starts as soon as it is accepted. */}
       {step === 0 && <FileDropzone onFile={handleFile} busy={reading} />}
 
       {step > 0 && (
         <FormProvider {...form}>
+          {/* The running upload stays in view on every later step. */}
           {upload && (
             <div className="mb-8">
               <UploadProgress
@@ -133,6 +136,7 @@ export default function UploadWizard({ isOpen, onClose }) {
               />
             </div>
           )}
+          {/* One form across the steps; each step shows only its own fields. */}
           <form onSubmit={save} noValidate>
             {step === 1 && <DetailsFields />}
             {step === 2 && <MediaFields titleId={titleId} frames={frames} />}

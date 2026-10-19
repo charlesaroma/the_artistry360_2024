@@ -6,6 +6,7 @@ import { Mail } from "lucide-react";
 import Panel from "@/StudioDashboard/components/Panel";
 import { useEnquiryRead } from "@/store/tanstackStore/queries/admin";
 
+// A short relative time, e.g. "12 min ago" or "Yesterday".
 const ago = (iso) => {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
   if (mins < 1) return "Just now";
@@ -26,6 +27,7 @@ export default function RecentEnquiries({ items }) {
         <ul className="-mx-5 divide-y divide-border-default md:-mx-6">
           {items.map((q) => (
             <li key={q.id} className="flex items-start gap-3 px-5 py-3 md:px-6">
+              {/* Unread dot, named for screen readers; read ones keep the space so rows stay aligned. */}
               <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${q.read ? "bg-transparent" : "bg-brand"}`} aria-label={q.read ? undefined : "Unread"} />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -37,6 +39,7 @@ export default function RecentEnquiries({ items }) {
               </div>
               <a
                 href={`mailto:${q.email}?subject=${encodeURIComponent(`Re: ${q.subject}`)}`}
+                // Opening a reply marks it read; the mail app does the rest.
                 onClick={() => !q.read && markRead(q.id)}
                 className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-border-subtle px-3 text-xs font-bold text-text-primary hover:bg-surface-card"
               >

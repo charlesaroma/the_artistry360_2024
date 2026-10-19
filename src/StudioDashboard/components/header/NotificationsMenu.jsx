@@ -8,6 +8,7 @@ import { useClickOutside } from "@/StudioDashboard/lib/useClickOutside";
 
 export default function NotificationsMenu() {
   const [open, setOpen] = useState(false);
+  // Fixed sample notifications for now; read state lives only in this menu.
   const [items, setItems] = useState(STUDIO_NOTIFICATIONS);
   const ref = useRef(null);
   const close = useCallback(() => setOpen(false), []);
@@ -25,6 +26,7 @@ export default function NotificationsMenu() {
         className="relative grid h-11 w-11 cursor-pointer place-items-center text-text-muted hover:text-text-primary"
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
+        {/* Unread Badge */}
         {unread > 0 && (
           <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-xs font-bold text-surface-primary">
             {unread}

@@ -24,6 +24,7 @@ export default function StudioBookings() {
   const bulk = useBookingBulk();
   const note = useBookingNote();
   const { admin } = useAuth();
+  // Status changes and notes record which staff member made them.
   const by = admin?.name;
   // The full roster (staff only): surnames, contacts and availability.
   const { data: roster = [] } = useQuery(talentQueries.list());
@@ -36,6 +37,7 @@ export default function StudioBookings() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [printRows, setPrintRows] = useState(null);
 
+  // Counts per status for the tabs, over every request regardless of search.
   const counts = useMemo(() => {
     const c = { all: bookings.items.length };
     for (const b of bookings.items) c[b.status] = (c[b.status] ?? 0) + 1;
@@ -62,6 +64,7 @@ export default function StudioBookings() {
       else next.add(id);
       return next;
     });
+  // Select all toggles the requests currently shown: if they are all ticked, clear; otherwise tick them.
   const toggleAll = () => setSelected((s) => (rows.every((r) => s.has(r.id)) ? new Set() : new Set(rows.map((r) => r.id))));
   const clear = () => setSelected(new Set());
 
@@ -87,6 +90,7 @@ export default function StudioBookings() {
     <div className="mx-auto w-full max-w-7xl">
       <PageHeader title="Bookings" description="Requests from guests who shortlisted talent on the website. Open one to reply, record each talent's outcome and export that guest's requests." />
 
+      {/* Filters, then the bulk bar while anything is selected, then the table. */}
       <BookingsToolbar status={status} onStatus={setStatus} counts={counts} search={search} onSearch={setSearch} />
       <BulkBar
         count={chosen.length}
@@ -98,6 +102,7 @@ export default function StudioBookings() {
       />
       <BookingsTable rows={rows} resetKey={`${status}|${search}`} selected={selected} onToggle={toggle} onToggleAll={toggleAll} onOpen={(b) => setOpenId(b.id)} />
 
+      {/* Detail: reply, record outcomes, add notes, export this guest. */}
       <Modal isOpen={Boolean(open)} onClose={() => setOpenId(null)} title={open ? `Booking request ${open.reference}` : "Booking request"} size="lg">
         {open && (
           <BookingDetail
@@ -119,6 +124,7 @@ export default function StudioBookings() {
         loading={bulk.busy}
         itemName={`${chosen.length} booking ${chosen.length === 1 ? "request" : "requests"}`}
       />
+      {/* Print Sheet: mounted only for an export; it opens the print dialog, then onDone clears it. */}
       {printRows && <PrintSheet title={printRows.title} rows={printRows.rows} names={names} onDone={endPrint} />}
     </div>
   );

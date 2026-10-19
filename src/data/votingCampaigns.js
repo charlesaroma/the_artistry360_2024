@@ -1,4 +1,4 @@
-// ─── Voting Campaigns (seed) ───
+/* Voting Campaigns Seed */
 // The one campaign list: the Studio edits it, /voting reads the published
 // ones. Status (upcoming, live, ended), contestant counts, vote totals,
 // revenue and the winner are all computed in services/voting/votingStore.ts,
@@ -90,7 +90,7 @@ export const votingCampaignsSeed = [
     vipDailyVotes: 10,
     vipTicketPerk: "Finals Live Arena VIP Access Pass",
   },
-  // ─── Upcoming Campaigns ───
+  // Upcoming Campaigns
   {
     id: "camp_008",
     title: "Mr. & Miss Artistry360 2027",
@@ -121,7 +121,7 @@ export const votingCampaignsSeed = [
     vipDailyVotes: 10,
     vipTicketPerk: "East Africa Film Awards Night Ticket",
   },
-  // ─── Finished Campaigns Data ───
+  // Finished Campaigns Data
   {
     id: "camp_006",
     title: "Commercial Face of 2025",

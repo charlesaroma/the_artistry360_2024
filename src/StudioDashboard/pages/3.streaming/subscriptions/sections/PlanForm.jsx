@@ -10,6 +10,7 @@ import { INTERVALS, fromPlanForm, planSchema, toPlanForm } from "./planSchema";
 export default function PlanForm({ plan, onClose, onSave }) {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(planSchema),
+    // Benefits are edited as lines of text and turned back into a list on save.
     defaultValues: toPlanForm(plan),
   });
   const submit = handleSubmit(async (v) => {
@@ -22,6 +23,7 @@ export default function PlanForm({ plan, onClose, onSave }) {
       isOpen
       onClose={onClose}
       title={plan ? `Edit ${plan.name}` : "New Plan"}
+      // The buttons sit in the modal footer, so Save calls submit directly.
       footer={
         <div className="flex justify-end gap-3">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>

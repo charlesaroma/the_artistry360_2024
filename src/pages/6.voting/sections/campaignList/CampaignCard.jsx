@@ -40,7 +40,7 @@ export default function CampaignCard({ campaign }) {
 
   return (
     <div className="group flex flex-col rounded-2xl bg-surface-card ring-1 ring-white/8 transition-all duration-300 hover:ring-brand/40 hover:shadow-[0_18px_50px_rgb(0_0_0/0.5)] overflow-hidden">
-      {/* ── Image ── */}
+      {/* Image */}
       <Link to={`/voting/${campaign.id}`} className="relative block aspect-[4/3] overflow-hidden shrink-0">
         <img
           src={campaign.image}
@@ -67,7 +67,7 @@ export default function CampaignCard({ campaign }) {
         )}
       </Link>
 
-      {/* ── Body ── */}
+      {/* Body */}
       <div className="flex flex-col gap-3 p-4 grow">
         <Link to={`/voting/${campaign.id}`}>
           <h3 className="line-clamp-2 text-subheading font-bold text-text-primary transition-colors group-hover:text-brand leading-snug">

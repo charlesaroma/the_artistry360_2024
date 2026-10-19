@@ -24,20 +24,24 @@ export default function StudioOverview() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      {/* Greeting and quick actions, then the headline figures. */}
       <OverviewHeader />
       <KpiGrid revenue={data.revenue} members={data.members} streaming={data.streaming} voting={data.voting} queues={data.queues} />
 
+      {/* Revenue and Needs Attention */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2"><RevenueChart months={data.revenue.months} /></div>
         <AttentionQueue queues={data.queues} streaming={data.streaming} />
       </div>
 
+      {/* Snapshots: streaming, live classes, voting. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <StreamingSnapshot streaming={data.streaming} />
         <ClassesSnapshot academy={data.academy} />
         <VotingSnapshot voting={data.voting} />
       </div>
 
+      {/* Enquiries and Most Booked */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <div className="xl:col-span-3"><RecentEnquiries items={data.recentInquiries} /></div>
         <div className="xl:col-span-2"><MostBooked /></div>

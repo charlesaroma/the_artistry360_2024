@@ -4,6 +4,7 @@ import { AMOUNT_TONE, paidAt } from "@/StudioDashboard/components/payments/payme
 import { formatUGX } from "@/utils/formatCurrency";
 import { STREAM_KIND, isAppStore } from "./streamPaymentFields";
 
+// Static columns: nothing here depends on page state.
 export const streamColumns = [
   { accessorKey: "createdAt", header: "Date", cell: ({ getValue }) => <span className="whitespace-nowrap text-sm text-text-secondary">{paidAt(getValue())}</span> },
   { accessorKey: "reference", header: "Reference", cell: ({ getValue }) => <span className="font-mono text-xs text-text-primary">{getValue()}</span> },
@@ -33,6 +34,7 @@ export const streamColumns = [
     cell: ({ getValue }) => (
       <span className="flex flex-col text-sm text-text-secondary">
         {getValue()}
+        {/* Which channel took the money: the app stores or PesaPal on the web. */}
         <span className="text-xs text-text-muted">{isAppStore(getValue()) ? "In the app" : "PesaPal"}</span>
       </span>
     ),

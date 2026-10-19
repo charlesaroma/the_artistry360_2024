@@ -1,3 +1,4 @@
+/* Gallery Toolbar */
 import Icon from "@/components/ui/Icon";
 import { Search } from "lucide-react";
 

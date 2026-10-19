@@ -4,6 +4,7 @@ import { ArrowLeft, CircleCheck } from "lucide-react";
 
 import { HOW_IT_WORKS } from "./howItWorks";
 
+// Shown after a campaign request is sent: thanks, where we'll reply, and the steps still to come.
 export default function OrganizerSubmitted({ orgName, email, phone }) {
   return (
     <section className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-surface-primary px-4 pb-24 pt-32 text-text-primary">
@@ -21,6 +22,7 @@ export default function OrganizerSubmitted({ orgName, email, phone }) {
         </div>
         <ol className="w-full space-y-3 rounded-2xl border border-border-default bg-surface-card/60 p-5 text-left">
           <li className="text-xs font-bold uppercase tracking-widest text-text-muted">What happens next</li>
+          {/* Skip the first step: sending the request is already done. */}
           {HOW_IT_WORKS.slice(1).map(({ title }, i) => (
             <li key={title} className="flex items-start gap-3">
               <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-brand/30 bg-brand/15 text-xs font-bold text-brand">{i + 1}</span>

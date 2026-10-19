@@ -46,6 +46,7 @@ export default function ImageDrop({ label, hint, value, onChange, aspect = "aspe
           over ? "border-brand bg-brand/5" : "border-white/10",
         )}
       >
+        {/* Filled: the image, with Replace and Remove on hover or keyboard focus. Empty: one big pick button. */}
         {value ? (
           <>
             <img src={value} alt="" className="h-full w-full object-cover" />
@@ -69,6 +70,7 @@ export default function ImageDrop({ label, hint, value, onChange, aspect = "aspe
           </button>
         )}
       </div>
+      {/* The real file input, hidden; clearing its value lets the same file be picked twice. */}
       <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
       {error && <p role="alert" className="text-xs font-semibold text-danger">{error}</p>}
     </div>

@@ -36,7 +36,7 @@ export default function VotingCampaignDetail() {
   const campaign = data?.campaign;
   useSeo(campaign && campaignSeo(campaign));
 
-  // The contestant whose vote window is open — kept as an id so the window
+  // The contestant whose vote window is open, kept as an id so the window
   // shows the fresh count after a vote refreshes the leaderboard.
   const [selectedId, setSelectedId] = useState(null);
   // Initial step/done data passed from PesaPal return URL or VIP shortcut.
@@ -85,7 +85,7 @@ export default function VotingCampaignDetail() {
 
   return (
     <div className="relative z-0 flex min-h-screen w-full flex-col overflow-hidden bg-surface-primary page-top section-b font-sans">
-      {/* ─── Ambient glow ─── */}
+      {/* Ambient glow */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <img src={campaign.image} alt="" aria-hidden className="h-full w-full object-cover opacity-[0.04] blur-3xl scale-110" />
         <div className="absolute inset-0 bg-linear-to-b from-surface-primary via-surface-primary/96 to-surface-primary" />
@@ -102,7 +102,7 @@ export default function VotingCampaignDetail() {
           Back to Campaigns
         </NavLink>
 
-        {/* ── 1. Title first ── */}
+        {/* 1. Title first */}
         <div className="mb-10 max-w-4xl">
           <div className="mb-5 flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-brand/40 bg-brand/20 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand">
@@ -130,7 +130,7 @@ export default function VotingCampaignDetail() {
           </p>
         </div>
 
-        {/* ── 2. Cinematic banner image ── */}
+        {/* 2. Cinematic banner image */}
         <div className="relative mb-10 w-full overflow-hidden rounded-3xl border border-white/8 shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
           <div className="aspect-video lg:aspect-[21/9]">
             <img src={campaign.image} alt={campaign.title} className="h-full w-full object-cover" />
@@ -147,7 +147,7 @@ export default function VotingCampaignDetail() {
           )}
         </div>
 
-        {/* ── 3. Countdown + Share ── */}
+        {/* 3. Countdown + Share */}
         {!isClosed ? (
           <div className="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
             {/* Countdown card */}
@@ -194,10 +194,10 @@ export default function VotingCampaignDetail() {
           )
         )}
 
-        {/* ─── Voting Info Banner ─── */}
+        {/* Voting Info Banner */}
         {!isClosed && <VotingInfoBanner />}
 
-        {/* ── 4. Leaderboard ── */}
+        {/* 4. Leaderboard */}
         <div className="mb-10 mt-10 flex items-center justify-between border-b border-border-default pb-4">
           <h2 className="text-heading tracking-wide text-white">
             {isClosed ? "Final Standings" : "Live Leaderboard"}
@@ -229,7 +229,7 @@ export default function VotingCampaignDetail() {
         </div>
       </div>
 
-      {/* ─── Vote Window ─── */}
+      {/* Vote Window */}
       {selectedParticipant && !isClosed && (
         <VoteWindow
           campaign={campaign}

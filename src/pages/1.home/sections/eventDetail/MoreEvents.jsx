@@ -13,6 +13,7 @@ export default function MoreEvents({ events }) {
           <span className="text-brand font-bold uppercase tracking-widest text-xs">Discover More</span>
           <h3 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight mt-1">More News & Events</h3>
         </div>
+        {/* View All jumps to the news section on the home page. */}
         <NavLink to="/#news-section" className="text-brand hover:text-brand-light text-xs font-bold uppercase tracking-widest transition-colors flex items-center gap-1.5">
           <span>View All</span>
           <span aria-hidden="true">→</span>
@@ -26,6 +27,7 @@ export default function MoreEvents({ events }) {
             to={`/events/${item.id}`}
             className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md"
           >
+            {/* Cover with its category badge. */}
             <div className="w-full h-48 overflow-hidden relative">
               <img src={item.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               <div className="absolute top-4 left-4">

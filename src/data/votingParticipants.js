@@ -1,4 +1,4 @@
-// ─── Voting Contestants (seed) ───
+/* Voting Contestants Seed */
 // Independent of the talent roster: voting is transparent, so full names
 // and real photos are public. The Studio adds contestants per campaign.
 // One line per contestant: [photo, full name, bio, votes]. Votes are the
@@ -9,7 +9,7 @@
 const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=400&h=500`;
 
 const votingParticipants = {
-  // ─── Live ───
+  // Live
   camp_001: [
     ["1531746020798-e6953c6e8e04", "Aisha Nakamura", "Spring cohort standout with a gift for Shakespearean drama.", 14200],
     ["1529626455594-4ff0802cfb7e", "Brenda Ochieng", "Known for emotional depth and a screen presence that commands attention.", 11850],
@@ -61,7 +61,7 @@ const votingParticipants = {
     ["1552058544-f2b08422138a", "Derrick Okello", 'Animator behind the stop-motion short "Clay City".', 310],
   ],
 
-  // ─── Draft ───
+  // Draft
   camp_005: [
     ["1506277886164-e25aa3f4ef7f", "Allan Wasswa", "Krump and Afro-fusion, three-time Kampala battle finalist.", 0],
     ["1531427186611-ecfd6d936c79", "Isaac Odongo", "Breakdancer from Lira who teaches free classes on weekends.", 0],
@@ -70,7 +70,7 @@ const votingParticipants = {
     ["1527980965255-d3b416303d12", "Eric Mwesigwa", "Popping specialist and half of the duo Two Left Feet.", 0],
   ],
 
-  // ─── Upcoming ───
+  // Upcoming
   camp_008: [
     ["1573496359142-b8d87734a5a2", "Angella Katusiime", "Model and law student from Mbarara.", 0],
     ["1548142813-c348350df52b", "Cynthia Nanyonga", "Actor and presenter on a youth TV show.", 0],
@@ -90,7 +90,7 @@ const votingParticipants = {
     ["1472099645785-5658abf4ff4e", "Daniel Kigozi", 'Uganda. "The Long Way Home", a road movie in 20 minutes.', 0],
   ],
 
-  // ─── Ended (votes add up to each campaign's final total) ───
+  // Ended (votes add up to each campaign's final total)
   camp_006: [
     ["1534528741775-53994a69daeb", "Sarah Nambooze", "Now the face of a national telecom campaign.", 68400],
     ["1494790108377-be9c29b29330", "Brenda Nankya", "Runner-up, signed by a Nairobi fashion label.", 52100],

@@ -29,6 +29,7 @@ export default function AddChip({ noun, onCreate }) {
     }
   };
 
+  // Closed: just the dashed "+ New" chip.
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-white/20 px-4 text-xs font-bold text-text-muted transition-colors hover:border-brand hover:text-brand">
@@ -66,6 +67,7 @@ export default function AddChip({ noun, onCreate }) {
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </span>
+      {/* A duplicate or failed save shows under the box, which stays open to fix it. */}
       {problem && <span role="alert" className="pl-3 text-xs text-danger">{problem}</span>}
     </span>
   );

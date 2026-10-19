@@ -1,4 +1,4 @@
-// News & Events (seed)
+/* News And Events Seed */
 // The one list: the Studio edits it and the home page's News & Events strip
 // shows the published ones, newest first. `endDate` is for multi-day events.
 export const newsEventsData = [

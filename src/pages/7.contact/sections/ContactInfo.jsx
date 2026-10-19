@@ -1,3 +1,4 @@
+/* Contact Info */
 import Icon from "@/components/ui/Icon";
 import { MapPin, PhoneCall, Send } from "lucide-react";
 import { Facebook, Instagram, XBrand, YouTube } from "@/components/ui/BrandIcons";
@@ -23,13 +24,13 @@ const ContactInfo = () => {
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* ─── Compact Info Cards ─── */}
+      {/* Compact Info Cards */}
       {infoCards.map((card, idx) => (
         <div
           key={idx}
           className="flex items-center gap-4 p-4 bg-surface-card/60 backdrop-blur-sm border border-border-default rounded-xl hover:border-brand/40 hover:bg-surface-card transition-all duration-200 group cursor-pointer"
         >
-          {/* ─── Icon ─── */}
+          {/* Icon */}
           <div className="w-10 h-10 shrink-0 rounded-lg bg-brand/10 border border-brand/20 flex items-center justify-center group-hover:bg-brand group-hover:border-brand transition-colors duration-300">
             <Icon
               icon={card.icon}
@@ -48,7 +49,7 @@ const ContactInfo = () => {
         </div>
       ))}
 
-      {/* ─── Social Links ─── */}
+      {/* Social Links */}
       <div className="flex items-center gap-3 mt-2 px-1">
         {[
           { icon: Instagram, label: "Instagram" },

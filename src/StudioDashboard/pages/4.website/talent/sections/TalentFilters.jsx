@@ -8,6 +8,7 @@ import { AVAILABILITY } from "@/utils/talent";
 /** Search plus three dropdowns; each narrows the table below. */
 export default function TalentFilters({ filters, onChange, shown, total }) {
   const { disciplineGroups } = useOptionLists();
+  // One change handler per control; the page holds the filter state.
   const set = (key) => (e) => onChange({ ...filters, [key]: e.target.value });
   return (
     <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-border-default bg-surface-card/60 p-3 lg:flex-row lg:items-center">
@@ -35,6 +36,7 @@ export default function TalentFilters({ filters, onChange, shown, total }) {
           <option value="hidden">Hidden</option>
         </StudioSelect>
       </div>
+      {/* How many match, announced as the filters change. */}
       <p className="shrink-0 text-xs tabular-nums text-text-muted lg:w-20 lg:text-right" aria-live="polite">{shown} of {total}</p>
     </div>
   );

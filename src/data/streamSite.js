@@ -1,3 +1,4 @@
+/* Stream Site Seed */
 // What stream.theartistry360.com shows, controlled from the Studio.
 export const streamSiteSeed = {
   community: {

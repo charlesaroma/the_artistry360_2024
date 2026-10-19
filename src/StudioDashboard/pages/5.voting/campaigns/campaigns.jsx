@@ -102,6 +102,7 @@ export default function VotingCampaigns() {
         </Button>
       </PageHeader>
 
+      {/* Status Tabs: written to ?status= so the view can be linked. */}
       <div role="tablist" aria-label="Filter by status" className="mb-6 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button
@@ -120,17 +121,20 @@ export default function VotingCampaigns() {
 
       <StudioTable columns={columns} data={rows} resetKey={tab} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer, c.category] }} emptyText={tab === "all" ? "No campaigns yet. Create one, or approve an organiser request." : "No campaigns with this status."} />
 
+      {/* Campaign Form: new, or editing the open campaign. */}
       <Modal isOpen={creating || (editing && Boolean(open))} onClose={() => setParam({ new: null, edit: null })} title={creating ? "New campaign" : `Edit ${open?.title ?? "campaign"}`}>
         {(creating || (editing && open)) && (
           <CampaignForm
             key={creating ? "new" : open.id}
             initial={creating ? undefined : open}
+            // Once voting has opened, prices and VIP terms are fixed.
             locked={!creating && open.status !== "upcoming"}
             submitLabel={creating ? "Create as draft" : "Save changes"}
             onSubmit={save}
           />
         )}
       </Modal>
+      {/* Campaign Detail: figures, publish controls and contestants. */}
       <Modal isOpen={Boolean(open) && !editing && !creating} onClose={() => setParam({ open: null })} title={open?.title ?? "Campaign"}>
         <CampaignDetail
           campaign={open}

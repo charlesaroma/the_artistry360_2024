@@ -14,6 +14,7 @@ export default function NotFound() {
       <p className="max-w-md text-text-secondary">
         The page you are looking for has moved or never existed.
       </p>
+      {/* One way out: back home. */}
       <Link
         to="/"
         className="btn btn-primary"

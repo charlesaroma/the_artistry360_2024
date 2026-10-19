@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 
 import { CREW_ROLES } from "@/utils/streaming";
 
+// One credit list (cast or crew): add, edit and remove rows.
 function PeopleList({ name, legend, rolePlaceholder, roleOptions }) {
   const { register, formState: { errors } } = useFormContext();
   const { fields, append, remove } = useFieldArray({ name });
@@ -12,6 +13,7 @@ function PeopleList({ name, legend, rolePlaceholder, roleOptions }) {
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">{legend}</legend>
+      {/* Suggested roles for the browser's autocomplete; any role can still be typed. */}
       {roleOptions && (
         <datalist id={listId}>
           {roleOptions.map((r) => <option key={r} value={r} />)}

@@ -47,10 +47,12 @@ export default function TalentForm({ talent, onSubmit, saving, serverError }) {
 
   // The main discipline's skills come first in the list.
   const own = groupOf(primaryRole, disciplineGroups);
+  // Put the skill suggestions for the main discipline's group first.
   const skillGroups = Object.entries(SKILL_SUGGESTIONS)
     .sort(([a], [b]) => (a === own ? -1 : b === own ? 1 : 0))
     .map(([label, options]) => ({ label, options }));
 
+  // Wire a MultiSelect or PhotoField to the form, to keep the fields below short.
   const multi = (name, props) => (
     <Controller name={name} control={control} render={({ field }) => (
       <MultiSelect value={field.value} onChange={field.onChange} error={errors[name]?.message} {...props} />
@@ -78,6 +80,7 @@ export default function TalentForm({ talent, onSubmit, saving, serverError }) {
           )} />
           <Field label="Experience" options={asOptions(EXPERIENCE)} input={register("experience")} error={errors.experience?.message} />
         </div>
+        {/* Other disciplines leave out the one already chosen as main. */}
         {multi("otherRoles", { label: "Other disciplines", groups: disciplineGroups.map((g) => ({ label: g.label, options: g.roles.filter((r) => r !== primaryRole) })), max: 4, placeholder: "Add a discipline…", onCreate: addDiscipline, noun: "discipline" })}
         {multi("skills", { label: "Skills", groups: skillGroups, max: 10, allowCustom: true, placeholder: "Add a skill…", hint: "Pick from the list or type your own." })}
       </Section>
@@ -107,6 +110,7 @@ export default function TalentForm({ talent, onSubmit, saving, serverError }) {
         </div>
       </Section>
 
+      {/* Publish and Save */}
       <div className="flex flex-col gap-4 border-t border-border-default pt-6 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex items-center gap-3 text-sm text-text-primary">
           <input type="checkbox" {...register("published")} className="h-5 w-5 accent-(--color-brand)" />

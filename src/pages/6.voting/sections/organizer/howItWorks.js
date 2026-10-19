@@ -1,3 +1,4 @@
+/* Organiser Steps */
 // The organiser journey, shown beside the form and again after sending.
 // Benefits first: fees and payouts are explained when the team calls, and in
 // the Voting Terms, not here.

@@ -1,4 +1,4 @@
-/* Studio Select — styled replacement for raw <select> across the Studio */
+/* Studio Select: styled replacement for raw <select> across the Studio */
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/utils/cn";
 

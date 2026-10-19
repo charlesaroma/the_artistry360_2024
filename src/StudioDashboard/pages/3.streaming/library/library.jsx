@@ -17,6 +17,7 @@ const NewSeriesDialog = lazy(() => import("./sections/series/NewSeriesDialog"));
 /** Films, series, shorts, documentaries and behind the scenes on stream.theartistry360.com (MOU 3D). No classes: those stay on theartistry360.com. */
 export default function StreamingLibrary() {
   const [params] = useSearchParams();
+  // ?upload=1 (the Overview's Upload video) opens the wizard on arrival.
   const [uploading, setUploading] = useState(() => params.get("upload") === "1");
   const titles = useCollection(titlesResource);
   const [naming, setNaming] = useState(false);
@@ -34,17 +35,20 @@ export default function StreamingLibrary() {
         </Button>
       </PageHeader>
 
+      {/* Library Stats */}
       <StreamingStats titles={titles.items} />
 
       <Suspense fallback={<PageLoader className="min-h-60" />}>
         <LibraryPanel titles={titles} onUpload={() => setUploading(true)} editing={editing} onEdit={setEditing} />
       </Suspense>
 
+      {/* New Series: once named, the editor opens on its Episodes tab. */}
       {naming && (
         <Suspense fallback={null}>
           <NewSeriesDialog onClose={() => setNaming(false)} onCreated={(series) => { setNaming(false); setEditing({ title: series, tab: "episodes" }); }} />
         </Suspense>
       )}
+      {/* Upload Wizard: loaded and mounted only while open. */}
       {uploading && (
         <Suspense fallback={null}>
           <UploadWizard isOpen onClose={() => setUploading(false)} />

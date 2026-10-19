@@ -1,3 +1,4 @@
+/* Finished Campaigns */
 import { NavLink } from "react-router-dom";
 import { useCampaigns } from "@/store/tanstackStore/queries/site";
 import CampaignCard from "@/pages/6.voting/sections/campaignList/CampaignCard";

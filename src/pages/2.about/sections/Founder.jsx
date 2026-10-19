@@ -4,10 +4,12 @@ import { ArrowRight } from "lucide-react";
 
 import { useProfile } from "@/store/tanstackStore/queries/site";
 
+// The founder's public talent profile supplies the photo, name and bio.
 const FOUNDER_PROFILE_ID = "t-001";
 
 export default function Founder() {
   const { data: founder } = useProfile(FOUNDER_PROFILE_ID);
+  // Hidden if that profile is unpublished or missing.
   if (!founder) return null;
 
   return (

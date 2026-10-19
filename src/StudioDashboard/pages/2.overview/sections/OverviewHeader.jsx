@@ -4,6 +4,7 @@ import { CalendarPlus, CloudUpload, Newspaper, Rocket } from "lucide-react";
 
 import { useAuth } from "@/store/context/AuthContext";
 
+// Shortcuts to the most common jobs. Query params open the matching dialog on arrival.
 const ACTIONS = [
   { label: "Upload video", to: "/studio/streaming?upload=1", icon: CloudUpload, primary: true },
   { label: "Schedule class", to: "/studio/live-classes", icon: CalendarPlus },
@@ -28,6 +29,7 @@ export default function OverviewHeader() {
           {greeting()}{admin?.name ? `, ${admin.name}` : ""}
         </h1>
       </div>
+      {/* Quick Actions */}
       <nav aria-label="Quick actions" className="flex flex-wrap gap-2">
         {ACTIONS.map(({ label, to, icon: Glyph, primary }) => (
           <Link key={label} to={to} className={primary ? "btn btn-primary px-4 py-2" : "btn btn-ghost px-4 py-2"}>

@@ -11,6 +11,7 @@ import Panel from "@/StudioDashboard/components/Panel";
 import { adsResource, useDocument } from "@/store/tanstackStore/queries/admin";
 import { adsSchema } from "./sections/adsSchema";
 
+// A checkbox with a label and an optional hint under it.
 function Toggle({ label, hint, input }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-3">
@@ -28,7 +29,9 @@ function AdsForm({ initial, onSave }) {
     resolver: zodResolver(adsSchema),
     defaultValues: initial,
   });
+  // Reset to what was saved, so the form is clean again and the Saved note can show.
   const submit = handleSubmit(async (v) => reset(await onSave(v)));
+  // The error message for a dotted field path, e.g. "web.adTagUrl".
   const e = (path) => path.split(".").reduce((o, k) => o?.[k], errors)?.message;
 
   return (
@@ -40,6 +43,7 @@ function AdsForm({ initial, onSave }) {
         </div>
       </Panel>
 
+      {/* Web Player */}
       <Panel title="Web · Google Ad Manager (IMA)">
         <div className="flex flex-col gap-6">
           <Field label="VAST ad tag URL" type="url" placeholder="https://pubads.g.doubleclick.net/gampad/ads?..." input={register("web.adTagUrl")} error={e("web.adTagUrl")} hint="From the Client's Ad Manager account (MOU 8.5). Empty means no ads on the web." />
@@ -51,6 +55,7 @@ function AdsForm({ initial, onSave }) {
         </div>
       </Panel>
 
+      {/* Mobile App */}
       <Panel title="Mobile app · Google AdMob">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label="Android app ID" placeholder="ca-app-pub-…~…" input={register("app.admobAppIdAndroid")} error={e("app.admobAppIdAndroid")} />
@@ -61,6 +66,7 @@ function AdsForm({ initial, onSave }) {
       </Panel>
 
       <div className="flex items-center justify-end gap-4">
+        {/* Saved shows until the next edit. */}
         {isSubmitSuccessful && !isDirty && (
           <span role="status" className="flex items-center gap-2 text-sm text-success"><CircleCheck className="h-4 w-4" aria-hidden="true" /> Saved</span>
         )}

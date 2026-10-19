@@ -8,11 +8,13 @@ import { BOOKING_STATUSES } from "./bookingStatus";
 export default function BulkBar({ count, busy, onStatus, onExport, onDelete, onClear }) {
   if (!count) return null;
   return (
+    // Sticks to the top of the page while scrolling through a long selection.
     <div role="region" aria-label="Selected requests" className="sticky top-2 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-brand/30 bg-surface-elevated/95 p-2 pl-4 shadow-xl backdrop-blur-xl">
       <p className="mr-auto text-sm font-semibold text-text-primary"><span className="text-brand">{count}</span> selected</p>
       <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-muted">
         Mark as
         <StudioSelect
+          // Always shows Choose: picking a status applies it, then the select resets.
           value=""
           disabled={busy}
           onChange={(e) => e.target.value && onStatus(e.target.value)}

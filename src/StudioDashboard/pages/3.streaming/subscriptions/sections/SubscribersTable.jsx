@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import StatusChip from "@/StudioDashboard/pages/3.streaming/shared/StatusChip";
 import StudioTable from "@/StudioDashboard/components/StudioTable";
 
+// Subscription states, with the chip colours StatusChip uses.
 const STATUS = {
   active: { label: "Active", chip: "bg-success-muted text-success border-success/20" },
   past_due: { label: "Past due", chip: "bg-warning-muted text-warning border-warning/20" },
@@ -30,5 +31,6 @@ export default function SubscribersTable({ subscribers, planName }) {
     ],
     [planName],
   );
+  // Search also matches the plan's name, not just its id.
   return <StudioTable columns={columns} data={subscribers} noun="subscribers" search={{ placeholder: "Search name or email", text: (s) => [s.name, s.email, planName(s.planId)] }} emptyText="No subscribers yet." />;
 }

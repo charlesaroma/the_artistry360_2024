@@ -27,7 +27,7 @@ export function requestCampaign(payload: Partial<RequestForm> & { agreed?: boole
   }, 600);
 }
 
-/* ── Studio (realm: admin) ── */
+/* Studio (realm: admin) */
 
 /** Live: `GET organisers/requests`, newest first. */
 export const listOrganiserRequests = ({ signal }: RequestOptions = {}) => mockApi(requests.list, 250, signal);

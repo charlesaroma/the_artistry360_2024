@@ -24,6 +24,7 @@ export default function DetailsFields() {
   const synopsis = watch("synopsis") ?? "";
   const rating = watch("ageRating");
   const advisories = watch("advisories") ?? [];
+  // Chips toggle in and out of the form's lists; shouldDirty enables Save.
   const toggleAdvisory = (a) =>
     setValue("advisories", advisories.includes(a) ? advisories.filter((x) => x !== a) : [...advisories, a], { shouldDirty: true });
 
@@ -78,11 +79,13 @@ export default function DetailsFields() {
           name="language"
           control={control}
           render={({ field }) => (
+            // Keep the current value listed even if it was removed from the shared list.
             <CreatableSelect label="Language" noun="language" value={field.value} onChange={field.onChange} options={[...new Set([...languages, field.value].filter(Boolean))].map((l) => ({ value: l, label: l }))} onCreate={addLanguage} error={errors.language?.message} />
           )}
         />
         <div>
           <SelectField label="Age Rating" name="ageRating" options={AGE_RATINGS.map((r) => ({ value: r, label: r }))} />
+          {/* What the chosen rating means, in words. */}
           <p className="mt-2 text-xs text-text-muted">{AGE_RATING_MEANING[rating]}</p>
         </div>
       </div>
@@ -91,6 +94,7 @@ export default function DetailsFields() {
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Content warnings</legend>
         <p className="mb-3 text-xs text-text-muted">Shown with the rating on the title page and when the film starts, so parents can decide.</p>
         <div className="flex flex-wrap gap-2">
+          {/* Warnings are stored on the title by name; the stream site shows them as written. */}
           {advisoryList.map((a) => {
             const on = advisories.includes(a.name);
             return (
@@ -115,6 +119,7 @@ export default function DetailsFields() {
       <fieldset>
         <legend className="mb-2 text-xs font-bold uppercase tracking-widest text-text-secondary">Categories</legend>
         <div className="flex flex-wrap gap-2">
+          {/* Categories are stored by id. */}
           {categories.map((c) => {
             const on = selected.includes(c.id);
             return (

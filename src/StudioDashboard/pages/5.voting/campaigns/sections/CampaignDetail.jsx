@@ -47,6 +47,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
         </span>
       </div>
 
+      {/* Results so far */}
       <div className="grid grid-cols-2 gap-3">
         <Figure label="Votes" value={campaign.totalVotes.toLocaleString()} />
         <Figure label="Contestants" value={campaign.participants} />
@@ -59,6 +60,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
         {status === "finished" && campaign.winner && ` · Winner: ${campaign.winner}`}
       </p>
 
+      {/* Pricing */}
       <div className="grid grid-cols-3 gap-3 text-center">
         <Figure label="Vote" value={formatUGX(campaign.votePriceUGX)} />
         <Figure label="VIP" value={formatUGX(campaign.vipPriceUGX)} tone="text-amber-400" />
@@ -67,6 +69,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
 
       {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
+      {/* Actions: publish or unpublish, end or reopen voting, edit, and view it live. */}
       <div className="grid gap-2 sm:grid-cols-2">
         {campaign.publishStatus === "draft" ? (
           <button type="button" className={`${btn} border-brand bg-brand text-surface-primary hover:bg-brand-light`} onClick={() => run(() => onUpdate({ publishStatus: "published" }))}>
@@ -77,6 +80,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
             Unpublish (back to draft)
           </button>
         )}
+        {/* Ending early only applies while a published campaign is running. */}
         {campaign.publishStatus === "published" && status === "ongoing" && (
           <button type="button" className={btn} disabled={busy} onClick={() => run(() => setClosed(campaign.id, true))}>End voting now</button>
         )}
@@ -95,6 +99,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
 
       <ContestantsPanel campaignId={campaign.id} />
 
+      {/* Delete: the service refuses a campaign with votes or payments, and the error shows above. */}
       <button
         type="button"
         className="min-h-11 cursor-pointer rounded-xl text-sm font-bold text-danger hover:bg-danger/10"

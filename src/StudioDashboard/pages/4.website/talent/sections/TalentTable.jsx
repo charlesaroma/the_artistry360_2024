@@ -36,6 +36,7 @@ export default function TalentTable({ rows, resetKey, onEdit, onDelete, onToggle
               return (
                 <tr key={t.id} className="border-t border-border-default transition-colors hover:bg-white/3">
                   <td className="px-4 py-3">
+                    {/* The whole name cell opens the editor. The surname is dimmed: staff only. */}
                     <button type="button" onClick={() => onEdit(t)} className="flex items-center gap-3 text-left">
                       {t.profileImg ? <img src={t.profileImg} alt="" className="h-11 w-11 rounded-xl object-cover" /> : <span className="h-11 w-11 rounded-xl bg-white/5" />}
                       <span>
@@ -53,6 +54,7 @@ export default function TalentTable({ rows, resetKey, onEdit, onDelete, onToggle
                     <span className={cn("inline-flex rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-widest", a.chip)}>{a.label}</span>
                   </td>
                   <td className="px-3 py-3">
+                    {/* Website Switch: saves at once, locked while that row is saving. */}
                     <button
                       type="button"
                       role="switch"
@@ -70,6 +72,7 @@ export default function TalentTable({ rows, resetKey, onEdit, onDelete, onToggle
                       <button type="button" onClick={() => onEdit(t)} aria-label={`Edit ${t.talentId}`} title="Edit" className="grid h-10 w-10 place-items-center rounded-lg text-text-muted hover:bg-white/8 hover:text-text-primary">
                         <Pencil className="h-4 w-4" aria-hidden="true" />
                       </button>
+                      {/* Only talent on the website have a public page to open. */}
                       {t.published && (
                         <a href={`/profile/${talentSlug(t.talentId)}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${t.talentId}'s public page`} title="Open public page" className="grid h-10 w-10 place-items-center rounded-lg text-text-muted hover:bg-brand/10 hover:text-brand">
                           <ExternalLink className="h-4 w-4" aria-hidden="true" />

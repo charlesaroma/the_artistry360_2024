@@ -1,3 +1,4 @@
+/* Gallery Form */
 import { useState } from "react";
 
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
@@ -42,6 +43,7 @@ const GalleryForm = ({ formData, setFormData, onSubmit, submitLabel }) => {
           placeholder="e.g. Annual Showcase 2025"
         />
       </div>
+      {/* Category and Visibility: hidden items stay in the Studio but leave the public gallery. */}
       <div className="grid grid-cols-2 gap-4">
         <CategoryField value={formData.category} onChange={(category) => setFormData((p) => ({ ...p, category }))} />
         <div className="flex flex-col">

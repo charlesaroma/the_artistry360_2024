@@ -5,6 +5,7 @@ const btn = "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text
 
 /** A reorderable list with up/down buttons: keyboard-friendly, no drag needed. */
 export default function OrderList({ items, getKey, render, onChange, removable = false, label }) {
+  // Swap an item with its neighbour; the ends disable the button that would leave the list.
   const move = (i, d) => {
     const next = [...items];
     [next[i], next[i + d]] = [next[i + d], next[i]];

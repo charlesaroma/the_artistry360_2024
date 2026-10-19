@@ -12,6 +12,7 @@ const PUBLISH_CHOICES = [
   { value: "scheduled", label: "Schedule", hint: "Goes live automatically at the time you set." },
 ];
 
+// Radio buttons styled as cards; the real input is visually hidden and the card shows focus.
 function RadioCards({ name, options }) {
   const { register, watch } = useFormContext();
   const current = watch(name);
@@ -45,6 +46,7 @@ export default function AccessFields({ videoReady = true }) {
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Who can watch</legend>
         <RadioCards name="access.tier" options={ACCESS_TIERS} />
+        {/* Price only matters for pay-per-view. */}
         {tier === "ppv" && (
           <Field
             label="Price (UGX)"
@@ -63,9 +65,11 @@ export default function AccessFields({ videoReady = true }) {
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Publishing</legend>
         <RadioCards name="publishStatus" options={PUBLISH_CHOICES} />
+        {/* Release time is in the editor's local time zone, which the hint names. */}
         {status === "scheduled" && (
           <Field label="Release at" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} hint={`Your time zone: ${localTimeZone()}.`} className="max-w-xs" />
         )}
+        {/* Publishing ahead of the video is allowed; say it waits for the video. */}
         {status !== "draft" && !videoReady && (
           <p className="rounded-xl border border-info/20 bg-info-muted p-3 text-xs text-info">
             The video is still uploading or processing. The title will not appear on the streaming site until it is ready.

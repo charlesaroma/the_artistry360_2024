@@ -4,6 +4,7 @@ import { Clapperboard, Clock, Eye, LoaderCircle } from "lucide-react";
 import { formatDuration } from "@/utils/format";
 import { isLive } from "@/utils/streaming";
 
+// Headline figures for the whole library, from the titles already loaded.
 export default function StreamingStats({ titles }) {
   const live = titles.filter((t) => isLive(t)).length;
   const inPipeline = titles.filter((t) => ["uploading", "processing"].includes(t.video?.status)).length;

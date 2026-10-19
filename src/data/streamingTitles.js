@@ -1,3 +1,4 @@
+/* Streaming Titles Seed */
 // Streaming library seed: films, series, shorts, documentaries and behind the scenes.
 // Stands in for the provider's signed HLS URL until the API hands one out.
 const DEMO_HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";

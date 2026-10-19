@@ -1,3 +1,4 @@
+/* Talent Grid */
 import { useState } from "react";
 import { useGallery } from "@/store/tanstackStore/queries/site";
 import Icon from "@/components/ui/Icon";
@@ -10,7 +11,7 @@ const TalentGrid = () => {
   const [activeFilter, setActiveFilter] = useState("All");
   const [openAt, setOpenAt] = useState(null); // index into the filtered photos
 
-  // ─── Filtered Images ───
+  // Filtered Images
   const filteredImages =
     activeFilter === "All"
       ? (galleryData?.talentImages ?? [])
@@ -18,7 +19,7 @@ const TalentGrid = () => {
 
   return (
     <div className="w-full pb-24 bg-surface-primary">
-      {/* ─── Filter Tabs ─── */}
+      {/* Filter Tabs */}
       <div className="shell mb-10">
         <div className="flex flex-wrap gap-2">
           {GALLERY_CATEGORIES.map((cat) => (
@@ -38,7 +39,7 @@ const TalentGrid = () => {
         </div>
       </div>
 
-      {/* ─── Image Grid ─── */}
+      {/* Image Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 lg:gap-4 shell">
         {filteredImages.map((item, i) => (
           <button
@@ -53,13 +54,13 @@ const TalentGrid = () => {
               alt={item.title || `${item.category} photo`}
               className="w-full h-full object-cover brightness-[0.75] group-hover:brightness-100 transition-all duration-700 group-hover:scale-105"
             />
-            {/* ─── Category Badge ─── */}
+            {/* Category Badge */}
             <div className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-surface-primary/60 backdrop-blur-sm border border-white/10 rounded-full opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-400">
               <span className="text-text-secondary text-xs font-bold tracking-widest uppercase">
                 {item.category}
               </span>
             </div>
-            {/* ─── Expand Icon ─── */}
+            {/* Expand Icon */}
             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-400">
               <div className="w-10 h-10 rounded-full bg-surface-primary/50 backdrop-blur-sm border border-white/10 flex items-center justify-center">
                 <Icon

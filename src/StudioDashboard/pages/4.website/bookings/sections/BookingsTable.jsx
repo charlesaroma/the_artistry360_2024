@@ -15,6 +15,7 @@ export default function BookingsTable({ rows, resetKey, selected, onToggle, onTo
   const paging = usePaging(rows.length, { resetKey });
   const allRef = useRef(null);
   const picked = rows.filter((r) => selected.has(r.id)).length;
+  // indeterminate has no HTML attribute, so set it on the element.
   useEffect(() => {
     if (allRef.current) allRef.current.indeterminate = picked > 0 && picked < rows.length;
   }, [picked, rows.length]);
@@ -47,11 +48,13 @@ export default function BookingsTable({ rows, resetKey, selected, onToggle, onTo
                 onClick={() => onOpen(b)}
                 className={cn("cursor-pointer border-t border-border-default transition-colors hover:bg-white/3", selected.has(b.id) && "bg-brand/5")}
               >
+                {/* Clicks on the checkbox cell select, not open. */}
                 <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                   <input type="checkbox" checked={selected.has(b.id)} onChange={() => onToggle(b.id)} aria-label={`Select request from ${b.name}`} className="h-4 w-4 accent-(--color-brand)" />
                 </td>
                 <td className="px-3 py-3">
                   <p className="text-sm font-semibold text-text-primary">{b.name}</p>
+                  {/* Whichever contact the guest gave. */}
                   <p className="text-xs text-text-muted">{b.email || b.phone}</p>
                 </td>
                 <td className="px-3 py-3 font-mono text-xs text-text-secondary">{b.talentIds.join(", ")}</td>
@@ -69,6 +72,7 @@ export default function BookingsTable({ rows, resetKey, selected, onToggle, onTo
           </tbody>
         </table>
       </div>
+      {/* Pager */}
       <TablePager paging={paging} />
     </div>
   );

@@ -1,3 +1,4 @@
+/* Classes Seed */
 // Plain data only: this is cached as JSON (persisted query), so icons are
 // named here and resolved to components in Curriculum.jsx.
 export const classesData = {

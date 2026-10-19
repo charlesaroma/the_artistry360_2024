@@ -1,7 +1,9 @@
+/* Voting Countdown */
 import { useState, useEffect } from "react";
 
 import { campaignEndsAt } from "@/utils/voting";
 
+// One unit of the countdown, always two digits.
 const TimeBlock = ({ value, label }) => (
   <div className="flex flex-col items-center">
     <div className="w-14 h-16 sm:w-16 sm:h-20 bg-surface-elevated border border-border-default/50 rounded-xl flex items-center justify-center shadow-inner relative overflow-hidden">
@@ -27,6 +29,7 @@ const VotingCountdown = ({ endDate }) => {
   });
 
   useEffect(() => {
+    // The campaign closes at 23:59:59 Kampala time on its last day (see campaignEndsAt).
     const end = campaignEndsAt(endDate).getTime();
 
     const updateTimer = () => {
@@ -55,12 +58,14 @@ const VotingCountdown = ({ endDate }) => {
       });
     };
 
+    // Tick once now so the numbers never show zeros for a second, then every second.
     updateTimer();
     const intervalId = setInterval(updateTimer, 1000);
 
     return () => clearInterval(intervalId);
   }, [endDate]);
 
+  // Past the end: say so instead of a frozen 00:00:00:00.
   if (timeLeft.isClosed) {
     return (
       <div className="flex flex-col items-center justify-center p-4 bg-danger/10 border border-danger/30 rounded-xl">

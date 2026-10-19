@@ -1,3 +1,4 @@
+/* Studio Settings */
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
 import StudioSelect from "@/StudioDashboard/components/StudioSelect";
@@ -7,7 +8,7 @@ import { Bell, CircleCheck, CircleUserRound, Save, Settings } from "lucide-react
 
 const StudioSettings = () => {
   {
-    /* ─── State Management ─── */
+    /* State Management */
   }
   const [profile, setProfile] = useState({
     name: "Studio Manager",
@@ -32,7 +33,7 @@ const StudioSettings = () => {
   const [saved, setSaved] = useState(false);
 
   {
-    /* ─── Handlers ─── */
+    /* Handlers */
   }
   const handleSave = (e) => {
     e.preventDefault();
@@ -42,14 +43,14 @@ const StudioSettings = () => {
 
   return (
     <div className="w-full flex justify-center py-2 relative z-0 overflow-hidden">
-      {/* ─── Background Elements ─── */}
+      {/* Background Elements */}
       <div className="absolute inset-0 z-[-1] pointer-events-none">
         <div className="absolute top-0 left-1/3 w-[300px] h-[300px] bg-brand/5 rounded-full blur-[80px]"></div>
       </div>
 
-      {/* ─── Main Content ─── */}
+      {/* Main Content */}
       <div className="w-full max-w-7xl mx-auto">
-        {/* ─── Header ─── */}
+        {/* Header */}
         <div className="mb-10">
           <h1 className="text-3xl font-bold text-text-primary mb-2">
             Settings
@@ -61,7 +62,7 @@ const StudioSettings = () => {
         </div>
 
         <form onSubmit={handleSave} className="flex flex-col gap-8">
-          {/* ─── Profile Section ─── */}
+          {/* Profile Section */}
           <SettingSection
             icon={CircleUserRound}
             title="Studio Profile"
@@ -117,7 +118,7 @@ const StudioSettings = () => {
             </div>
           </SettingSection>
 
-          {/* ─── Site Configuration Section ─── */}
+          {/* Site Configuration Section */}
           <SettingSection icon={Settings} title="Site Configuration">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
@@ -165,7 +166,7 @@ const StudioSettings = () => {
             </div>
           </SettingSection>
 
-          {/* ─── Notifications Section ─── */}
+          {/* Notifications Section */}
           <SettingSection
             icon={Bell}
             title="Notification Preferences"
@@ -214,7 +215,7 @@ const StudioSettings = () => {
             </div>
           </SettingSection>
 
-          {/* ─── Save Button ─── */}
+          {/* Save Button */}
           <div className="flex justify-end">
             <button
               type="submit"

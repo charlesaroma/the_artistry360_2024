@@ -1,3 +1,4 @@
+/* Hero */
 import { NavLink } from "react-router-dom";
 import { motion } from "motion/react";
 
@@ -18,7 +19,7 @@ const scrollToTalent = () =>
 const Hero = () => {
   return (
     <div className="relative w-full h-[80vh] lg:h-screen overflow-hidden bg-surface-primary">
-      {/* ─── Background Video ─── */}
+      {/* Background Video */}
       <video
         className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none opacity-80 mix-blend-screen"
         autoPlay
@@ -35,11 +36,11 @@ const Hero = () => {
         Your browser does not support the video tag.
       </video>
 
-      {/* ─── Premium Overlays ─── */}
+      {/* Premium Overlays */}
       <div className="absolute inset-0 z-10 bg-linear-to-b from-surface-primary/80 via-surface-primary/40 to-surface-primary/95"></div>
       <div className="absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]"></div>
 
-      {/* ─── Main Content ─── */}
+      {/* Main Content */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -67,7 +68,7 @@ const Hero = () => {
           <TypingText phrases={PHRASES} />
         </h2>
 
-        {/* ─── CTA Buttons ─── */}
+        {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 mt-2">
           {/* Primary CTA */}
           <button

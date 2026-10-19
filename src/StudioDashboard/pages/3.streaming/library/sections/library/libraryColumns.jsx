@@ -10,6 +10,7 @@ import { seriesSummary } from "../series/seriesSummary";
 const action =
   "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors";
 
+// Column definitions for the library table. Callbacks come from LibraryPanel so the columns stay pure.
 export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) {
   return [
     {
@@ -27,6 +28,7 @@ export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) 
                 {t.title}
                 {t.featured && <Star className="h-3.5 w-3.5 shrink-0 fill-brand text-brand" aria-label="Featured" />}
               </p>
+              {/* Type and year, then seasons and episodes for a series or the running time for a film. */}
               <p className="text-xs text-text-muted">
                 {typeName(t.type)} · {t.releaseYear} · {t.format === "series" ? seriesSummary(t).text.split(" · ").slice(0, 2).join(" · ") : formatDuration(t.video?.duration)}
               </p>
@@ -37,6 +39,7 @@ export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) 
     },
     {
       id: "video",
+      // A series sorts and shows by the combined state of its episodes.
       accessorFn: (t) => (t.format === "series" ? seriesSummary(t).status : t.video?.status ?? "none"),
       header: "Video",
       cell: ({ getValue, row }) => (
@@ -66,6 +69,7 @@ export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) 
         const { tier, priceUGX } = row.original.access ?? {};
         return (
           <span className="whitespace-nowrap text-sm text-text-secondary">
+            {/* Pay-per-view shows its price; other tiers show their short name. */}
             {tier === "ppv" ? formatUGX(priceUGX) : labelOf(ACCESS_TIERS, tier).replace(" (ad-supported)", "")}
           </span>
         );

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 const RunCampaignCTA = () => (
   <div className="relative mb-20 overflow-hidden rounded-3xl border border-brand/20">
+    {/* Decorative wash and glow behind the copy. */}
     <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-brand/10 via-surface-card/80 to-surface-card/60" />
     <div className="pointer-events-none absolute right-0 top-0 h-[300px] w-[300px] rounded-full bg-brand/8 blur-[80px]" />
 

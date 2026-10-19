@@ -1,4 +1,4 @@
-// Stream Payments (seed)
+/* Stream Payments Seed */
 // Money from stream.theartistry360.com and the app: new subscriptions,
 // renewals and pay-per-view titles, as PesaPal's IPN (web) or the app stores
 // (in-app) would record them. Studio › Streaming › Transactions lists them.

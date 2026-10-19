@@ -1,3 +1,4 @@
+/* News Header */
 import Icon from "@/components/ui/Icon";
 import { Newspaper } from "lucide-react";
 
@@ -12,6 +13,7 @@ const NewsHeader = ({ onNewArticle }) => (
         audience.
       </p>
     </div>
+    {/* Opens the article form empty. */}
     <button
       onClick={onNewArticle}
       className="flex items-center gap-2 bg-brand text-surface-primary px-6 py-3 rounded-xl font-bold text-sm tracking-wide hover:bg-brand-light transition-colors shadow-[0_0_15px_color-mix(in_oklab,var(--color-brand)_30%,transparent)] cursor-pointer"

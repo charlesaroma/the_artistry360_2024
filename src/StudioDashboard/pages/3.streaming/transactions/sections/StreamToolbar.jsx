@@ -6,6 +6,7 @@ import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 import { STREAM_KIND } from "./streamPaymentFields";
 
 export default function StreamToolbar({ filters, onChange, counts, onExport }) {
+  // One change handler per control; the page splits status off into the URL.
   const set = (key) => (e) => onChange({ ...filters, [key]: e.target.value });
   return (
     <div className="mb-6 flex flex-col gap-4">
@@ -25,6 +26,7 @@ export default function StreamToolbar({ filters, onChange, counts, onExport }) {
           <option value="web">Web (PesaPal)</option>
           <option value="app">App stores</option>
         </StudioSelect>
+        {/* Exports exactly the rows the filters show. */}
         <button type="button" onClick={onExport} className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-subtle px-4 text-sm font-bold text-text-primary hover:bg-surface-card">
           <Download className="h-4 w-4" aria-hidden="true" /> Export CSV
         </button>

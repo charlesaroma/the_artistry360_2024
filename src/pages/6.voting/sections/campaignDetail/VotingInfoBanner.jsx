@@ -1,3 +1,4 @@
+/* Voting Info Banner */
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { Crown, Gift, X, Zap } from "lucide-react";

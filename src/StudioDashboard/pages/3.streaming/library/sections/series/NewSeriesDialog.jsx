@@ -20,6 +20,7 @@ export default function NewSeriesDialog({ onClose, onCreated }) {
     setBusy(true);
     try {
       const series = await createSeries({ title: name.trim() });
+      // Wait for the library to refetch so the new series is in the table before the editor opens.
       await queryClient.invalidateQueries({ queryKey: titleQueries.all() });
       onCreated(series);
     } catch (err) {
@@ -29,6 +30,7 @@ export default function NewSeriesDialog({ onClose, onCreated }) {
   };
 
   return (
+    // Can't be dismissed while the series is being created.
     <Modal isOpen onClose={onClose} title="New series" size="sm" dismissable={!busy}>
       <form onSubmit={create} noValidate className="flex flex-col gap-5">
         <Field label="Series name" value={name} onChange={(e) => setName(e.target.value)} error={error} autoFocus hint="You'll add seasons and episodes next. It stays a draft until you publish it." />

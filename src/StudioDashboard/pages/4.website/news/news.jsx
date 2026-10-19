@@ -1,3 +1,4 @@
+/* Studio News And Events */
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useCollection, newsResource, useOptionLists } from "@/store/tanstackStore/queries/admin";
@@ -25,7 +26,7 @@ const StudioNews = () => {
   const [formData, setFormData] = useState(EMPTY_ARTICLE);
 
   {
-    /* ─── Helpers & Filtering ─── */
+    /* Helpers & Filtering */
   }
   // The same list the article form adds to, plus any category already in use.
   const { newsCategories } = useOptionLists();
@@ -42,7 +43,7 @@ const StudioNews = () => {
   });
 
   {
-    /* ─── Handlers ─── */
+    /* Handlers */
   }
   const openAdd = () => {
     resetForm();
@@ -96,12 +97,12 @@ const StudioNews = () => {
 
   return (
     <div className="w-full flex justify-center py-2 relative z-0 overflow-hidden">
-      {/* ─── Background Elements ─── */}
+      {/* Background Elements */}
       <div className="absolute inset-0 z-[-1] pointer-events-none">
         <div className="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-brand/5 rounded-full blur-[80px]"></div>
       </div>
 
-      {/* ─── Main Content ─── */}
+      {/* Main Content */}
       <div className="w-full max-w-7xl mx-auto">
         <NewsHeader onNewArticle={openAdd} />
         <NewsToolbar
@@ -112,7 +113,7 @@ const StudioNews = () => {
           onFilterChange={setFilterCategory}
         />
 
-        {/* ─── Control Center Table-System (News Archive) ─── */}
+        {/* Control Center Table-System (News Archive) */}
         <div className="bg-surface-elevated/40 backdrop-blur-2xl border border-white/10 rounded-3xl overflow-hidden shadow-[0_32px_120px_rgba(0,0,0,0.4)] relative">
           {/* Header Stats / Deco */}
           <div className="absolute top-0 right-0 p-8 opacity-5">
@@ -208,7 +209,7 @@ const StudioNews = () => {
         </div>
       </div>
 
-      {/* ─── Modals ─── */}
+      {/* Modals */}
       <Modal
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}

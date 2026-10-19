@@ -1,3 +1,4 @@
+/* Profile Detail */
 import { useParams, Navigate, NavLink, useNavigate } from "react-router-dom";
 import { useProfile } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
@@ -26,7 +27,7 @@ const ProfileDetail = () => {
 
   return (
     <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
-      {/* ─── Dynamic Blurred Background ─── */}
+      {/* Dynamic Blurred Background */}
       <div className="absolute inset-0 w-full h-[800px] z-[-1] overflow-hidden pointer-events-none">
         <img
           src={profile.headerImage}
@@ -36,10 +37,10 @@ const ProfileDetail = () => {
         <div className="absolute inset-0 bg-linear-to-b from-surface-primary/50 via-surface-secondary/90 to-surface-primary"></div>
       </div>
 
-      {/* ─── Top Hero Section ─── */}
+      {/* Top Hero Section */}
       {/* min-h, not h: the info panel grows with its content instead of spilling out */}
       <div className="shell flex flex-col lg:flex-row gap-8 mb-24 lg:min-h-[600px] items-stretch z-10">
-        {/* ─── Left Side: 2 stacked images ─── */}
+        {/* Left Side: 2 stacked images */}
         <div className="w-full lg:w-[25%] flex flex-row lg:flex-col gap-4">
           <div className="w-1/2 lg:w-full flex-1 overflow-hidden bg-surface-card rounded-2xl shadow-xl border border-border-default">
             <img
@@ -57,7 +58,7 @@ const ProfileDetail = () => {
           </div>
         </div>
 
-        {/* ─── Center: Large Profile Image ─── */}
+        {/* Center: Large Profile Image */}
         <div className="w-full lg:w-[45%] flex-1 relative min-h-[420px] overflow-hidden rounded-2xl shadow-2xl group border border-border-default">
           <img
             src={profile.headerImage}
@@ -67,9 +68,9 @@ const ProfileDetail = () => {
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-surface-primary/80 via-surface-primary/30 to-transparent"></div>
         </div>
 
-        {/* ─── Right Side: Info Panel (Glassmorphic) ─── */}
+        {/* Right Side: Info Panel (Glassmorphic) */}
         <div className="w-full lg:w-[30%] flex flex-col justify-center gap-6 bg-surface-card/60 backdrop-blur-xl border border-border-default rounded-2xl p-6 sm:p-8 shadow-2xl">
-          {/* ─── Back Link ─── */}
+          {/* Back Link */}
           <NavLink
             to="/profile"
             className="-ml-1 flex min-h-11 items-center gap-2 px-1 text-text-muted hover:text-brand text-xs font-bold uppercase tracking-widest transition-colors w-fit cursor-pointer"
@@ -79,7 +80,7 @@ const ProfileDetail = () => {
             <span>Back to Roster</span>
           </NavLink>
 
-          {/* ─── Talent ID — Identity Protected ─── */}
+          {/* Talent ID (Identity Protected) */}
           <div className="flex flex-col items-start gap-3">
             <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
               Talent Reference
@@ -92,12 +93,12 @@ const ProfileDetail = () => {
             </p>
           </div>
 
-          {/* ─── Short Bio ─── */}
+          {/* Short Bio */}
           <p className="line-clamp-4 border-t border-border-default pt-6 text-text-secondary text-sm leading-relaxed font-medium">
             {profile.shortBio}
           </p>
 
-          {/* ─── Roles, skills and the facts a producer asks first ─── */}
+          {/* Roles, skills and the facts a producer asks first */}
           <div className="flex flex-col gap-3">
             <h4 className="text-text-primary text-xs font-bold tracking-widest uppercase">Disciplines</h4>
             <p className="text-sm font-semibold text-text-primary">{[profile.primaryRole, ...profile.otherRoles].join(" · ")}</p>
@@ -126,7 +127,7 @@ const ProfileDetail = () => {
             ))}
           </dl>
 
-          {/* ─── Book: add to the shortlist and go to the request form ─── */}
+          {/* Book: add to the shortlist and go to the request form */}
           <div className="mt-2 flex flex-col gap-3">
             <button
               type="button"
@@ -156,7 +157,7 @@ const ProfileDetail = () => {
 
       <Monologues talentId={profile.talentId} />
 
-      {/* ─── Featured Works Header ─── */}
+      {/* Featured Works Header */}
       {profile.projects && profile.projects.length > 0 && (
         <div className="shell flex flex-col items-center justify-center text-center mb-20 z-10">
           <div className="flex items-center gap-3 mb-3">
@@ -173,7 +174,7 @@ const ProfileDetail = () => {
         </div>
       )}
 
-      {/* ─── Projects Timeline ─── */}
+      {/* Projects Timeline */}
       <div className="flex flex-col gap-24 lg:gap-32 shell z-10">
         {profile.projects &&
           profile.projects.map((project, index) => {
@@ -184,7 +185,7 @@ const ProfileDetail = () => {
                 key={project.id}
                 className={`flex flex-col ${isEven ? "lg:flex-row" : "lg:flex-row-reverse"} items-center relative group gap-0`}
               >
-                {/* ─── Project Image Panel ─── */}
+                {/* Project Image Panel */}
                 <div className="w-full lg:w-[65%] overflow-hidden rounded-2xl shadow-2xl z-0 border border-border-default relative">
                   <img
                     src={project.image}
@@ -194,12 +195,12 @@ const ProfileDetail = () => {
                   <div className="absolute inset-0 bg-surface-primary/20 group-hover:bg-transparent transition-colors duration-700"></div>
                 </div>
 
-                {/* ─── Offset Text Card (Glassmorphic) ─── */}
+                {/* Offset Text Card (Glassmorphic) */}
                 <div
                   className={`w-[95%] md:w-[75%] lg:w-[45%] z-10 -mt-20 lg:mt-0 ${isEven ? "lg:-ml-24" : "lg:-mr-24"}`}
                 >
                   <div className="bg-surface-elevated/80 backdrop-blur-2xl border border-border-default p-8 md:p-12 rounded-2xl shadow-2xl hover:border-brand/40 hover:-translate-y-2 transition-all duration-500 relative overflow-hidden">
-                    {/* ─── Glowing Accent ─── */}
+                    {/* Glowing Accent */}
                     <div
                       className={`absolute top-0 w-32 h-32 bg-brand rounded-full mix-blend-screen filter blur-[80px] opacity-10 ${isEven ? "-left-16" : "-right-16"}`}
                     ></div>

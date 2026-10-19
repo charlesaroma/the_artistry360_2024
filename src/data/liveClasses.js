@@ -1,3 +1,4 @@
+/* Live Classes Seed */
 // Scheduled live acting classes (MOU 3D).
 export const liveClassesSeed = [
   {

@@ -14,6 +14,7 @@ export default function UploadDock() {
   const [open, setOpen] = useState(true);
   if (!list.length) return null;
 
+  // Anything not finished, failed or cancelled counts as still going.
   const running = list.filter((u) => u.status === "uploading" || u.status === "paused" || u.status === "processing").length;
 
   return (
@@ -33,6 +34,7 @@ export default function UploadDock() {
         </span>
         {open ? <ChevronDown className="h-4 w-4 text-text-muted" aria-hidden="true" /> : <ChevronUp className="h-4 w-4 text-text-muted" aria-hidden="true" />}
       </button>
+      {/* Every transfer in this session, each with its own controls. */}
       {open && (
         <div className="flex max-h-80 flex-col gap-2 overflow-y-auto border-t border-white/5 p-3">
           {list.map((u) => (

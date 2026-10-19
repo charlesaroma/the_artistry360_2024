@@ -1,3 +1,4 @@
+/* Admins Seed */
 // Development-only Studio accounts for the mock auth service.
 // Roles follow the MOU (clause 3C). Removed when the backend lands.
 export const adminSeed = [

@@ -30,6 +30,7 @@ export default function MostBooked() {
     return [...tally.values()].sort((a, b) => b.requests - a.requests || b.confirmed - a.confirmed).slice(0, TOP);
   }, [bookings]);
   const byId = new Map(talent.map((t) => [t.talentId, t]));
+  // Bars are scaled to the top talent, so the leader is always full width.
   const most = ranked[0]?.requests ?? 1;
 
   return (
@@ -41,6 +42,7 @@ export default function MostBooked() {
           {ranked.map((r, i) => (
             <li key={r.id} className="flex items-center gap-3">
               <span className="w-4 text-right font-mono text-xs text-text-muted">{i + 1}</span>
+              {/* A grey square stands in when the talent is no longer listed. */}
               {byId.get(r.id) ? <img src={byId.get(r.id).profileImg} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <span className="h-10 w-10 rounded-lg bg-white/5" />}
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">

@@ -19,6 +19,7 @@ export default function TaxonomyList({ title, description, noun, collection, cou
   const [deleting, setDeleting] = useState(null);
   const [error, setError] = useState("");
 
+  // Run a save and show its error inline; true when it worked, so callers can clear their input.
   const run = async (fn) => {
     setError("");
     try {
@@ -36,6 +37,7 @@ export default function TaxonomyList({ title, description, noun, collection, cou
   };
 
   const saveEdit = async () => {
+    // An emptied name cancels the rename rather than saving a blank.
     if (!draft.trim()) return setEditing(null);
     if (await run(() => collection.update(editing, { name: draft }))) setEditing(null);
   };
@@ -50,6 +52,7 @@ export default function TaxonomyList({ title, description, noun, collection, cou
       <h2 id={`${noun}-heading`} className="text-lg font-bold text-text-primary">{title}</h2>
       <p className="mb-4 text-sm text-text-muted">{description}</p>
 
+      {/* Add Form */}
       <form onSubmit={add} className="mb-4 flex gap-3">
         <label className="flex-1">
           <span className="sr-only">New {noun} name</span>
@@ -67,6 +70,7 @@ export default function TaxonomyList({ title, description, noun, collection, cou
           const locked = lockInUse && used > 0;
           return (
             <li key={item.id} className="flex min-h-14 items-center gap-3 px-4 py-2">
+              {/* Renaming: an inline box with Save and Cancel. Otherwise the name, its use count, Rename and Delete. */}
               {editing === item.id ? (
                 <>
                   <input
@@ -90,6 +94,7 @@ export default function TaxonomyList({ title, description, noun, collection, cou
                   <button
                     type="button"
                     onClick={() => setDeleting(item)}
+                    // A locked delete explains itself on hover and to screen readers.
                     disabled={locked}
                     title={locked ? `In use by ${used} ${used === 1 ? "title" : "titles"}; ${lockLabel ?? "move them first"}` : undefined}
                     className={cn(iconBtn, "hover:bg-danger-muted hover:text-danger")}

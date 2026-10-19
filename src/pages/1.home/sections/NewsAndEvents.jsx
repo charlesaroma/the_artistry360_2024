@@ -1,3 +1,4 @@
+/* News And Events */
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useEvents } from "@/store/tanstackStore/queries/site";
@@ -7,7 +8,7 @@ import backgroundImage from "@/assets/images/background.jpg"; // Keep the backgr
 const NewAndEvents = () => {
   const { data: events = [] } = useEvents();
   {
-    /* ─── State & Data ─── */
+    /* State & Data */
   }
   const [showAll, setShowAll] = useState(false);
   const displayedEvents = showAll ? events : events.slice(0, 3);
@@ -18,11 +19,11 @@ const NewAndEvents = () => {
       className="w-full relative bg-cover bg-center bg-fixed bg-no-repeat"
       style={{ backgroundImage: `url(${backgroundImage})` }}
     >
-      {/* ─── Premium Overlay ─── */}
+      {/* Premium Overlay */}
       <div className="absolute inset-0 bg-surface-primary/80 backdrop-blur-sm z-0"></div>
       <div className="absolute inset-0 bg-linear-to-t from-surface-primary via-transparent to-surface-primary z-0"></div>
 
-      {/* ─── Main Content Wrapper ─── */}
+      {/* Main Content Wrapper */}
       <div className="relative z-10 shell section-y">
         <div className="flex flex-col items-center gap-6 mb-16 text-center max-w-3xl mx-auto">
           {/* Header */}
@@ -51,7 +52,7 @@ const NewAndEvents = () => {
           </p>
         </div>
 
-        {/* ─── Events Grid ─── */}
+        {/* Events Grid */}
         <div className="w-full">
           <h2 className="text-heading mb-10 text-center uppercase tracking-widest text-text-primary">
             Ongoing & Upcoming
@@ -100,7 +101,7 @@ const NewAndEvents = () => {
             ))}
           </div>
 
-          {/* ─── Toggle Button ─── */}
+          {/* Toggle Button */}
           {events.length > 3 && (
             <div className="mt-12 flex justify-center">
               <button
@@ -113,7 +114,7 @@ const NewAndEvents = () => {
             </div>
           )}
 
-          {/* ─── Ongoing Opportunities ─── */}
+          {/* Ongoing Opportunities */}
           <div className="mt-16 pt-10 border-t border-border-default max-w-2xl mx-auto text-center">
             <h3 className="text-text-primary text-lg font-bold mb-6 tracking-wide">
               Ongoing Opportunities

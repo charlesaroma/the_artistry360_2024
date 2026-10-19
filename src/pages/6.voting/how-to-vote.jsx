@@ -1,3 +1,4 @@
+/* How To Vote */
 import { NavLink } from "react-router-dom";
 import Icon from "@/components/ui/Icon";
 import { ArrowLeft, CircleHelp, Hash } from "lucide-react";
@@ -23,6 +24,7 @@ const HowToVote = () => {
 
         <h1 className="text-title text-white">How To Vote</h1>
 
+        {/* The Rules */}
         <div className="text-left bg-surface-card border border-border-default rounded-3xl p-8 mt-6">
           <ul className="space-y-6 text-text-secondary text-lg">
             <li className="flex gap-4">

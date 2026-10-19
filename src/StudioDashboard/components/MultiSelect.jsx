@@ -14,12 +14,15 @@ import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 export default function MultiSelect({ label, value = [], onChange, options = [], groups, max = 10, allowCustom = false, onCreate, noun = "option", placeholder = "Add…", hint, error }) {
   const [custom, setCustom] = useState("");
   const [problem, setProblem] = useState("");
+  // Show the typing box for free values, or for saving new ones to the list.
   const typed = allowCustom || Boolean(onCreate);
   const full = value.length >= max;
+  // Hide what is already chosen from the dropdown.
   const left = (list) => list.filter((o) => !value.includes(o));
 
   const add = (item) => {
     const v = item.trim();
+    // Ignore blanks, anything past the limit, and case-insensitive repeats.
     if (!v || full || value.some((x) => x.toLowerCase() === v.toLowerCase())) return;
     onChange([...value, v]);
   };
@@ -38,6 +41,7 @@ export default function MultiSelect({ label, value = [], onChange, options = [],
     <Field label={label} hint={full ? `Up to ${max}. Remove one to add another.` : hint} error={problem || error}>
       {(id) => (
         <div className="flex flex-col gap-2">
+          {/* Chosen Chips */}
           {value.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {value.map((v) => (
@@ -51,9 +55,11 @@ export default function MultiSelect({ label, value = [], onChange, options = [],
             </ul>
           )}
           <div className="flex flex-col gap-2 sm:flex-row">
+            {/* Value stays empty: the select is a picker, not a holder, so it resets after each choice. */}
             <StudioSelect id={id} value="" disabled={full} onChange={(e) => add(e.target.value)} wrapperClassName="flex-1">
               <option value="">{placeholder}</option>
               {groups
+                // Drop a group heading once all of its options are chosen.
                 ? groups.map((g) => left(g.options).length > 0 && (
                     <optgroup key={g.label} label={g.label}>
                       {left(g.options).map((o) => <option key={o} value={o}>{o}</option>)}

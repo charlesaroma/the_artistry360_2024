@@ -1,8 +1,9 @@
+/* Voting Helpers */
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 /* Voting Helpers */
 // Pure display helpers for campaigns; no React, no data.
 
-// ─── Organizer Badge Config ───
+// Organizer Badge Config
 export const BADGE_CONFIG = {
   official: {
     label: "Official",
@@ -16,9 +17,9 @@ export const BADGE_CONFIG = {
   },
 };
 
-// ─── Category Filters ───
+// Category Filters
 
-// ─── Campaign time ───
+// Campaign time
 // A campaign runs from 00:00 on its start date to 23:59:59 on its end date,
 // Kampala time. The services decide upcoming / live / ended with these, and
 // every countdown counts to the same instant.
@@ -38,7 +39,7 @@ export const campaignPhase = ({ startDate, endDate, closedAt }, now = new Date()
   return now > campaignEndsAt(endDate) ? "finished" : "ongoing";
 };
 
-// ─── Helpers ───
+// Helpers
 export const daysLeft = (dateStr) => {
   const diff = campaignEndsAt(dateStr) - new Date();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));

@@ -5,6 +5,7 @@ import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
 import { INTERVALS } from "./planSchema";
 
+// One plan as the Studio sees it: price, benefits, active members and its flags.
 export default function PlanCard({ plan, subscribers, onEdit, onDelete }) {
   const interval = INTERVALS.find((i) => i.value === plan.interval)?.label ?? plan.interval;
   return (
@@ -25,6 +26,7 @@ export default function PlanCard({ plan, subscribers, onEdit, onDelete }) {
           <li key={b} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />{b}</li>
         ))}
       </ul>
+      {/* Flags */}
       <div className="mt-4 flex gap-2 pt-2">
         {plan.highlight && <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-bold uppercase tracking-widest text-black">Recommended</span>}
         {!plan.active && <span className="rounded-full border border-white/10 px-2.5 py-1 text-xs font-bold uppercase tracking-widest text-text-muted">Off sale</span>}

@@ -1,10 +1,11 @@
+/* Contact Page */
 import ContactInfo from "@/pages/7.contact/sections/ContactInfo";
 import ContactForm from "@/pages/7.contact/sections/ContactForm";
 
 const Contact = () => {
   return (
     <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
-      {/* ─── Ambient Background ─── */}
+      {/* Ambient Background */}
       <div className="absolute inset-0 w-full h-full z-[-1] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=2000"
@@ -14,12 +15,12 @@ const Contact = () => {
         <div className="absolute inset-0 bg-linear-to-b from-surface-primary via-surface-primary/80 to-surface-secondary"></div>
       </div>
 
-      {/* ─── Ambient Glows ─── */}
+      {/* Ambient Glows */}
       <div className="absolute top-20 right-1/4 w-[400px] h-[400px] bg-brand/5 rounded-full blur-[100px] pointer-events-none"></div>
 
-      {/* ─── Main Content ─── */}
+      {/* Main Content */}
       <div className="w-full shell [--shell-max:64rem] flex flex-col z-10">
-        {/* ─── Header Section (compact) ─── */}
+        {/* Header Section (compact) */}
         <div className="w-full flex flex-col items-center text-center mb-10">
           <div className="flex items-center gap-3 mb-3">
             <p className="text-brand text-xs font-bold tracking-widest uppercase">
@@ -38,14 +39,14 @@ const Contact = () => {
           </p>
         </div>
 
-        {/* ─── Two-Column Layout ─── */}
+        {/* Two-Column Layout */}
         <div className="w-full grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-          {/* ─── Left: Info Cards ─── */}
+          {/* Left: Info Cards */}
           <div className="lg:col-span-2 w-full">
             <ContactInfo />
           </div>
 
-          {/* ─── Right: Form ─── */}
+          {/* Right: Form */}
           <div className="lg:col-span-3 w-full bg-surface-card/50 backdrop-blur-xl border border-border-default rounded-2xl shadow-2xl p-5 md:p-6">
             <ContactForm />
           </div>

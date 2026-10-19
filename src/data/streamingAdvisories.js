@@ -1,5 +1,6 @@
+/* Streaming Advisories Seed */
 // Default content warnings, edited from the Studio (Types & Categories tab).
-// Nudity is intentionally excluded — prohibited under Ugandan media law (UCC
+// Nudity is intentionally excluded: prohibited under Ugandan media law (UCC
 // Content Regulations 2019, public morality provisions).
 export const streamingAdvisoriesSeed = [
   { id: "adv_violence", name: "Violence", slug: "violence" },

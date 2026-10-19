@@ -21,6 +21,7 @@ export default function StreamingTransactions() {
   const { data: payments = [], isLoading } = useQuery(planQueries.payments());
   const [params, setParams] = useSearchParams();
   const [local, setLocal] = useState({ q: "", kind: "", channel: "" });
+  // Status lives in the URL (deep links from elsewhere); the other filters are local. An unknown status means All.
   const filters = { ...local, status: params.get("status") in PAYMENT_STATUS ? params.get("status") : "all" };
 
   const onChange = ({ status, ...rest }) => {
@@ -41,11 +42,13 @@ export default function StreamingTransactions() {
         (!q || [p.reference, p.payerName, p.payerEmail, p.itemName].some((v) => v.toLowerCase().includes(q))),
     );
   }, [payments, local.kind, local.channel, local.q]);
+  // The table shows the chosen status; counts cover all of them.
   const rows = filters.status === "all" ? inScope : inScope.filter((p) => p.status === filters.status);
   const counts = { all: inScope.length, ...Object.fromEntries(Object.keys(PAYMENT_STATUS).map((s) => [s, inScope.filter((p) => p.status === s).length])) };
 
   const exportCsv = () =>
     downloadCsv(
+      // Today's date in Kampala, as YYYY-MM-DD, names the file.
       `streaming-transactions-${new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" })}.csv`,
       ["Date (Kampala)", "Reference", "Viewer", "Email", "Type", "For", "Paid with", "Amount (UGX)", "Status"],
       rows.map((p) => [paidAt(p.createdAt), p.reference, p.payerName, p.payerEmail, STREAM_KIND[p.kind], p.itemName, p.method, p.amountUGX, PAYMENT_STATUS[p.status].label]),
@@ -58,6 +61,7 @@ export default function StreamingTransactions() {
         <PageLoader className="min-h-60" />
       ) : (
         <>
+          {/* Totals follow the filters, so they always match the table. */}
           <StreamTotals rows={rows} />
           <StreamToolbar filters={filters} onChange={onChange} counts={counts} onExport={exportCsv} />
           {rows.length === 0 ? (

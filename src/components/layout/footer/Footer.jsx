@@ -1,3 +1,4 @@
+/* Footer */
 import Icon from "@/components/ui/Icon";
 import { Code, Zap } from "lucide-react";
 import { Instagram, TikTok, YouTube } from "@/components/ui/BrandIcons";
@@ -7,7 +8,7 @@ const Footer = () => {
   return (
     <footer className="relative z-10 mt-auto w-full border-t border-border-default bg-surface-primary/80 pt-16 backdrop-blur-xl">
       <div className="shell grid grid-cols-1 gap-12 text-center sm:grid-cols-2 md:grid-cols-4 md:text-left">
-        {/* ─── About Section ─── */}
+        {/* About Section */}
         <div className="sm:col-span-2 md:col-span-1 flex flex-col gap-4 items-center md:items-start">
           <h2 className="text-heading text-text-primary">
             The <span className="text-brand">Artistry360</span>
@@ -19,7 +20,7 @@ const Footer = () => {
           </p>
         </div>
 
-        {/* ─── Quick Links ─── */}
+        {/* Quick Links */}
         <div className="flex flex-col gap-4 items-center md:items-start">
           <h3 className="text-sm font-bold uppercase tracking-widest text-text-primary">
             Quick Links
@@ -44,7 +45,7 @@ const Footer = () => {
           </ul>
         </div>
 
-        {/* ─── Legal ─── */}
+        {/* Legal */}
         <div className="flex flex-col gap-4 items-center md:items-start">
           <h3 className="text-sm font-bold uppercase tracking-widest text-text-primary">
             Legal
@@ -91,7 +92,7 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* ─── Connect ─── */}
+        {/* Connect */}
         <div className="flex flex-col gap-4 items-center md:items-start">
           <h3 className="text-sm font-bold uppercase tracking-widest text-text-primary">
             Connect With Us
@@ -128,7 +129,7 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* ─── Copyright Bar ─── */}
+      {/* Copyright Bar */}
       <div className="shell mt-16 flex flex-col items-center justify-between gap-3 border-t border-border-subtle py-8 text-xs text-text-muted md:flex-row">
         <span>
           &copy; {new Date().getFullYear()} The Artistry360. All Rights

@@ -17,6 +17,7 @@ export default function NavLinks() {
           <li key={item.path}>
             <NavLink
               to={item.path}
+              // Home is only active on the home page itself, not on every page under it.
               end={item.path === "/"}
               onMouseEnter={warm(item.path)}
               onFocus={warm(item.path)}
@@ -32,6 +33,7 @@ export default function NavLinks() {
           </li>
         ))}
       </ul>
+      {/* Call to action, beside the links on desktop. */}
       <NavLink
         to={NAV_CTA.path}
         className="btn btn-primary btn-sm hidden lg:inline-flex"

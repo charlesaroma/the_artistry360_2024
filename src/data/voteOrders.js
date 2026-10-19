@@ -1,4 +1,4 @@
-// Vote Orders (seed)
+/* Vote Orders Seed */
 // Payments for votes and VIP packages, as PesaPal's IPN would record them.
 // Studio › Voting › Transactions lists them; revenue counts completed ones.
 // A demo history from the last week; the /voting checkout adds to it.

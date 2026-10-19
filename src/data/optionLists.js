@@ -1,4 +1,4 @@
-// Option Lists (seed)
+/* Option Lists Seed */
 // The editable dropdown lists behind Studio forms. Staff add to them from the
 // form itself ("+ Add") so a missing language or location never sends anyone
 // to another page. Fixed scales stay in code: age ratings, access tiers,

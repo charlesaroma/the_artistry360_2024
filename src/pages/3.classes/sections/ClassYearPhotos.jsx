@@ -1,3 +1,4 @@
+/* Class Year Photos */
 import { useClasses } from "@/store/tanstackStore/queries/site";
 import { NavLink } from "react-router-dom";
 
@@ -6,7 +7,7 @@ const ClassYearPhotos = () => {
   if (!classesData) return null;
   return (
     <div className="shell section-y flex flex-col">
-      {/* ─── Header ─── */}
+      {/* Header */}
       <div className="flex flex-col items-center gap-3 mb-20 text-center">
         <div className="flex items-center gap-3">
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
@@ -18,7 +19,7 @@ const ClassYearPhotos = () => {
         </h2>
       </div>
 
-      {/* ─── Year Blocks ─── */}
+      {/* Year Blocks */}
       <div className="flex flex-col gap-24">
         {classesData.classYears.map((yearClass, index) => {
           const isEven = index % 2 === 0;

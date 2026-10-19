@@ -14,6 +14,7 @@ import LiveClassForm from "./LiveClassForm";
 
 const action = "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors";
 
+// Scheduled live classes: schedule, edit, cancel, and the OBS details for each.
 export default function LivePanel() {
   const classes = useCollection(liveClassesResource);
   const [form, setForm] = useState(null); // null | "new" | liveClass
@@ -66,6 +67,7 @@ export default function LivePanel() {
     [],
   );
 
+  // Create or update, depending on what the form opened with.
   const save = (data) => (form === "new" ? classes.create(data) : classes.update(form.id, data));
 
   return (
@@ -78,6 +80,7 @@ export default function LivePanel() {
       </div>
       <StudioTable columns={columns} data={classes.items} noun="classes" search={{ placeholder: "Search classes", text: (c) => [c.title, c.instructor, c.tier] }} emptyText="No classes scheduled. Schedule one to put it on the timetable." />
 
+      {/* Dialogs: the class form, the streaming setup, and the cancel confirm. */}
       {form && <LiveClassForm initial={form === "new" ? null : form} onClose={() => setForm(null)} onSave={save} />}
       {ingestFor && <IngestDetails liveClass={ingestFor} onClose={() => setIngestFor(null)} />}
       <ConfirmDialog

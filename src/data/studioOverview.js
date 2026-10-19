@@ -1,3 +1,4 @@
+/* Studio Overview Seed */
 // Studio Overview seeds: the figures only the backend can know (money,
 // members, approvals). Streaming and voting numbers are computed live from
 // their own services in services/studio/overviewApi.js.

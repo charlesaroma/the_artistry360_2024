@@ -1,4 +1,4 @@
-// Gallery (seed)
+/* Gallery Seed */
 // The one list: the Studio edits it and /gallery shows the Visible items.
 // "Alumni" items fill the alumni slider; every other category is a filter on
 // the photo grid. Categories: utils/gallery.js.

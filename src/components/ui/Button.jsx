@@ -13,6 +13,7 @@ export default function Button({ variant = "primary", loading = false, className
   return (
     <button
       type="button"
+      // Loading also disables, so a form can't be sent twice.
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn("btn", VARIANTS[variant], className)}

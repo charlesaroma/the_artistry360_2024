@@ -21,7 +21,7 @@ export default function FeaturedCampaign({ campaign }) {
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/80 via-transparent to-transparent" aria-hidden="true" />
 
       <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:p-14">
-        {/* ── What it is ── */}
+        {/* What it is */}
         <div className="max-w-xl">
           <p className="eyebrow mb-4">Featured · {campaign.category}</p>
           <h2 id="featured-title" className="text-title text-balance">{campaign.title}</h2>
@@ -40,7 +40,7 @@ export default function FeaturedCampaign({ campaign }) {
           </div>
         </div>
 
-        {/* ── Leading now ── */}
+        {/* Leading now */}
         {leaders.length > 0 && (
           <div className="rounded-2xl bg-black/45 p-5 ring-1 ring-white/10 backdrop-blur-md">
             <p className="mb-4 text-caption font-bold uppercase tracking-[0.14em] text-text-muted">Leading now</p>

@@ -26,6 +26,7 @@ export default function IngestDetails({ liveClass, onClose }) {
       </p>
       {ingest && (
         <dl className="flex flex-col gap-4">
+          {/* Server is always shown; the key stays dotted until revealed. Both can be copied. */}
           {[
             ["server", "Server", ingest.server, true],
             ["key", "Stream Key", ingest.streamKey, reveal],

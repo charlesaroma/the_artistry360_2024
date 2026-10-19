@@ -1,3 +1,4 @@
+/* Alumni Slider */
 import { useGallery } from "@/store/tanstackStore/queries/site";
 import Carousel from "@/components/ui/Carousel";
 
@@ -6,7 +7,7 @@ const AlumniSlider = () => {
 
   return (
     <div className="w-full flex justify-center items-center py-6 bg-surface-primary">
-      {/* ─── Slider Container ─── */}
+      {/* Slider Container */}
       <div className="shell">
         <Carousel
           label="The Artistry360 alumni"

@@ -6,6 +6,7 @@ import Icon from "@/components/ui/Icon";
 import { formatUGXCompact } from "@/utils/formatCurrency";
 
 export default function VotingStatsGrid({ stats }) {
+  // No tiles until the stats arrive.
   const tiles = stats
     ? [
         { label: "Total votes", value: stats.totalVotes.toLocaleString(), detail: "all campaigns", icon: Vote, tone: "text-brand", bg: "bg-brand/10 border-brand/30" },

@@ -6,6 +6,7 @@ import StudioSelect from "@/StudioDashboard/components/StudioSelect";
 import OrderList from "./OrderList";
 import SaveBar from "./SaveBar";
 
+// Rows the stream site works out itself, described for the editor.
 const BUILT_IN = { trending: "Most viewed titles, ranked", continue: "Member's own progress", new: "Newest published", "tier:free": "Free (ad-supported) titles" };
 
 /** The rows under the hero: show, hide, rename, reorder, or add one per type or category. */
@@ -13,10 +14,12 @@ export default function RowsSection({ value, types, categories, onSave }) {
   const [rows, setRows] = useState(value);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Local edits until Save; compare with what was loaded to enable it.
   const dirty = JSON.stringify(rows) !== JSON.stringify(value);
   const change = (next) => { setRows(next); setSaved(false); };
   const patch = (id, p) => change(rows.map((r) => (r.id === id ? { ...r, ...p } : r)));
 
+  // Built-in rows describe themselves; type and category rows name what they show.
   const describe = (source) => {
     if (BUILT_IN[source]) return BUILT_IN[source];
     const [kind, id] = source.split(":");
@@ -24,6 +27,7 @@ export default function RowsSection({ value, types, categories, onSave }) {
     return `${kind === "type" ? "Type" : "Category"}: ${list.find((x) => x.id === id)?.name ?? id}`;
   };
 
+  // Types and categories not already used by a row.
   const options = [
     ...types.map((t) => ({ source: `type:${t.id}`, label: `Type · ${t.name}`, name: t.name })),
     ...categories.map((c) => ({ source: `category:${c.id}`, label: `Category · ${c.name}`, name: c.name })),
@@ -45,6 +49,7 @@ export default function RowsSection({ value, types, categories, onSave }) {
         removable
         onChange={change}
         render={(r) => (
+          // Show or hide, rename, and what the row draws from.
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <input type="checkbox" checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} aria-label={`Show ${r.label}`} className="h-5 w-5 accent-(--color-brand)" />
             <input value={r.label} onChange={(e) => patch(r.id, { label: e.target.value })} aria-label="Row title" className="input min-w-40 flex-1 py-1.5 text-sm" />
@@ -52,6 +57,7 @@ export default function RowsSection({ value, types, categories, onSave }) {
           </div>
         )}
       />
+      {/* Add Row: hidden once every type and category has one. */}
       {options.length > 0 && (
         <label className="mt-4 flex items-center gap-3">
           <span className="text-xs font-bold uppercase tracking-widest text-text-muted">Add row</span>

@@ -1,3 +1,4 @@
+/* Bookings Seed */
 // Sample talent booking requests for Studio › Website › Bookings (mock only).
 // Real requests come from the public shortlist form (POST talent/bookings).
 export const bookingsSeed = [

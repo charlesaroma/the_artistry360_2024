@@ -1,14 +1,15 @@
+/* Gallery Page */
 import AlumniSlider from "@/pages/5.gallery/sections/AlumniSlider";
 import TalentGrid from "@/pages/5.gallery/sections/TalentGrid";
 
 const Gallery = () => {
   return (
     <div className="w-full min-h-screen bg-surface-primary flex flex-col page-top pb-0 relative overflow-hidden">
-      {/* ─── Ambient Glow Effects ─── */}
+      {/* Ambient Glow Effects */}
       <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-brand/5 rounded-full blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-1/3 right-0 w-[400px] h-[400px] bg-brand/3 rounded-full blur-[100px] pointer-events-none"></div>
 
-      {/* ─── Alumni Section Header ─── */}
+      {/* Alumni Section Header */}
       <div className="shell mb-8 relative z-10">
         <div className="flex items-center gap-3 mb-3">
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
@@ -24,12 +25,12 @@ const Gallery = () => {
         </p>
       </div>
 
-      {/* ─── Alumni Slider ─── */}
+      {/* Alumni Slider */}
       <div className="relative z-10">
         <AlumniSlider />
       </div>
 
-      {/* ─── Talent Gallery Section Header ─── */}
+      {/* Talent Gallery Section Header */}
       <div className="shell mt-28 mb-8 relative z-10">
         <div className="flex items-center gap-3 mb-3">
           <p className="text-brand text-xs font-bold tracking-widest uppercase">
@@ -48,7 +49,7 @@ const Gallery = () => {
         </p>
       </div>
 
-      {/* ─── Talent Grid with Filters and Lightbox ─── */}
+      {/* Talent Grid with Filters and Lightbox */}
       <div className="relative z-10">
         <TalentGrid />
       </div>

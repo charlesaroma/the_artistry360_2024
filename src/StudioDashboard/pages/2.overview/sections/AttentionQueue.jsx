@@ -14,6 +14,7 @@ export default function AttentionQueue({ queues, streaming }) {
     { n: queues.enquiriesUnread, label: ["unread enquiry", "unread enquiries"], hint: "From the contact form; reply below", to: null, tone: "bg-info" },
     { n: streaming.draftsWithoutVideo.length, label: ["draft with no video", "drafts with no video"], hint: "Finish or delete them", to: "/studio/streaming", tone: "bg-text-muted" },
     { n: streaming.inPipeline, label: ["video uploading or processing", "videos uploading or processing"], hint: "They go live when ready", to: "/studio/streaming", tone: "bg-brand" },
+  // Drop empty items, then pick the singular or plural label.
   ].filter((i) => i.n > 0).map((i) => ({ ...i, label: i.n === 1 ? i.label[0] : i.label[1] }));
 
   return (
@@ -21,6 +22,7 @@ export default function AttentionQueue({ queues, streaming }) {
       {items.length ? (
         <ul className="-my-2 divide-y divide-border-default">
           {items.map((i) => {
+            // Same row content whether it links somewhere or not.
             const row = (
               <>
                 <span className={`h-2 w-2 shrink-0 rounded-full ${i.tone}`} aria-hidden="true" />
@@ -33,6 +35,7 @@ export default function AttentionQueue({ queues, streaming }) {
             );
             return (
               <li key={i.label}>
+                {/* Enquiries have no page to open; they are answered in Recent enquiries below. */}
                 {i.to ? (
                   <Link to={i.to} className="flex min-h-14 items-center gap-3 py-2 hover:text-brand">{row}</Link>
                 ) : (

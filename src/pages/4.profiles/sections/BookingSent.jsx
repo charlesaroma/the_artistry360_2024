@@ -10,11 +10,13 @@ const STEPS = [
 
 /** The guest's confirmation: their reference, what they asked for, where we'll reply, and what happens next. */
 export default function BookingSent({ result }) {
+  // Whichever contact details they gave, joined for the second step.
   const contact = [result.email, result.phone].filter(Boolean).join(" or ");
   return (
     <section className="shell page-top section-b flex min-h-[70vh] flex-col items-center justify-center gap-4 text-center">
       <CircleCheck className="h-14 w-14 text-success" aria-hidden="true" />
       <h1 className="text-title">Request received</h1>
+      {/* Reference */}
       {result.reference && (
         <p className="text-text-secondary">
           Your reference is <strong className="font-mono text-lg tracking-widest text-brand">{result.reference}</strong>
@@ -29,6 +31,7 @@ export default function BookingSent({ result }) {
         {STEPS.map((s, i) => (
           <li key={s} className="flex gap-3">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/15 text-xs font-bold text-brand">{i + 1}</span>
+            {/* Step two names their own email or phone when there is one. */}
             <span>{i === 1 && contact ? `We contact you within two working days at ${contact}.` : s}</span>
           </li>
         ))}

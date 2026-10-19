@@ -53,12 +53,14 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
     }
   };
 
+  // A signed-in member votes at once; anyone else signs in first.
   const onFreeVote = () => (member ? vote(member) : setStep("signin"));
 
   const onSignIn = async (provider) => {
     setError("");
     setSigningIn(provider);
     try {
+      // Sign in and cast the free vote in one go, so the press isn't lost.
       const voter = await signInVoter(provider);
       await vote(voter);
     } catch (err) {
@@ -90,6 +92,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
     }
   };
 
+  // Every sub-step returns to the choice, clearing any error.
   const back = () => {
     setError("");
     setStep("choose");
@@ -97,6 +100,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
 
   return createPortal(
     <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
+      {/* Backdrop: a click closes. Out of the tab order; the X below is the keyboard way out. */}
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-pointer bg-surface-primary/85 backdrop-blur-md" />
 
       <div
@@ -116,6 +120,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
+        {/* Steps: choose, then sign in, buy votes or VIP, then done. One shows at a time. */}
         {step === "choose" && (
           <ChooseStep
             titleId={titleId}

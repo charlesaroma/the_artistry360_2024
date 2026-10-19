@@ -100,7 +100,7 @@ export const deleteStudioCampaign = (id: Id) =>
     campaignStore.remove(id);
   });
 
-/* ── Contestants ── */
+/* Contestants */
 
 export const listContestants = (campaignId: Id, { signal }: RequestOptions = {}) =>
   mockApi(() => standings(campaignId).sort((a, b) => a.number - b.number), 150, signal);

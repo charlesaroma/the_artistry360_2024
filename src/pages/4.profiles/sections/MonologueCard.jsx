@@ -4,6 +4,7 @@ import { Play } from "lucide-react";
 
 import { isPlayableUpload, youtubeEmbed, youtubeId, youtubeThumb } from "@/utils/video";
 
+// Seconds as m:ss, or nothing when the length is unknown.
 const formatLength = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : null);
 
 /**
@@ -16,11 +17,13 @@ export default function MonologueCard({ monologue }) {
   const ytId = monologue.source === "youtube" ? youtubeId(monologue.url) : null;
   const length = formatLength(monologue.duration);
   const playable = ytId || (monologue.source === "upload" && isPlayableUpload(monologue.url));
+  // A broken or unsupported link shows nothing rather than a dead player.
   if (!playable) return null;
 
   return (
     <figure className="flex flex-col gap-3">
       <div className="relative aspect-video overflow-hidden rounded-2xl border border-border-default bg-black shadow-xl">
+        {/* YouTube: thumbnail until pressed, then the sandboxed embed. Upload: the native player. */}
         {ytId ? (
           playing ? (
             <iframe

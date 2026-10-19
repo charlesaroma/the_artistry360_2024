@@ -25,6 +25,7 @@ export default function HowVotingWorks() {
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/12 text-brand">
                 <Icon icon={s.icon} className="h-5 w-5" />
               </span>
+              {/* Step number, zero-padded: 01, 02, 03. */}
               <span className="text-caption font-bold text-text-muted">0{i + 1}</span>
             </div>
             <h3 className="text-subheading font-bold">{s.title}</h3>

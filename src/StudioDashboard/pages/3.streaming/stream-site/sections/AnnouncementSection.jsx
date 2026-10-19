@@ -15,6 +15,7 @@ const schema = z
     linkLabel: z.string().trim().max(30),
     linkUrl: optionalLink("Use a full https:// link, or a page on the stream site such as /films."),
   })
+  // Text is only required while the bar is switched on.
   .refine((v) => !v.enabled || v.text, { path: ["text"], message: "Write the announcement, or switch it off." });
 
 export default function AnnouncementSection({ value, onSave }) {
@@ -22,6 +23,7 @@ export default function AnnouncementSection({ value, onSave }) {
     resolver: zodResolver(schema),
     defaultValues: value,
   });
+  // Reset to the saved copy so the form is clean and SaveBar can say Saved.
   const save = handleSubmit(async (v) => reset((await onSave({ announcement: v })).announcement));
 
   return (
@@ -37,6 +39,7 @@ export default function AnnouncementSection({ value, onSave }) {
           <Field label="Link (optional)" inputMode="url" placeholder="https://… or /films" input={register("linkUrl")} error={errors.linkUrl?.message} />
         </div>
       </form>
+      {/* SaveBar sits outside the form but submits it through onSave. */}
       <SaveBar dirty={isDirty} saving={isSubmitting} saved={isSubmitSuccessful} onSave={save} label="Save announcement" />
     </Panel>
   );

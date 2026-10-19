@@ -15,6 +15,7 @@ export default function ConfirmDialog({
   loading = false,
 }) {
   return (
+    // Can't be dismissed mid-delete, so the request can't be abandoned halfway.
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm" dismissable={!loading}>
       <div className="flex flex-col items-center text-center">
         <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl border border-danger/20 bg-danger/10">
@@ -22,6 +23,7 @@ export default function ConfirmDialog({
         </div>
         <p className="mb-8 text-sm leading-relaxed text-text-secondary">
           Remove <span className="font-bold text-danger">{itemName || "this item"}</span>?
+          {/* What else goes with it, e.g. linked records. */}
           {itemDetail && (
             <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-text-muted">({itemDetail})</span>
           )}

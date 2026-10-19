@@ -2,6 +2,7 @@
 import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Sparkles, Ticket } from "lucide-react";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 
+// UGX with thousands separators, e.g. UGX 90,000.
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
 
 export default function VipPackageStep({
@@ -13,12 +14,14 @@ export default function VipPackageStep({
   onUpgrade,
   onBack,
 }) {
+  // Defaults for a campaign with no VIP terms set.
   const price = campaign.vipPriceUGX || 90000;
   const dailyVotes = campaign.vipDailyVotes || 10;
   const ticketPerk = campaign.vipTicketPerk || "Free Movie Premiere & Event Ticket";
 
   return (
     <>
+      {/* Header: back, the contestant, and what this step is. */}
       <div className="flex items-center gap-3 border-b border-white/5 p-5 pr-16">
         <button
           type="button"

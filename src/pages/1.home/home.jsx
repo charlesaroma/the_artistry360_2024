@@ -1,3 +1,4 @@
+/* Home Page */
 import Hero from "@/pages/1.home/sections/Hero";
 import SliderSection from "@/pages/1.home/sections/SliderSection";
 import Welcome from "@/pages/1.home/sections/Welcome";

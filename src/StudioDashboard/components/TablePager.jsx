@@ -13,6 +13,7 @@ const step = "grid h-10 w-10 place-items-center rounded-xl border border-white/1
 export function TableSummary({ paging, noun = "rows" }) {
   const { size, total, start, end, setSize } = paging;
   if (!total) return null;
+  // Fits on the smallest page: no range and no size picker, just the count.
   const short = total <= PAGE_SIZES[0];
   return (
     <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/5 px-4 py-2 sm:px-6">

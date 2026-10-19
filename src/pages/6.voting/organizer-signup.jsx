@@ -63,7 +63,7 @@ export default function OrganizerSignupPage() {
         </NavLink>
 
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-          {/* ─── Pitch and how it works ─── */}
+          {/* Pitch and how it works */}
           <aside className="lg:sticky lg:top-32 lg:self-start">
             <p className="mb-3 text-xs font-bold uppercase tracking-widest text-brand">For organisers</p>
             <h1 className="text-title mb-4">Run a voting campaign with us</h1>
@@ -89,7 +89,7 @@ export default function OrganizerSignupPage() {
             </p>
           </aside>
 
-          {/* ─── Request form ─── */}
+          {/* Request form */}
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-8 rounded-3xl border border-border-default bg-surface-card/50 p-6 backdrop-blur-sm md:p-9">
             <Section icon={Building2} title="About you">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

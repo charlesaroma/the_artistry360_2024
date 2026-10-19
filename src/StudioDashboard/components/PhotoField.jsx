@@ -18,6 +18,7 @@ export default function PhotoField({ label, value, onChange, aspect = "aspect-sq
 
   const pick = async (e) => {
     const file = e.target.files?.[0];
+    // Clear the input so picking the same file again still fires onChange.
     e.target.value = "";
     setProblem("");
     if (!file) return;
@@ -37,16 +38,19 @@ export default function PhotoField({ label, value, onChange, aspect = "aspect-sq
     <Field label={label} hint={hint} error={problem || error}>
       {(id) => (
         <div className="flex gap-4">
+          {/* Preview at the shape the photo will be shown in. */}
           <div className={cn("w-28 shrink-0 overflow-hidden rounded-xl border border-border-default bg-surface-primary", aspect)}>
             {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-xs text-text-muted">No photo</span>}
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
+            {/* The label is the button; the real file input inside it is visually hidden. */}
             <label className={cn("btn btn-ghost min-h-11 w-fit px-4", busy && "opacity-60")}>
               <ImageUp className="h-4 w-4" aria-hidden="true" /> {busy ? "Preparing…" : value ? "Replace" : "Upload"}
               <input id={id} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} disabled={busy} className="sr-only" />
             </label>
             <input
               type="url"
+              // An uploaded photo is a data URL, too long to show, so the link box stays empty for it.
               value={value?.startsWith("data:") ? "" : value ?? ""}
               onChange={(e) => onChange(e.target.value.trim())}
               placeholder={value?.startsWith("data:") ? "Uploaded photo" : "or paste an https:// link"}

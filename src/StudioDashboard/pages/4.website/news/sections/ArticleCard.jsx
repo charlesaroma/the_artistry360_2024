@@ -1,3 +1,4 @@
+/* Article Card */
 import Icon from "@/components/ui/Icon";
 import { Link } from "react-router-dom";
 import { Calendar, Eye, Pencil, Tag, Trash2 } from "lucide-react";

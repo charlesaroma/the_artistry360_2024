@@ -53,7 +53,7 @@ export default function EventDetailPage() {
 
   return (
     <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
-      {/* ─── Ambient Backdrop Glow ─── */}
+      {/* Ambient Backdrop Glow */}
       <div className="absolute inset-0 w-full h-[650px] z-[-1] overflow-hidden pointer-events-none">
         <img
           src={event.image}
@@ -64,7 +64,7 @@ export default function EventDetailPage() {
       </div>
 
       <div className="shell z-10">
-        {/* ─── Top Breadcrumbs & Action Bar ─── */}
+        {/* Top Breadcrumbs & Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <button
             onClick={back}

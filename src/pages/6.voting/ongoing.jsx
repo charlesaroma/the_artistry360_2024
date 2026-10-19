@@ -1,3 +1,4 @@
+/* Ongoing Campaigns */
 import { NavLink } from "react-router-dom";
 import { useCampaigns } from "@/store/tanstackStore/queries/site";
 import CampaignCard from "@/pages/6.voting/sections/campaignList/CampaignCard";
@@ -7,6 +8,7 @@ import { ArchiveX, ArrowLeft } from "lucide-react";
 
 const OngoingCampaigns = () => {
   const { data: allCampaigns = [] } = useCampaigns();
+  // Only campaigns open for voting right now.
   const ongoingCampaigns = allCampaigns.filter((c) => c.status === "ongoing");
 
   return (
@@ -31,6 +33,7 @@ const OngoingCampaigns = () => {
           </p>
         </div>
 
+        {/* Campaign Grid, or an empty state when none are running. */}
         <div className="mb-24 grid w-full grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {ongoingCampaigns.map((camp) => (
             <CampaignCard key={camp.id} campaign={camp} />

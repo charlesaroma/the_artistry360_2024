@@ -13,6 +13,7 @@ import PlanCard from "./sections/PlanCard";
 import PlanForm from "./sections/PlanForm";
 import SubscribersTable from "./sections/SubscribersTable";
 
+// Months per billing interval, to spread each plan's price over a month.
 const MONTHS = { month: 1, quarter: 3, year: 12 };
 
 /** Plans on sale, and who is paying for them (MOU 3D). Payments run through PesaPal. */
@@ -24,6 +25,7 @@ export default function StreamingSubscriptions() {
 
   const active = subscribers.filter((s) => s.status === "active");
   const activeOn = (id) => active.filter((s) => s.planId === id).length;
+  // Monthly recurring revenue: each active subscriber's price per month. Subscribers on a deleted plan are skipped.
   const mrr = active.reduce((sum, s) => {
     const p = plans.items.find((x) => x.id === s.planId);
     return p ? sum + p.priceUGX / MONTHS[p.interval] : sum;
@@ -43,6 +45,7 @@ export default function StreamingSubscriptions() {
         <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" aria-hidden="true" /> New plan</Button>
       </PageHeader>
 
+      {/* Stats */}
       <div className="-mt-2 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-border-default bg-surface-card/60 p-5">
@@ -67,6 +70,7 @@ export default function StreamingSubscriptions() {
         <SubscribersTable subscribers={subscribers} planName={planName} />
       </Panel>
 
+      {/* Plan Form: new or edit, decided by what `editing` holds. */}
       {editing && (
         <PlanForm
           plan={editing === "new" ? null : editing}
@@ -80,6 +84,7 @@ export default function StreamingSubscriptions() {
         onConfirm={async () => { await plans.remove(deleting.id); setDeleting(null); }}
         loading={plans.isRemoving}
         itemName={deleting?.name}
+        // Warn when members are still on the plan.
         itemDetail={deleting && activeOn(deleting.id) ? `${activeOn(deleting.id)} members are on it; turn it off sale instead` : ""}
       />
     </div>

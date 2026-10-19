@@ -1,4 +1,4 @@
-/* Voting Home — tabbed: Live / Upcoming / Finished */
+/* Voting Home (tabs: Live, Upcoming, Finished) */
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -49,16 +49,16 @@ export default function VotingPage() {
     <div className="page-top section-b relative w-full">
       <div className="shell flex flex-col gap-[clamp(2rem,4vw,3.5rem)]">
 
-        {/* ── Page header — compact, campaigns lead ── */}
+        {/* Page Header: compact, so the campaigns lead */}
         <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="text-heading font-bold text-text-primary">Voting</h1>
           <p className="text-small text-text-muted">One free vote a day · support your favourites</p>
         </header>
 
-        {/* ── Featured ── */}
+        {/* Featured */}
         {featured && <FeaturedCampaign campaign={featured} />}
 
-        {/* ── Tabbed sections ── */}
+        {/* Tabbed sections */}
         <section aria-labelledby="campaigns-heading">
           <h2 id="campaigns-heading" className="sr-only">All campaigns</h2>
 
@@ -120,7 +120,7 @@ export default function VotingPage() {
                     )}
                   </div>
 
-                  {/* See all link — only for finished (large archive) */}
+                  {/* See All link: finished only (a large archive) */}
                   {tab.id === "finished" && finished.length > 0 && (
                     <div className="mt-8 flex justify-center">
                       <Link

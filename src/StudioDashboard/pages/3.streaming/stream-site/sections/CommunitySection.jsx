@@ -12,6 +12,7 @@ const schema = z.object({
   enabled: z.boolean(),
   heading: z.string().trim().min(1, "Give the block a heading.").max(60),
   body: z.string().trim().max(140),
+  // Empty, or the exact invite link shape WhatsApp uses for each.
   channelUrl: z.union([z.literal(""), z.string().trim().regex(/^https:\/\/(www\.)?whatsapp\.com\/channel\/[A-Za-z0-9]+/, "Use the channel invite link: https://whatsapp.com/channel/…")]),
   groupUrl: z.union([z.literal(""), z.string().trim().regex(/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/, "Use the group invite link: https://chat.whatsapp.com/…")]),
 });
@@ -22,6 +23,7 @@ export default function CommunitySection({ value, onSave }) {
     resolver: zodResolver(schema),
     defaultValues: value,
   });
+  // Every field as typed, for the live preview.
   const live = useWatch({ control });
   const save = handleSubmit(async (v) => reset((await onSave({ community: v })).community));
 
@@ -39,6 +41,7 @@ export default function CommunitySection({ value, onSave }) {
           <Field label="WhatsApp Group link" type="url" placeholder="https://chat.whatsapp.com/…" input={register("groupUrl")} error={errors.groupUrl?.message} hint="The conversation space for members." />
         </form>
         <div>
+          {/* Preview: dimmed while the block is switched off. */}
           <p className="mb-2 text-xs font-bold uppercase tracking-widest text-text-muted">Preview on a film page</p>
           <div className={live.enabled ? "" : "opacity-40"}>
             <CommunityCardPreview {...live} />

@@ -14,6 +14,7 @@ export default function EpisodeRow({ episode, onEdit, onDelete }) {
   const uploads = useUploads();
   const upload = uploads.uploads[episode.id];
   const scheduled = episode.releaseAt && new Date(episode.releaseAt) > new Date();
+  // While its video is moving, the row shows live progress in place of the status chip.
   const live = upload && ["uploading", "paused", "processing"].includes(upload.status);
 
   return (
@@ -29,6 +30,7 @@ export default function EpisodeRow({ episode, onEdit, onDelete }) {
             {!live && <StatusChip map={VIDEO_STATUS} value={episode.video?.status ?? "none"} />}
             {episode.video?.duration > 0 && <span>{formatDuration(episode.video.duration)}</span>}
             {scheduled && <span className="inline-flex items-center gap-1 text-info"><CalendarClock className="h-3.5 w-3.5" aria-hidden="true" /> {formatDateTime(episode.releaseAt)}</span>}
+            {/* Marked intros are what Auto skip intro jumps past on the stream site. */}
             {episode.intro && <span>Intro marked</span>}
           </span>
         </span>

@@ -11,6 +11,7 @@ export default function FileDropzone({ onFile, busy }) {
   const [over, setOver] = useState(false);
   const [error, setError] = useState("");
 
+  // Size and type are checked before anything starts uploading.
   const take = (file) => {
     const problem = validateVideo(file);
     setError(problem ?? "");
@@ -22,6 +23,7 @@ export default function FileDropzone({ onFile, busy }) {
       <div
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
+        // Ignore drops while a file is already being read.
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) take(e.dataTransfer.files?.[0]); }}
         className={cn(
           "flex min-h-72 flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed p-8 text-center transition-colors",
@@ -38,6 +40,7 @@ export default function FileDropzone({ onFile, busy }) {
         <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="btn btn-primary">
           Select file
         </button>
+        {/* Accept by MIME type and by extension, in case the browser doesn't recognise the file's type. */}
         <input
           ref={inputRef}
           type="file"

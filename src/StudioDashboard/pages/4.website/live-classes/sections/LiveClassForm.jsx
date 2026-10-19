@@ -8,6 +8,7 @@ import Modal from "@/components/ui/Modal";
 import { ACCESS_TIERS } from "@/utils/streaming";
 import { liveClassSchema } from "./liveClassSchema";
 
+// A stored ISO time as the value a datetime-local input expects, in the editor's own time zone.
 const toLocal = (iso) => {
   if (!iso) return "";
   const d = new Date(iso);
@@ -33,6 +34,7 @@ export default function LiveClassForm({ initial, onClose, onSave }) {
   const tier = useWatch({ control, name: "tier" });
 
   const submit = handleSubmit(async (v) => {
+    // Back to ISO for storage; only pay-per-view keeps a price.
     await onSave({ ...v, startsAt: new Date(v.startsAt).toISOString(), priceUGX: v.tier === "ppv" ? v.priceUGX : 0 });
     onClose();
   });
@@ -59,6 +61,7 @@ export default function LiveClassForm({ initial, onClose, onSave }) {
           <Field label="Starts At" type="datetime-local" input={register("startsAt")} error={errors.startsAt?.message} />
           <Field label="Duration (minutes)" type="number" inputMode="numeric" input={register("durationMinutes")} error={errors.durationMinutes?.message} />
         </div>
+        {/* Price only for pay-per-view. */}
         {tier === "ppv" && (
           <Field label="Price (UGX)" type="number" inputMode="numeric" step={500} input={register("priceUGX")} error={errors.priceUGX?.message} className="max-w-xs" />
         )}

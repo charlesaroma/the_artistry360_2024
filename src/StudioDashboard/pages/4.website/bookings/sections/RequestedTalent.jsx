@@ -28,6 +28,7 @@ export default function RequestedTalent({ booking, roster, busy, onOutcome }) {
                   <span className="font-mono text-xs font-bold text-brand">{id}</span>
                   <span className="truncate text-sm font-semibold text-text-primary">{t ? `${t.firstName} ${t.lastName}`.trim() : "No longer on the roster"}</span>
                 </span>
+                {/* Role, availability, and a warning if they are off the website. */}
                 {t && (
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span className="text-text-muted">{t.primaryRole}</span>
@@ -35,6 +36,7 @@ export default function RequestedTalent({ booking, roster, busy, onOutcome }) {
                     {!t.published && <span className="font-bold text-warning">Off the website</span>}
                   </span>
                 )}
+                {/* Private contacts, for staff to check availability. */}
                 {t && (t.phone || t.email) && (
                   <span className="mt-1 flex flex-wrap gap-x-3 text-xs">
                     {t.phone && <a href={`tel:${t.phone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-1 text-text-secondary hover:text-brand"><Phone className="h-3 w-3" aria-hidden="true" />{t.phone}</a>}
@@ -44,6 +46,7 @@ export default function RequestedTalent({ booking, roster, busy, onOutcome }) {
               </span>
             </span>
             <span className="flex items-center gap-2">
+              {/* This talent's own outcome; no outcome yet reads as Pending. */}
               <StudioSelect
                 aria-label={`Outcome for ${id}`}
                 value={booking.talentOutcomes?.[id] ?? "pending"}
@@ -54,6 +57,7 @@ export default function RequestedTalent({ booking, roster, busy, onOutcome }) {
               >
                 {TALENT_OUTCOMES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </StudioSelect>
+              {/* Opens their record in Talent (?open= opens the form on arrival). */}
               {t && (
                 <Link to={`/studio/talent?open=${id}`} aria-label={`Open ${id} in Talent`} className="grid h-11 w-11 place-items-center rounded-xl text-text-muted hover:bg-white/8 hover:text-text-primary">
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />

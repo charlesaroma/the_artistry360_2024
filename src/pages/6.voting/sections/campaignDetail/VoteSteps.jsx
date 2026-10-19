@@ -9,7 +9,7 @@ import ShareSection from "./ShareSection";
 const nextVoteLabel = (date) =>
   date.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
 
-/* ─── Photo ─── */
+/* Photo */
 // The whole portrait, never cropped: the sharp photo sits centred over a
 // blurred copy of itself, so any shape of photo fills the header cleanly.
 export function PhotoHeader({ participant }) {
@@ -24,7 +24,7 @@ export function PhotoHeader({ participant }) {
   );
 }
 
-/* ─── Small header for the inner steps ─── */
+/* Small header for the inner steps */
 function MiniHeader({ titleId, participant, title, onBack }) {
   return (
     <div className="flex items-center gap-3 border-b border-white/5 p-5 pr-16">
@@ -47,7 +47,7 @@ function ErrorLine({ error }) {
   return <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>;
 }
 
-/* ─── 1. Choose ─── */
+/* 1. Choose */
 export function ChooseStep({ titleId, campaign, participant, member, vipStatus, freeVoteOpensAt, voting, error, onFreeVote, onBuy, onVip, onSignOut }) {
   const ProviderLogo = member?.provider === "apple" ? Apple : Google;
   const isVip = Boolean(vipStatus?.isVip);
@@ -146,7 +146,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
   );
 }
 
-/* ─── 2. Sign in (free vote only) ─── */
+/* 2. Sign in (free vote only) */
 const PROVIDERS = [
   { id: "google", label: "Continue with Google", Logo: Google, className: "bg-white text-neutral-900 hover:bg-neutral-200" },
   { id: "apple", label: "Continue with Apple", Logo: Apple, className: "border border-white/20 bg-black text-white hover:bg-neutral-900 hover:border-white/40" },
@@ -192,7 +192,7 @@ export function SignInStep({ titleId, participant, signingIn, voting, error, onS
   );
 }
 
-/* ─── 3. Done ─── */
+/* 3. Done */
 export function DoneStep({ titleId, participant, done, freeVoteOpensAt, onBuyMore, onClose }) {
   const isVip = done?.kind === "vip";
   const isFree = done?.kind === "free";
