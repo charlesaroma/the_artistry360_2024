@@ -229,6 +229,15 @@ export interface Campaign {
   requestId?: Id;
   /** Set when the Studio ends voting early; cleared to reopen. */
   closedAt?: string | null;
+  /** The partner who runs it from /organizer; none for The Artistry360's own. */
+  organizerId?: Id;
+  /** The organiser's logo, shown on the campaign page. */
+  logo?: string;
+  /** What the winner gets, and how the campaign works (shown on its page). */
+  prize?: string;
+  rules?: string;
+  /** Taken off /voting by an admin; the organiser sees why and can't republish. */
+  takenDown?: { at: string; reason: string } | null;
 }
 
 export interface Contestant {
@@ -441,6 +450,45 @@ export interface Booking extends BookingRequest {
   talentOutcomes?: Record<string, TalentOutcome>;
   activity?: BookingActivity[];
   createdAt: string;
+}
+
+/** A partner who runs campaigns from /organizer. Admins create them; the invite sets the password. */
+export interface Organizer {
+  id: Id;
+  orgName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  status: "invited" | "active" | "disabled";
+  /** Their share of their campaigns' revenue, set by an admin. */
+  sharePercent: number;
+  logo: string;
+  invite: { token: string; expiresAt: string; usedAt: string | null } | null;
+  createdAt: string;
+}
+
+/** The signed-in organiser (realm: organizer). */
+export interface OrganizerUser {
+  id: Id;
+  orgName: string;
+  contactName: string;
+  email: string;
+  role: "organizer";
+}
+
+/** An organiser's request to be paid their share of an ended campaign. */
+export interface PayoutRequest {
+  id: Id;
+  organizerId: Id;
+  campaignId: Id;
+  amountUGX: number;
+  method: string;
+  accountName: string;
+  accountNumber: string;
+  status: "requested" | "paid";
+  requestedAt: string;
+  paidAt?: string;
+  reference?: string;
 }
 
 export interface MemberUser {

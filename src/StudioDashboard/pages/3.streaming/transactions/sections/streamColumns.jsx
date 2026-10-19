@@ -1,6 +1,6 @@
 /* Stream Transaction Columns */
-import PaymentStatus from "@/StudioDashboard/components/payments/PaymentStatus";
-import { AMOUNT_TONE, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
+import PaymentStatus from "@/components/dashboard/payments/PaymentStatus";
+import { AMOUNT_TONE, paidAt } from "@/components/dashboard/payments/paymentFields";
 import { formatUGX } from "@/utils/formatCurrency";
 import { STREAM_KIND, isAppStore } from "./streamPaymentFields";
 

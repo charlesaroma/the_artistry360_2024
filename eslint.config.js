@@ -58,9 +58,9 @@ export default defineConfig([
 
   { files: ['vite.config.js'], languageOptions: { globals: globals.node } },
 
-  // UI: pages, shared components and the Studio.
+  // UI: pages, shared components, the Studio and the organiser dashboard.
   {
-    files: ['src/pages/**/*.{js,jsx}', 'src/components/**/*.{js,jsx}', 'src/StudioDashboard/**/*.{js,jsx}'],
+    files: ['src/pages/**/*.{js,jsx}', 'src/components/**/*.{js,jsx}', 'src/StudioDashboard/**/*.{js,jsx}', 'src/OrganizerDashboard/**/*.{js,jsx}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [TRANSPORT, SERVICES, DATA] }],
     },
@@ -74,6 +74,22 @@ export default defineConfig([
         patterns: [
           TRANSPORT, SERVICES, DATA,
           { group: ['@/pages/**'], message: 'StudioDashboard must not import public site pages.' },
+          { group: ['@/OrganizerDashboard/**', '@/store/tanstackStore/queries/organizer', '@/store/tanstackStore/queries/organizer/**'], message: 'The Studio and the organiser dashboard never import each other.' },
+        ],
+      }],
+    },
+  },
+
+  // The organiser dashboard (partners, realm: organizer) sees only its own
+  // queries: never the Studio, its admin queries, or the public site's pages.
+  {
+    files: ['src/OrganizerDashboard/**/*.{js,jsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [
+          TRANSPORT, SERVICES, DATA,
+          { group: ['@/pages/**'], message: 'OrganizerDashboard must not import public site pages.' },
+          { group: ['@/StudioDashboard/**', '@/store/tanstackStore/queries/admin', '@/store/tanstackStore/queries/admin/**'], message: 'The organiser dashboard never imports the Studio or admin queries.' },
         ],
       }],
     },
@@ -87,7 +103,7 @@ export default defineConfig([
       'no-restricted-imports': ['error', {
         patterns: [
           TRANSPORT, SERVICES, DATA,
-          { group: ['@/StudioDashboard/**'], message: 'Site pages and shared components must not import the Studio.' },
+          { group: ['@/StudioDashboard/**', '@/OrganizerDashboard/**'], message: 'Site pages and shared components must not import the Studio or the organiser dashboard.' },
         ],
       }],
     },
@@ -100,7 +116,7 @@ export default defineConfig([
       'no-restricted-imports': ['error', {
         patterns: [
           DATA,
-          { group: ['@/pages/**', '@/components/**', '@/StudioDashboard/**'],
+          { group: ['@/pages/**', '@/components/**', '@/StudioDashboard/**', '@/OrganizerDashboard/**'],
             message: 'Queries know services, never screens.' },
         ],
       }],

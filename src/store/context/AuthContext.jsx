@@ -3,20 +3,22 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useQueryClient } from "@tanstack/react-query";
 
 import { onTokenChange } from "@/store/tanstackStore/services/api/tokens";
-import { currentUser, logout as logoutRealm, signInVoterWith, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
+import { acceptInvite as acceptInviteApi, currentUser, logout as logoutRealm, organizerLogin, signInVoterWith, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
 import { realmRoot } from "@/store/tanstackStore/queries/keys";
 
 const AuthContext = createContext(null);
 
 /**
- * One provider, two realms. `admin` is a Studio user and the only one who
- * signs in with a password. `member` is a voter who signs in with Google from
+ * One provider, three realms, each with its own token and its own slot.
+ * `admin` is a Studio user. `member` is a voter who signs in with Google from
  * the vote prompt (with the backend); the public site has no login pages.
+ * `organizer` is a partner running campaigns at /organizer, signed in with
+ * the password set from an admin's invite. No realm's token opens another.
  * Each realm is restored on boot and dropped the moment its token is cleared
  * anywhere (a 401, a logout in another view).
  */
 export function AuthProvider({ children }) {
-  const [users, setUsers] = useState({ member: null, admin: null });
+  const [users, setUsers] = useState({ member: null, admin: null, organizer: null });
   const [loading, setLoading] = useState(true);
   const queryClient = useQueryClient();
 
@@ -26,8 +28,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([currentUser("member"), currentUser("admin")])
-      .then(([member, admin]) => alive && setUsers({ member, admin }))
+    Promise.all([currentUser("member"), currentUser("admin"), currentUser("organizer")])
+      .then(([member, admin, organizer]) => alive && setUsers({ member, admin, organizer }))
       .finally(() => alive && setLoading(false));
 
     const off = onTokenChange((realm, token) => {
@@ -55,14 +57,26 @@ export function AuthProvider({ children }) {
     return voter;
   }, []);
 
+  // Organiser only: the /organizer door, and accepting an admin's invite.
+  const signInOrganizer = useCallback(async (credentials) => {
+    const user = await organizerLogin(credentials);
+    setUsers((u) => ({ ...u, organizer: user }));
+    return user;
+  }, []);
+  const acceptInvite = useCallback(async (payload) => {
+    const user = await acceptInviteApi(payload);
+    setUsers((u) => ({ ...u, organizer: user }));
+    return user;
+  }, []);
+
   const signOut = useCallback(async (realm) => {
     await logoutRealm(realm);
     forget(realm);
   }, [forget]);
 
   const value = useMemo(
-    () => ({ member: users.member, admin: users.admin, loading, signIn, signInVoter, signOut }),
-    [users, loading, signIn, signInVoter, signOut],
+    () => ({ member: users.member, admin: users.admin, organizer: users.organizer, loading, signIn, signInVoter, signInOrganizer, acceptInvite, signOut }),
+    [users, loading, signIn, signInVoter, signInOrganizer, acceptInvite, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

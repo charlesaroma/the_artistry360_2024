@@ -33,6 +33,8 @@ const ALLOWED_ROOTS: Record<Channel, readonly string[]> = {
   public: ["site"],
   member: ["site", "member"],
   admin: ["site", "admin"],
+  // A partner's own campaigns: the server only sends them their own.
+  organizer: ["site", "organizer"],
 };
 
 const MAX_BACKOFF = 30_000;

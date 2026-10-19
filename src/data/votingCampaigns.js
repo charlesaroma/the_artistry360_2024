@@ -6,6 +6,8 @@
 // (data/votingParticipants.js); `importedRevenueUGX` carries money taken
 // before the platform handled payments.
 
+import { campaignOwners } from "./organizers.js";
+
 const VOTING_DEFAULTS = { publishStatus: "published", votePriceUGX: 500, vipPriceUGX: 90000, vipDailyVotes: 10, vipTicketPerk: "", featured: false, importedVotes: 0, importedRevenueUGX: 0 };
 
 export const votingCampaignsSeed = [
@@ -174,4 +176,4 @@ export const votingCampaignsSeed = [
     organizer: "Uganda Radio Corp",
     organizerBadge: "verified",
   },
-].map((c) => ({ ...VOTING_DEFAULTS, ...c }));
+].map((c) => ({ ...VOTING_DEFAULTS, ...c, ...(campaignOwners[c.id] && { organizerId: campaignOwners[c.id] }) }));

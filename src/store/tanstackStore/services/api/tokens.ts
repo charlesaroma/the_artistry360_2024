@@ -1,9 +1,10 @@
 /* Access Tokens, Per Realm */
 
 /**
- * Two realms, never one slot: a Studio (admin) session and a member session
- * (voters, students) can exist in the same browser at once, and neither may
- * stand in for the other.
+ * Three realms, never one slot: a Studio (admin) session, a member session
+ * (voters) and an organiser session (partners running campaigns at
+ * /organizer) can exist in the same browser at once, and none may stand in
+ * for another.
  *
  * Held in sessionStorage while the API runs on mocks, so a reload keeps you
  * signed in during development. When the backend lands, tokens move to memory
@@ -12,7 +13,7 @@
 
 import type { Realm } from "./types";
 
-export const REALMS: readonly Realm[] = ["member", "admin"];
+export const REALMS: readonly Realm[] = ["member", "admin", "organizer"];
 
 type TokenListener = (realm: Realm, token: string | null) => void;
 

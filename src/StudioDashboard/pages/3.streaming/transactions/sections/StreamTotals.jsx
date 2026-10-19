@@ -1,6 +1,6 @@
 /* Stream Transaction Totals */
 // Over the payments in view, so a filter (a plan, a search) totals too.
-import TotalTile from "@/StudioDashboard/components/payments/TotalTile";
+import TotalTile from "@/components/dashboard/payments/TotalTile";
 import { formatUGX } from "@/utils/formatCurrency";
 
 export default function StreamTotals({ rows }) {

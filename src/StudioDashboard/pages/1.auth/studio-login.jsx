@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import AuthCard from "@/StudioDashboard/components/auth/AuthCard";
+import AuthCard from "@/components/dashboard/AuthCard";
 import StudioSplash from "@/StudioDashboard/components/auth/StudioSplash";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";

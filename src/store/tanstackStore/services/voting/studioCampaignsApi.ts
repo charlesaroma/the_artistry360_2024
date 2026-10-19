@@ -10,12 +10,13 @@ import { campaignStore, contestantStore, orderStore, phaseOf, platformVotes, sta
 export type CampaignInput = Omit<Campaign, "id" | "importedVotes" | "importedRevenueUGX" | "closedAt" | "winner"> & { winner?: string };
 export type ContestantInput = Omit<Contestant, "id" | "votes" | "number"> & { number?: number };
 
-const MIN_CONTESTANTS = 2;
+export const MIN_CONTESTANTS = 2;
 const RULE_FIELDS = ["votePriceUGX", "vipPriceUGX", "vipDailyVotes"] as const;
 const isDay = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const isImage = (v: string) => v === "" || /^https:\/\//.test(v) || /^data:image\/(jpeg|png|webp);base64,/.test(v);
+export const isImage = (v: string) => v === "" || /^https:\/\//.test(v) || /^data:image\/(jpeg|png|webp);base64,/.test(v);
 
-function check(data: Partial<Campaign>, current?: Campaign) {
+/** The rules every campaign write meets, from the Studio or an organiser (the API makes the same checks). */
+export function checkCampaign(data: Partial<Campaign>, current?: Campaign) {
   const next = { ...current, ...data } as Campaign;
   if (data.title !== undefined && !data.title.trim()) throw new ApiError("Give the campaign a title.", 422);
   // A draft may wait for its dates (an organiser's request rarely has them);
@@ -69,7 +70,7 @@ export const getVotingStats = ({ signal }: RequestOptions = {}) =>
 export const createStudioCampaign = (data: CampaignInput) =>
   mockApi(() => {
     const row = numbers({ ...data, title: data.title.trim(), publishStatus: "draft" as const });
-    check(row);
+    checkCampaign(row);
     return toStudio(campaignStore.create({ ...row, importedVotes: 0, importedRevenueUGX: 0, closedAt: null }));
   });
 
@@ -78,7 +79,7 @@ export const updateStudioCampaign = (id: Id, data: Partial<CampaignInput>) =>
     const current = campaignStore.get(id);
     if (!current) throw new ApiError("Campaign not found.", 404);
     const patch = numbers(data);
-    check(patch, current);
+    checkCampaign(patch, current);
     return toStudio(campaignStore.update(id, patch)!);
   });
 
@@ -105,7 +106,7 @@ export const deleteStudioCampaign = (id: Id) =>
 export const listContestants = (campaignId: Id, { signal }: RequestOptions = {}) =>
   mockApi(() => standings(campaignId).sort((a, b) => a.number - b.number), 150, signal);
 
-function checkContestant(data: Partial<ContestantInput>) {
+export function checkContestant(data: Partial<ContestantInput>) {
   if (data.fullName !== undefined && !data.fullName.trim()) throw new ApiError("Enter the contestant's name.", 422);
   if (data.photo !== undefined && !isImage(data.photo)) throw new ApiError("The photo must be an upload or an https:// link.", 422);
 }

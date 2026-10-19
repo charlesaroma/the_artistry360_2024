@@ -8,6 +8,7 @@ import NotFound from "./components/layout/NotFound";
 import PageLoader from "./components/ui/PageLoader";
 import siteRoutes from "./routes/SiteRoutes";
 import studioRoutes from "./routes/StudioRoutes";
+import organizerRoutes from "./routes/OrganizerRoutes";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             {studioRoutes()}
+            {organizerRoutes()}
             {siteRoutes()}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -2,8 +2,8 @@
 import { Link } from "react-router-dom";
 
 import { formatUGX } from "@/utils/formatCurrency";
-import PaymentStatus from "@/StudioDashboard/components/payments/PaymentStatus";
-import { AMOUNT_TONE, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
+import PaymentStatus from "@/components/dashboard/payments/PaymentStatus";
+import { AMOUNT_TONE, paidAt } from "@/components/dashboard/payments/paymentFields";
 import { PAYMENT_KIND } from "./paymentFields";
 
 export const transactionColumns = [

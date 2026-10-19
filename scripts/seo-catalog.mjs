@@ -38,6 +38,8 @@ writeFileSync(
   "public/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${loc(u)}</loc></url>`).join("\n")}\n</urlset>\n`,
 );
-writeFileSync("public/robots.txt", `User-agent: *\nAllow: /\n${PRIVATE_PREFIXES.map((p) => `Disallow: ${p}`).join("\n")}\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// Public pages inside a private area (/organizer/signup) are allowed back in.
+const allowed = Object.keys(STATIC_PAGES).filter((path) => PRIVATE_PREFIXES.some((p) => path.startsWith(`${p}/`)));
+writeFileSync("public/robots.txt", `User-agent: *\nAllow: /\n${PRIVATE_PREFIXES.map((p) => `Disallow: ${p}`).join("\n")}\n${allowed.map((p) => `Allow: ${p}`).join("\n")}\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 console.log(`seo: ${Object.keys(campaigns).length} campaigns, ${Object.keys(profiles).length} profiles, ${Object.keys(articles).length} articles; ${urls.length} sitemap URLs`);

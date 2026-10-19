@@ -11,7 +11,9 @@ const DESCRIPTION =
   "An acting academy and talent agency in Kampala, Uganda. Train on camera from beginner to advanced, book screen talent, and vote in our campaigns.";
 
 /** Never indexed: robots.txt disallows them and the page says noindex too. */
-export const PRIVATE_PREFIXES = ["/studio", "/profile/book"];
+export const PRIVATE_PREFIXES = ["/studio", "/organizer", "/profile/book"];
+/** Private areas' names, for the tab title. A fixed public page inside one (/organizer/signup) stays public. */
+const PRIVATE_NAMES = { "/studio": "Studio", "/organizer": "Organiser dashboard", "/profile/book": "Request a booking" };
 
 const ORG = {
   "@type": "EducationalOrganization",
@@ -61,10 +63,9 @@ const crumbs = (items) => ({
 /** A fixed page, a private one, or nothing (the caller then uses notFoundSeo or its own builder). */
 export function pageSeo(pathname) {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) {
-    return { title: fullTitle(path.startsWith("/studio") ? "Studio" : "Request a booking"), description: DESCRIPTION, path, noindex: true };
-  }
   const page = STATIC_PAGES[path];
+  const area = PRIVATE_PREFIXES.find((p) => path === p || path.startsWith(`${p}/`));
+  if (area && !page) return { title: fullTitle(PRIVATE_NAMES[area]), description: DESCRIPTION, path, noindex: true };
   if (!page) return null;
   return {
     title: fullTitle(page.title, page.home),

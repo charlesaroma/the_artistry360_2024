@@ -1,7 +1,7 @@
 /* Stream Transactions Toolbar */
 import { Download, Search } from "lucide-react";
 
-import StatusTabs from "@/StudioDashboard/components/payments/StatusTabs";
+import StatusTabs from "@/components/dashboard/payments/StatusTabs";
 import Select from "@/components/dashboard/Select";
 import { STREAM_KIND } from "./streamPaymentFields";
 

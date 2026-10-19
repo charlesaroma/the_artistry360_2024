@@ -14,7 +14,7 @@ import { downloadCsv } from "@/utils/csv";
 import TransactionTotals from "@/StudioDashboard/pages/5.voting/transactions/sections/TransactionTotals";
 import TransactionsToolbar from "@/StudioDashboard/pages/5.voting/transactions/sections/TransactionsToolbar";
 import { transactionColumns } from "@/StudioDashboard/pages/5.voting/transactions/sections/transactionColumns";
-import { PAYMENT_STATUS, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
+import { PAYMENT_STATUS, paidAt } from "@/components/dashboard/payments/paymentFields";
 import { PAYMENT_KIND } from "@/StudioDashboard/pages/5.voting/transactions/sections/paymentFields";
 
 export default function VotingTransactions() {

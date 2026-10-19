@@ -2,7 +2,7 @@
 import { Download, Search } from "lucide-react";
 
 import Select from "@/components/dashboard/Select";
-import StatusTabs from "@/StudioDashboard/components/payments/StatusTabs";
+import StatusTabs from "@/components/dashboard/payments/StatusTabs";
 
 export default function TransactionsToolbar({ filters, onChange, campaigns, counts, onExport }) {
   // One change handler per control; the page decides which filters go in the URL.

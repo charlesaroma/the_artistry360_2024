@@ -1,7 +1,7 @@
 /* Transport Types */
 
 /** Who a request is made as. Each realm has its own token slot and cookie. */
-export type Realm = "member" | "admin";
+export type Realm = "member" | "admin" | "organizer";
 
 /** Record ids are strings on the wire, whatever the database uses. */
 export type Id = string;

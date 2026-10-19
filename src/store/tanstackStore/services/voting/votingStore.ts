@@ -12,10 +12,11 @@ import { votingCampaignsSeed } from "@/data/votingCampaigns";
 import { contestantsSeed } from "@/data/votingParticipants";
 import { voteOrdersSeed } from "@/data/voteOrders";
 import { campaignPhase } from "@/utils/voting";
+import { organizerStore } from "../organizer/organizerStore";
 
-// ":2": the seed gained contestants for every campaign, and ended campaigns
-// now carry their results as contestants; older browser copies are dropped.
-export const campaignStore = createCollection<Campaign>("voting-campaigns:2", votingCampaignsSeed as Campaign[], { idPrefix: "camp" });
+// ":3": campaigns gained their organiser (organizerId); older browser copies
+// are dropped.
+export const campaignStore = createCollection<Campaign>("voting-campaigns:3", votingCampaignsSeed as Campaign[], { idPrefix: "camp" });
 export const contestantStore = createCollection<Contestant>("voting-contestants:2", contestantsSeed as Contestant[], { idPrefix: "vp" });
 /** Payments: bought votes and VIP packages. Revenue is the sum of the completed ones. */
 export const orderStore = createCollection<VoteOrder>("vote-orders", voteOrdersSeed as VoteOrder[], { idPrefix: "ord" });
@@ -56,6 +57,8 @@ export function toPublic(c: Campaign, now = new Date()): PublicCampaign {
   const status = phaseOf(c, now);
   return {
     ...c,
+    // The campaign's own logo, else its organiser's.
+    logo: c.logo || (c.organizerId ? organizerStore.get(c.organizerId)?.logo : "") || "",
     status,
     participants: board.length,
     totalVotes: (c.importedVotes ?? 0) + board.reduce((sum, p) => sum + p.votes, 0),

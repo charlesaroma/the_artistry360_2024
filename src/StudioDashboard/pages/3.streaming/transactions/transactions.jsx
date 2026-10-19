@@ -10,7 +10,7 @@ import { planQueries } from "@/store/tanstackStore/queries/admin";
 import PageHeader from "@/components/dashboard/PageHeader";
 import PageLoader from "@/components/ui/PageLoader";
 import DataTable from "@/components/dashboard/DataTable";
-import { PAYMENT_STATUS, paidAt } from "@/StudioDashboard/components/payments/paymentFields";
+import { PAYMENT_STATUS, paidAt } from "@/components/dashboard/payments/paymentFields";
 import { downloadCsv } from "@/utils/csv";
 import StreamToolbar from "./sections/StreamToolbar";
 import StreamTotals from "./sections/StreamTotals";
