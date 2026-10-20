@@ -9,7 +9,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 | Role | Who | Can |
 |---|---|---|
 | Super Admin | The Artistry360 team (Studio) | Approve or reject organisers and campaigns, see revenue, set commission and caps |
-| Campaign Organiser | External bodies: pageants, festivals, awards | Send a request from "Run a campaign". **No account or password**: the Studio team calls them and builds the campaign for them (contestants, price, dates), then sends the link and, after close, the payout |
+| Campaign Organiser | External bodies: pageants, festivals, awards (UI: "Campaign Manager") | Receives a Studio invite from Studio › Voting › Organisers; signs in at /organizer/login or accepts at /organizer/invite/:token; manages setup, contestants, results, promotion and payout requests. No public self-sign-up; Studio builds the campaign and sends the link |
 | Voter | Anyone with the link | Browse, cast one free vote a day, buy Boost votes or a VIP package |
 
 ## Locked decisions
@@ -43,7 +43,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 
 ## Still to build
 
-- Organiser reports (votes and revenue per campaign, payouts), emailed by the server. If organisers ever need a dashboard, the Studio team creates their login (invite link); there is no public sign-up.
+- Server-emailed organiser reports (votes and revenue per campaign, payouts). The organiser dashboard and invite-based login are already built.
 - The commission setting and the payout run in the Studio.
 - Server-side free-vote verification and PesaPal order + IPN.
 - Short share links and Open Graph images per campaign, so shared links preview well on WhatsApp and X.
