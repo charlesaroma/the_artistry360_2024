@@ -1,5 +1,8 @@
 /* Auth Service */
 import { ApiError, mockApi } from "../api/mock";
+import { http, refreshRealm, registerRefresher } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import { accessToken, clearAccessToken, setAccessToken } from "../api/tokens";
 import type { Realm } from "../api/types";
 import type { MemberUser, AdminUser, OrganizerUser } from "../types";
@@ -13,6 +16,10 @@ import { adminSeed } from "@/data/admins";
  * /organizer, who signs in with the password set from an admin's invite). Mock mode only: the admin check reads a
  * development fixture and the token is a fake. The backend replaces all of
  * this; see docs/12-backend-integration.md.
+ *
+ * Live (VITE_API_MOCKS=false), the admin realm uses the API: the access token
+ * is held in memory and the refresh token stays in the httpOnly a360_rt_staff
+ * cookie. Members and organisers stay on mocks until their routes exist.
  */
 
 const MEMBER_KEY = "a360:mock:member";
@@ -23,7 +30,66 @@ function fakeToken(realm: Realm, id: string) {
   return `mock.${realm}.${id}.${Date.now().toString(36)}`;
 }
 
+/** What the Studio's login and refresh answer. */
+interface StudioSession {
+  accessToken: string;
+  expiresIn: number;
+  admin: AdminUser;
+}
+
+// A hint, not a secret: whether this browser has a Studio session worth
+// refreshing, so the public site doesn't ask the API on every visit.
+const STUDIO_HINT = "a360:studio:signed-in";
+
+function setStudioHint(on: boolean) {
+  try {
+    if (on) window.localStorage.setItem(STUDIO_HINT, "1");
+    else window.localStorage.removeItem(STUDIO_HINT);
+  } catch {
+    // Storage unavailable: the Studio asks the API on each load instead.
+  }
+}
+
+function hasStudioHint() {
+  try {
+    return window.localStorage.getItem(STUDIO_HINT) === "1";
+  } catch {
+    return true;
+  }
+}
+
+let studioAdmin: AdminUser | null = null;
+
+function acceptStudioSession({ accessToken: token, admin }: StudioSession) {
+  studioAdmin = admin;
+  setStudioHint(true);
+  setAccessToken("admin", token);
+  return admin;
+}
+
+/** Trade the refresh cookie for a new access token. False when the session has ended. */
+async function refreshStudio() {
+  try {
+    acceptStudioSession(await http.post<StudioSession>(routes.studioRefresh, undefined, { realm: "admin", refresh: false }));
+    return true;
+  } catch (error) {
+    if (error instanceof ApiError && error.status > 0 && error.status < 500) {
+      studioAdmin = null;
+      setStudioHint(false);
+      clearAccessToken("admin");
+    }
+    return false;
+  }
+}
+
+if (!useMockApi) registerRefresher("admin", refreshStudio);
+
 export function studioLogin({ email, password }: { email: string; password: string }): Promise<AdminUser> {
+  if (!useMockApi) {
+    return http
+      .post<StudioSession>(routes.studioLogin, { email, password }, { realm: "admin", refresh: false })
+      .then(acceptStudioSession);
+  }
   return mockApi(() => {
     const admin = adminSeed.find(
       (s) => s.email.toLowerCase() === String(email).trim().toLowerCase() && s.password === password,
@@ -116,6 +182,12 @@ export function currentUser(realm: "admin"): Promise<AdminUser | null>;
 export function currentUser(realm: "member"): Promise<MemberUser | null>;
 export function currentUser(realm: "organizer"): Promise<OrganizerUser | null>;
 export function currentUser(realm: Realm): Promise<AdminUser | MemberUser | OrganizerUser | null> {
+  if (realm === "admin" && !useMockApi) {
+    // On boot there's no access token in memory: the refresh cookie gets one.
+    if (accessToken("admin") && studioAdmin) return Promise.resolve(studioAdmin);
+    if (!hasStudioHint()) return Promise.resolve(null);
+    return refreshRealm("admin").then((ok) => (ok ? studioAdmin : null));
+  }
   return mockApi(() => {
     if (!accessToken(realm)) return null;
     const raw = sessionStorage.getItem(USER_KEY[realm]);
@@ -124,6 +196,17 @@ export function currentUser(realm: Realm): Promise<AdminUser | MemberUser | Orga
 }
 
 export function logout(realm: Realm) {
+  if (realm === "admin" && !useMockApi) {
+    // Signed out here whatever the network says; the server clears the cookie when it hears.
+    return http
+      .post(routes.studioLogout, undefined, { realm: "admin", refresh: false })
+      .catch(() => {})
+      .finally(() => {
+        studioAdmin = null;
+        setStudioHint(false);
+        clearAccessToken("admin");
+      });
+  }
   return mockApi(() => {
     clearAccessToken(realm);
     sessionStorage.removeItem(USER_KEY[realm]);

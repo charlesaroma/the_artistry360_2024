@@ -22,4 +22,13 @@ export const API_NAMESPACES = {
 /** Live endpoints. Everything absent from here is still a mock. */
 export const routes = {
   health: "health",
+  studioLogin: "auth/studio/login",
+  studioRefresh: "auth/studio/refresh",
+  studioLogout: "auth/studio/logout",
+  studioMe: "auth/studio/me",
+  votingCampaigns: "voting/campaigns",
+  studioCampaigns: "voting/studio/campaigns",
+  studioContestants: "voting/studio/contestants",
+  studioVotingStats: "voting/studio/stats",
+  organiserRequests: "organisers/requests",
 };

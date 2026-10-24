@@ -6,11 +6,13 @@
  * /organizer) can exist in the same browser at once, and none may stand in
  * for another.
  *
- * Held in sessionStorage while the API runs on mocks, so a reload keeps you
- * signed in during development. When the backend lands, tokens move to memory
- * with an httpOnly refresh cookie, as in belioras.
+ * Against the API, tokens live in memory only: a reload gets a fresh one
+ * from the realm's httpOnly refresh cookie (see `registerRefresher` in
+ * client.ts). On mocks they are also kept in sessionStorage, so a reload
+ * keeps you signed in during development.
  */
 
+import { useMockApi } from "./config";
 import type { Realm } from "./types";
 
 export const REALMS: readonly Realm[] = ["member", "admin", "organizer"];
@@ -19,10 +21,14 @@ type TokenListener = (realm: Realm, token: string | null) => void;
 
 const KEY = (realm: Realm) => `a360:token:${realm}`;
 const listeners = new Set<TokenListener>();
+const memory = new Map<Realm, string>();
 
 export function accessToken(realm: Realm) {
+  assertRealm(realm);
+  if (memory.has(realm)) return memory.get(realm)!;
+  if (!useMockApi) return null;
   try {
-    return window.sessionStorage.getItem(KEY(assertRealm(realm)));
+    return window.sessionStorage.getItem(KEY(realm));
   } catch {
     return null;
   }
@@ -30,8 +36,10 @@ export function accessToken(realm: Realm) {
 
 export function setAccessToken(realm: Realm, token: string | null) {
   assertRealm(realm);
+  if (token) memory.set(realm, token);
+  else memory.delete(realm);
   try {
-    if (token) window.sessionStorage.setItem(KEY(realm), token);
+    if (token && useMockApi) window.sessionStorage.setItem(KEY(realm), token);
     else window.sessionStorage.removeItem(KEY(realm));
   } catch {
     // Storage unavailable: the session lasts until the next reload.
