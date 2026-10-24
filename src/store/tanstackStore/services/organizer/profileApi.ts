@@ -3,6 +3,9 @@
 // contact), and the organiser's password. The organisation's name is set by
 // the Studio (it's on the agreement); the rest is theirs to keep current.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { RequestOptions } from "../api/types";
 import type { Organizer } from "../types";
 import { isImage } from "../voting/studioCampaignsApi";
@@ -14,10 +17,14 @@ export type ProfileInput = Partial<Pick<Organizer, (typeof PROFILE)[number]>>;
 /** Without the invite: an accepted invite is history, not something to show. */
 const mine = (o: ReturnType<typeof requireOrganizer>) => ({ ...toPublicOrganizer(o), invite: null });
 
-export const getMyProfile = ({ signal }: RequestOptions = {}) => mockApi(() => mine(requireOrganizer()), 150, signal);
+const org = { realm: "organizer" as const };
+const portal = (path: string) => `${routes.organizerPortal}/${path}`;
+
+export const getMyProfile = ({ signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<Organizer>(portal("me"), { ...org, signal }) : mockApi(() => mine(requireOrganizer()), 150, signal);
 
 export const updateMyProfile = (data: ProfileInput) =>
-  mockApi(() => {
+  !useMockApi ? http.patch<Organizer>(portal("me"), data, org) : mockApi(() => {
     const me = requireOrganizer();
     const patch = Object.fromEntries(PROFILE.filter((k) => data[k] !== undefined).map((k) => [k, String(data[k]).trim()])) as ProfileInput;
     if (patch.contactName === "") throw new ApiError("Enter a contact name.", 422);
@@ -28,7 +35,7 @@ export const updateMyProfile = (data: ProfileInput) =>
 
 /** Live: `POST organizer/me/password`; signs out other sessions. */
 export const changeMyPassword = ({ current, next }: { current: string; next: string }) =>
-  mockApi(() => {
+  !useMockApi ? http.post<null>(portal("me/password"), { current, next }, org).then(() => undefined) : mockApi(() => {
     const me = requireOrganizer();
     if (me.password !== current) throw new ApiError("Your current password isn't right.", 403);
     if (String(next).length < 8) throw new ApiError("Use at least 8 characters.", 422);

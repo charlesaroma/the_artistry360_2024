@@ -5,6 +5,9 @@
 // a campaign down stay with the Studio. The rules are the Studio's own
 // (checkCampaign), so both sides agree. Live: `organizer/campaigns…`.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Campaign, StudioCampaign } from "../types";
 import { MIN_CONTESTANTS, checkCampaign, isImage } from "../voting/studioCampaignsApi";
@@ -40,13 +43,17 @@ function withChecklist(c: Campaign): OrganizerCampaign {
   return { ...toStudio(c), checklist, ready: Object.values(checklist).every(Boolean) };
 }
 
-export const listMyCampaigns = ({ signal }: RequestOptions = {}) =>
-  mockApi(() => myCampaigns(requireOrganizer()).map(withChecklist).sort((a, b) => (b.startDate || "9").localeCompare(a.startDate || "9")), 200, signal);
+const org = { realm: "organizer" as const };
+const portal = (path: string) => `${routes.organizerPortal}/${path}`;
 
-export const getMyCampaign = (id: Id, { signal }: RequestOptions = {}) => mockApi(() => withChecklist(ownedCampaign(id).campaign), 150, signal);
+export const listMyCampaigns = ({ signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<OrganizerCampaign[]>(portal("campaigns"), { ...org, signal }) : mockApi(() => myCampaigns(requireOrganizer()).map(withChecklist).sort((a, b) => (b.startDate || "9").localeCompare(a.startDate || "9")), 200, signal);
+
+export const getMyCampaign = (id: Id, { signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<OrganizerCampaign>(portal(`campaigns/${id}`), { ...org, signal }) : mockApi(() => withChecklist(ownedCampaign(id).campaign), 150, signal);
 
 export const updateMyCampaign = (id: Id, data: OrganizerCampaignInput) =>
-  mockApi(() => {
+  !useMockApi ? http.patch<OrganizerCampaign>(portal(`campaigns/${id}`), data, org) : mockApi(() => {
     const { me, campaign } = ownedCampaign(id);
     const patch = Object.fromEntries(EDITABLE.filter((k) => data[k] !== undefined).map((k) => [k, typeof data[k] === "string" ? String(data[k]).trim() : data[k]])) as OrganizerCampaignInput;
     const datesChange = (patch.startDate !== undefined && patch.startDate !== campaign.startDate) || (patch.endDate !== undefined && patch.endDate !== campaign.endDate);
@@ -67,7 +74,7 @@ export const updateMyCampaign = (id: Id, data: OrganizerCampaignInput) =>
  * back, so votes and payments are never hidden.
  */
 export const setMyCampaignPublished = (id: Id, published: boolean) =>
-  mockApi(() => {
+  !useMockApi ? http.post<OrganizerCampaign>(portal(`campaigns/${id}/publish`), { published }, org) : mockApi(() => {
     const { campaign } = ownedCampaign(id);
     if (campaign.takenDown) throw new ApiError(`The Artistry360 team took this campaign down: ${campaign.takenDown.reason}`, 409, { code: "taken_down" });
     if (!published && campaign.publishStatus === "published" && phaseOf(campaign) !== "upcoming") {

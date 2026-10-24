@@ -3,6 +3,9 @@
 // reorder and remove. Same rules as the Studio: names required, photos are
 // uploads or https links, a contestant with votes can't be removed.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Contestant } from "../types";
 import { checkContestant } from "../voting/studioCampaignsApi";
@@ -26,15 +29,18 @@ function ownedContestant(id: Id) {
   return row;
 }
 
+const org = { realm: "organizer" as const };
+const portal = (path: string) => `${routes.organizerPortal}/${path}`;
+
 export const listMyContestants = (campaignId: Id, { signal }: RequestOptions = {}) =>
-  mockApi(() => {
+  !useMockApi ? http.get<Contestant[]>(portal(`campaigns/${campaignId}/contestants`), { ...org, signal }) : mockApi(() => {
     ownedCampaign(campaignId);
     return byNumber(campaignId);
   }, 150, signal);
 
 /** One or many (a pasted list or CSV): checked first, so a bad row adds nothing. */
 export const addMyContestants = (campaignId: Id, rows: Partial<ContestantFields>[]) =>
-  mockApi(() => {
+  !useMockApi ? http.post<Contestant[]>(portal(`campaigns/${campaignId}/contestants`), { rows }, org) : mockApi(() => {
     ownedCampaign(campaignId);
     if (!rows.length) throw new ApiError("Add at least one contestant.", 422);
     if (rows.length > MAX_BULK) throw new ApiError(`Add up to ${MAX_BULK} at a time.`, 422);
@@ -48,7 +54,7 @@ export const addMyContestants = (campaignId: Id, rows: Partial<ContestantFields>
   }, 300);
 
 export const updateMyContestant = (id: Id, data: Partial<ContestantFields>) =>
-  mockApi(() => {
+  !useMockApi ? http.patch<Contestant>(portal(`contestants/${id}`), data, org) : mockApi(() => {
     ownedContestant(id);
     const patch = clean(data);
     if (patch.fullName === "") throw new ApiError("Enter the contestant's name.", 422);
@@ -58,7 +64,7 @@ export const updateMyContestant = (id: Id, data: Partial<ContestantFields>) =>
 
 /** Swap numbers with the neighbour above (-1) or below (+1); the ballot order follows. */
 export const moveMyContestant = (id: Id, step: -1 | 1) =>
-  mockApi(() => {
+  !useMockApi ? http.post<Contestant[]>(portal(`contestants/${id}/move`), { step }, org) : mockApi(() => {
     const row = ownedContestant(id);
     const list = byNumber(row.campaignId);
     const i = list.findIndex((c) => c.id === id);
@@ -70,7 +76,7 @@ export const moveMyContestant = (id: Id, step: -1 | 1) =>
   }, 100);
 
 export const deleteMyContestant = (id: Id) =>
-  mockApi(() => {
+  !useMockApi ? http.del(portal(`contestants/${id}`), org) : mockApi(() => {
     const row = ownedContestant(id);
     const counted = standings(row.campaignId).find((c) => c.id === id)?.votes ?? 0;
     if (counted > 0) throw new ApiError("This contestant has votes, so they can't be removed.", 409);

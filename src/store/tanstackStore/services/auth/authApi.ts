@@ -17,9 +17,10 @@ import { adminSeed } from "@/data/admins";
  * development fixture and the token is a fake. The backend replaces all of
  * this; see docs/12-backend-integration.md.
  *
- * Live (VITE_API_MOCKS=false), the admin realm uses the API: the access token
- * is held in memory and the refresh token stays in the httpOnly a360_rt_staff
- * cookie. Members and organisers stay on mocks until their routes exist.
+ * Live (VITE_API_MOCKS=false), the admin and organizer realms use the API:
+ * the access token is held in memory and the refresh token stays in the
+ * realm's httpOnly cookie (a360_rt_staff, a360_rt_organizer). Members stay on
+ * mocks until their routes exist.
  */
 
 const MEMBER_KEY = "a360:mock:member";
@@ -30,66 +31,87 @@ function fakeToken(realm: Realm, id: string) {
   return `mock.${realm}.${id}.${Date.now().toString(36)}`;
 }
 
-/** What the Studio's login and refresh answer. */
-interface StudioSession {
+/**
+ * A realm signed in against the API: the user its login and refresh answer
+ * with, its access token in memory, and the httpOnly refresh cookie that
+ * brings it back after a reload.
+ */
+interface LiveBody {
   accessToken: string;
   expiresIn: number;
-  admin: AdminUser;
 }
 
-// A hint, not a secret: whether this browser has a Studio session worth
-// refreshing, so the public site doesn't ask the API on every visit.
-const STUDIO_HINT = "a360:studio:signed-in";
+function liveRealm<U>(realm: "admin" | "organizer", paths: { refresh: string; logout: string }, userOf: (body: LiveBody) => U) {
+  // A hint, not a secret: whether this browser has a session worth refreshing,
+  // so the public site doesn't ask the API about every realm on every visit.
+  const HINT = `a360:${realm}:signed-in`;
+  let user: U | null = null;
 
-function setStudioHint(on: boolean) {
-  try {
-    if (on) window.localStorage.setItem(STUDIO_HINT, "1");
-    else window.localStorage.removeItem(STUDIO_HINT);
-  } catch {
-    // Storage unavailable: the Studio asks the API on each load instead.
-  }
-}
-
-function hasStudioHint() {
-  try {
-    return window.localStorage.getItem(STUDIO_HINT) === "1";
-  } catch {
-    return true;
-  }
-}
-
-let studioAdmin: AdminUser | null = null;
-
-function acceptStudioSession({ accessToken: token, admin }: StudioSession) {
-  studioAdmin = admin;
-  setStudioHint(true);
-  setAccessToken("admin", token);
-  return admin;
-}
-
-/** Trade the refresh cookie for a new access token. False when the session has ended. */
-async function refreshStudio() {
-  try {
-    acceptStudioSession(await http.post<StudioSession>(routes.studioRefresh, undefined, { realm: "admin", refresh: false }));
-    return true;
-  } catch (error) {
-    if (error instanceof ApiError && error.status > 0 && error.status < 500) {
-      studioAdmin = null;
-      setStudioHint(false);
-      clearAccessToken("admin");
+  const setHint = (on: boolean) => {
+    try {
+      if (on) window.localStorage.setItem(HINT, "1");
+      else window.localStorage.removeItem(HINT);
+    } catch {
+      // Storage unavailable: the realm asks the API on each load instead.
     }
-    return false;
-  }
+  };
+  const hasHint = () => {
+    try {
+      return window.localStorage.getItem(HINT) === "1";
+    } catch {
+      return true;
+    }
+  };
+  const forget = () => {
+    user = null;
+    setHint(false);
+    clearAccessToken(realm);
+  };
+
+  /** Keep what a login, refresh or accepted invite answered. */
+  const accept = (body: LiveBody) => {
+    user = userOf(body);
+    setHint(true);
+    setAccessToken(realm, body.accessToken);
+    return user;
+  };
+
+  /** Trade the refresh cookie for a new access token. False when the session has ended. */
+  const refresh = async () => {
+    try {
+      accept(await http.post<LiveBody>(paths.refresh, undefined, { realm, refresh: false }));
+      return true;
+    } catch (error) {
+      // Offline or a server fault keeps the user; a refusal signs them out.
+      if (error instanceof ApiError && error.status > 0 && error.status < 500) forget();
+      return false;
+    }
+  };
+
+  registerRefresher(realm, refresh);
+
+  return {
+    accept,
+    /** On boot there's no access token in memory: the refresh cookie gets one. */
+    current: (): Promise<U | null> => {
+      if (accessToken(realm) && user) return Promise.resolve(user);
+      if (!hasHint()) return Promise.resolve(null);
+      return refreshRealm(realm).then((ok) => (ok ? user : null));
+    },
+    /** Signed out here whatever the network says; the server clears the cookie when it hears. */
+    logout: () =>
+      http
+        .post(paths.logout, undefined, { realm, refresh: false })
+        .catch(() => {})
+        .finally(forget),
+  };
 }
 
-if (!useMockApi) registerRefresher("admin", refreshStudio);
+const studio = useMockApi ? null : liveRealm("admin", { refresh: routes.studioRefresh, logout: routes.studioLogout }, (b) => (b as LiveBody & { admin: AdminUser }).admin);
+const organizer = useMockApi ? null : liveRealm("organizer", { refresh: routes.organizerRefresh, logout: routes.organizerLogout }, (b) => (b as LiveBody & { organizer: OrganizerUser }).organizer);
 
 export function studioLogin({ email, password }: { email: string; password: string }): Promise<AdminUser> {
-  if (!useMockApi) {
-    return http
-      .post<StudioSession>(routes.studioLogin, { email, password }, { realm: "admin", refresh: false })
-      .then(acceptStudioSession);
-  }
+  if (studio) return http.post<LiveBody>(routes.studioLogin, { email, password }, { realm: "admin", refresh: false }).then(studio.accept);
   return mockApi(() => {
     const admin = adminSeed.find(
       (s) => s.email.toLowerCase() === String(email).trim().toLowerCase() && s.password === password,
@@ -130,6 +152,7 @@ export function signInVoterWith(provider: "google" | "apple"): Promise<MemberUse
  * the organizer realm only: it never opens the Studio or a voter session.
  */
 export function organizerLogin({ email, password }: { email: string; password: string }): Promise<OrganizerUser> {
+  if (organizer) return http.post<LiveBody>(routes.organizerLogin, { email, password }, { realm: "organizer", refresh: false }).then(organizer.accept);
   return mockApi(() => {
     const row = organizerStore.list().find((o) => o.email.toLowerCase() === String(email).trim().toLowerCase());
     if (!row || !row.password || row.password !== password) throw new ApiError("Email or password is incorrect.", 401);
@@ -150,16 +173,23 @@ const liveInvite = (token: string) => {
 
 /** Who an invite is for, so the page can greet them. Live: `GET auth/organizer/invite/:token`. */
 export const getInvite = (token: string) =>
-  mockApi(() => {
-    const row = liveInvite(token);
-    return { orgName: row.orgName, contactName: row.contactName, email: row.email };
-  }, 200);
+  organizer
+    ? http.get<{ orgName: string; contactName: string; email: string }>(`${routes.organizerInvite}/${encodeURIComponent(token)}`, { realm: "organizer", refresh: false })
+    : mockApi(() => {
+        const row = liveInvite(token);
+        return { orgName: row.orgName, contactName: row.contactName, email: row.email };
+      }, 200);
 
 /**
  * Accepting an invite sets the password and signs in. Single use; expires
  * after 7 days. Live: `POST auth/organizer/invite/:token`.
  */
 export function acceptInvite({ token, contactName, password }: { token: string; contactName: string; password: string }): Promise<OrganizerUser> {
+  if (organizer) {
+    return http
+      .post<LiveBody>(`${routes.organizerInvite}/${encodeURIComponent(token)}`, { contactName, password }, { realm: "organizer", refresh: false })
+      .then(organizer.accept);
+  }
   return mockApi(() => {
     const row = liveInvite(token);
     if (String(password).length < 8) throw new ApiError("Use at least 8 characters for your password.", 422);
@@ -182,12 +212,8 @@ export function currentUser(realm: "admin"): Promise<AdminUser | null>;
 export function currentUser(realm: "member"): Promise<MemberUser | null>;
 export function currentUser(realm: "organizer"): Promise<OrganizerUser | null>;
 export function currentUser(realm: Realm): Promise<AdminUser | MemberUser | OrganizerUser | null> {
-  if (realm === "admin" && !useMockApi) {
-    // On boot there's no access token in memory: the refresh cookie gets one.
-    if (accessToken("admin") && studioAdmin) return Promise.resolve(studioAdmin);
-    if (!hasStudioHint()) return Promise.resolve(null);
-    return refreshRealm("admin").then((ok) => (ok ? studioAdmin : null));
-  }
+  if (realm === "admin" && studio) return studio.current();
+  if (realm === "organizer" && organizer) return organizer.current();
   return mockApi(() => {
     if (!accessToken(realm)) return null;
     const raw = sessionStorage.getItem(USER_KEY[realm]);
@@ -196,17 +222,8 @@ export function currentUser(realm: Realm): Promise<AdminUser | MemberUser | Orga
 }
 
 export function logout(realm: Realm) {
-  if (realm === "admin" && !useMockApi) {
-    // Signed out here whatever the network says; the server clears the cookie when it hears.
-    return http
-      .post(routes.studioLogout, undefined, { realm: "admin", refresh: false })
-      .catch(() => {})
-      .finally(() => {
-        studioAdmin = null;
-        setStudioHint(false);
-        clearAccessToken("admin");
-      });
-  }
+  if (realm === "admin" && studio) return studio.logout();
+  if (realm === "organizer" && organizer) return organizer.logout();
   return mockApi(() => {
     clearAccessToken(realm);
     sessionStorage.removeItem(USER_KEY[realm]);

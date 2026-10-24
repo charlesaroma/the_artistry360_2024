@@ -2,6 +2,9 @@
 // Read-only: a campaign's standings and money, and every payment for the
 // organiser's campaigns. Payments carry no voter details (none are kept).
 import { mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Contestant, VoteOrderRow } from "../types";
 import { contestantStore, orderStore, platformVotes, standings, toStudio } from "../voting/votingStore";
@@ -24,8 +27,11 @@ export interface CampaignResults {
 
 const kampalaDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" });
 
+const org = { realm: "organizer" as const };
+const portal = (path: string) => `${routes.organizerPortal}/${path}`;
+
 export const getMyResults = (campaignId: Id, { signal }: RequestOptions = {}) =>
-  mockApi((): CampaignResults => {
+  !useMockApi ? http.get<CampaignResults>(portal(`campaigns/${campaignId}/results`), { ...org, signal }) : mockApi((): CampaignResults => {
     const { campaign } = ownedCampaign(campaignId);
     const figures = toStudio(campaign);
     const done = orderStore.list().filter((o) => o.campaignId === campaignId && o.status === "completed");
@@ -52,7 +58,7 @@ export const getMyResults = (campaignId: Id, { signal }: RequestOptions = {}) =>
 
 /** Every payment for my campaigns, newest first. */
 export const listMyPayments = ({ signal }: RequestOptions = {}) =>
-  mockApi((): VoteOrderRow[] => {
+  !useMockApi ? http.get<VoteOrderRow[]>(portal("payments"), { ...org, signal }) : mockApi((): VoteOrderRow[] => {
     const mine = new Map(myCampaigns(requireOrganizer()).map((c) => [c.id, c.title]));
     const names = new Map(contestantStore.list().map((c) => [c.id, c.fullName]));
     return orderStore

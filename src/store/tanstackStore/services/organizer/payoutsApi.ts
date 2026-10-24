@@ -4,6 +4,9 @@
 // ours to pay). They ask for it once voting has ended; the Studio pays by
 // mobile money and marks it paid. Live: `organizer/payouts`.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Campaign, PayoutRequest } from "../types";
 import { phaseOf, toStudio } from "../voting/votingStore";
@@ -52,8 +55,13 @@ function payoutFor(campaign: Campaign, me: OrganizerRow): CampaignPayout {
   };
 }
 
+const org = { realm: "organizer" as const };
+const portal = (path: string) => `${routes.organizerPortal}/${path}`;
+
 export const getMyPayouts = ({ signal }: RequestOptions = {}) =>
-  mockApi(() => {
+  !useMockApi
+    ? http.get<{ sharePercent: number; campaigns: CampaignPayout[]; requests: PayoutRequest[] }>(portal("payouts"), { ...org, signal })
+    : mockApi(() => {
     const me = requireOrganizer();
     return {
       sharePercent: me.sharePercent,
@@ -63,7 +71,7 @@ export const getMyPayouts = ({ signal }: RequestOptions = {}) =>
   }, 200, signal);
 
 export const requestPayout = ({ campaignId, method, accountName, accountNumber }: Pick<PayoutRequest, "campaignId" | "method" | "accountName" | "accountNumber">) =>
-  mockApi(() => {
+  !useMockApi ? http.post<PayoutRequest>(portal("payouts"), { campaignId, method, accountName, accountNumber }, org) : mockApi(() => {
     const { me, campaign } = ownedCampaign(campaignId);
     const summary = payoutFor(campaign, me);
     if (!summary.canRequest) throw new ApiError(summary.reason ?? "This campaign can't be paid out yet.", 409);

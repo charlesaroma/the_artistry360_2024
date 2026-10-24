@@ -2,13 +2,14 @@
 // Admins create organiser accounts (from an approved request), send the
 // invite that sets the password, turn access off and on, set the revenue
 // share, and pay payout requests. Organisers never sign themselves up.
-// Live: `admin/organizers…`, `admin/payouts…`; the server emails the invite.
+// Live: `voting/studio/organizers…`, `voting/studio/payouts…`; the Studio sends the invite link itself (no email yet).
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
 import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Campaign, OrganiserRequest, Organizer, PayoutRequest, StudioCampaign } from "../types";
 import { campaignStore, toStudio } from "../voting/votingStore";
-import { createStudioCampaign, type CampaignInput } from "../voting/studioCampaignsApi";
 import { organizerStore, payoutStore, toPublicOrganizer, type OrganizerRow } from "./organizerStore";
 
 const INVITE_DAYS = 7;
@@ -33,20 +34,11 @@ function withFigures(o: OrganizerRow): StudioOrganizer {
 }
 
 export const listOrganizers = ({ signal }: RequestOptions = {}) =>
-  mockApi(() => organizerStore.list().map(withFigures).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), 200, signal);
+  !useMockApi ? http.get<StudioOrganizer[]>(routes.studioOrganizers, { ...admin, signal }) : mockApi(() => organizerStore.list().map(withFigures).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), 200, signal);
 
-/**
- * Against the API, until organiser accounts exist (build step 4): only the
- * draft campaign, made on the server and linked to the request. No account,
- * so no invite to show; the team sets the campaign up in Campaigns.
- */
-const approveLive = async (
-  request: OrganiserRequest,
-  draft: Omit<Campaign, "id" | "organizerId">,
-): Promise<{ organizer: StudioOrganizer | null; campaign: StudioCampaign; inviteToken: string | null }> => {
-  const campaign = await createStudioCampaign({ ...draft, organizer: request.orgName.trim(), organizerBadge: "verified" } as CampaignInput);
-  return { organizer: null, campaign, inviteToken: null };
-};
+/* Live (VITE_API_MOCKS=false): the server makes the account, the draft and the invite, and keeps only the invite's hash. */
+const admin = { realm: "admin" as const };
+const orgPath = (id: Id) => `${routes.studioOrganizers}/${id}`;
 
 /**
  * Approving a request: the organiser's account (found by email, or made new),
@@ -54,7 +46,9 @@ const approveLive = async (
  * password. Returns what the invite panel needs.
  */
 export const approveAsOrganizer = (request: OrganiserRequest, draft: Omit<Campaign, "id" | "organizerId">) =>
-  !useMockApi ? approveLive(request, draft) : mockApi(() => {
+  !useMockApi
+    ? http.post<{ organizer: StudioOrganizer; campaign: StudioCampaign; inviteToken: string | null }>(`${routes.studioOrganizers}/approve`, { requestId: request.id, campaign: draft }, admin)
+    : mockApi(() => {
     const email = request.email.trim().toLowerCase();
     if (!email) throw new ApiError("The request has no email address to invite.", 422);
     let row = organizerStore.list().find((o) => o.email.toLowerCase() === email) ?? null;
@@ -79,7 +73,7 @@ export const approveAsOrganizer = (request: OrganiserRequest, draft: Omit<Campai
 
 /** A fresh invite link (also how a forgotten password is reset). The old link stops working. */
 export const resendInvite = (id: Id) =>
-  mockApi(() => {
+  !useMockApi ? http.post<{ organizer: StudioOrganizer; inviteToken: string }>(`${orgPath(id)}/invite`, undefined, admin) : mockApi(() => {
     const row = organizerStore.get(id);
     if (!row) throw new ApiError("Organiser not found.", 404);
     return { organizer: withFigures(issueInvite(row)), inviteToken: organizerStore.get(id)!.invite!.token };
@@ -87,7 +81,7 @@ export const resendInvite = (id: Id) =>
 
 /** Turn access off (signed out on their next request) or back on. */
 export const setOrganizerAccess = (id: Id, enabled: boolean) =>
-  mockApi(() => {
+  !useMockApi ? http.post<StudioOrganizer>(`${orgPath(id)}/access`, { enabled }, admin) : mockApi(() => {
     const row = organizerStore.get(id);
     if (!row) throw new ApiError("Organiser not found.", 404);
     const status: Organizer["status"] = !enabled ? "disabled" : row.password ? "active" : "invited";
@@ -95,7 +89,7 @@ export const setOrganizerAccess = (id: Id, enabled: boolean) =>
   });
 
 export const setOrganizerShare = (id: Id, sharePercent: number) =>
-  mockApi(() => {
+  !useMockApi ? http.post<StudioOrganizer>(`${orgPath(id)}/share`, { sharePercent }, admin) : mockApi(() => {
     const n = Number(sharePercent);
     if (!Number.isInteger(n) || n < 0 || n > 100) throw new ApiError("The share is a whole number from 0 to 100.", 422);
     return withFigures(organizerStore.update(id, { sharePercent: n })!);
@@ -106,7 +100,7 @@ export const setOrganizerShare = (id: Id, sharePercent: number) =>
 export type StudioPayout = PayoutRequest & { orgName: string; campaignTitle: string };
 
 export const listPayoutRequests = ({ signal }: RequestOptions = {}) =>
-  mockApi((): StudioPayout[] => {
+  !useMockApi ? http.get<StudioPayout[]>(routes.studioPayouts, { ...admin, signal }) : mockApi((): StudioPayout[] => {
     const orgs = new Map(organizerStore.list().map((o) => [o.id, o.orgName]));
     const titles = new Map(campaignStore.list().map((c) => [c.id, c.title]));
     return payoutStore
@@ -117,7 +111,7 @@ export const listPayoutRequests = ({ signal }: RequestOptions = {}) =>
 
 /** After paying by mobile money or bank: the provider's reference closes it. */
 export const markPayoutPaid = (id: Id, reference: string) =>
-  mockApi(() => {
+  !useMockApi ? http.post<PayoutRequest>(`${routes.studioPayouts}/${id}/paid`, { reference }, admin) : mockApi(() => {
     const row = payoutStore.get(id);
     if (!row) throw new ApiError("Payout request not found.", 404);
     if (row.status === "paid") throw new ApiError("This payout is already marked paid.", 409);
