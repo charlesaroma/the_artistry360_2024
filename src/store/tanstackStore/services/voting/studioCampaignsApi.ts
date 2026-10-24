@@ -2,8 +2,11 @@
 // The Studio's side of votingStore.ts: what it saves here is what /voting
 // shows. The checks mirror the ones the API must make.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
-import type { Campaign, Contestant, VotingStats } from "../types";
+import type { Campaign, Contestant, StudioCampaign, VotingStats } from "../types";
 import { campaignEndsAt } from "@/utils/voting";
 import { campaignStore, contestantStore, orderStore, phaseOf, platformVotes, standings, toStudio } from "./votingStore";
 
@@ -46,11 +49,29 @@ const numbers = <T extends Partial<Campaign>>(data: T): T => {
   return out;
 };
 
+/* Live (VITE_API_MOCKS=false): the API makes the same checks (server/src/services/voting). */
+const admin = { realm: "admin" as const };
+const campaignPath = (id: Id) => `${routes.studioCampaigns}/${id}`;
+const live = {
+  listStudioCampaigns: ({ signal }: RequestOptions) => http.get<StudioCampaign[]>(routes.studioCampaigns, { ...admin, signal }),
+  getVotingStats: ({ signal }: RequestOptions) => http.get<VotingStats>(routes.studioVotingStats, { ...admin, signal }),
+  createStudioCampaign: (data: CampaignInput) => http.post<StudioCampaign>(routes.studioCampaigns, data, admin),
+  updateStudioCampaign: (id: Id, data: Partial<CampaignInput>) => http.patch<StudioCampaign>(campaignPath(id), data, admin),
+  setCampaignClosed: (id: Id, closed: boolean) => http.post<StudioCampaign>(`${campaignPath(id)}/close`, { closed }, admin),
+  takeDownCampaign: (id: Id, reason: string) => http.post<StudioCampaign>(`${campaignPath(id)}/take-down`, { reason }, admin),
+  restoreCampaign: (id: Id) => http.post<StudioCampaign>(`${campaignPath(id)}/restore`, undefined, admin),
+  deleteStudioCampaign: (id: Id) => http.del(campaignPath(id), admin),
+  listContestants: (campaignId: Id, { signal }: RequestOptions) => http.get<Contestant[]>(`${campaignPath(campaignId)}/contestants`, { ...admin, signal }),
+  createContestant: ({ campaignId, ...data }: ContestantInput) => http.post<Contestant>(`${campaignPath(campaignId)}/contestants`, data, admin),
+  updateContestant: (id: Id, data: Partial<ContestantInput>) => http.patch<Contestant>(`${routes.studioContestants}/${id}`, data, admin),
+  deleteContestant: (id: Id) => http.del(`${routes.studioContestants}/${id}`, admin),
+};
+
 export const listStudioCampaigns = ({ signal }: RequestOptions = {}) =>
-  mockApi(() => campaignStore.list().map((c) => toStudio(c)).sort((a, b) => b.startDate.localeCompare(a.startDate)), 250, signal);
+  !useMockApi ? live.listStudioCampaigns({ signal }) : mockApi(() => campaignStore.list().map((c) => toStudio(c)).sort((a, b) => b.startDate.localeCompare(a.startDate)), 250, signal);
 
 export const getVotingStats = ({ signal }: RequestOptions = {}) =>
-  mockApi((): VotingStats => {
+  !useMockApi ? live.getVotingStats({ signal }) : mockApi((): VotingStats => {
     const all = campaignStore.list().map((c) => toStudio(c));
     const published = all.filter((c) => c.publishStatus === "published");
     return {
@@ -68,14 +89,14 @@ export const getVotingStats = ({ signal }: RequestOptions = {}) =>
 
 /** New campaigns start as drafts: they need contestants before they can go public. */
 export const createStudioCampaign = (data: CampaignInput) =>
-  mockApi(() => {
+  !useMockApi ? live.createStudioCampaign(data) : mockApi(() => {
     const row = numbers({ ...data, title: data.title.trim(), publishStatus: "draft" as const });
     checkCampaign(row);
     return toStudio(campaignStore.create({ ...row, importedVotes: 0, importedRevenueUGX: 0, closedAt: null }));
   });
 
 export const updateStudioCampaign = (id: Id, data: Partial<CampaignInput>) =>
-  mockApi(() => {
+  !useMockApi ? live.updateStudioCampaign(id, data) : mockApi(() => {
     const current = campaignStore.get(id);
     if (!current) throw new ApiError("Campaign not found.", 404);
     const patch = numbers(data);
@@ -85,7 +106,7 @@ export const updateStudioCampaign = (id: Id, data: Partial<CampaignInput>) =>
 
 /** End voting now, or reopen a campaign ended early (if its end date hasn't passed). */
 export const setCampaignClosed = (id: Id, closed: boolean) =>
-  mockApi(() => {
+  !useMockApi ? live.setCampaignClosed(id, closed) : mockApi(() => {
     const current = campaignStore.get(id);
     if (!current) throw new ApiError("Campaign not found.", 404);
     return toStudio(campaignStore.update(id, { closedAt: closed ? new Date().toISOString() : null })!);
@@ -96,7 +117,7 @@ export const setCampaignClosed = (id: Id, closed: boolean) =>
  * organiser sees the reason and can't republish), or put it back.
  */
 export const takeDownCampaign = (id: Id, reason: string) =>
-  mockApi(() => {
+  !useMockApi ? live.takeDownCampaign(id, reason) : mockApi(() => {
     const current = campaignStore.get(id);
     if (!current) throw new ApiError("Campaign not found.", 404);
     if (!reason.trim()) throw new ApiError("Say why, so the organiser knows what to fix.", 422);
@@ -104,7 +125,7 @@ export const takeDownCampaign = (id: Id, reason: string) =>
   });
 
 export const restoreCampaign = (id: Id) =>
-  mockApi(() => {
+  !useMockApi ? live.restoreCampaign(id) : mockApi(() => {
     const current = campaignStore.get(id);
     if (!current?.takenDown) throw new ApiError("This campaign isn't taken down.", 409);
     return toStudio(campaignStore.update(id, { publishStatus: "published", takenDown: null })!);
@@ -112,7 +133,7 @@ export const restoreCampaign = (id: Id) =>
 
 /** Only a campaign nobody has voted in or paid for can be deleted. */
 export const deleteStudioCampaign = (id: Id) =>
-  mockApi(() => {
+  !useMockApi ? live.deleteStudioCampaign(id) : mockApi(() => {
     if (platformVotes(id) > 0 || orderStore.list().some((o) => o.campaignId === id)) {
       throw new ApiError("This campaign has votes or payments, so it can't be deleted. End it instead.", 409);
     }
@@ -123,7 +144,7 @@ export const deleteStudioCampaign = (id: Id) =>
 /* Contestants */
 
 export const listContestants = (campaignId: Id, { signal }: RequestOptions = {}) =>
-  mockApi(() => standings(campaignId).sort((a, b) => a.number - b.number), 150, signal);
+  !useMockApi ? live.listContestants(campaignId, { signal }) : mockApi(() => standings(campaignId).sort((a, b) => a.number - b.number), 150, signal);
 
 export function checkContestant(data: Partial<ContestantInput>) {
   if (data.fullName !== undefined && !data.fullName.trim()) throw new ApiError("Enter the contestant's name.", 422);
@@ -131,7 +152,7 @@ export function checkContestant(data: Partial<ContestantInput>) {
 }
 
 export const createContestant = (data: ContestantInput) =>
-  mockApi(() => {
+  !useMockApi ? live.createContestant(data) : mockApi(() => {
     if (!campaignStore.get(data.campaignId)) throw new ApiError("Campaign not found.", 404);
     checkContestant(data);
     const taken = standings(data.campaignId);
@@ -141,14 +162,14 @@ export const createContestant = (data: ContestantInput) =>
   });
 
 export const updateContestant = (id: Id, { campaignId: _c, ...data }: Partial<ContestantInput>) =>
-  mockApi(() => {
+  !useMockApi ? live.updateContestant(id, data) : mockApi(() => {
     checkContestant(data);
     return contestantStore.update(id, data);
   });
 
 /** A contestant with votes stays, so the result always adds up. */
 export const deleteContestant = (id: Id) =>
-  mockApi(() => {
+  !useMockApi ? live.deleteContestant(id) : mockApi(() => {
     const row = contestantStore.get(id);
     if (!row) return;
     const counted = standings(row.campaignId).find((c) => c.id === id)?.votes ?? 0;

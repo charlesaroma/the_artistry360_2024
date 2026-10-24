@@ -4,9 +4,11 @@
 // share, and pay payout requests. Organisers never sign themselves up.
 // Live: `admin/organizers…`, `admin/payouts…`; the server emails the invite.
 import { ApiError, mockApi } from "../api/mock";
+import { useMockApi } from "../api/config";
 import type { Id, RequestOptions } from "../api/types";
-import type { Campaign, OrganiserRequest, Organizer, PayoutRequest } from "../types";
+import type { Campaign, OrganiserRequest, Organizer, PayoutRequest, StudioCampaign } from "../types";
 import { campaignStore, toStudio } from "../voting/votingStore";
+import { createStudioCampaign, type CampaignInput } from "../voting/studioCampaignsApi";
 import { organizerStore, payoutStore, toPublicOrganizer, type OrganizerRow } from "./organizerStore";
 
 const INVITE_DAYS = 7;
@@ -34,12 +36,25 @@ export const listOrganizers = ({ signal }: RequestOptions = {}) =>
   mockApi(() => organizerStore.list().map(withFigures).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), 200, signal);
 
 /**
+ * Against the API, until organiser accounts exist (build step 4): only the
+ * draft campaign, made on the server and linked to the request. No account,
+ * so no invite to show; the team sets the campaign up in Campaigns.
+ */
+const approveLive = async (
+  request: OrganiserRequest,
+  draft: Omit<Campaign, "id" | "organizerId">,
+): Promise<{ organizer: StudioOrganizer | null; campaign: StudioCampaign; inviteToken: string | null }> => {
+  const campaign = await createStudioCampaign({ ...draft, organizer: request.orgName.trim(), organizerBadge: "verified" } as CampaignInput);
+  return { organizer: null, campaign, inviteToken: null };
+};
+
+/**
  * Approving a request: the organiser's account (found by email, or made new),
  * a draft campaign they own, and an invite unless they already have a
  * password. Returns what the invite panel needs.
  */
 export const approveAsOrganizer = (request: OrganiserRequest, draft: Omit<Campaign, "id" | "organizerId">) =>
-  mockApi(() => {
+  !useMockApi ? approveLive(request, draft) : mockApi(() => {
     const email = request.email.trim().toLowerCase();
     if (!email) throw new ApiError("The request has no email address to invite.", 422);
     let row = organizerStore.list().find((o) => o.email.toLowerCase() === email) ?? null;

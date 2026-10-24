@@ -1,5 +1,8 @@
 /* Organiser Requests Service */
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { OrganiserRequest } from "../types";
@@ -18,6 +21,7 @@ const FIELDS: (keyof RequestForm)[] = ["orgName", "contactName", "email", "phone
 
 /** Public. Live: `POST organisers/requests` (rate limited per IP, every field re-validated). */
 export function requestCampaign(payload: Partial<RequestForm> & { agreed?: boolean }) {
+  if (!useMockApi) return http.post<{ id: Id; status: OrganiserRequest["status"] }>(routes.organiserRequests, payload);
   return mockApi(() => {
     if (!payload?.email?.trim()) throw new ApiError("An email address is required.", 422);
     // Keep only known fields: nothing else from the page is stored.
@@ -30,7 +34,11 @@ export function requestCampaign(payload: Partial<RequestForm> & { agreed?: boole
 /* Studio (realm: admin) */
 
 /** Live: `GET organisers/requests`, newest first. */
-export const listOrganiserRequests = ({ signal }: RequestOptions = {}) => mockApi(requests.list, 250, signal);
+export const listOrganiserRequests = ({ signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<OrganiserRequest[]>(routes.organiserRequests, { realm: "admin", signal }) : mockApi(requests.list, 250, signal);
 
 /** Approve (with the campaign made for it) or decline. Live: `PATCH organisers/requests/:id`; the server emails the organiser. */
-export const updateOrganiserRequest = (id: Id, patch: Partial<OrganiserRequest>) => mockApi(() => requests.update(id, patch));
+export const updateOrganiserRequest = (id: Id, patch: Partial<OrganiserRequest>) =>
+  !useMockApi
+    ? http.patch<OrganiserRequest>(`${routes.organiserRequests}/${id}`, { status: patch.status, campaignId: patch.campaignId }, { realm: "admin" })
+    : mockApi(() => requests.update(id, patch));

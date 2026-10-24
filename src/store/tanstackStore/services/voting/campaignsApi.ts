@@ -3,17 +3,23 @@
 // never leave the Studio. Votes and payments land in the same records, so the
 // Studio's totals and revenue move with every vote.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
+import type { Contestant, PublicCampaign } from "../types";
 import { campaignStore, contestantStore, phaseOf, recordOrder, addVotes, standings, toPublic } from "./votingStore";
 
 const published = () => campaignStore.list().filter((c) => c.publishStatus === "published");
 
 export function listCampaigns({ signal }: RequestOptions = {}) {
+  if (!useMockApi) return http.get<PublicCampaign[]>(routes.votingCampaigns, { signal });
   return mockApi(() => published().map((c) => toPublic(c)), 250, signal);
 }
 
 /** A campaign with its contestants, leaderboard order. */
 export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
+  if (!useMockApi) return http.get<{ campaign: PublicCampaign; participants: Contestant[] }>(`${routes.votingCampaigns}/${id}`, { signal });
   return mockApi(() => {
     const found = campaignStore.get(id);
     if (!found || found.publishStatus !== "published") throw new ApiError("Campaign not found.", 404);
@@ -29,6 +35,9 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
    - bought votes: `POST payments/orders` → the PesaPal page. Only PesaPal's
      IPN webhook adds the votes, never the page.
    The mock keeps the same rules in this browser. */
+
+// Against the API, votes wait for build steps 2 (free votes) and 3 (PesaPal): say so rather than pretend.
+const notYet = () => Promise.reject(new ApiError("Voting online opens soon. Please check back shortly.", 503, { code: "voting_not_live" }));
 
 const FREE = (voterId: Id) => `a360:mock:free-votes:${voterId}`; // campaign id → last free vote
 const DAY = 24 * 60 * 60 * 1000;
@@ -88,6 +97,7 @@ export function nextFreeVoteAt(voterId: Id | undefined, campaignId: Id): Date | 
 }
 
 export function castFreeVote({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId: Id }) {
+  if (!useMockApi) return notYet();
   return mockApi(() => {
     if (!voterId) throw new ApiError("Sign in to vote.", 401);
     openCampaign(campaignId, participantId);
@@ -105,6 +115,7 @@ export function castFreeVote({ voterId, campaignId, participantId }: { voterId?:
 
 /** Upgrade to VIP Voter: grants daily vote multiplier (e.g. 10 or 12 votes) + free event ticket perk. */
 export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId?: Id }) {
+  if (!useMockApi) return notYet();
   return mockApi(() => {
     const campaign = openCampaign(campaignId, participantId);
     const dailyVotes = campaign.vipDailyVotes || 10;
@@ -131,6 +142,7 @@ export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId
 
 /** Demo checkout: the pause stands in for the PesaPal page and its IPN. No sign-in: PesaPal knows the payer. */
 export function buyVotes({ campaignId, participantId, votes }: { campaignId: Id; participantId: Id; votes: number }) {
+  if (!useMockApi) return notYet();
   return mockApi(() => {
     if (!Number.isInteger(votes) || votes < 1 || votes > 10000) throw new ApiError("Choose between 1 and 10,000 votes.", 422);
     const campaign = openCampaign(campaignId, participantId);

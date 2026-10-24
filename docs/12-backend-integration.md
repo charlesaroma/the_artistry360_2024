@@ -21,9 +21,10 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 
 | Service function | Method + path |
 |---|---|
-| `auth.studioLogin` | `POST auth/studio/login` |
+| `auth.studioLogin` | `POST auth/studio/login` `{ email, password }` → `{ accessToken, expiresIn, admin{ id, name, email, role } }` and the `a360_rt_staff` cookie (**live**) |
+| `auth.currentUser("admin")` / `logout("admin")` | `POST auth/studio/refresh` (cookie → `{ accessToken, expiresIn, admin }`), `GET auth/studio/me`, `POST auth/studio/logout` (204) (**live**). The Studio's cookie is scoped to `/api/v1/auth/studio`, so its session calls live there too |
 | voter sign-in (vote window: Google or Apple) | `POST auth/google` or `POST auth/apple` `{ idToken }`: verifies the ID token and issues a `member`-realm token. The page gets the token from Google Identity Services or Sign in with Apple JS |
-| `auth.currentUser(realm)` / `logout` | `GET auth/me`, `POST auth/logout` |
+| `auth.currentUser("member")` / `logout("member")` | `GET auth/me`, `POST auth/logout` |
 | `content.getClasses` | `GET content/programmes` |
 | `content.listEvents` | `GET content/events?upcoming=true` |
 | `content.getEvent` | `GET content/events/:id` (published only; also read by the SEO edge function, `18-seo.md`) |
@@ -36,12 +37,13 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | `monologues.listMonologues` | `GET talent/:talentId/monologues` (public) |
 | `monologues.*` (Studio) | `GET/POST talent/monologues`, `PATCH/DELETE talent/monologues/:id` (admin; YouTube links must carry a valid video ID; uploads go to the video provider, store its https playback URL) |
 | `talent.*` (Studio; one list for Studio and site) | `GET/POST talent`, `PATCH/DELETE talent/:id` (admin only; carries surname, phone, email). The server assigns `talentId` (T-NNN, never reused); `GET talent/profiles` returns published talent through the allowlist only |
-| `campaigns.listCampaigns` / `getCampaign` | `GET voting/campaigns`, `GET voting/campaigns/:id` (includes leaderboard) |
+| `campaigns.listCampaigns` / `getCampaign` | `GET voting/campaigns`, `GET voting/campaigns/:id` → `{ campaign, participants }`, leaderboard order. Published only; a draft is a 404. No revenue, request or take-down fields (**live**) |
+| `studioCampaigns.*` (Studio) | `GET voting/studio/campaigns`, `GET voting/studio/stats`, `POST voting/studio/campaigns` (always a draft), `PATCH voting/studio/campaigns/:id` (publishing needs dates and 2+ contestants: `409 too_few_contestants`; prices and VIP votes `409 rules_locked` once open), `POST …/:id/close` `{ closed }`, `POST …/:id/take-down` `{ reason }`, `POST …/:id/restore`, `DELETE …/:id` (only with no platform votes). Contestants: `GET/POST voting/studio/campaigns/:id/contestants`, `PATCH/DELETE voting/studio/contestants/:id` (`409 number_taken`; one with votes can't be deleted). Any Studio role reads; Content Manager edits; take down, restore and delete are Super Admin's (**live**) |
 | `campaigns.castFreeVote` | `POST voting/campaigns/:id/votes` `{ participantId }` with the voter's member token. One per voter per campaign every 24 h; device fingerprint and hashed IP checked too. A second try answers `429` with code `free_vote_used` and `details.nextAt` |
 | `campaigns.nextFreeVoteAt` | `GET voting/campaigns/:id/me` → `{ nextFreeVoteAt: string \| null }` for the signed-in voter |
 | `campaigns.buyVotes` | `POST payments/orders` `{ kind: "votes", campaignId, participantId, votes }` (no sign-in) returns the PesaPal redirect. Price = votes × the campaign's `votePriceUGX`, worked out on the server. Only `POST payments/pesapal/ipn` adds the votes |
-| `organisers.requestCampaign` | `POST organisers/requests` (public, no account, rate limited per IP) → `{ id, status: "pending" }`; emails the team |
-| `organisers.listOrganiserRequests` / `updateOrganiserRequest` (Studio) | `GET organisers/requests`, `PATCH organisers/requests/:id` `{ status: "approved" \| "declined" \| "pending", campaignId? }` (admin only; emails the organiser on approve or decline) |
+| `organisers.requestCampaign` | `POST organisers/requests` (public, no account, rate limited per IP) → `{ id, status: "pending" }`; emails the team (email: not yet) (**live**) |
+| `organisers.listOrganiserRequests` / `updateOrganiserRequest` (Studio) | `GET organisers/requests`, `PATCH organisers/requests/:id` `{ status: "approved" \| "declined" \| "pending", campaignId? }` (any Studio role reads; Super Admin decides; emails the organiser on approve or decline: not yet) (**live**) |
 | `contact.sendMessage` | `POST enquiries` |
 | `studio.getOverview` | `GET analytics/overview` (revenue by month and source, members, approval queues). Streaming and voting parts are already computed from their own services |
 | `streaming.titles*` | `GET/POST streaming/titles`, `PATCH/DELETE streaming/titles/:id` |
