@@ -3,14 +3,16 @@
 // and contestant it was for. Live: `GET payments/orders?module=voting`,
 // written by PesaPal's IPN webhook only (docs/10-voting.md).
 import { mockApi } from "../api/mock";
+import { http } from "../api/client";
 import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { RequestOptions } from "../api/types";
 import type { VoteOrderRow } from "../types";
 import { campaignStore, contestantStore, orderStore } from "./votingStore";
 
-// Against the API there are no payments until PesaPal lands (build step 3), so the list is empty, not the demo's.
+// Live: Finance (or a Super Admin) only.
 export const listVoteOrders = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? Promise.resolve<VoteOrderRow[]>([]) : mockApi((): VoteOrderRow[] => {
+  !useMockApi ? http.get<VoteOrderRow[]>(routes.paymentOrders, { realm: "admin", params: { module: "voting" }, signal }) : mockApi((): VoteOrderRow[] => {
     const titles = new Map(campaignStore.list().map((c) => [c.id, c.title]));
     const names = new Map(contestantStore.list().map((c) => [c.id, c.fullName]));
     return orderStore

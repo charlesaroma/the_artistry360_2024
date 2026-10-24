@@ -263,8 +263,8 @@ export interface VoteOrder {
   amountUGX: number;
   /** As PesaPal reports it: MTN MoMo, Airtel Money, Visa card… */
   method: string;
-  /** Set by PesaPal's IPN: votes are added only once completed. */
-  status: "completed" | "pending" | "failed";
+  /** Set by PesaPal's word (its IPN, or the server's check when the payer returns): votes are added only once completed, and taken back if reversed. */
+  status: "completed" | "pending" | "failed" | "reversed";
   createdAt: string;
 }
 

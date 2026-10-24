@@ -1,9 +1,9 @@
 /* Campaign Detail */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, NavLink, Navigate, useSearchParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Crown, Lock, Trophy, Users } from "lucide-react";
 
-import { useCampaign } from "@/store/tanstackStore/queries/site";
+import { trustsPaymentReturnParams, useCampaign, usePaymentReturn } from "@/store/tanstackStore/queries/site";
 import { campaignSeo } from "@/seo/seo";
 import { useSeo } from "@/seo/useSeo";
 import PageLoader from "@/components/ui/PageLoader";
@@ -43,9 +43,27 @@ export default function VotingCampaignDetail() {
   const [initialStep, setInitialStep] = useState(null);
   const [initialDone, setInitialDone] = useState(null);
 
-  // Handle PesaPal redirect back: ?payment=success&kind=bought|vip&votes=N&participant=ID&ticket=CODE
+  // PesaPal sends the payer back with ?OrderTrackingId=…&OrderMerchantReference=…. The
+  // reference is kept here because the address is tidied at once; the votes show as added
+  // only when the server (asking PesaPal) says the order completed.
+  const [paymentRef] = useState(() => searchParams.get("OrderMerchantReference"));
+  const payment = usePaymentReturn(paymentRef);
+  const shownPayment = useRef(false);
   useEffect(() => {
-    if (!data || searchParams.get("payment") !== "success") return;
+    if (paymentRef && searchParams.has("OrderMerchantReference")) navigate(`/voting/${campaignId}`, { replace: true });
+  }, [paymentRef, searchParams, campaignId, navigate]);
+  useEffect(() => {
+    const order = payment.order;
+    if (!data || shownPayment.current || order?.status !== "completed" || order.campaignId !== campaignId) return;
+    shownPayment.current = true;
+    setSelectedId(order.participantId);
+    setInitialStep("done");
+    setInitialDone({ kind: "bought", votes: order.votes });
+  }, [payment.order, data, campaignId]);
+
+  // Demo mode only: ?payment=success&kind=bought|vip&votes=N&participant=ID&ticket=CODE
+  useEffect(() => {
+    if (!trustsPaymentReturnParams || !data || searchParams.get("payment") !== "success") return;
     const kind = searchParams.get("kind");
     const participantId = searchParams.get("participant");
     const votes = Number(searchParams.get("votes")) || 0;
@@ -101,6 +119,11 @@ export default function VotingCampaignDetail() {
           <Icon icon={ArrowLeft} className="h-4 w-4" />
           Back to Campaigns
         </NavLink>
+
+        {/* Back from PesaPal: what the server has heard about the payment */}
+        {paymentRef && payment.order?.status !== "completed" && (payment.checking || payment.gaveUp || payment.notFound || payment.order) && (
+          <PaymentNotice reference={paymentRef} payment={payment} />
+        )}
 
         {/* 1. Title first */}
         <div className="mb-10 max-w-4xl">
@@ -239,6 +262,25 @@ export default function VotingCampaignDetail() {
           onClose={closeWindow}
         />
       )}
+    </div>
+  );
+}
+
+/** Back from PesaPal before the order completed: still checking, not confirmed, or not found. */
+function PaymentNotice({ reference, payment }) {
+  const failed = payment.order && ["failed", "reversed"].includes(payment.order.status);
+  const tone = failed || payment.notFound ? "border-danger/30 bg-danger/10 text-danger" : "border-warning/30 bg-warning/10 text-warning";
+  const message = payment.notFound
+    ? "We couldn't find that payment. If money left your account, contact us and quote the reference below."
+    : failed
+      ? "PesaPal didn't confirm this payment, so no votes were added. If money left your account, contact us and quote the reference below."
+      : payment.gaveUp
+        ? "PesaPal hasn't confirmed your payment yet. Your votes will be added as soon as it does; check back in a few minutes."
+        : "Confirming your payment with PesaPal…";
+  return (
+    <div role={failed || payment.notFound ? "alert" : "status"} className={`mb-8 max-w-2xl rounded-2xl border px-4 py-3 text-sm ${tone}`}>
+      <p>{message}</p>
+      <p className="mt-1 font-mono text-xs opacity-80">Reference {reference}</p>
     </div>
   );
 }

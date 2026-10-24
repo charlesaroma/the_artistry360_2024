@@ -31,4 +31,12 @@ export const routes = {
   studioContestants: "voting/studio/contestants",
   studioVotingStats: "voting/studio/stats",
   organiserRequests: "organisers/requests",
+  organizerLogin: "auth/organizer/login",
+  organizerRefresh: "auth/organizer/refresh",
+  organizerLogout: "auth/organizer/logout",
+  organizerInvite: "auth/organizer/invite",
+  organizerPortal: "organizer",
+  studioOrganizers: "voting/studio/organizers",
+  studioPayouts: "voting/studio/payouts",
+  paymentOrders: "payments/orders",
 };

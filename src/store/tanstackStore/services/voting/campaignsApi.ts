@@ -36,7 +36,7 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
      IPN webhook adds the votes, never the page.
    The mock keeps the same rules in this browser. */
 
-// Against the API, votes wait for build steps 2 (free votes) and 3 (PesaPal): say so rather than pretend.
+// Against the API, free votes and VIP wait for voter sign-in (build step 2): say so rather than pretend.
 const notYet = () => Promise.reject(new ApiError("Voting online opens soon. Please check back shortly.", 503, { code: "voting_not_live" }));
 
 const FREE = (voterId: Id) => `a360:mock:free-votes:${voterId}`; // campaign id → last free vote
@@ -140,9 +140,39 @@ export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId
   }, 1400);
 }
 
-/** Demo checkout: the pause stands in for the PesaPal page and its IPN. No sign-in: PesaPal knows the payer. */
+/** A checkout as the payer's page sees it, after PesaPal sends them back. */
+export interface PaymentOrderStatus {
+  reference: string;
+  status: "pending" | "completed" | "failed" | "reversed";
+  kind: "votes" | "vip";
+  votes: number;
+  amountUGX: number;
+  campaignId: Id;
+  participantId: Id;
+}
+
+/**
+ * The payer's own order. The server asks PesaPal while it's pending, and only
+ * PesaPal's word (its IPN or that check) adds the votes. Live: `GET payments/orders/:reference`.
+ */
+export const getPaymentOrder = (reference: string, { signal }: RequestOptions = {}) =>
+  http.get<PaymentOrderStatus>(`${routes.paymentOrders}/${encodeURIComponent(reference)}`, { signal });
+
+/**
+ * Buy votes. Live: `POST payments/orders` (the price is the server's), then
+ * off to PesaPal's page, which sends the payer back to the campaign with the
+ * order's reference. The promise never settles: the page is leaving.
+ * Demo: the pause stands in for PesaPal and its IPN. No sign-in either way: PesaPal knows the payer.
+ */
 export function buyVotes({ campaignId, participantId, votes }: { campaignId: Id; participantId: Id; votes: number }) {
-  if (!useMockApi) return notYet();
+  if (!useMockApi) {
+    return http
+      .post<{ reference: string; redirectUrl: string }>(routes.paymentOrders, { kind: "votes", campaignId, participantId, votes })
+      .then(({ redirectUrl }) => {
+        window.location.assign(redirectUrl);
+        return new Promise<never>(() => {});
+      });
+  }
   return mockApi(() => {
     if (!Number.isInteger(votes) || votes < 1 || votes > 10000) throw new ApiError("Choose between 1 and 10,000 votes.", 422);
     const campaign = openCampaign(campaignId, participantId);
