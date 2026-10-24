@@ -2,7 +2,7 @@
 // Every campaign, by status. What is saved here is what /voting shows.
 // Deep links: ?status=draft|ongoing|upcoming|finished filters the table,
 // ?open=<id> opens a campaign, &edit=1 its form, ?new=1 the new-campaign form.
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 
@@ -36,11 +36,15 @@ export default function VotingCampaigns() {
   const creating = params.get("new") === "1";
 
   // The URL holds what's open, so a link from the Overview or Requests lands here.
-  const setParam = (changes) =>
-    setParams((p) => {
-      for (const [k, v] of Object.entries(changes)) v == null ? p.delete(k) : p.set(k, v);
-      return p;
-    });
+  // setParams builds on the address it was made with, so this is remade with it.
+  const setParam = useCallback(
+    (changes) =>
+      setParams((p) => {
+        for (const [k, v] of Object.entries(changes)) v == null ? p.delete(k) : p.set(k, v);
+        return p;
+      }),
+    [setParams],
+  );
   const open = campaigns.items.find((c) => c.id === openId) ?? null;
   const rows = tab === "all" ? campaigns.items : campaigns.items.filter((c) => statusOf(c) === tab);
   const count = (id) => (id === "all" ? campaigns.items.length : campaigns.items.filter((c) => statusOf(c) === id).length);
@@ -83,15 +87,14 @@ export default function VotingCampaigns() {
         enableSorting: false,
         meta: { cellClass: "text-right" },
         cell: ({ row }) => (
-          <button type="button" onClick={() => setParam({ open: row.original.id })} className="min-h-11 cursor-pointer rounded-lg border border-brand/30 px-4 text-xs font-bold uppercase tracking-wider text-brand transition-colors hover:bg-brand/10">
+          <button type="button" onClick={() => setParam({ open: row.original.id, new: null, edit: null })} className="min-h-11 cursor-pointer rounded-lg border border-brand/30 px-4 text-xs font-bold uppercase tracking-wider text-brand transition-colors hover:bg-brand/10">
             Manage
           </button>
         ),
       },
     ],
-    // setParam only writes the URL; stable enough for the columns.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    // Remade with setParam: an older one would write back the address the page loaded with.
+    [setParam],
   );
 
   return (
