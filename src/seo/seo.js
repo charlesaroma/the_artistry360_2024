@@ -103,6 +103,21 @@ export function campaignSeo(c) {
   };
 }
 
+/**
+ * A contestant's own link (/voting/:id?contestant=…): their name and photo
+ * on the card, so a shared vote request shows who it's for. The canonical
+ * stays the campaign's, so search engines see one page.
+ */
+export function contestantSeo(c, p) {
+  const base = campaignSeo(c);
+  return {
+    ...base,
+    title: fullTitle(`Vote for ${p.fullName} · ${c.title}`),
+    description: oneLine(`${p.fullName} is in ${c.title}. Cast your free vote today. Voting closes ${day(c.endDate)}.`),
+    image: p.photo || c.image,
+  };
+}
+
 /** /events/:id and /news/:id (one page). An event is an Event; the rest are news. */
 export function articleSeo(a) {
   const path = `/events/${a.id}`;

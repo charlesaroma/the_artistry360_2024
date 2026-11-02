@@ -6,14 +6,15 @@
  * single-page app shows one generic card for every link. This runs before
  * the page is sent and writes the page's own title, description, canonical,
  * image and structured data into <head>, from src/seo/seo.js (the same code
- * the app uses). A shared campaign shows its poster and "Vote: …".
+ * the app uses). A shared campaign shows its poster and "Vote: …"; a
+ * contestant's own link (?contestant=…) shows their photo and "Vote for …".
  * Everyone gets the same HTML, crawler or not; the app itself is unchanged.
  *
  * Data: the API when SEO_API_BASE is set (public GETs only), otherwise
  * /seo/catalog.json, written at build time from the seed
  * (scripts/seo-catalog.mjs). See docs/18-seo.md.
  */
-import { articleSeo, campaignSeo, headTags, pageSeo, profileSeo, SITE, STATIC_PAGES } from "../../src/seo/seo.js";
+import { articleSeo, campaignSeo, contestantSeo, headTags, pageSeo, profileSeo, SITE, STATIC_PAGES } from "../../src/seo/seo.js";
 
 const TTL = 5 * 60 * 1000;
 let cached = null; // { at, catalog }
@@ -55,6 +56,8 @@ export async function metaFor(url) {
   if (id && !extra) {
     if (section === "voting") {
       const c = await lookup(url, "campaigns", id);
+      const p = c && c.participants?.find((x) => x.id === url.searchParams.get("contestant"));
+      if (p) return contestantSeo(c, p);
       if (c) return campaignSeo(c);
     } else if (section === "profile") {
       const p = await lookup(url, "profiles", id);
@@ -82,7 +85,8 @@ async function lookup(url, kind, id) {
     const res = await fetch(`${api.replace(/\/+$/, "")}/api/v1/${API[kind](encodeURIComponent(id))}`, { headers: { accept: "application/json" } });
     if (!res.ok) return null;
     const { data } = await res.json();
-    return kind === "campaigns" ? (data?.campaign ?? null) : (data ?? null);
+    // A campaign comes with its contestants, for contestant links.
+    return kind === "campaigns" ? (data?.campaign ? { ...data.campaign, participants: data.participants ?? [] } : null) : (data ?? null);
   }
   if (!cached || Date.now() - cached.at > TTL) {
     const res = await fetch(new URL("/seo/catalog.json", url.origin));
