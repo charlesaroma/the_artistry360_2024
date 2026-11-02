@@ -154,10 +154,11 @@ const PROVIDERS = [
 ];
 
 /**
- * Live, Google's button has to be Google's own, drawn by its script. A press
- * hands over the ID token, and the vote goes on from there.
+ * Live, the press has to land on Google's own button (drawn by its script),
+ * which hands over the ID token. It sits invisibly over ours, so the window
+ * keeps its own "Continue with Google" look while Google takes the press.
  */
-function GoogleButton({ render, onCredential, hidden }) {
+function GoogleButton({ render, onCredential, busy, disabled, voting }) {
   const ref = useRef(null);
   const [failed, setFailed] = useState("");
   // The latest handler, without redrawing Google's button each render.
@@ -179,16 +180,21 @@ function GoogleButton({ render, onCredential, hidden }) {
   }, [render]);
 
   if (failed) return <ErrorLine error={failed} />;
-  // Kept in the page while busy (hidden), so it doesn't redraw when the step settles.
-  return <div ref={ref} className={`flex min-h-11 w-full justify-center ${hidden ? "hidden" : ""}`} />;
-}
-
-function Busy({ voting }) {
+  const { label, className } = PROVIDERS[0];
   return (
-    <p className="btn btn-lg btn-soft gap-3 normal-case tracking-normal" role="status">
-      <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
-      {voting ? "Counting your vote…" : "Signing in…"}
-    </p>
+    // Google's button takes focus; the ring shows on ours.
+    <div className="group relative rounded-full focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+      <span aria-hidden="true" className={`btn btn-lg w-full gap-3 normal-case tracking-normal ${className} group-hover:bg-neutral-200 ${disabled ? "cursor-wait opacity-60" : ""}`}>
+        {busy ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <Google className="h-5 w-5" />}
+        {busy ? (voting ? "Counting your vote…" : "Signing in…") : label}
+      </span>
+      {busy && <span role="status" className="sr-only">{voting ? "Counting your vote…" : "Signing in…"}</span>}
+      {/* Google's real button, stretched over ours and all but invisible. Kept while busy (just not pressable), so it doesn't redraw. */}
+      <div
+        ref={ref}
+        className={`absolute inset-0 flex items-center justify-center overflow-hidden rounded-full opacity-[0.01] [&>div]:scale-y-125 ${disabled ? "pointer-events-none" : ""}`}
+      />
+    </div>
   );
 }
 
@@ -221,8 +227,7 @@ export function SignInStep({ titleId, participant, purpose = "vote", voterSignIn
         <div className="flex flex-col gap-3">
           {live && providers.google && (
             <>
-              <GoogleButton render={voterSignIn.renderGoogleButton} onCredential={(idToken) => onSignIn("google", idToken)} hidden={busy} />
-              {busy && signingIn === "google" && <Busy voting={voting} />}
+              <GoogleButton render={voterSignIn.renderGoogleButton} onCredential={(idToken) => onSignIn("google", idToken)} busy={busy && signingIn === "google"} disabled={busy} voting={voting} />
             </>
           )}
           {shown.filter(({ id }) => !live || id !== "google").map(({ id, label, Logo, className }) => (
