@@ -45,5 +45,5 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 
 - Server-emailed organiser reports (votes and revenue per campaign, payouts). The organiser dashboard and invite-based login are already built.
 - The commission setting and the payout run in the Studio.
-- VIP checkout (PesaPal, tied to the signed-in voter). Free votes and paid votes are live.
+- Checking VIP tickets at the event (a Studio lookup by ticket code). Free votes, paid votes and the VIP checkout are live.
 - Short share links and Open Graph images per campaign, so shared links preview well on WhatsApp and X.

@@ -22,6 +22,8 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
   const [done, setDone] = useState(initialDone); // { kind: "free" | "bought" | "vip", votes, ticketCode, isVip }
   const [error, setError] = useState("");
   const [signingIn, setSigningIn] = useState(null); // the provider being opened
+  // What signing in is for: the free vote, or paying for VIP (which is tied to the voter).
+  const [signInFor, setSignInFor] = useState("vote");
   const titleId = useId();
   const panelRef = useRef(null);
 
@@ -53,16 +55,21 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
   };
 
   // A signed-in member votes at once; anyone else signs in first.
-  const onFreeVote = () => (member ? vote(member) : setStep("signin"));
+  const onFreeVote = () => {
+    if (member) return vote(member);
+    setSignInFor("vote");
+    setStep("signin");
+  };
 
   // `idToken` comes from Google's own button when live; Apple and demo mode get it themselves.
   const onSignIn = async (provider, idToken) => {
     setError("");
     setSigningIn(provider);
     try {
-      // Sign in and cast the free vote in one go, so the press isn't lost.
+      // Sign in and carry on with what was pressed, so the press isn't lost.
       const voter = await signInVoter(provider, idToken);
-      await vote(voter);
+      if (signInFor === "vip") await upgrade(voter);
+      else await vote(voter);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -81,16 +88,28 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
     }
   };
 
-  const onUpgradeVip = async () => {
+  // Live, this leaves for PesaPal; the pass shows when the voter comes back and the server confirms it.
+  const upgrade = async (voter) => {
     setError("");
     try {
-      const res = await becomeVipVoter({ voterId: member?.id, campaignId: campaign.id, participantId: participant.id });
+      const res = await becomeVipVoter({ voterId: voter.id, campaignId: campaign.id, participantId: participant.id });
       setDone({ kind: "vip", votes: res.dailyVotes, ticketCode: res.ticketCode });
       setStep("done");
     } catch (err) {
       setError(err.message);
+      setStep("vip");
     }
   };
+
+  // VIP belongs to a voter, so anyone signed out signs in first.
+  const onUpgradeVip = () => {
+    if (member) return upgrade(member);
+    setSignInFor("vip");
+    setStep("signin");
+  };
+
+  // Back from PesaPal, the ticket code comes from the voter's pass, not the address.
+  const shownDone = done?.kind === "vip" && !done.ticketCode ? { ...done, ticketCode: vipStatus.ticketCode } : done;
 
   // Every sub-step returns to the choice, clearing any error.
   const back = () => {
@@ -138,7 +157,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
           />
         )}
         {step === "signin" && (
-          <SignInStep titleId={titleId} participant={participant} voterSignIn={voterSignIn} signingIn={signingIn} voting={voting} error={error} onSignIn={onSignIn} onBack={back} />
+          <SignInStep titleId={titleId} participant={participant} purpose={signInFor} voterSignIn={voterSignIn} signingIn={signingIn} voting={voting} error={error} onSignIn={onSignIn} onBack={back} />
         )}
         {step === "buy" && (
           <BuyVotesStep titleId={titleId} campaign={campaign} participant={participant} buying={buying} error={error} onBuy={onBuy} onBack={back} />
@@ -158,7 +177,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
           <DoneStep
             titleId={titleId}
             participant={participant}
-            done={done}
+            done={shownDone}
             freeVoteOpensAt={freeVoteOpensAt}
             onBuyMore={() => setStep("buy")}
             onClose={onClose}

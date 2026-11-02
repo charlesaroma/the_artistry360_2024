@@ -192,7 +192,7 @@ function Busy({ voting }) {
   );
 }
 
-export function SignInStep({ titleId, participant, voterSignIn, signingIn, voting, error, onSignIn, onBack }) {
+export function SignInStep({ titleId, participant, purpose = "vote", voterSignIn, signingIn, voting, error, onSignIn, onBack }) {
   const busy = Boolean(signingIn) || voting;
   const { live, providers } = voterSignIn;
   const preloadApple = voterSignIn.preloadApple;
@@ -205,10 +205,13 @@ export function SignInStep({ titleId, participant, voterSignIn, signingIn, votin
 
   return (
     <>
-      <MiniHeader titleId={titleId} participant={participant} title="Sign in to vote free" onBack={busy ? undefined : onBack} />
+      <MiniHeader titleId={titleId} participant={participant} title={purpose === "vip" ? "Sign in to become a VIP voter" : "Sign in to vote free"} onBack={busy ? undefined : onBack} />
       <div className="flex flex-col gap-5 p-6">
         <p className="text-sm leading-relaxed text-text-secondary">
-          Signing in makes sure everyone gets one free vote a day. We only see your name and email, never your password.
+          {purpose === "vip"
+            ? "Your VIP pass and event ticket are kept with your account, so they work every day of the campaign. Then it's on to PesaPal to pay."
+            : "Signing in makes sure everyone gets one free vote a day."}{" "}
+          We only see your name and email, never your password.
         </p>
 
         <ErrorLine error={error} />
@@ -308,7 +311,7 @@ export function DoneStep({ titleId, participant, done, freeVoteOpensAt, onBuyMor
             Show this verification pass for complimentary VIP admission when attending the movie premiere or showcase event:
           </p>
           <div className="mt-3 flex items-center justify-between rounded-xl bg-black/60 px-3.5 py-2.5 border border-white/10 font-mono">
-            <span className="text-xs font-bold text-amber-300">{done.ticketCode}</span>
+            <span className="text-xs font-bold text-amber-300">{done.ticketCode || "Loading…"}</span>
             <span className="text-[10px] uppercase font-bold text-text-muted">VIP Pass</span>
           </div>
         </div>

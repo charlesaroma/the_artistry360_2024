@@ -36,8 +36,6 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
      IPN webhook adds the votes, never the page.
    The mock keeps the same rules in this browser. */
 
-// Against the API, VIP waits for its checkout: say so rather than pretend.
-const notYet = () => Promise.reject(new ApiError("Voting online opens soon. Please check back shortly.", 503, { code: "voting_not_live" }));
 
 const FREE = (voterId: Id) => `a360:mock:free-votes:${voterId}`; // campaign id → last free vote
 const DAY = 24 * 60 * 60 * 1000;
@@ -153,9 +151,21 @@ export function castFreeVote({ voterId, campaignId, participantId }: { voterId?:
   }, 700);
 }
 
-/** Upgrade to VIP Voter: grants daily vote multiplier (e.g. 10 or 12 votes) + free event ticket perk. */
+/**
+ * Become a VIP voter: each free vote then counts the campaign's VIP votes a
+ * day, plus a free event ticket. Live: `POST payments/orders` `{ kind: "vip" }`
+ * with the voter's token, then off to PesaPal like bought votes; the pass and
+ * today's votes arrive only when PesaPal confirms. The promise never settles: the page is leaving.
+ */
 export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId?: Id }) {
-  if (!useMockApi) return notYet();
+  if (!useMockApi) {
+    return http
+      .post<{ reference: string; redirectUrl: string }>(routes.paymentOrders, { kind: "vip", campaignId, participantId }, { realm: "member" })
+      .then(({ redirectUrl }) => {
+        window.location.assign(redirectUrl);
+        return new Promise<never>(() => {});
+      });
+  }
   return mockApi(() => {
     const campaign = openCampaign(campaignId, participantId);
     const dailyVotes = campaign.vipDailyVotes || 10;

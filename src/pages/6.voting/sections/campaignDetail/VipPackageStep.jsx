@@ -117,7 +117,7 @@ export default function VipPackageStep({
           ) : (
             <Lock className="h-4 w-4" aria-hidden="true" />
           )}
-          {upgradingVip ? "Activating VIP Package…" : `Pay ${ugx(price)} with PesaPal`}
+          {upgradingVip ? "Opening PesaPal…" : `Pay ${ugx(price)} with PesaPal`}
         </button>
 
         <PaymentLogos className="justify-center" />

@@ -58,7 +58,7 @@ export default function VotingCampaignDetail() {
     shownPayment.current = true;
     setSelectedId(order.participantId);
     setInitialStep("done");
-    setInitialDone({ kind: "bought", votes: order.votes });
+    setInitialDone(order.kind === "vip" ? { kind: "vip", votes: order.votes } : { kind: "bought", votes: order.votes });
   }, [payment.order, data, campaignId]);
 
   // Demo mode only: ?payment=success&kind=bought|vip&votes=N&participant=ID&ticket=CODE
@@ -269,13 +269,14 @@ export default function VotingCampaignDetail() {
 /** Back from PesaPal before the order completed: still checking, not confirmed, or not found. */
 function PaymentNotice({ reference, payment }) {
   const failed = payment.order && ["failed", "reversed"].includes(payment.order.status);
+  const what = payment.order?.kind === "vip" ? "your VIP pass" : "your votes";
   const tone = failed || payment.notFound ? "border-danger/30 bg-danger/10 text-danger" : "border-warning/30 bg-warning/10 text-warning";
   const message = payment.notFound
     ? "We couldn't find that payment. If money left your account, contact us and quote the reference below."
     : failed
-      ? "PesaPal didn't confirm this payment, so no votes were added. If money left your account, contact us and quote the reference below."
+      ? `PesaPal didn't confirm this payment, so ${what === "your votes" ? "no votes were added" : "your VIP pass isn't active"}. If money left your account, contact us and quote the reference below.`
       : payment.gaveUp
-        ? "PesaPal hasn't confirmed your payment yet. Your votes will be added as soon as it does; check back in a few minutes."
+        ? `PesaPal hasn't confirmed your payment yet. ${what === "your votes" ? "Your votes" : "Your VIP pass"} will be added as soon as it does; check back in a few minutes.`
         : "Confirming your payment with PesaPal…";
   return (
     <div role={failed || payment.notFound ? "alert" : "status"} className={`mb-8 max-w-2xl rounded-2xl border px-4 py-3 text-sm ${tone}`}>
