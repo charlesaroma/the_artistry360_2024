@@ -7,7 +7,7 @@ import { WhatsApp, XBrand } from "@/components/ui/BrandIcons";
 const ShareSection = ({ url, name, title = "Share" }) => {
   const [copied, setCopied] = useState(false);
 
-  // The campaign page's own address, so shares point at the live domain.
+  // Given a link (a contestant's own), or the page's address.
   const link = url || window.location.href;
   const shareText = `Vote for ${name} on The Artistry360!`;
 

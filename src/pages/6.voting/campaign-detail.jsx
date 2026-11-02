@@ -13,6 +13,7 @@ import VotingInfoBanner from "@/pages/6.voting/sections/campaignDetail/VotingInf
 import ParticipantCard from "@/pages/6.voting/sections/campaignDetail/ParticipantCard";
 import VoteWindow from "@/pages/6.voting/sections/campaignDetail/VoteWindow";
 import ShareSection from "@/pages/6.voting/sections/campaignDetail/ShareSection";
+import { CONTESTANT_PARAM } from "@/pages/6.voting/sections/campaignDetail/shareLinks";
 import { campaignEndsAt } from "@/utils/voting";
 
 // Always Kampala time: the campaign closes at the same moment for everyone.
@@ -38,7 +39,9 @@ export default function VotingCampaignDetail() {
 
   // The contestant whose vote window is open, kept as an id so the window
   // shows the fresh count after a vote refreshes the leaderboard.
-  const [selectedId, setSelectedId] = useState(null);
+  // A contestant's own link (?contestant=…) opens with their vote window up.
+  const [linkedId] = useState(() => searchParams.get(CONTESTANT_PARAM));
+  const [selectedId, setSelectedId] = useState(linkedId);
   // Initial step/done data passed from PesaPal return URL or VIP shortcut.
   const [initialStep, setInitialStep] = useState(null);
   const [initialDone, setInitialDone] = useState(null);
@@ -60,6 +63,16 @@ export default function VotingCampaignDetail() {
     setInitialStep("done");
     setInitialDone(order.kind === "vip" ? { kind: "vip", votes: order.votes } : { kind: "bought", votes: order.votes });
   }, [payment.order, data, campaignId]);
+
+  // Once the page knows the contestant, tidy the address back to the campaign's. Voting
+  // closed: no window opens, so the page goes to their card instead.
+  const linkedFound = Boolean(linkedId && data?.participants.some((p) => p.id === linkedId));
+  const finished = data?.campaign.status === "finished";
+  useEffect(() => {
+    if (!linkedId || !data) return;
+    if (searchParams.has(CONTESTANT_PARAM)) navigate(`/voting/${campaignId}`, { replace: true });
+    if (linkedFound && finished) document.getElementById(`contestant-${linkedId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [linkedId, linkedFound, finished, data, searchParams, campaignId, navigate]);
 
   // Demo mode only: ?payment=success&kind=bought|vip&votes=N&participant=ID&ticket=CODE
   useEffect(() => {
@@ -238,7 +251,7 @@ export default function VotingCampaignDetail() {
             .map((row, r) => (
               <div key={r} className="flex flex-wrap justify-center gap-x-4 gap-y-8 md:gap-x-6">
                 {row.map((p) => (
-                  <div key={p.id} className="w-[calc(50%-0.5rem)] sm:w-48 lg:w-52">
+                  <div key={p.id} id={`contestant-${p.id}`} className="w-[calc(50%-0.5rem)] scroll-mt-28 sm:w-48 lg:w-52">
                     <ParticipantCard
                       participant={p}
                       rank={sortedParticipants.indexOf(p) + 1}

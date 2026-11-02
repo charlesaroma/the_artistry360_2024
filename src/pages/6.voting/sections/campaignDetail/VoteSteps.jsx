@@ -6,6 +6,7 @@ import { NavLink } from "react-router-dom";
 import { Apple } from "@/components/ui/BrandIcons";
 import Google from "@/components/ui/GoogleLogo";
 import ShareSection from "./ShareSection";
+import { contestantLink } from "./shareLinks";
 
 const nextVoteLabel = (date) =>
   date.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -141,7 +142,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
         )}
 
         <hr className="border-white/5" />
-        <ShareSection name={participant.fullName} />
+        <ShareSection url={contestantLink(campaign.id, participant.id)} name={participant.fullName} />
       </div>
     </>
   );
@@ -258,7 +259,7 @@ export function SignInStep({ titleId, participant, purpose = "vote", voterSignIn
 }
 
 /* 3. Done */
-export function DoneStep({ titleId, participant, done, freeVoteOpensAt, onBuyMore, onClose }) {
+export function DoneStep({ titleId, campaign, participant, done, freeVoteOpensAt, onBuyMore, onClose }) {
   const isVip = done?.kind === "vip";
   const isFree = done?.kind === "free";
 
@@ -323,7 +324,7 @@ export function DoneStep({ titleId, participant, done, freeVoteOpensAt, onBuyMor
       )}
 
       <div className="w-full rounded-2xl border border-white/5 bg-white/[0.03] p-4 text-left">
-        <ShareSection name={participant.fullName} title="Ask friends to vote too" />
+        <ShareSection url={contestantLink(campaign.id, participant.id)} name={participant.fullName} title="Ask friends to vote too" />
       </div>
 
       <div className="flex w-full flex-col gap-3 sm:flex-row">

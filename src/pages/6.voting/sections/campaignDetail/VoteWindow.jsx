@@ -176,6 +176,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
         {step === "done" && (
           <DoneStep
             titleId={titleId}
+            campaign={campaign}
             participant={participant}
             done={shownDone}
             freeVoteOpensAt={freeVoteOpensAt}
