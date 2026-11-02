@@ -35,7 +35,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 |---|---|
 | Voting hub, ongoing / finished / how-to-vote | `pages/6.voting/voting.jsx`, `ongoing.jsx`, `finished.jsx`, `how-to-vote.jsx` |
 | Campaign page: countdown, leaderboard, share | `campaign-detail.jsx` + `sections/campaignDetail/` |
-| Vote window, one dialog in steps: choose → sign in (Google or Apple) → vote counted; or choose → buy (any number from 1 to 10,000, typed or with − and +; UGX only) → PesaPal → votes added. No card or phone fields on our pages | `VoteWindow.jsx`, `VoteSteps.jsx`, `BuyVotesStep.jsx`. Demo mode keeps the daily limit and adds votes in this browser |
+| Vote window, one dialog in steps: choose → sign in (Google or Apple) → vote counted; or choose → buy (any number from 1 to 10,000, typed or with − and +; UGX only) → PesaPal → votes added. No card or phone fields on our pages: PesaPal's own page opens inside the window. VIP from the campaign page asks who gets the instant votes (nobody is chosen for the voter) | `VoteWindow.jsx`, `VoteSteps.jsx`, `BuyVotesStep.jsx`. Demo mode keeps the daily limit and adds votes in this browser |
 | "Run a campaign" request (react-hook-form + zod; no password), how it works, request sent | `organizer-signup.jsx` + `sections/organizer/` |
 | Studio organiser requests queue | `StudioDashboard/pages/5.voting/requests/`; data in `services/voting/organisersApi.ts` |
 | Studio voting (Overview, Campaigns, Requests, Revenue) | `StudioDashboard/pages/5.voting/`; one set of records in `services/voting/votingStore.ts` shared with /voting |

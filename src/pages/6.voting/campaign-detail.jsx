@@ -45,6 +45,8 @@ export default function VotingCampaignDetail() {
   // Initial step/done data passed from PesaPal return URL or VIP shortcut.
   const [initialStep, setInitialStep] = useState(null);
   const [initialDone, setInitialDone] = useState(null);
+  // Open with no contestant chosen yet (the VIP button).
+  const [windowOpen, setWindowOpen] = useState(false);
 
   // PesaPal sends the payer back with ?OrderTrackingId=…&OrderMerchantReference=…. The
   // reference is kept here because the address is tidied at once; the votes show as added
@@ -99,19 +101,20 @@ export default function VotingCampaignDetail() {
   const selectedParticipant = sortedParticipants.find((p) => p.id === selectedId);
   const isClosed = campaign.status === "finished";
 
-  // Open VoteWindow directly at the VIP step, pre-selecting the top-ranked contestant.
+  // Open the window at the VIP step with nobody chosen: the voter picks who gets the instant votes.
   const openVip = () => {
-    const top = sortedParticipants[0];
-    if (!top) return;
-    setSelectedId(top.id);
+    if (!sortedParticipants.length) return;
+    setSelectedId(null);
     setInitialStep("vip");
     setInitialDone(null);
+    setWindowOpen(true);
   };
 
   const closeWindow = () => {
     setSelectedId(null);
     setInitialStep(null);
     setInitialDone(null);
+    setWindowOpen(false);
   };
 
   return (
@@ -266,10 +269,13 @@ export default function VotingCampaignDetail() {
       </div>
 
       {/* Vote Window */}
-      {selectedParticipant && !isClosed && (
+      {(selectedParticipant || windowOpen) && !isClosed && (
         <VoteWindow
+          // A new contestant (or VIP from the page) starts a fresh window.
+          key={selectedParticipant?.id ?? "vip"}
           campaign={campaign}
-          participant={selectedParticipant}
+          participants={sortedParticipants}
+          participantId={selectedParticipant?.id}
           initialStep={initialStep}
           initialDone={initialDone}
           onClose={closeWindow}

@@ -1,16 +1,82 @@
 /* VIP Package Step */
-import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Sparkles, Ticket } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Search, Sparkles, Ticket } from "lucide-react";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 
 // UGX with thousands separators, e.g. UGX 90,000.
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
 
+/**
+ * Who gets the VIP package's instant votes: the voter's own pick, never
+ * assumed. From a contestant's window they're chosen already (and can be
+ * changed); from the campaign page nobody is, and Pay waits for a choice.
+ */
+function ContestantPicker({ participants, chosen, dailyVotes, disabled, onChoose }) {
+  const [open, setOpen] = useState(!chosen);
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = q ? participants.filter((p) => p.fullName.toLowerCase().includes(q) || String(p.number) === q) : participants;
+
+  if (chosen && !open) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+        <img src={chosen.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover object-[center_25%]" />
+        <p className="min-w-0 flex-1 text-sm text-text-secondary">
+          Your first {dailyVotes} votes go to <strong className="block truncate text-text-primary">{chosen.fullName}</strong>
+        </p>
+        <button type="button" disabled={disabled} onClick={() => setOpen(true)} className="shrink-0 cursor-pointer text-xs font-bold uppercase tracking-wider text-brand hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-40">
+          Change
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <fieldset className="flex flex-col gap-3" disabled={disabled}>
+      <legend className="mb-3 text-sm font-bold text-text-primary">Who gets your first {dailyVotes} votes?</legend>
+      {participants.length > 8 && (
+        <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-surface-primary px-3">
+          <Search className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
+          <span className="sr-only">Find a contestant</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name or number" className="h-10 w-full bg-transparent text-sm text-text-primary placeholder:text-text-muted focus:outline-hidden" />
+        </label>
+      )}
+      <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+        {shown.map((p) => {
+          const picked = p.id === chosen?.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={picked}
+              onClick={() => {
+                onChoose(p.id);
+                setOpen(false);
+              }}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-2 text-left transition-colors ${picked ? "border-amber-400/60 bg-amber-400/10" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
+            >
+              <img src={p.photo} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover object-[center_25%]" />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-text-primary">{p.fullName}</span>
+                <span className="text-xs text-text-muted">No. {p.number}</span>
+              </span>
+            </button>
+          );
+        })}
+        {!shown.length && <p className="text-sm text-text-muted">No contestant matches “{query}”.</p>}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function VipPackageStep({
   titleId,
   campaign,
   participant,
+  participants = [],
   upgradingVip,
   error,
+  onChoose,
   onUpgrade,
   onBack,
 }) {
@@ -32,11 +98,13 @@ export default function VipPackageStep({
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <img
-          src={participant.photo}
-          alt=""
-          className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_25%]"
-        />
+        {participant ? (
+          <img src={participant.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_25%]" />
+        ) : (
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-300">
+            <Crown className="h-6 w-6" aria-hidden="true" />
+          </span>
+        )}
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <Crown className="h-4 w-4 text-amber-400" />
@@ -44,7 +112,7 @@ export default function VipPackageStep({
               Become a VIP Voter
             </h2>
           </div>
-          <p className="truncate text-xs text-text-muted">for {participant.fullName}</p>
+          <p className="truncate text-xs text-text-muted">{participant ? `for ${participant.fullName}` : campaign.title}</p>
         </div>
       </div>
 
@@ -90,11 +158,13 @@ export default function VipPackageStep({
                 <Check className="h-3.5 w-3.5 stroke-[3]" />
               </div>
               <p className="text-text-primary font-medium">
-                Instant boost: casts your first <strong className="text-white">{dailyVotes} votes</strong> immediately today!
+                Instant boost: your first <strong className="text-white">{dailyVotes} votes</strong> go to the contestant you choose, today.
               </p>
             </div>
           </div>
         </div>
+
+        <ContestantPicker participants={participants} chosen={participant} dailyVotes={dailyVotes} disabled={upgradingVip} onChoose={onChoose} />
 
         {error && (
           <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -109,7 +179,7 @@ export default function VipPackageStep({
         <button
           type="button"
           onClick={onUpgrade}
-          disabled={upgradingVip}
+          disabled={upgradingVip || !participant}
           className="btn btn-primary btn-lg"
         >
           {upgradingVip ? (
@@ -117,7 +187,7 @@ export default function VipPackageStep({
           ) : (
             <Lock className="h-4 w-4" aria-hidden="true" />
           )}
-          {upgradingVip ? "Opening PesaPal…" : `Pay ${ugx(price)} with PesaPal`}
+          {upgradingVip ? "Opening PesaPal…" : participant ? `Pay ${ugx(price)} with PesaPal` : "Choose a contestant to continue"}
         </button>
 
         <PaymentLogos className="justify-center" />

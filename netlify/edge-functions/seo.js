@@ -22,6 +22,7 @@ let cached = null; // { at, catalog }
 export default async function seo(request, context) {
   const url = new URL(request.url);
   const response = await context.next();
+  if (url.pathname.startsWith("/payment/return/")) return framableBySelf(response);
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
 
   let meta = null;
@@ -45,6 +46,19 @@ export const config = {
   path: "/*",
   excludedPath: ["/assets/*", "/share/*", "/seo/*", "/brand/*", "/*.png", "/*.jpg", "/*.ico", "/*.svg", "/*.webmanifest", "/*.xml", "/*.txt", "/*.json", "/*.js", "/*.css"],
 };
+
+/**
+ * PesaPal's return page loads inside the site's own PesaPal window, so it
+ * alone may be framed, and only by this site (every other page: never,
+ * public/_headers). Never indexed.
+ */
+function framableBySelf(response) {
+  const headers = new Headers(response.headers);
+  headers.set("x-frame-options", "SAMEORIGIN");
+  headers.set("content-security-policy", "frame-ancestors 'self'");
+  headers.set("x-robots-tag", "noindex");
+  return new Response(response.body, { status: response.status, headers });
+}
 
 /** The page's meta: a fixed page, a detail page from its data, or the default card. */
 export async function metaFor(url) {

@@ -1,4 +1,5 @@
 /* Site Voting Queries */
+import { useEffect } from "react";
 import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getMyVote, getPaymentOrder, listCampaigns } from "../../services/voting/campaignsApi";
@@ -29,14 +30,16 @@ export const campaignQueries = {
  */
 export const trustsPaymentReturnParams = useMockApi;
 
-// Every 3 s for up to 2 minutes; after that the page says PesaPal hasn't confirmed yet.
+// Every 3 s for up to 2 minutes after a return; after that the page says PesaPal hasn't confirmed yet.
 const PAYMENT_CHECKS = 40;
 
 /**
- * The order PesaPal just sent the payer back with, checked until it settles.
- * Off in demo mode, and when there's no reference.
+ * An order checked every 3 s until it settles: the one PesaPal just sent the
+ * payer back with, or the one being paid in the PesaPal window (which waits
+ * longer: approving mobile money on a phone takes a while). Off in demo
+ * mode, and when there's no reference. `recheck` asks again at once.
  */
-export function usePaymentReturn(reference: string | null | undefined) {
+export function usePaymentReturn(reference: string | null | undefined, { maxChecks = PAYMENT_CHECKS } = {}) {
   const queryKey = [...siteRoot, "payments", reference] as const;
   const query = useQuery({
     queryKey,
@@ -44,7 +47,7 @@ export function usePaymentReturn(reference: string | null | undefined) {
     staleTime: 0,
     gcTime: 0,
     retry: 2,
-    refetchInterval: (q) => (q.state.data?.status === "pending" && q.state.dataUpdateCount < PAYMENT_CHECKS ? 3000 : false),
+    refetchInterval: (q) => (q.state.data?.status === "pending" && q.state.dataUpdateCount < maxChecks ? 3000 : false),
     meta: { label: "your payment" },
   });
   // How many answers have come back; each one re-renders, so this stays current.
@@ -52,9 +55,10 @@ export function usePaymentReturn(reference: string | null | undefined) {
   const pending = !query.data || query.data.status === "pending";
   return {
     order: query.data,
-    checking: Boolean(reference) && !useMockApi && !query.isError && pending && checks < PAYMENT_CHECKS,
-    gaveUp: pending && checks >= PAYMENT_CHECKS,
+    checking: Boolean(reference) && !useMockApi && !query.isError && pending && checks < maxChecks,
+    gaveUp: pending && checks >= maxChecks,
     notFound: query.isError,
+    recheck: query.refetch,
   };
 }
 
@@ -79,6 +83,26 @@ export function useMyVote(voterId: string | undefined, campaignId: string) {
     vipStatus: { isVip: Boolean(query.data?.isVip), dailyVotes: query.data?.dailyVotes ?? 1, ticketCode: query.data?.ticketCode },
     loading: Boolean(voterId) && query.isPending,
   };
+}
+
+// The PesaPal window waits up to 10 minutes: long enough to approve mobile money on a phone.
+const WINDOW_CHECKS = 200;
+
+/**
+ * The order being paid in the PesaPal window, checked until PesaPal settles
+ * it. When it completes, the leaderboard and the voter's own standing (a new
+ * VIP pass) are refreshed.
+ */
+export function useCheckoutWindow(reference: string | null | undefined) {
+  const payment = usePaymentReturn(reference, { maxChecks: WINDOW_CHECKS });
+  const queryClient = useQueryClient();
+  const status = payment.order?.status;
+  useEffect(() => {
+    if (status !== "completed") return;
+    queryClient.invalidateQueries({ queryKey: campaignQueries.all() });
+    queryClient.invalidateQueries({ queryKey: ["member"] });
+  }, [status, queryClient]);
+  return payment;
 }
 
 /** The free/daily vote, bought votes, and VIP upgrades. Each refreshes the leaderboard, the totals and the voter's own standing. */

@@ -1,21 +1,25 @@
 /* Vote Window */
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { useAuth } from "@/store/context/AuthContext";
 import { useMyVote, useVoting } from "@/store/tanstackStore/queries/site";
 import BuyVotesStep from "./BuyVotesStep";
+import PesapalStep from "./PesapalStep";
 import VipPackageStep from "./VipPackageStep";
 import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
 
 /**
  * One window for the whole vote, in steps:
- *   choose → (sign in) → voted      daily standard / VIP vote
- *   choose → buy → bought           votes bought through PesaPal
- *   choose → vip → done             VIP upgrade (multi-votes + free event ticket)
+ *   choose → (sign in) → voted               daily standard / VIP vote
+ *   choose → buy → pay → bought              votes bought through PesaPal
+ *   choose → vip → (sign in) → pay → done    VIP upgrade (multi-votes + free event ticket)
+ * "pay" is PesaPal's own page, inside this window. Opened from the campaign
+ * page's VIP button there's no contestant yet: the VIP step asks who gets
+ * the instant votes.
  */
-export default function VoteWindow({ campaign, participant, onClose, initialStep, initialDone = null }) {
+export default function VoteWindow({ campaign, participants, participantId, onClose, initialStep, initialDone = null }) {
   const { member, signInVoter, voterSignIn, signOut } = useAuth();
   const { castFreeVote, buyVotes, becomeVipVoter, voting, buying, upgradingVip } = useVoting();
   const [step, setStep] = useState(initialStep ?? "choose");
@@ -24,6 +28,11 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
   const [signingIn, setSigningIn] = useState(null); // the provider being opened
   // What signing in is for: the free vote, or paying for VIP (which is tied to the voter).
   const [signInFor, setSignInFor] = useState("vote");
+  // The contestant this window is for; the VIP step can choose or change it.
+  const [chosenId, setChosenId] = useState(participantId ?? null);
+  const participant = participants.find((p) => p.id === chosenId) ?? null;
+  // A checkout open in the PesaPal step: { reference, redirectUrl, kind, amountUGX, label }.
+  const [checkout, setCheckout] = useState(null);
   const titleId = useId();
   const panelRef = useRef(null);
 
@@ -77,10 +86,22 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
     }
   };
 
+  // Live, a checkout comes back and PesaPal opens in this window; demo mode is done at once.
+  const pay = (res, details) => {
+    if (res.redirectUrl) {
+      setCheckout({ reference: res.reference, redirectUrl: res.redirectUrl, ...details });
+      setStep("pay");
+      return true;
+    }
+    return false;
+  };
+
   const onBuy = async (votes) => {
     setError("");
     try {
-      await buyVotes({ campaignId: campaign.id, participantId: participant.id, votes });
+      const res = await buyVotes({ campaignId: campaign.id, participantId: participant.id, votes });
+      const label = `${votes.toLocaleString()} vote${votes === 1 ? "" : "s"} for ${participant.fullName}`;
+      if (pay(res, { kind: "votes", amountUGX: votes * campaign.votePriceUGX, label })) return;
       setDone({ kind: "bought", votes });
       setStep("done");
     } catch (err) {
@@ -88,11 +109,11 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
     }
   };
 
-  // Live, this leaves for PesaPal; the pass shows when the voter comes back and the server confirms it.
   const upgrade = async (voter) => {
     setError("");
     try {
       const res = await becomeVipVoter({ voterId: voter.id, campaignId: campaign.id, participantId: participant.id });
+      if (pay(res, { kind: "vip", amountUGX: campaign.vipPriceUGX, label: `VIP voter pass, ${campaign.title}` })) return;
       setDone({ kind: "vip", votes: res.dailyVotes, ticketCode: res.ticketCode });
       setStep("done");
     } catch (err) {
@@ -100,6 +121,18 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
       setStep("vip");
     }
   };
+
+  // PesaPal settled the checkout (the server asked it).
+  const onPaid = useCallback((order) => {
+    setCheckout(null);
+    setDone(order.kind === "vip" ? { kind: "vip", votes: order.votes } : { kind: "bought", votes: order.votes });
+    setStep("done");
+  }, []);
+  const onPayFailed = useCallback((message) => {
+    setStep((s) => (s === "pay" ? (checkout?.kind === "vip" ? "vip" : "buy") : s));
+    setCheckout(null);
+    setError(message);
+  }, [checkout?.kind]);
 
   // VIP belongs to a voter, so anyone signed out signs in first.
   const onUpgradeVip = () => {
@@ -111,14 +144,21 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
   // Back from PesaPal, the ticket code comes from the voter's pass, not the address.
   const shownDone = done?.kind === "vip" && !done.ticketCode ? { ...done, ticketCode: vipStatus.ticketCode } : done;
 
-  // Every sub-step returns to the choice, clearing any error.
+  // Every sub-step returns to the choice, clearing any error; with no contestant chosen yet, there's no choice to go back to.
   const back = () => {
     setError("");
-    setStep("choose");
+    if (participant) setStep("choose");
+    else onClose();
   };
+  // Leaving PesaPal goes back to what was being paid for. A payment already approved still counts.
+  const leavePay = () => {
+    setStep(checkout?.kind === "vip" ? "vip" : "buy");
+    setCheckout(null);
+  };
+  const paying = step === "pay";
 
   return createPortal(
-    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
+    <div className={`fixed inset-0 z-1000 flex items-center justify-center ${paying ? "sm:p-4" : "p-4"}`}>
       {/* Backdrop: a click closes. Out of the tab order; the X below is the keyboard way out. */}
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-pointer bg-surface-primary/85 backdrop-blur-md" />
 
@@ -128,7 +168,10 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-y-auto rounded-3xl border border-white/10 bg-surface-card shadow-[0_24px_60px_rgba(0,0,0,0.6)] outline-none"
+        className={`relative flex w-full flex-col border-white/10 bg-surface-card shadow-[0_24px_60px_rgba(0,0,0,0.6)] outline-none ${
+          // PesaPal's form needs the room: the whole screen on a phone, a wider window otherwise.
+          paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : "max-h-[92dvh] max-w-md overflow-y-auto rounded-3xl border"
+        }`}
       >
         <button
           type="button"
@@ -140,7 +183,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
         </button>
 
         {/* Steps: choose, then sign in, buy votes or VIP, then done. One shows at a time. */}
-        {step === "choose" && (
+        {step === "choose" && participant && (
           <ChooseStep
             titleId={titleId}
             campaign={campaign}
@@ -167,13 +210,16 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
             titleId={titleId}
             campaign={campaign}
             participant={participant}
+            participants={participants}
             upgradingVip={upgradingVip}
             error={error}
+            onChoose={setChosenId}
             onUpgrade={onUpgradeVip}
             onBack={back}
           />
         )}
-        {step === "done" && (
+        {paying && checkout && <PesapalStep titleId={titleId} checkout={checkout} onCompleted={onPaid} onFailed={onPayFailed} onBack={leavePay} />}
+        {step === "done" && participant && (
           <DoneStep
             titleId={titleId}
             campaign={campaign}

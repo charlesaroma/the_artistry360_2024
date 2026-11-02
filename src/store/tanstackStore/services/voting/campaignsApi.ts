@@ -151,21 +151,25 @@ export function castFreeVote({ voterId, campaignId, participantId }: { voterId?:
   }, 700);
 }
 
+/** A checkout PesaPal is ready for: the page shows `redirectUrl` in its PesaPal window and watches `reference`. */
+export interface Checkout {
+  reference: string;
+  redirectUrl: string;
+}
+
+/** Live: a checkout for the PesaPal window. Demo: already added. */
+export type BuyVotesResult = Checkout | { participantId: Id; added: number };
+export type VipResult = Checkout | { success: boolean; ticketCode: string; dailyVotes: number; participantId?: Id; added: number };
+
 /**
  * Become a VIP voter: each free vote then counts the campaign's VIP votes a
  * day, plus a free event ticket. Live: `POST payments/orders` `{ kind: "vip" }`
- * with the voter's token, then off to PesaPal like bought votes; the pass and
- * today's votes arrive only when PesaPal confirms. The promise never settles: the page is leaving.
+ * with the voter's token → a checkout for the PesaPal window, like bought
+ * votes; the pass and today's votes arrive only when PesaPal confirms.
+ * Demo: activated at once.
  */
-export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId?: Id }) {
-  if (!useMockApi) {
-    return http
-      .post<{ reference: string; redirectUrl: string }>(routes.paymentOrders, { kind: "vip", campaignId, participantId }, { realm: "member" })
-      .then(({ redirectUrl }) => {
-        window.location.assign(redirectUrl);
-        return new Promise<never>(() => {});
-      });
-  }
+export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId?: Id }): Promise<VipResult> {
+  if (!useMockApi) return http.post<Checkout>(routes.paymentOrders, { kind: "vip", campaignId, participantId }, { realm: "member" });
   return mockApi(() => {
     const campaign = openCampaign(campaignId, participantId);
     const dailyVotes = campaign.vipDailyVotes || 10;
@@ -209,20 +213,13 @@ export const getPaymentOrder = (reference: string, { signal }: RequestOptions = 
   http.get<PaymentOrderStatus>(`${routes.paymentOrders}/${encodeURIComponent(reference)}`, { signal });
 
 /**
- * Buy votes. Live: `POST payments/orders` (the price is the server's), then
- * off to PesaPal's page, which sends the payer back to the campaign with the
- * order's reference. The promise never settles: the page is leaving.
- * Demo: the pause stands in for PesaPal and its IPN. No sign-in either way: PesaPal knows the payer.
+ * Buy votes. Live: `POST payments/orders` (the price is the server's) → a
+ * checkout for the PesaPal window; the votes are added only when PesaPal
+ * confirms. Demo: the pause stands in for PesaPal and its IPN.
+ * No sign-in either way: PesaPal knows the payer.
  */
-export function buyVotes({ campaignId, participantId, votes }: { campaignId: Id; participantId: Id; votes: number }) {
-  if (!useMockApi) {
-    return http
-      .post<{ reference: string; redirectUrl: string }>(routes.paymentOrders, { kind: "votes", campaignId, participantId, votes })
-      .then(({ redirectUrl }) => {
-        window.location.assign(redirectUrl);
-        return new Promise<never>(() => {});
-      });
-  }
+export function buyVotes({ campaignId, participantId, votes }: { campaignId: Id; participantId: Id; votes: number }): Promise<BuyVotesResult> {
+  if (!useMockApi) return http.post<Checkout>(routes.paymentOrders, { kind: "votes", campaignId, participantId, votes });
   return mockApi(() => {
     if (!Number.isInteger(votes) || votes < 1 || votes > 10000) throw new ApiError("Choose between 1 and 10,000 votes.", 422);
     const campaign = openCampaign(campaignId, participantId);

@@ -21,36 +21,41 @@ import {
   VotingTermsPage,
   UserAgreementPage,
   PrivacyPage,
+  PaymentReturnPage,
 } from "./SitePages";
 
 // Returned as a fragment so App keeps one <Routes>.
 export default function siteRoutes() {
   return (
-    <Route element={<SiteLayout />}>
-      <Route index element={<HomePage />} />
-      <Route path="events/:id" element={<EventDetailPage />} />
-      <Route path="news/:id" element={<EventDetailPage />} />
-      <Route path="about" element={<AboutPage />} />
-      <Route path="classes" element={<ClassesPage />} />
-      <Route path="profile" element={<ProfilesPage />} />
-      <Route path="profile/book" element={<BookTalentPage />} />
-      <Route path="profile/:id" element={<ProfileDetailPage />} />
-      <Route path="gallery" element={<GalleryPage />} />
+    <>
+      {/* PesaPal's return, often inside the PesaPal window: no header or footer. */}
+      <Route path="payment/return/:campaignId" element={<PaymentReturnPage />} />
+      <Route element={<SiteLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="events/:id" element={<EventDetailPage />} />
+        <Route path="news/:id" element={<EventDetailPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="classes" element={<ClassesPage />} />
+        <Route path="profile" element={<ProfilesPage />} />
+        <Route path="profile/book" element={<BookTalentPage />} />
+        <Route path="profile/:id" element={<ProfileDetailPage />} />
+        <Route path="gallery" element={<GalleryPage />} />
 
-      {/* Voting */}
-      <Route path="voting" element={<VotingPage />} />
-      <Route path="voting/ongoing" element={<OngoingCampaignsPage />} />
-      <Route path="voting/finished" element={<FinishedCampaignsPage />} />
-      <Route path="voting/how-to-vote" element={<HowToVotePage />} />
-      <Route path="voting/:campaignId" element={<CampaignDetailPage />} />
-      <Route path="organizer/signup" element={<OrganizerSignupPage />} />
+        {/* Voting */}
+        <Route path="voting" element={<VotingPage />} />
+        <Route path="voting/ongoing" element={<OngoingCampaignsPage />} />
+        <Route path="voting/finished" element={<FinishedCampaignsPage />} />
+        <Route path="voting/how-to-vote" element={<HowToVotePage />} />
+        <Route path="voting/:campaignId" element={<CampaignDetailPage />} />
+        <Route path="organizer/signup" element={<OrganizerSignupPage />} />
 
-      <Route path="contact" element={<ContactPage />} />
+        <Route path="contact" element={<ContactPage />} />
 
-      {/* Legal */}
-      <Route path="voting-terms" element={<VotingTermsPage />} />
-      <Route path="user-agreement" element={<UserAgreementPage />} />
-      <Route path="privacy" element={<PrivacyPage />} />
-    </Route>
+        {/* Legal */}
+        <Route path="voting-terms" element={<VotingTermsPage />} />
+        <Route path="user-agreement" element={<UserAgreementPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+      </Route>
+    </>
   );
 }
