@@ -27,7 +27,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 ## Open questions for the client
 
 1. **Commission example.** The spec's heading says 40/60, but its worked example (600 UGX → 60 UGX to The Artistry360) is 10%, and its revenue diagram shows 15%. The site's Voting Terms, the organiser sign-up and the boost modal all say **40%**. Confirm 40% before PesaPal settlement is built.
-2. **Free-vote sign-in.** The vote window signs voters in with **Google or Apple** (`sections/campaignDetail/VoteSteps.jsx`), but decision 4 and the MOU say **phone OTP**. Confirm with the client which one to keep; OTP would be a third button in the same step.
+2. **Free-vote sign-in.** The vote window signs voters in with **Google or Apple** (`sections/campaignDetail/VoteSteps.jsx`, live), with the device and hashed-IP checks of decision 4 on the server. Decision 4 and the MOU say **phone OTP**. Confirm with the client whether OTP is still wanted; it would be a third option in the same step.
 
 ## What exists (UI, mock data)
 
@@ -45,5 +45,5 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 
 - Server-emailed organiser reports (votes and revenue per campaign, payouts). The organiser dashboard and invite-based login are already built.
 - The commission setting and the payout run in the Studio.
-- Server-side free-vote verification and PesaPal order + IPN.
+- VIP checkout (PesaPal, tied to the signed-in voter). Free votes and paid votes are live.
 - Short share links and Open Graph images per campaign, so shared links preview well on WhatsApp and X.
