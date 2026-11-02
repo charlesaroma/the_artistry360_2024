@@ -27,16 +27,16 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
   }, 250, signal);
 }
 
-/* Voting (mock)
+/* Voting
    Live, both go to the API (docs/12-backend-integration.md):
-   - a free vote: `POST voting/campaigns/:id/votes` with the voter's token.
-     The server allows one per campaign every 24 hours and checks the device
-     fingerprint and hashed IP;
+   - a free vote: `POST voting/campaigns/:id/votes` with the voter's token
+     and this device's id. The server allows one per voter, and one per
+     device, per campaign every 24 hours, and caps each network;
    - bought votes: `POST payments/orders` → the PesaPal page. Only PesaPal's
      IPN webhook adds the votes, never the page.
    The mock keeps the same rules in this browser. */
 
-// Against the API, free votes and VIP wait for voter sign-in (build step 2): say so rather than pretend.
+// Against the API, VIP waits for its checkout: say so rather than pretend.
 const notYet = () => Promise.reject(new ApiError("Voting online opens soon. Please check back shortly.", 503, { code: "voting_not_live" }));
 
 const FREE = (voterId: Id) => `a360:mock:free-votes:${voterId}`; // campaign id → last free vote
@@ -69,6 +69,26 @@ function openCampaign(campaignId: Id, participantId?: Id) {
   return campaign;
 }
 
+const DEVICE_KEY = "a360:device";
+
+/**
+ * This browser's own id for the one-vote-per-device check: random, made once
+ * and kept. Not a secret; the server stores only a keyed hash of it.
+ */
+function deviceId() {
+  try {
+    const kept = localStorage.getItem(DEVICE_KEY);
+    if (kept && /^[\w-]{16,128}$/.test(kept)) return kept;
+    const made = crypto.randomUUID();
+    localStorage.setItem(DEVICE_KEY, made);
+    return made;
+  } catch {
+    // Storage blocked: an id for this visit, so the vote still goes through and the server still checks it.
+    return (sessionId ??= crypto.randomUUID());
+  }
+}
+let sessionId: string | undefined;
+
 const VIP = (voterId: Id) => `a360:mock:vip:${voterId}`; // campaignId -> VIP info
 
 interface VipRecord {
@@ -96,8 +116,28 @@ export function nextFreeVoteAt(voterId: Id | undefined, campaignId: Id): Date | 
   return next > new Date() ? next : null;
 }
 
+/** The signed-in voter's standing in a campaign: when their next free vote opens, and VIP. */
+export interface MyVote {
+  nextFreeVoteAt: string | null;
+  isVip: boolean;
+  dailyVotes: number;
+  ticketCode?: string;
+}
+
+/** Live: `GET voting/campaigns/:id/me`. Demo: read from this browser. */
+export function getMyVote(voterId: Id, campaignId: Id, { signal }: RequestOptions = {}): Promise<MyVote> {
+  if (!useMockApi) return http.get<MyVote>(`${routes.votingCampaigns}/${campaignId}/me`, { realm: "member", signal });
+  return mockApi(() => ({ nextFreeVoteAt: nextFreeVoteAt(voterId, campaignId)?.toISOString() ?? null, ...getVipStatus(voterId, campaignId) }), 0, signal);
+}
+
 export function castFreeVote({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId: Id }) {
-  if (!useMockApi) return notYet();
+  if (!useMockApi) {
+    return http.post<{ participantId: Id; added: number; isVip: boolean; nextFreeVoteAt: string }>(
+      `${routes.votingCampaigns}/${campaignId}/votes`,
+      { participantId },
+      { realm: "member", headers: { "X-Device-Id": deviceId() } },
+    );
+  }
   return mockApi(() => {
     if (!voterId) throw new ApiError("Sign in to vote.", 401);
     openCampaign(campaignId, participantId);

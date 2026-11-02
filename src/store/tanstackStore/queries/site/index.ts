@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { academyQueries } from "./academy";
 import { contentQueries } from "./content";
 import { profileQueries } from "./talent";
-import { campaignQueries, getVipStatus, nextFreeVoteAt, trustsPaymentReturnParams, usePaymentReturn, useVoting } from "./voting";
+import { campaignQueries, trustsPaymentReturnParams, useMyVote, usePaymentReturn, useVoting } from "./voting";
 
 export const useClasses = () => useQuery(contentQueries.classes());
 export const useEvents = () => useQuery(contentQueries.events());
@@ -19,6 +19,6 @@ export const useCampaigns = () => useQuery(campaignQueries.list());
 export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id));
 export const useUpcomingClasses = () => useQuery(academyQueries.upcoming());
 
-export { academyQueries, campaignQueries, contentQueries, profileQueries, getVipStatus, nextFreeVoteAt, trustsPaymentReturnParams, usePaymentReturn, useVoting };
+export { academyQueries, campaignQueries, contentQueries, profileQueries, trustsPaymentReturnParams, useMyVote, usePaymentReturn, useVoting };
 export { useRequestCampaign, useRequestBooking, useSendMessage } from "./forms";
 export { prefetchSitePath } from "./prefetch";

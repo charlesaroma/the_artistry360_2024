@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { useAuth } from "@/store/context/AuthContext";
-import { getVipStatus, nextFreeVoteAt, useVoting } from "@/store/tanstackStore/queries/site";
+import { useMyVote, useVoting } from "@/store/tanstackStore/queries/site";
 import BuyVotesStep from "./BuyVotesStep";
 import VipPackageStep from "./VipPackageStep";
 import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
@@ -16,7 +16,7 @@ import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
  *   choose → vip → done             VIP upgrade (multi-votes + free event ticket)
  */
 export default function VoteWindow({ campaign, participant, onClose, initialStep, initialDone = null }) {
-  const { member, signInVoter, signOut } = useAuth();
+  const { member, signInVoter, voterSignIn, signOut } = useAuth();
   const { castFreeVote, buyVotes, becomeVipVoter, voting, buying, upgradingVip } = useVoting();
   const [step, setStep] = useState(initialStep ?? "choose");
   const [done, setDone] = useState(initialDone); // { kind: "free" | "bought" | "vip", votes, ticketCode, isVip }
@@ -38,8 +38,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
     };
   }, [onClose]);
 
-  const freeVoteOpensAt = nextFreeVoteAt(member?.id, campaign.id);
-  const vipStatus = getVipStatus(member?.id, campaign.id);
+  const { freeVoteOpensAt, vipStatus } = useMyVote(member?.id, campaign.id);
 
   const vote = async (voter) => {
     setError("");
@@ -56,12 +55,13 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
   // A signed-in member votes at once; anyone else signs in first.
   const onFreeVote = () => (member ? vote(member) : setStep("signin"));
 
-  const onSignIn = async (provider) => {
+  // `idToken` comes from Google's own button when live; Apple and demo mode get it themselves.
+  const onSignIn = async (provider, idToken) => {
     setError("");
     setSigningIn(provider);
     try {
       // Sign in and cast the free vote in one go, so the press isn't lost.
-      const voter = await signInVoter(provider);
+      const voter = await signInVoter(provider, idToken);
       await vote(voter);
     } catch (err) {
       setError(err.message);
@@ -138,7 +138,7 @@ export default function VoteWindow({ campaign, participant, onClose, initialStep
           />
         )}
         {step === "signin" && (
-          <SignInStep titleId={titleId} participant={participant} signingIn={signingIn} voting={voting} error={error} onSignIn={onSignIn} onBack={back} />
+          <SignInStep titleId={titleId} participant={participant} voterSignIn={voterSignIn} signingIn={signingIn} voting={voting} error={error} onSignIn={onSignIn} onBack={back} />
         )}
         {step === "buy" && (
           <BuyVotesStep titleId={titleId} campaign={campaign} participant={participant} buying={buying} error={error} onBuy={onBuy} onBack={back} />

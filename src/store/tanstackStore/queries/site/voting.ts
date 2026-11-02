@@ -1,12 +1,9 @@
 /* Site Voting Queries */
 import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getPaymentOrder, getVipStatus, listCampaigns, nextFreeVoteAt } from "../../services/voting/campaignsApi";
+import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getMyVote, getPaymentOrder, listCampaigns } from "../../services/voting/campaignsApi";
 import { useMockApi } from "../../services/api/config";
-
-// Read from this browser in demo mode; live, from `GET voting/campaigns/:id/me`.
-export { nextFreeVoteAt, getVipStatus };
-import { siteRoot } from "../keys";
+import { memberRoot, siteRoot } from "../keys";
 
 export const campaignQueries = {
   all: () => [...siteRoot, "campaigns"] as const,
@@ -61,9 +58,32 @@ export function usePaymentReturn(reference: string | null | undefined) {
   };
 }
 
-/** The free/daily vote, bought votes, and VIP upgrades. Each refreshes the leaderboard and totals. */
+const myVoteKey = (voterId: string | undefined, campaignId: string) => [...memberRoot(voterId ?? "none"), "vote", campaignId] as const;
+
+/**
+ * The signed-in voter's standing in a campaign: when their next free vote
+ * opens (a Date, or null when it's open now), and VIP. Nothing to ask while
+ * signed out.
+ */
+export function useMyVote(voterId: string | undefined, campaignId: string) {
+  const query = useQuery({
+    queryKey: myVoteKey(voterId, campaignId),
+    queryFn: voterId ? ({ signal }) => getMyVote(voterId, campaignId, { signal }) : skipToken,
+    staleTime: 30_000,
+    meta: { label: "your vote" },
+  });
+  const next = query.data?.nextFreeVoteAt ? new Date(query.data.nextFreeVoteAt) : null;
+  return {
+    // The time passing while the window is open reopens the vote.
+    freeVoteOpensAt: next && next > new Date() ? next : null,
+    vipStatus: { isVip: Boolean(query.data?.isVip), dailyVotes: query.data?.dailyVotes ?? 1, ticketCode: query.data?.ticketCode },
+    loading: Boolean(voterId) && query.isPending,
+  };
+}
+
+/** The free/daily vote, bought votes, and VIP upgrades. Each refreshes the leaderboard, the totals and the voter's own standing. */
 export function useVoting() {
-  const meta = { invalidates: [campaignQueries.all()], handlesErrors: true };
+  const meta = { invalidates: [campaignQueries.all(), ["member"]], handlesErrors: true };
   const free = useMutation({ mutationFn: castFreeVote, meta });
   const buy = useMutation({ mutationFn: buyVotes, meta });
   const vip = useMutation({ mutationFn: becomeVipVoter, meta });

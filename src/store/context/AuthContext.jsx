@@ -4,14 +4,25 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { onTokenChange } from "@/store/tanstackStore/services/api/tokens";
 import { acceptInvite as acceptInviteApi, currentUser, logout as logoutRealm, organizerLogin, signInVoterWith, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
+import { preloadApple, renderGoogleButton, voterProviders } from "@/store/tanstackStore/services/auth/identityProviders";
+import { useMockApi } from "@/store/tanstackStore/services/api/config";
 import { realmRoot } from "@/store/tanstackStore/queries/keys";
+
+/**
+ * How the vote window signs voters in. Demo mode: our own two buttons and a
+ * demo voter. Live: Google's own button (it has to be theirs) and Apple's
+ * popup, each only when its id is set in .env.local.
+ */
+const voterSignIn = useMockApi
+  ? { live: false, providers: { google: true, apple: true } }
+  : { live: true, providers: voterProviders, renderGoogleButton, preloadApple };
 
 const AuthContext = createContext(null);
 
 /**
  * One provider, three realms, each with its own token and its own slot.
- * `admin` is a Studio user. `member` is a voter who signs in with Google from
- * the vote prompt (with the backend); the public site has no login pages.
+ * `admin` is a Studio user. `member` is a voter who signs in with Google or
+ * Apple from the vote window; the public site has no login pages.
  * `organizer` is a partner running campaigns at /organizer, signed in with
  * the password set from an admin's invite. No realm's token opens another.
  * Each realm is restored on boot and dropped the moment its token is cleared
@@ -50,9 +61,10 @@ export function AuthProvider({ children }) {
     return user;
   }, []);
 
-  // Member only: a voter, from the vote window ("google" or "apple").
-  const signInVoter = useCallback(async (provider) => {
-    const voter = await signInVoterWith(provider);
+  // Member only: a voter, from the vote window ("google" or "apple"). Live,
+  // Google's button has already handed over the ID token; Apple opens its popup.
+  const signInVoter = useCallback(async (provider, idToken) => {
+    const voter = await signInVoterWith(provider, idToken);
     setUsers((u) => ({ ...u, member: voter }));
     return voter;
   }, []);
@@ -75,7 +87,7 @@ export function AuthProvider({ children }) {
   }, [forget]);
 
   const value = useMemo(
-    () => ({ member: users.member, admin: users.admin, organizer: users.organizer, loading, signIn, signInVoter, signInOrganizer, acceptInvite, signOut }),
+    () => ({ member: users.member, admin: users.admin, organizer: users.organizer, loading, signIn, signInVoter, voterSignIn, signInOrganizer, acceptInvite, signOut }),
     [users, loading, signIn, signInVoter, signInOrganizer, acceptInvite, signOut],
   );
 

@@ -1,4 +1,5 @@
 /* Vote Window Steps */
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CircleCheck, Clock, Crown, LoaderCircle, ShieldCheck, Ticket, Zap } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
@@ -152,8 +153,56 @@ const PROVIDERS = [
   { id: "apple", label: "Continue with Apple", Logo: Apple, className: "border border-white/20 bg-black text-white hover:bg-neutral-900 hover:border-white/40" },
 ];
 
-export function SignInStep({ titleId, participant, signingIn, voting, error, onSignIn, onBack }) {
+/**
+ * Live, Google's button has to be Google's own, drawn by its script. A press
+ * hands over the ID token, and the vote goes on from there.
+ */
+function GoogleButton({ render, onCredential, hidden }) {
+  const ref = useRef(null);
+  const [failed, setFailed] = useState("");
+  // The latest handler, without redrawing Google's button each render.
+  const handler = useRef(onCredential);
+  useEffect(() => {
+    handler.current = onCredential;
+  });
+
+  useEffect(() => {
+    let cleanup;
+    let alive = true;
+    render(ref.current, (idToken) => handler.current(idToken))
+      .then((off) => (alive ? (cleanup = off) : off()))
+      .catch((err) => alive && setFailed(err.message));
+    return () => {
+      alive = false;
+      cleanup?.();
+    };
+  }, [render]);
+
+  if (failed) return <ErrorLine error={failed} />;
+  // Kept in the page while busy (hidden), so it doesn't redraw when the step settles.
+  return <div ref={ref} className={`flex min-h-11 w-full justify-center ${hidden ? "hidden" : ""}`} />;
+}
+
+function Busy({ voting }) {
+  return (
+    <p className="btn btn-lg btn-soft gap-3 normal-case tracking-normal" role="status">
+      <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+      {voting ? "Counting your vote…" : "Signing in…"}
+    </p>
+  );
+}
+
+export function SignInStep({ titleId, participant, voterSignIn, signingIn, voting, error, onSignIn, onBack }) {
   const busy = Boolean(signingIn) || voting;
+  const { live, providers } = voterSignIn;
+  const preloadApple = voterSignIn.preloadApple;
+  const shown = PROVIDERS.filter((p) => providers[p.id]);
+
+  // Apple's popup must open straight from the tap, so its script loads as the step opens.
+  useEffect(() => {
+    if (live && providers.apple) preloadApple?.().catch(() => {});
+  }, [live, providers.apple, preloadApple]);
+
   return (
     <>
       <MiniHeader titleId={titleId} participant={participant} title="Sign in to vote free" onBack={busy ? undefined : onBack} />
@@ -164,8 +213,16 @@ export function SignInStep({ titleId, participant, signingIn, voting, error, onS
 
         <ErrorLine error={error} />
 
+        {!shown.length && <ErrorLine error="Signing in to vote isn't available yet. You can still boost with paid votes." />}
+
         <div className="flex flex-col gap-3">
-          {PROVIDERS.map(({ id, label, Logo, className }) => (
+          {live && providers.google && (
+            <>
+              <GoogleButton render={voterSignIn.renderGoogleButton} onCredential={(idToken) => onSignIn("google", idToken)} hidden={busy} />
+              {busy && signingIn === "google" && <Busy voting={voting} />}
+            </>
+          )}
+          {shown.filter(({ id }) => !live || id !== "google").map(({ id, label, Logo, className }) => (
             <button
               key={id}
               type="button"

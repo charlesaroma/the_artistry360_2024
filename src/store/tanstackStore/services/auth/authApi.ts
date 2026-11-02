@@ -8,6 +8,7 @@ import type { Realm } from "../api/types";
 import type { MemberUser, AdminUser, OrganizerUser } from "../types";
 import { organizerStore, toUser } from "../organizer/organizerStore";
 import { adminSeed } from "@/data/admins";
+import { appleSignIn } from "./identityProviders";
 
 /**
  * Three realms: `admin` (the Studio, email and password), `member` (a voter,
@@ -17,10 +18,9 @@ import { adminSeed } from "@/data/admins";
  * development fixture and the token is a fake. The backend replaces all of
  * this; see docs/12-backend-integration.md.
  *
- * Live (VITE_API_MOCKS=false), the admin and organizer realms use the API:
- * the access token is held in memory and the refresh token stays in the
- * realm's httpOnly cookie (a360_rt_staff, a360_rt_organizer). Members stay on
- * mocks until their routes exist.
+ * Live (VITE_API_MOCKS=false), every realm uses the API: the access token is
+ * held in memory and the refresh token stays in the realm's httpOnly cookie
+ * (a360_rt_staff, a360_rt_organizer, a360_rt_member).
  */
 
 const MEMBER_KEY = "a360:mock:member";
@@ -41,7 +41,7 @@ interface LiveBody {
   expiresIn: number;
 }
 
-function liveRealm<U>(realm: "admin" | "organizer", paths: { refresh: string; logout: string }, userOf: (body: LiveBody) => U) {
+function liveRealm<U>(realm: Realm, paths: { refresh: string; logout: string }, userOf: (body: LiveBody) => U) {
   // A hint, not a secret: whether this browser has a session worth refreshing,
   // so the public site doesn't ask the API about every realm on every visit.
   const HINT = `a360:${realm}:signed-in`;
@@ -109,6 +109,7 @@ function liveRealm<U>(realm: "admin" | "organizer", paths: { refresh: string; lo
 
 const studio = useMockApi ? null : liveRealm("admin", { refresh: routes.studioRefresh, logout: routes.studioLogout }, (b) => (b as LiveBody & { admin: AdminUser }).admin);
 const organizer = useMockApi ? null : liveRealm("organizer", { refresh: routes.organizerRefresh, logout: routes.organizerLogout }, (b) => (b as LiveBody & { organizer: OrganizerUser }).organizer);
+const voter = useMockApi ? null : liveRealm("member", { refresh: routes.memberRefresh, logout: routes.memberLogout }, (b) => (b as LiveBody & { member: MemberUser }).member);
 
 export function studioLogin({ email, password }: { email: string; password: string }): Promise<AdminUser> {
   if (studio) return http.post<LiveBody>(routes.studioLogin, { email, password }, { realm: "admin", refresh: false }).then(studio.accept);
@@ -126,12 +127,19 @@ export function studioLogin({ email, password }: { email: string; password: stri
 
 /**
  * A voter signs in with Google or Apple from the vote window, to claim the
- * free daily vote. Mock: a demo voter after a short pause. Live: Google
- * Identity Services or Sign in with Apple JS gives the page an ID token, which
- * `POST auth/google` or `POST auth/apple` checks and exchanges for a member
- * token (docs/12-backend-integration.md). The page never sees a password.
+ * free daily vote. Mock: a demo voter after a short pause. Live: Google's
+ * button hands over `idToken` (identityProviders.ts), or Apple's popup opens
+ * here; `POST auth/google` or `POST auth/apple` checks the ID token and
+ * exchanges it for a member token (docs/12-backend-integration.md). The page
+ * never sees a password.
  */
-export function signInVoterWith(provider: "google" | "apple"): Promise<MemberUser> {
+export async function signInVoterWith(provider: "google" | "apple", idToken?: string): Promise<MemberUser> {
+  if (voter) {
+    const credential = provider === "apple" && !idToken ? await appleSignIn() : { idToken };
+    if (!credential.idToken) throw new ApiError("Google sign-in didn't go through. Please try again.", 0);
+    const path = provider === "apple" ? routes.memberApple : routes.memberGoogle;
+    return http.post<LiveBody>(path, credential, { realm: "member", refresh: false }).then(voter.accept);
+  }
   return mockApi(() => {
     const voter: MemberUser = {
       id: `voter_demo_${provider}`,
@@ -214,6 +222,7 @@ export function currentUser(realm: "organizer"): Promise<OrganizerUser | null>;
 export function currentUser(realm: Realm): Promise<AdminUser | MemberUser | OrganizerUser | null> {
   if (realm === "admin" && studio) return studio.current();
   if (realm === "organizer" && organizer) return organizer.current();
+  if (realm === "member" && voter) return voter.current();
   return mockApi(() => {
     if (!accessToken(realm)) return null;
     const raw = sessionStorage.getItem(USER_KEY[realm]);
@@ -224,6 +233,7 @@ export function currentUser(realm: Realm): Promise<AdminUser | MemberUser | Orga
 export function logout(realm: Realm) {
   if (realm === "admin" && studio) return studio.logout();
   if (realm === "organizer" && organizer) return organizer.logout();
+  if (realm === "member" && voter) return voter.logout();
   return mockApi(() => {
     clearAccessToken(realm);
     sessionStorage.removeItem(USER_KEY[realm]);
