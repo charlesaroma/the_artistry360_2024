@@ -1,9 +1,10 @@
 /* Studio Voting Queries */
-import { queryOptions, skipToken, useMutation, useQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions, skipToken, useMutation, useQuery } from "@tanstack/react-query";
 
 import * as campaigns from "../../services/voting/studioCampaignsApi";
 import * as organisers from "../../services/voting/organisersApi";
 import { listVoteOrders } from "../../services/voting/ordersApi";
+import { getVoteSummary, listVotes, type VoteLedgerFilters } from "../../services/voting/voteAuditApi";
 import type { OrganiserRequest, StudioCampaign } from "../../services/types";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
@@ -11,6 +12,7 @@ import { campaignQueries as publicCampaignQueries } from "../site/voting";
 import { collectionQueries, type CollectionResource } from "./collection";
 
 export type { CampaignInput, ContestantInput } from "../../services/voting/studioCampaignsApi";
+export type { VoteLedgerFilters, VoteRecord, VoteSource, VoteSummary } from "../../services/voting/voteAuditApi";
 
 export const campaignQueries = {
   ...collectionQueries<StudioCampaign>("campaigns", campaigns.listStudioCampaigns, { label: "campaigns" }),
@@ -27,6 +29,22 @@ export const campaignQueries = {
       queryKey: [...adminRoot, "campaigns", "orders"] as const,
       queryFn: ({ signal }) => listVoteOrders({ signal }),
       meta: { label: "transactions" },
+    }),
+  /** Votes by source and the records-match check (under the campaigns key: every vote refreshes it). */
+  voteSummary: (campaignId: Id | undefined) =>
+    queryOptions({
+      queryKey: [...adminRoot, "campaigns", "votes", campaignId, "summary"] as const,
+      queryFn: campaignId ? ({ signal }) => getVoteSummary(campaignId, { signal }) : skipToken,
+      meta: { label: "vote breakdown" },
+    }),
+  /** Every vote in a campaign, newest first, 100 at a time. */
+  votes: (campaignId: Id | undefined, filters: VoteLedgerFilters = {}) =>
+    infiniteQueryOptions({
+      queryKey: [...adminRoot, "campaigns", "votes", campaignId, "list", filters] as const,
+      queryFn: campaignId ? ({ signal, pageParam }) => listVotes(campaignId, { ...filters, before: pageParam ?? undefined }, { signal }) : skipToken,
+      initialPageParam: null as string | null,
+      getNextPageParam: (page) => page.next,
+      meta: { label: "votes" },
     }),
   contestants: (campaignId: Id | undefined) =>
     queryOptions({

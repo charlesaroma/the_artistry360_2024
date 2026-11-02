@@ -2,9 +2,12 @@
 // One campaign: its figures (computed from real votes and payments), its
 // lifecycle, and its contestants. Every action here changes /voting.
 import { useState } from "react";
-import { ExternalLink, Pencil } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ExternalLink, ListChecks, Pencil } from "lucide-react";
 
-import { useCampaignClosing } from "@/store/tanstackStore/queries/admin";
+import { campaignQueries, useCampaignClosing } from "@/store/tanstackStore/queries/admin";
+import VoteBreakdown from "../../votes/sections/VoteBreakdown";
 import { formatUGX } from "@/utils/formatCurrency";
 import CampaignStatus from "../../shared/CampaignStatus";
 import { statusOf } from "../../shared/campaignFields";
@@ -25,6 +28,7 @@ function Figure({ label, value, tone = "text-text-primary" }) {
 export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, onClose }) {
   const { setClosed, busy } = useCampaignClosing();
   const [error, setError] = useState("");
+  const votes = useQuery(campaignQueries.voteSummary(campaign?.id));
   if (!campaign) return null;
 
   const status = statusOf(campaign);
@@ -60,6 +64,19 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
         {campaign.importedRevenueUGX > 0 && ` · carried over ${formatUGX(campaign.importedRevenueUGX)}`}
         {status === "finished" && campaign.winner && ` · Winner: ${campaign.winner}`}
       </p>
+
+      {/* Where the votes came from, and whether every total matches its records */}
+      {votes.data && (
+        <section aria-labelledby="vote-sources" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 id="vote-sources" className="text-sm font-bold text-text-primary">Where the votes came from</h3>
+            <Link to={`/studio/voting/campaigns/${campaign.id}/votes`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-light">
+              <ListChecks className="h-4 w-4" aria-hidden="true" /> View every vote
+            </Link>
+          </div>
+          <VoteBreakdown summary={votes.data} compact />
+        </section>
+      )}
 
       {/* Pricing */}
       <div className="grid grid-cols-3 gap-3 text-center">

@@ -22,6 +22,7 @@ import {
   VotingRequests,
   VotingRevenue,
   VotingTransactions,
+  VotingCampaignVotes,
   VotingOrganisers,
   VotingPayouts,
   StreamingTransactions,
@@ -64,6 +65,7 @@ export default function studioRoutes() {
         {/* Voting */}
         <Route path="voting" element={<VotingOverview />} />
         <Route path="voting/campaigns" element={<VotingCampaigns />} />
+        <Route path="voting/campaigns/:id/votes" element={<VotingCampaignVotes />} />
         <Route path="voting/requests" element={<VotingRequests />} />
         <Route path="voting/revenue" element={<VotingRevenue />} />
         <Route path="streaming/transactions" element={<StreamingTransactions />} />

@@ -45,5 +45,6 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 
 - Server-emailed organiser reports (votes and revenue per campaign, payouts). The organiser dashboard and invite-based login are already built.
 - The commission setting and the payout run in the Studio.
+- Flags for unusual patterns in Studio › Campaign › Votes (many free votes from one network or device). The breakdown, the records-match check and the list of every vote are built.
 - Checking VIP tickets at the event (a Studio lookup by ticket code). Free votes, paid votes and the VIP checkout are live.
 - Short share links. Each contestant already has their own link (`/voting/:id?contestant=:contestantId`, from the vote window's share box): it opens their vote window (at their card once voting has closed), and its WhatsApp / X preview shows their photo and "Vote for …" (`netlify/edge-functions/seo.js`, `contestantSeo` in `src/seo/seo.js`).
