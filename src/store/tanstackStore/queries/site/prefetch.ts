@@ -9,7 +9,7 @@ import { campaignQueries } from "./voting";
 /** What each navbar address shows first, so hovering a link can warm it. */
 const BY_PATH: Record<string, () => { queryKey: readonly unknown[] }[]> = {
   "/": () => [contentQueries.events()],
-  "/classes": () => [contentQueries.classes(), academyQueries.upcoming()],
+  "/classes": () => [contentQueries.classes(), academyQueries.timetable()],
   "/profile": () => [profileQueries.list()],
   "/gallery": () => [contentQueries.gallery()],
   "/voting": () => [campaignQueries.list()],

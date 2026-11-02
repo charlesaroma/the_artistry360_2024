@@ -6,7 +6,7 @@ import { useMockApi } from "../api/config";
 import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
-import type { Ingest, LiveClass } from "../types";
+import type { ClassPlayback, ClassTimetable, Ingest, LiveClass } from "../types";
 import { liveClassesSeed } from "@/data/liveClasses";
 
 const classes = createCollection<LiveClass>("live-classes", liveClassesSeed as LiveClass[], { idPrefix: "live" });
@@ -20,17 +20,33 @@ const path = (id: Id) => `${routes.liveClasses}/${id}`;
 export const listLiveClasses = ({ signal }: RequestOptions = {}) =>
   !useMockApi ? http.get<LiveClass[]>(routes.liveClasses, { ...admin, signal }) : mockApi(() => classes.list().sort(bySoonest), 250, signal);
 
-/** Public timetable: upcoming only, soonest first. */
-export const listUpcomingClasses = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<LiveClass[]>(routes.liveClasses, { params: { upcoming: true }, signal }) : mockApi(
-    () =>
-      classes
-        .list()
-        .filter((c) => new Date(c.startsAt).getTime() + c.durationMinutes * 60_000 > Date.now())
-        .sort(bySoonest),
-    250,
-    signal,
-  );
+/** Public timetable: classes not yet over (and any live now), soonest first; then recent recordings. */
+export const getTimetable = ({ signal }: RequestOptions = {}): Promise<ClassTimetable> =>
+  !useMockApi
+    ? http.get<ClassTimetable>(routes.classTimetable, { signal })
+    : mockApi(
+        () => ({
+          upcoming: classes
+            .list()
+            .filter((c) => new Date(c.startsAt).getTime() + c.durationMinutes * 60_000 > Date.now())
+            .sort(bySoonest)
+            .map((c) => ({ ...c, watch: null })),
+          replays: [],
+        }),
+        250,
+        signal,
+      );
+
+/**
+ * A link to watch a class now: free classes only until memberships exist
+ * (403 members_only), and only while it's live or once its recording is in
+ * (409 not_live). Never cached: a signed link expires.
+ */
+export const getClassPlayback = (id: Id, { signal }: RequestOptions = {}): Promise<ClassPlayback> =>
+  !useMockApi
+    ? http.get<ClassPlayback>(`${path(id)}/watch`, { signal })
+    : // Demo: Mux's public test stream.
+      mockApi(() => ({ kind: "replay" as const, url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }), 250, signal);
 
 export const createLiveClass = (data: Partial<NewRow<LiveClass>>) =>
   !useMockApi ? http.post<LiveClass>(routes.liveClasses, data, admin) : mockApi(() => classes.create({ status: "scheduled", ...data } as NewRow<LiveClass>));

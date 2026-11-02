@@ -17,7 +17,8 @@ export const useProfile = (id?: string) => useQuery(profileQueries.detail(id));
 export const useMonologues = (talentId?: string) => useQuery(profileQueries.monologues(talentId));
 export const useCampaigns = () => useQuery(campaignQueries.list());
 export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id));
-export const useUpcomingClasses = () => useQuery(academyQueries.upcoming());
+export const useClassTimetable = () => useQuery(academyQueries.timetable());
+export const useClassPlayback = (id?: string) => useQuery(academyQueries.playback(id));
 
 export { academyQueries, campaignQueries, contentQueries, profileQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting };
 export { useRequestCampaign, useRequestBooking, useSendMessage } from "./forms";

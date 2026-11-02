@@ -143,6 +143,25 @@ export interface LiveClass {
   description: string;
   status: "scheduled" | "live" | "ended" | "cancelled";
   recordReplay: boolean;
+  /** What a viewer could watch now: set by the video provider's webhook (live, then the recording). */
+  watch?: "live" | "replay" | null;
+  /** Studio only: its stream exists at the provider (made by the first Streaming Setup). */
+  streamReady?: boolean;
+  hasReplay?: boolean;
+  wentLiveAt?: string | null;
+  endedAt?: string | null;
+}
+
+/** The public /classes timetable: what's coming (and live now), and recent recordings. */
+export interface ClassTimetable {
+  upcoming: LiveClass[];
+  replays: LiveClass[];
+}
+
+/** A link to watch a class now (HLS; a signed one expires after a few hours). */
+export interface ClassPlayback {
+  kind: "live" | "replay";
+  url: string;
 }
 
 export interface Ingest {

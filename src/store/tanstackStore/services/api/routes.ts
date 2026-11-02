@@ -52,5 +52,6 @@ export const routes = {
   talentMonologues: "talent/monologues",
   talentBookings: "talent/bookings",
   liveClasses: "academy/live-classes",
+  classTimetable: "academy/timetable",
   studioOptions: "studio/options",
 };

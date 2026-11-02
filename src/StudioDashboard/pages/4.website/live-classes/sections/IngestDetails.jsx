@@ -24,6 +24,9 @@ export default function IngestDetails({ liveClass, onClose }) {
       <p className="mb-6 text-sm text-text-secondary">
         In OBS, open <strong>Settings → Stream</strong>, choose <strong>Custom</strong> and paste these. Never share the key; anyone with it can broadcast as this class.
       </p>
+      <p className="mb-6 text-sm text-text-secondary">
+        The class shows as <strong>Live</strong> on /classes as soon as OBS starts streaming, and <strong>Ended</strong> a minute after it stops. With Record replay on, the recording follows a few minutes later. Changing who can watch or Record replay makes a new key.
+      </p>
       {isLoading && <p className="text-sm text-text-muted">Getting the stream details…</p>}
       {/* Until a video provider is connected, the API says so (503 video_provider_not_configured). */}
       {error && <p className="rounded-xl border border-border-subtle bg-surface-card p-4 text-sm text-text-secondary">{error.message}</p>}
