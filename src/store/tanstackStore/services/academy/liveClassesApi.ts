@@ -1,5 +1,9 @@
 /* Live Classes Service */
+// Live: `academy/live-classes` (server/src/services/academy/liveClasses.mjs).
 import { mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
 import type { Ingest, LiveClass } from "../types";
@@ -9,13 +13,16 @@ const classes = createCollection<LiveClass>("live-classes", liveClassesSeed as L
 
 const bySoonest = (a: LiveClass, b: LiveClass) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
 
+const admin = { realm: "admin" as const };
+const path = (id: Id) => `${routes.liveClasses}/${id}`;
+
 /* Studio (realm: admin) */
 export const listLiveClasses = ({ signal }: RequestOptions = {}) =>
-  mockApi(() => classes.list().sort(bySoonest), 250, signal);
+  !useMockApi ? http.get<LiveClass[]>(routes.liveClasses, { ...admin, signal }) : mockApi(() => classes.list().sort(bySoonest), 250, signal);
 
 /** Public timetable: upcoming only, soonest first. */
 export const listUpcomingClasses = ({ signal }: RequestOptions = {}) =>
-  mockApi(
+  !useMockApi ? http.get<LiveClass[]>(routes.liveClasses, { params: { upcoming: true }, signal }) : mockApi(
     () =>
       classes
         .list()
@@ -26,16 +33,19 @@ export const listUpcomingClasses = ({ signal }: RequestOptions = {}) =>
   );
 
 export const createLiveClass = (data: Partial<NewRow<LiveClass>>) =>
-  mockApi(() => classes.create({ status: "scheduled", ...data } as NewRow<LiveClass>));
-export const updateLiveClass = (id: Id, data: Partial<LiveClass>) => mockApi(() => classes.update(id, data));
-export const deleteLiveClass = (id: Id) => mockApi(() => classes.remove(id));
+  !useMockApi ? http.post<LiveClass>(routes.liveClasses, data, admin) : mockApi(() => classes.create({ status: "scheduled", ...data } as NewRow<LiveClass>));
+export const updateLiveClass = (id: Id, data: Partial<LiveClass>) =>
+  !useMockApi ? http.patch<LiveClass>(path(id), data, admin) : mockApi(() => classes.update(id, data));
+export const deleteLiveClass = (id: Id) => (!useMockApi ? http.del(path(id), admin) : mockApi(() => classes.remove(id)));
 
 /**
  * The RTMP ingest details a presenter pastes into OBS (MOU 4.3). The real
  * values come from the video provider per class and are shown once, so they
- * are never cached (admin only).
+ * are never cached (admin only). Live, the API answers 503
+ * `video_provider_not_configured` until a provider is connected.
  */
 export function getIngest(id: Id, { signal }: RequestOptions = {}): Promise<Ingest> {
+  if (!useMockApi) return http.get<Ingest>(`${path(id)}/ingest`, { ...admin, signal });
   return mockApi(() => ({
     server: "rtmps://live.example-video-provider.com:443/live",
     streamKey: `sk_${id}_${Math.random().toString(36).slice(2, 14)}`,

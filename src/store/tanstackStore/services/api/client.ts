@@ -127,7 +127,8 @@ export const http = {
     (await request<T>("PATCH", path, { ...options, body })).data,
   put: async <T>(path: string, body?: unknown, options?: HttpOptions) =>
     (await request<T>("PUT", path, { ...options, body })).data,
-  del: async <T = null>(path: string, options?: HttpOptions) => (await request<T>("DELETE", path, options)).data,
+  /** A bulk delete names its ids in the body. */
+  del: async <T = null>(path: string, options?: HttpOptions & { body?: unknown }) => (await request<T>("DELETE", path, options)).data,
 
   /** A paged collection: `{ items, meta }` rather than a bare array. */
   list: async <T>(path: string, options?: HttpOptions): Promise<Page<T>> => {

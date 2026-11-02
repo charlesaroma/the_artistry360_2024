@@ -3,6 +3,9 @@
 // profilesApi's allowlist. The server re-checks every field; the checks here
 // mirror the ones it must make.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { Talent, TalentInput } from "../types";
@@ -29,11 +32,16 @@ function nextTalentId() {
   return `T-${String(top + 1).padStart(3, "0")}`;
 }
 
+// Live: `talent` (server/src/services/talent/talent.mjs). A talent is addressed by its slug, t-001.
+const admin = { realm: "admin" as const };
+const path = (id: Id) => `${routes.talent}/${id}`;
+
 const byTalentId = (a: Talent, b: Talent) => a.talentId.localeCompare(b.talentId);
-export const listTalent = ({ signal }: RequestOptions = {}) => mockApi(() => talentStore.list().sort(byTalentId), 250, signal);
+export const listTalent = ({ signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<Talent[]>(routes.talent, { ...admin, signal }) : mockApi(() => talentStore.list().sort(byTalentId), 250, signal);
 
 export const createTalent = (data: TalentInput) =>
-  mockApi(() => {
+  !useMockApi ? http.post<Talent>(routes.talent, data, admin) : mockApi(() => {
     check(data);
     const talentId = nextTalentId();
     return talentStore.create({ ...data, projects: data.projects ?? [], id: talentId.toLowerCase(), talentId });
@@ -41,9 +49,9 @@ export const createTalent = (data: TalentInput) =>
 
 // The talent reference and URL never change once issued.
 export const updateTalent = (id: Id, { id: _id, talentId: _tid, ...data }: Partial<Talent>) =>
-  mockApi(() => {
+  !useMockApi ? http.patch<Talent>(path(id), data, admin) : mockApi(() => {
     check(data);
     return talentStore.update(id, data);
   });
 
-export const deleteTalent = (id: Id) => mockApi(() => talentStore.remove(id));
+export const deleteTalent = (id: Id) => (!useMockApi ? http.del(path(id), admin) : mockApi(() => talentStore.remove(id)));

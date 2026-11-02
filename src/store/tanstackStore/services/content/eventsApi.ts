@@ -1,11 +1,29 @@
 /* Events Service */
 // The public News & Events strip on the home page: what the Studio publishes
 // in News & Events, newest first. Drafts never leave the Studio.
+// Live: `content/events` (published only; the SEO edge function reads it too).
 import { mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
+import { ApiError } from "../api/error";
 import type { RequestOptions } from "../api/types";
 import { articles } from "./newsApi";
 
-export function listEvents({ signal }: RequestOptions = {}) {
+export interface SiteEvent {
+  id: string;
+  title: string;
+  description: string;
+  content: string;
+  location?: string;
+  category: string;
+  date: string;
+  endDate?: string;
+  image: string;
+}
+
+export function listEvents({ signal }: RequestOptions = {}): Promise<SiteEvent[]> {
+  if (!useMockApi) return http.get<SiteEvent[]>(routes.contentEvents, { signal });
   return mockApi(
     () =>
       articles
@@ -28,7 +46,14 @@ export function listEvents({ signal }: RequestOptions = {}) {
   );
 }
 
-export function getEvent(id: string, { signal }: RequestOptions = {}) {
+/** A published event, or null (a draft, a deleted one or a bad link: the page shows "not found"). */
+export function getEvent(id: string, { signal }: RequestOptions = {}): Promise<SiteEvent | null> {
+  if (!useMockApi) {
+    return http.get<SiteEvent>(`${routes.contentEvents}/${encodeURIComponent(id)}`, { signal }).catch((error) => {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    });
+  }
   return mockApi(
     () => {
       const a = articles.get(id);

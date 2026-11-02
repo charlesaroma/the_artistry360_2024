@@ -62,6 +62,8 @@ export const liveClassQueries = {
       queryFn: ({ signal }) => live.getIngest(id, { signal }),
       staleTime: 0,
       gcTime: 0,
+      // "Not set up yet" (503) won't change by asking again.
+      retry: false,
     }),
 };
 export const liveClassesResource: CollectionResource<LiveClass, Partial<NewRow<LiveClass>>, Partial<LiveClass>> = {

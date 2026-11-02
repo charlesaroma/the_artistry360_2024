@@ -9,7 +9,7 @@ import { liveClassQueries } from "@/store/tanstackStore/queries/admin";
 /** The OBS settings for a class: server URL and a stream key kept hidden by default. */
 export default function IngestDetails({ liveClass, onClose }) {
   // Not cached: a key is fetched fresh each time the dialog opens.
-  const { data: ingest } = useQuery(liveClassQueries.ingest(liveClass.id));
+  const { data: ingest, error, isLoading } = useQuery(liveClassQueries.ingest(liveClass.id));
   const [reveal, setReveal] = useState(false);
   const [copied, setCopied] = useState("");
 
@@ -24,6 +24,9 @@ export default function IngestDetails({ liveClass, onClose }) {
       <p className="mb-6 text-sm text-text-secondary">
         In OBS, open <strong>Settings → Stream</strong>, choose <strong>Custom</strong> and paste these. Never share the key; anyone with it can broadcast as this class.
       </p>
+      {isLoading && <p className="text-sm text-text-muted">Getting the stream details…</p>}
+      {/* Until a video provider is connected, the API says so (503 video_provider_not_configured). */}
+      {error && <p className="rounded-xl border border-border-subtle bg-surface-card p-4 text-sm text-text-secondary">{error.message}</p>}
       {ingest && (
         <dl className="flex flex-col gap-4">
           {/* Server is always shown; the key stays dotted until revealed. Both can be copied. */}

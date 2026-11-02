@@ -2,6 +2,9 @@
 // The public roster: published talent only, through an allowlist. Only the
 // first name and talent ID identify anyone (PRD 3.1).
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Talent } from "../types";
 import { talentStore } from "./talentApi";
@@ -32,7 +35,11 @@ const toPublic = (p: Talent): PublicProfile => {
   return { ...out, headerImage: p.headerImage || p.profileImg };
 };
 
+// Live: `talent/profiles`. The API applies the same allowlist; toPublic runs again here all the same.
 export function listProfiles({ page = 1, pageSize = PROFILES_PAGE_SIZE, signal }: RequestOptions & { page?: number; pageSize?: number } = {}) {
+  if (!useMockApi) {
+    return http.get<ProfilePage>(routes.talentProfiles, { params: { page, pageSize }, signal }).then((p) => ({ ...p, items: p.items.map((t) => toPublic(t as Talent)) }));
+  }
   return mockApi((): ProfilePage => {
     const published = talentStore.list().filter((t) => t.published).sort((a, b) => a.talentId.localeCompare(b.talentId));
     const total = published.length;
@@ -44,6 +51,7 @@ export function listProfiles({ page = 1, pageSize = PROFILES_PAGE_SIZE, signal }
 }
 
 export function getProfile(id: Id, { signal }: RequestOptions = {}) {
+  if (!useMockApi) return http.get<PublicProfile>(`${routes.talentProfiles}/${encodeURIComponent(id)}`, { signal }).then((t) => toPublic(t as Talent));
   return mockApi(() => {
     const profile = talentStore.get(id);
     if (!profile?.published) throw new ApiError("Profile not found.", 404);

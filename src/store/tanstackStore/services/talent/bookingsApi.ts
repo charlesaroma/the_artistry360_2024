@@ -3,6 +3,9 @@
 // (realm: admin). The server re-checks everything: required fields, lengths,
 // that each talent exists, and a rate limit per IP on the public POST.
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { Booking, BookingRequest, BookingStatus, TalentOutcome } from "../types";
@@ -28,8 +31,23 @@ const complete = (b: Booking): Booking => ({
   activity: b.activity ?? [{ at: b.createdAt, kind: "received", text: "Request received from the website" }],
 });
 
+// Live: `talent/bookings` (server/src/services/talent/bookings.mjs).
+const admin = { realm: "admin" as const };
+const path = (id: Id) => `${routes.talentBookings}/${id}`;
+
+export interface BookingReceipt {
+  id: Id;
+  reference: string;
+  status: "received";
+  talentIds: string[];
+  name: string;
+  email: string;
+  phone: string;
+}
+
 /* Public: a guest's request for one or more talents (POST talent/bookings) */
-export function requestBooking(request: BookingRequest) {
+export function requestBooking(request: BookingRequest): Promise<BookingReceipt> {
+  if (!useMockApi) return http.post<BookingReceipt>(routes.talentBookings, request);
   return mockApi(() => {
     const bookable = new Set(talentStore.list().filter((t) => t.published).map((t) => t.talentId));
     const talentIds = [...new Set(request.talentIds)].filter((id) => bookable.has(id));
@@ -50,13 +68,18 @@ export function requestBooking(request: BookingRequest) {
   }, 600);
 }
 
-/* Studio (realm: admin). `by` is the signed-in staff member; live, the API
-   takes it from the token, never from the page. */
+/* Studio (realm: admin). `by` is the signed-in staff member for the mock;
+   live, the API takes it from the session and ignores the page's. */
 const newestFirst = (a: Booking, b: Booking) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-export const listBookings = ({ signal }: RequestOptions = {}) => mockApi(() => bookings.list().map(complete).sort(newestFirst), 250, signal);
+export const listBookings = ({ signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<Booking[]>(routes.talentBookings, { ...admin, signal }) : mockApi(() => bookings.list().map(complete).sort(newestFirst), 250, signal);
 
 /** Status, per-talent outcomes and replies, each written into the history. */
 export function updateBooking(id: Id, data: Partial<Booking> & { by?: string; via?: string }) {
+  if (!useMockApi) {
+    const { status, talentOutcomes, via } = data;
+    return http.patch<Booking>(path(id), { status, talentOutcomes, via }, admin);
+  }
   return mockApi(() => {
     const current = bookings.get(id);
     if (!current) throw new ApiError("Booking not found.", 404);
@@ -75,6 +98,7 @@ export function updateBooking(id: Id, data: Partial<Booking> & { by?: string; vi
 }
 
 export function addBookingNote(id: Id, text: string, by?: string) {
+  if (!useMockApi) return http.post<Booking>(`${path(id)}/notes`, { text }, admin);
   return mockApi(() => {
     const current = bookings.get(id);
     if (!current) throw new ApiError("Booking not found.", 404);
@@ -85,13 +109,14 @@ export function addBookingNote(id: Id, text: string, by?: string) {
   });
 }
 
-export const deleteBooking = (id: Id) => mockApi(() => bookings.remove(id));
+export const deleteBooking = (id: Id) => (!useMockApi ? http.del(path(id), admin) : mockApi(() => bookings.remove(id)));
 export const setBookingsStatus = ({ ids, status, by }: { ids: Id[]; status: BookingStatus; by?: string }) =>
-  mockApi(() =>
+  !useMockApi ? http.patch<Booking[]>(routes.talentBookings, { ids, status }, admin) : mockApi(() =>
     ids.map((id) => {
       const row = complete(bookings.get(id)!);
       const log = row.status === status ? row.activity : [...(row.activity ?? []), { at: now(), kind: "status" as const, text: `${STATUS_LABEL[row.status]} → ${STATUS_LABEL[status]}`, by }];
       return bookings.update(id, { status, reference: row.reference, activity: log });
     }),
   );
-export const deleteBookings = (ids: Id[]) => mockApi(() => ids.forEach((id) => bookings.remove(id)));
+export const deleteBookings = (ids: Id[]) =>
+  !useMockApi ? http.del(routes.talentBookings, { ...admin, body: { ids } }) : mockApi(() => ids.forEach((id) => bookings.remove(id)));
