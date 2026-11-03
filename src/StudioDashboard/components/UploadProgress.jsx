@@ -79,6 +79,7 @@ export default function UploadProgress({ upload, onPause, onResume, onCancel, on
           {(status === "failed" || status === "cancelled") && <CircleX className="h-3.5 w-3.5" aria-hidden="true" />}
           {STATUS_TEXT[status]}
           {moving && ` · ${pct}%`}
+          {status === "processing" && upload.encoded > 0 && ` · ${upload.encoded}%`}
         </span>
         {moving && (
           <span className="text-text-muted">

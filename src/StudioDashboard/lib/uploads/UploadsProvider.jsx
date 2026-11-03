@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { createUpload, requestDirectUpload, setEpisodeVideo, setTitleTrailer, setTitleVideo, titleQueries, waitForProcessing } from "@/store/tanstackStore/queries/admin";
+import { createUpload, requestDirectUpload, serverTracksUploads, setEpisodeVideo, setTitleTrailer, setTitleVideo, titleQueries, waitForProcessing } from "@/store/tanstackStore/queries/admin";
 import { UploadsContext, trailerUploadId } from "./UploadsContext";
 
 /**
@@ -12,8 +12,9 @@ import { UploadsContext, trailerUploadId } from "./UploadsContext";
  *
  * Each upload moves: uploading <-> paused -> processing -> ready, or failed /
  * cancelled. The title record (or, for a series, the episode, or a title's
- * trailer) is patched at each step, so the library shows the same state as
- * the dock. A trailer has its own slot, so it can upload beside the film.
+ * trailer) shows each step too, so the library agrees with the dock: against
+ * the API, the server records the steps itself; on mocks, this patches them.
+ * A trailer has its own slot, so it can upload beside the film.
  */
 const AUTO_DISMISS_MS = 6000;
 
@@ -56,8 +57,10 @@ export default function UploadsProvider({ children }) {
     async ({ file, titleId, episodeId = null, kind = "video", title, meta = {} }) => {
       const trailer = kind === "trailer";
       const id = trailer ? trailerUploadId(titleId) : episodeId ?? titleId;
-      const setVideo = (video) =>
-        trailer ? setTitleTrailer(titleId, video) : episodeId ? setEpisodeVideo(titleId, episodeId, video) : setTitleVideo(titleId, video);
+      const setVideo = async (video) => {
+        if (serverTracksUploads) return;
+        await (trailer ? setTitleTrailer(titleId, video) : episodeId ? setEpisodeVideo(titleId, episodeId, video) : setTitleVideo(titleId, video));
+      };
       clearTimeout(timers.current.get(id));
       timers.current.delete(id);
       setUploads((all) => ({
@@ -65,14 +68,15 @@ export default function UploadsProvider({ children }) {
         [id]: { id, titleId, episodeId, kind, title: trailer ? `${title} · trailer` : title, fileName: file.name, total: file.size, loaded: 0, speed: 0, status: "uploading", error: null },
       }));
 
-      let assetId;
+      let direct;
       try {
-        ({ assetId } = await requestDirectUpload({ fileName: file.name, size: file.size }));
+        direct = await requestDirectUpload({ fileName: file.name, size: file.size, contentType: file.type, titleId, episodeId, kind });
       } catch (err) {
         // Nowhere to send it (uploads not connected, offline): the dock says why, the title is left as it was.
         patch(id, { status: "failed", error: err.message });
         return;
       }
+      const { assetId } = direct;
       await setVideo({
         status: "uploading",
         assetId,
@@ -98,17 +102,17 @@ export default function UploadsProvider({ children }) {
           await setVideo({ status: "processing" });
           refreshTitles();
           try {
-            await waitForProcessing(assetId);
+            await waitForProcessing(assetId, { onProgress: (encoded) => patch(id, { encoded }) });
             patch(id, { status: "ready" });
             dismissSoon(id);
             await setVideo({ status: "ready" });
-          } catch {
-            patch(id, { status: "failed", error: "Encoding failed." });
+          } catch (err) {
+            patch(id, { status: "failed", error: err?.message || "Encoding failed." });
             await setVideo({ status: "failed" });
           }
           refreshTitles();
         },
-      });
+      }, direct);
       handles.current.set(id, upload);
       upload.start();
     },

@@ -63,5 +63,8 @@ export const routes = {
   studioPlans: "streaming/studio/plans",
   streamingSubscribers: "streaming/subscribers",
   streamingAds: "streaming/ads",
+  streamingUploads: "streaming/uploads",
+  streamingPlayback: "streaming/playback",
+  studioPlayback: "streaming/studio/playback",
   streamSite: "stream/site",
 };

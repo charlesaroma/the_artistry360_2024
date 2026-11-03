@@ -71,8 +71,8 @@ export const deleteTitle = (id: Id) => (!useMockApi ? http.del(path(id), admin) 
 /** How many titles match; lets the types service refuse to orphan titles. */
 export const countTitles = (predicate: (title: Title) => boolean) => titles.list().filter(predicate).length;
 
-/** Uploads aren't connected to the API yet: removing a video is all it does (requestDirectUpload refuses the rest). */
-const uploadsOnly = () => Promise.reject(new ApiError("Video uploads aren't connected yet.", 503, { code: "uploads_not_connected" }));
+/** Live, the API sets each upload step itself (uploadsApi.ts); removing a video is all the Studio asks for here. */
+const uploadsOnly = () => Promise.reject(new ApiError("The API sets a video from its upload.", 409, { code: "set_by_upload" }));
 
 /** Patches only the video block, leaving edits made meanwhile untouched. */
 export function setTitleVideo(id: Id, video: Partial<TitleVideo>) {
