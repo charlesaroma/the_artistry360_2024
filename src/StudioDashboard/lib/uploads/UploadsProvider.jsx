@@ -65,7 +65,14 @@ export default function UploadsProvider({ children }) {
         [id]: { id, titleId, episodeId, kind, title: trailer ? `${title} · trailer` : title, fileName: file.name, total: file.size, loaded: 0, speed: 0, status: "uploading", error: null },
       }));
 
-      const { assetId } = await requestDirectUpload({ fileName: file.name, size: file.size });
+      let assetId;
+      try {
+        ({ assetId } = await requestDirectUpload({ fileName: file.name, size: file.size }));
+      } catch (err) {
+        // Nowhere to send it (uploads not connected, offline): the dock says why, the title is left as it was.
+        patch(id, { status: "failed", error: err.message });
+        return;
+      }
       await setVideo({
         status: "uploading",
         assetId,

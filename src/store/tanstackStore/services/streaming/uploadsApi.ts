@@ -1,5 +1,6 @@
 /* Video Upload Service */
 import { ApiError, mockDelay } from "../api/mock";
+import { useMockApi } from "../api/config";
 import { MAX_VIDEO_BYTES, VIDEO_ACCEPT } from "@/utils/streaming";
 
 /**
@@ -39,8 +40,13 @@ export function validateVideo(file: File | null | undefined) {
   return null;
 }
 
-/** Asks the API for somewhere to send the bytes. */
+/**
+ * Asks the API for somewhere to send the bytes. Against the real API this
+ * refuses until uploads go to the video provider, so no pretend upload ever
+ * marks a title's video ready.
+ */
 export async function requestDirectUpload({ fileName, size }: { fileName: string; size: number }) {
+  if (!useMockApi) throw new ApiError("Video uploads aren't connected yet. The rest of the title saves as normal.", 503, { code: "uploads_not_connected" });
   await mockDelay(300);
   return { assetId: `ast_${Date.now().toString(36)}`, uploadUrl: `mock://uploads/${encodeURIComponent(fileName)}`, size };
 }

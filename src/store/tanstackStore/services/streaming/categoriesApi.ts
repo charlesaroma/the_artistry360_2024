@@ -1,5 +1,8 @@
 /* Streaming Categories Service (realm: admin to write) */
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { Category } from "../types";
@@ -9,7 +12,12 @@ const categories = createCollection<Category>("streaming-categories:2", streamin
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export const listCategories = ({ signal }: RequestOptions = {}) => mockApi(categories.list, 250, signal);
+// Live: `routes.streamingCategories` (server/src/services/streaming/terms.mjs): duplicates are 409s.
+const admin = { realm: "admin" as const };
+const path = (id: Id) => `${routes.streamingCategories}/${id}`;
+
+export const listCategories = ({ signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<Category[]>(routes.streamingCategories, { signal }) : mockApi(categories.list, 250, signal);
 
 function assertUnique(name: string, exceptId?: Id) {
   const taken = categories.list().some((c) => c.id !== exceptId && c.name.toLowerCase() === name.trim().toLowerCase());
@@ -17,15 +25,15 @@ function assertUnique(name: string, exceptId?: Id) {
 }
 
 export const createCategory = ({ name }: { name: string }) =>
-  mockApi(() => {
+  !useMockApi ? http.post<Category>(routes.streamingCategories, { name }, admin) : mockApi(() => {
     assertUnique(name);
     return categories.create({ name: name.trim(), slug: slugify(name) });
   });
 
 export const updateCategory = (id: Id, { name }: { name: string }) =>
-  mockApi(() => {
+  !useMockApi ? http.patch<Category>(path(id), { name }, admin) : mockApi(() => {
     assertUnique(name, id);
     return categories.update(id, { name: name.trim(), slug: slugify(name) });
   });
 
-export const deleteCategory = (id: Id) => mockApi(() => categories.remove(id));
+export const deleteCategory = (id: Id) => (!useMockApi ? http.del(path(id), admin) : mockApi(() => categories.remove(id)));

@@ -1,5 +1,8 @@
 /* Streaming Titles Service */
 import { ApiError, mockApi } from "../api/mock";
+import { http } from "../api/client";
+import { useMockApi } from "../api/config";
+import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
 import type { Episode, Season, Title, TitleTrailer, TitleVideo } from "../types";
@@ -14,9 +17,17 @@ const DEMO_HLS = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
 
 /* Studio (realm: admin); the stream site reads published titles only */
 
-export const listTitles = ({ signal }: RequestOptions = {}) => mockApi(titles.list, 250, signal);
+// Live: `streaming/titles` (server/src/services/streaming/titles.mjs). The Studio
+// reads every title under `streaming/studio/titles`; writes go to `streaming/titles`.
+// The API sets videos and trailers only from uploads, never from a form.
+const admin = { realm: "admin" as const };
+const path = (id: Id) => `${routes.streamingTitles}/${id}`;
+
+export const listTitles = ({ signal }: RequestOptions = {}) =>
+  !useMockApi ? http.get<Title[]>(routes.studioTitles, { ...admin, signal }) : mockApi(titles.list, 250, signal);
 
 export function getTitle(id: Id, { signal }: RequestOptions = {}) {
+  if (!useMockApi) return http.get<Title>(`${routes.studioTitles}/${id}`, { ...admin, signal });
   return mockApi(() => {
     const title = titles.get(id);
     if (!title) throw new ApiError("Title not found.", 404);
@@ -26,6 +37,7 @@ export function getTitle(id: Id, { signal }: RequestOptions = {}) {
 
 /** A new title starts as a draft with no video; the upload attaches one. */
 export function createTitle(data: Partial<Title> & { title: string }) {
+  if (!useMockApi) return http.post<Title>(routes.streamingTitles, data, admin);
   return mockApi(() =>
     titles.create(
       stamp<Omit<Title, "id">>({
@@ -52,14 +64,19 @@ export function createTitle(data: Partial<Title> & { title: string }) {
   );
 }
 
-export const updateTitle = (id: Id, data: Partial<Title>) => mockApi(() => titles.update(id, stamp(data)));
-export const deleteTitle = (id: Id) => mockApi(() => titles.remove(id));
+export const updateTitle = (id: Id, data: Partial<Title>) =>
+  !useMockApi ? http.patch<Title>(path(id), data, admin) : mockApi(() => titles.update(id, stamp(data)));
+export const deleteTitle = (id: Id) => (!useMockApi ? http.del(path(id), admin) : mockApi(() => titles.remove(id)));
 
 /** How many titles match; lets the types service refuse to orphan titles. */
 export const countTitles = (predicate: (title: Title) => boolean) => titles.list().filter(predicate).length;
 
+/** Uploads aren't connected to the API yet: removing a video is all it does (requestDirectUpload refuses the rest). */
+const uploadsOnly = () => Promise.reject(new ApiError("Video uploads aren't connected yet.", 503, { code: "uploads_not_connected" }));
+
 /** Patches only the video block, leaving edits made meanwhile untouched. */
 export function setTitleVideo(id: Id, video: Partial<TitleVideo>) {
+  if (!useMockApi) return video.status === "none" ? http.del<Title>(`${path(id)}/video`, admin) : uploadsOnly();
   return mockApi(() => {
     const current = titles.get(id);
     if (!current) return null;
@@ -73,6 +90,11 @@ export function setTitleVideo(id: Id, video: Partial<TitleVideo>) {
  * site's hero unless switched off; removing one clears it.
  */
 export function setTitleTrailer(id: Id, trailer: Partial<TitleTrailer>) {
+  if (!useMockApi) {
+    if (trailer.status === "none") return http.del<Title>(`${path(id)}/trailer`, admin);
+    if (trailer.autoplay !== undefined && trailer.status === undefined) return http.patch<Title>(`${path(id)}/trailer`, { autoplay: trailer.autoplay }, admin);
+    return uploadsOnly();
+  }
   return mockApi(() => {
     const current = titles.get(id);
     if (!current) return null;
@@ -85,8 +107,9 @@ export function setTitleTrailer(id: Id, trailer: Partial<TitleTrailer>) {
 }
 
 /* Series: seasons of episodes, each episode with its own upload.
-   Real API: POST/PATCH/DELETE streaming/titles/:id/seasons[/:n] and
-   streaming/titles/:id/episodes[/:episodeId]. */
+   Live: POST streaming/titles/:id/seasons, PATCH/DELETE …/seasons/:n,
+   POST …/seasons/:n/episodes, PATCH/DELETE …/episodes/:episodeId. Each
+   answers with the whole title. */
 
 /** A new series: no video of its own, one empty season to start. */
 export const createSeries = (data: Partial<Title> & { title: string }) =>
@@ -112,7 +135,7 @@ const findEpisode = (seasons: Season[], episodeId: Id) => {
 };
 
 export const addSeason = (titleId: Id) =>
-  mockApi(() =>
+  !useMockApi ? http.post<Title>(`${path(titleId)}/seasons`, undefined, admin) : mockApi(() =>
     withSeasons(titleId, (seasons) => {
       const number = Math.max(0, ...seasons.map((s) => s.number)) + 1;
       seasons.push({ number, title: `Season ${number}`, episodes: [] });
@@ -120,7 +143,7 @@ export const addSeason = (titleId: Id) =>
   );
 
 export const renameSeason = (titleId: Id, number: number, title: string) =>
-  mockApi(() =>
+  !useMockApi ? http.patch<Title>(`${path(titleId)}/seasons/${number}`, { title }, admin) : mockApi(() =>
     withSeasons(titleId, (seasons) => {
       const season = seasons.find((s) => s.number === number);
       if (season) season.title = title.trim() || `Season ${number}`;
@@ -129,7 +152,7 @@ export const renameSeason = (titleId: Id, number: number, title: string) =>
 
 /** Only an empty season can go, so episodes are never lost by accident. */
 export const removeSeason = (titleId: Id, number: number) =>
-  mockApi(() =>
+  !useMockApi ? http.del<Title>(`${path(titleId)}/seasons/${number}`, admin) : mockApi(() =>
     withSeasons(titleId, (seasons) => {
       const season = seasons.find((s) => s.number === number);
       if (season?.episodes.length) throw new ApiError("Delete or move this season's episodes first.", 409);
@@ -149,7 +172,7 @@ function checkEpisode(season: Season, data: Partial<EpisodeInput>, ownId?: Id) {
 
 /** Adds an episode (no video yet; the upload attaches it). */
 export const addEpisode = (titleId: Id, seasonNo: number, data: EpisodeInput) =>
-  mockApi(() => {
+  !useMockApi ? http.post<{ title: Title; episodeId: Id }>(`${path(titleId)}/seasons/${seasonNo}/episodes`, data, admin) : mockApi(() => {
     const id = `ep_${Date.now().toString(36)}`;
     const updated = withSeasons(titleId, (seasons) => {
       const season = seasons.find((s) => s.number === seasonNo);
@@ -161,7 +184,7 @@ export const addEpisode = (titleId: Id, seasonNo: number, data: EpisodeInput) =>
   });
 
 export const updateEpisode = (titleId: Id, episodeId: Id, data: Partial<EpisodeInput>) =>
-  mockApi(() =>
+  !useMockApi ? http.patch<Title>(`${path(titleId)}/episodes/${episodeId}`, data, admin) : mockApi(() =>
     withSeasons(titleId, (seasons) => {
       const { season, episode } = findEpisode(seasons, episodeId);
       checkEpisode(season, data, episodeId);
@@ -170,7 +193,7 @@ export const updateEpisode = (titleId: Id, episodeId: Id, data: Partial<EpisodeI
   );
 
 export const deleteEpisode = (titleId: Id, episodeId: Id) =>
-  mockApi(() =>
+  !useMockApi ? http.del<Title>(`${path(titleId)}/episodes/${episodeId}`, admin) : mockApi(() =>
     withSeasons(titleId, (seasons) => {
       const { season } = findEpisode(seasons, episodeId);
       season.episodes = season.episodes.filter((e) => e.id !== episodeId);
@@ -182,6 +205,7 @@ export const deleteEpisode = (titleId: Id, episodeId: Id) =>
  * step). A ready episode gets its playback URL; the mock uses the demo stream.
  */
 export function setEpisodeVideo(titleId: Id, episodeId: Id, video: Partial<TitleVideo>) {
+  if (!useMockApi) return video.status === "none" ? http.del<Title>(`${path(titleId)}/episodes/${episodeId}/video`, admin) : uploadsOnly();
   return mockApi(() => {
     try {
       return withSeasons(titleId, (seasons) => {
