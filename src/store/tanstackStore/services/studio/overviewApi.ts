@@ -1,6 +1,6 @@
 /* Studio Overview Service */
 import { mockApi } from "../api/mock";
-import { listLiveClasses } from "../academy/liveClassesApi";
+// Live classes are a later phase: with them back, fetch listLiveClasses (../academy/liveClassesApi) below for `academy`.
 import { listTitles } from "../streaming/titlesApi";
 import { listStudioCampaigns } from "../voting/studioCampaignsApi";
 import type { RequestOptions } from "../api/types";
@@ -15,14 +15,12 @@ import { members, queues, recentActivity, revenueByMonth } from "@/data/studioOv
  * they are always true.
  */
 export async function getOverview({ signal }: RequestOptions = {}) {
-  const [titles, liveClasses, campaigns, enquiries, requests] = await Promise.all([
+  const [titles, campaigns, enquiries, requests] = await Promise.all([
     listTitles({ signal }),
-    listLiveClasses({ signal }),
     listStudioCampaigns({ signal }),
     listEnquiries({ signal }),
     listOrganiserRequests({ signal }),
   ]);
-  const now = Date.now();
 
   const streaming = {
     total: titles.length,
@@ -34,7 +32,7 @@ export async function getOverview({ signal }: RequestOptions = {}) {
     topTitles: [...titles].sort((a, b) => (b.views ?? 0) - (a.views ?? 0)).slice(0, 5),
   };
 
-  const academy = { upcomingClasses: liveClasses.filter((c) => new Date(c.startsAt).getTime() > now).slice(0, 4) };
+  const academy = { upcomingClasses: [] };
 
   // The same figures Voting shows: published campaigns whose dates say they're open.
   const live = campaigns.filter((c) => c.publishStatus === "published" && c.status === "ongoing");

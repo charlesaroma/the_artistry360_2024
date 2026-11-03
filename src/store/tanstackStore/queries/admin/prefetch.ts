@@ -4,7 +4,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { overviewQueries } from "./overview";
 import { adsQueries, categoryQueries, planQueries, streamSiteQueries, titleQueries, typeQueries } from "./streaming";
 import { campaignQueries, organiserRequestQueries } from "./voting";
-import { bookingQueries, galleryQueries, liveClassQueries, newsQueries, talentQueries } from "./website";
+import { bookingQueries, galleryQueries, newsQueries, talentQueries } from "./website";
 
 /** What each sidebar address shows first, so hovering a link can warm it. */
 const BY_PATH: Record<string, () => { queryKey: readonly unknown[] }[]> = {
@@ -18,7 +18,8 @@ const BY_PATH: Record<string, () => { queryKey: readonly unknown[] }[]> = {
   "/studio/bookings": () => [bookingQueries.list()],
   "/studio/news": () => [newsQueries.list()],
   "/studio/gallery": () => [galleryQueries.list()],
-  "/studio/live-classes": () => [liveClassQueries.list()],
+  // Live classes are a later phase.
+  // "/studio/live-classes": () => [liveClassQueries.list()],
   "/studio/voting": () => [campaignQueries.stats(), campaignQueries.list(), organiserRequestQueries.list()],
   "/studio/voting/campaigns": () => [campaignQueries.list()],
   "/studio/voting/requests": () => [organiserRequestQueries.list()],

@@ -15,7 +15,7 @@ import {
   Megaphone,
   MonitorPlay,
   Newspaper,
-  Radio,
+  // Radio, (Live Classes, a later phase)
   ReceiptText,
   Settings,
   Tags,
@@ -55,7 +55,8 @@ export const STUDIO_NAV = [
       { to: "/studio/bookings", label: "Bookings", icon: CalendarCheck, badge: "bookings" },
       { to: "/studio/news", label: "News & Events", icon: Newspaper },
       { to: "/studio/gallery", label: "Gallery", icon: Images },
-      { to: "/studio/live-classes", label: "Live Classes", icon: Radio },
+      // Live classes are a later phase (with its route in routes/StudioRoutes.jsx).
+      // { to: "/studio/live-classes", label: "Live Classes", icon: Radio },
     ],
   },
   {

@@ -1,13 +1,14 @@
 /* Overview Header */
 import { Link } from "react-router-dom";
-import { CalendarPlus, CloudUpload, Newspaper, Rocket } from "lucide-react";
+import { CloudUpload, Newspaper, Rocket } from "lucide-react";
 
 import { useAuth } from "@/store/context/AuthContext";
 
 // Shortcuts to the most common jobs. Query params open the matching dialog on arrival.
 const ACTIONS = [
   { label: "Upload video", to: "/studio/streaming?upload=1", icon: CloudUpload, primary: true },
-  { label: "Schedule class", to: "/studio/live-classes", icon: CalendarPlus },
+  // Live classes are a later phase.
+  // { label: "Schedule class", to: "/studio/live-classes", icon: CalendarPlus },
   { label: "New campaign", to: "/studio/voting/campaigns?new=1", icon: Rocket },
   { label: "Write article", to: "/studio/news", icon: Newspaper },
 ];
