@@ -53,17 +53,17 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | organiser dashboard (`/organizer`) | `GET organizer/campaigns`, `GET/PATCH organizer/campaigns/:id` (content only: title, description, category, banner, logo, prize, rules, dates; `409 dates_locked` once live), `POST …/:id/publish` `{ published }` (`409 taken_down`, `live_locked`, `no_banner`, `missing_photos`, `too_few_contestants`), `GET …/:id/results`; contestants: `GET/POST organizer/campaigns/:id/contestants` (`{ rows }`, up to 200, all or none), `PATCH/DELETE organizer/contestants/:id`, `POST organizer/contestants/:id/move` `{ step: -1 \| 1 }`; `GET organizer/payments`; `GET/POST organizer/payouts` (the amount is worked out on the server); `GET/PATCH organizer/me` (contact name, phone, logo), `POST organizer/me/password` (signs out other sessions). Someone else's campaign is a 404 (**live**) |
 | `contact.sendMessage` | `POST enquiries` |
 | `studio.getOverview` | `GET analytics/overview` (revenue by month and source, members, approval queues). Streaming and voting parts are already computed from their own services |
-| `streaming.titles*` | `GET/POST streaming/titles`, `PATCH/DELETE streaming/titles/:id` |
-| `streaming.requestDirectUpload` | `POST streaming/uploads`, which returns `{ assetId, uploadUrl }` (tus) |
+| `streaming.titles*` (Studio) | `GET streaming/studio/titles`, `GET …/studio/titles/:id` (any Studio role; every title, drafts too), `POST streaming/titles` (always a draft with no video; `format: "series"` starts with an empty Season 1), `PATCH/DELETE streaming/titles/:id` (Content Manager; the type and categories must be on their lists, unknown content warnings are dropped, only `ppv` keeps a price (UGX 500+), `scheduled` needs a future `releaseAt`, `published` without one is out now; `video`, `trailer`, `views` and `format` are never set here; deleting takes it out of the stream site's hero). `DELETE …/:id/video`, `PATCH …/:id/trailer` `{ autoplay }`, `DELETE …/:id/trailer`. Series: `POST …/:id/seasons`, `PATCH/DELETE …/:id/seasons/:n` (only an empty season goes: `409 season_not_empty`), `POST …/:id/seasons/:n/episodes` → `{ title, episodeId }`, `PATCH/DELETE …/:id/episodes/:episodeId`, `DELETE …/episodes/:episodeId/video` (a taken episode number is a `409`). Each series write answers with the whole title (**live**) |
+| `streaming.requestDirectUpload` | `POST streaming/uploads`, which returns `{ assetId, uploadUrl }` (tus). Not yet: against the API the Studio says uploads aren't connected, and nothing marks a video ready |
 | `streaming.waitForProcessing` | `GET streaming/assets/:id` (updated by the provider webhook) |
 | `academy.liveClasses*` / `getIngest` / `getTimetable` / `getClassPlayback` | `GET academy/timetable` (public) → `{ upcoming[], replays[] }`: classes not yet over or live now, soonest first, then free recordings from the last 30 days; each with `watch: "live" \| "replay" \| null`. `GET academy/live-classes` (Studio: all, plus `streamReady`, `hasReplay`, `wentLiveAt`, `endedAt`), `POST academy/live-classes`, `PATCH/DELETE …/:id` (Content Manager; price only for `ppv`; changing `recordReplay` or who may watch makes a new stream and key; deleting removes the stream at the provider). `GET …/:id/ingest` (Content Manager, not cached) → `{ server, streamKey }`: the class's stream is made at the provider the first time, and the key is fetched from it each time, never stored (`503 video_provider_not_configured` without the provider's keys). `GET …/:id/watch` (public, not cached) → `{ kind, url }` (HLS): free classes only for now (`403 members_only`), while live or once recorded (`409 not_live`); members-only and pay-per-view classes get expiring signed links once a signing key is set. `POST academy/webhooks/:provider` (the provider's, checked by signature; `401` otherwise) marks a class live, ended, and stores its recording. Provider: Mux or Cloudflare Stream (`server/src/services/video`, `VIDEO_PROVIDER`); another is one more module with the same exports (**live**) |
-| `streaming.plans*` / `listSubscribers` | `GET/POST streaming/plans`, `PATCH/DELETE …/:id`; `GET streaming/subscribers` (Finance role) |
+| `streaming.plans*` / `listSubscribers` | `GET streaming/studio/plans` (any Studio role; inactive too), `POST streaming/plans`, `PATCH/DELETE …/:id` (Finance; the id is made once from the first name, e.g. `plan_monthly`; one plan is highlighted at a time); `GET streaming/subscribers` (Finance; empty until streaming takes payments) (**live**) |
 | `listVoteOrders` (Studio) | `GET payments/orders?module=voting` (Finance or Super Admin): `{ id, reference, campaignId, participantId?, kind, votes, amountUGX, method, status: pending\|completed\|failed\|reversed, createdAt, campaignTitle, contestantName }`, newest first (**live**) |
-| `listStreamPayments` | `GET payments/orders?module=streaming` (Finance role): `{ id, reference, kind: subscription\|renewal\|ppv, payerName, payerEmail, planId?, titleId?, amountUGX, method, status, createdAt, itemName }`, newest first. Written only by the PesaPal IPN and the Apple / Google notifications. Voting's list stays `?module=voting`; the two are never mixed |
-| `streaming.ads` | `GET/PATCH streaming/ads` |
-| `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (admin) |
-| `streaming.types*` | `GET/POST streaming/types`, `PATCH/DELETE …/:id` (409 while in use) |
-| `streaming.categories*` | `GET/POST streaming/categories`, `PATCH/DELETE …/:id` |
+| `listStreamPayments` | `GET payments/orders?module=streaming` (Finance role; answers with an empty list until streaming takes payments): `{ id, reference, kind: subscription\|renewal\|ppv, payerName, payerEmail, planId?, titleId?, amountUGX, method, status, createdAt, itemName }`, newest first. Written only by the PesaPal IPN and the Apple / Google notifications. Voting's list stays `?module=voting`; the two are never mixed |
+| `streaming.ads` | `GET streaming/ads` (any Studio role), `PATCH streaming/ads` (Content Manager; a section sent alone is merged in; the ad tag is https:// only) (**live**) |
+| `streaming.streamSite` | `GET stream/site` (public, read by the stream site), `PATCH stream/site` (Content Manager; sections merge, `rows` is replaced whole; hero ids that aren't titles are dropped; links https://, the announcement may also be a page like `/films`) (**live**) |
+| `streaming.types*` | `GET streaming/types` (public), `POST`, `PATCH/DELETE …/:id` (Content Manager; the id stays when renamed; `409 type_in_use`; a name already there is a `409`) (**live**) |
+| `streaming.categories*` / `advisories*` | `GET streaming/categories`, `GET streaming/advisories` (public), `POST`, `PATCH/DELETE …/:id` (Content Manager). Deleting one takes it off every title; renaming a warning renames it on every title (titles store warning names) (**live**) |
 
 ## Endpoints: the stream site and the mobile app (member realm)
 
@@ -86,12 +86,12 @@ Both clients use exactly these paths. **W** marks endpoints stream.theartistry36
 
 | Endpoint | W | A | Notes |
 |---|---|---|---|
-| `GET streaming/titles?published=true` | ✓ | ✓ | Every published title with seasons, episodes, cast, crew, trailer, captions, ratings counts and access tier. **Never** a playback URL |
-| `GET streaming/titles/:id` | ✓ | ✓ | One title, same shape |
-| `GET streaming/titles?q=` | ✓ | later | Search by title, story, cast and crew |
-| `GET streaming/types`, `GET streaming/categories` | ✓ | ✓ | `{ id, name, slug }` |
-| `GET stream/site` | ✓ | ✓ | Hero ids, rows `{ id, label, source, enabled }`, community card, announcement |
-| `GET streaming/plans` | ✓ | | The web's plan list (prices for PesaPal) |
+| `GET streaming/titles?published=true` | ✓ | ✓ | Every public title (published, or scheduled and its time has come, with something to watch: a ready video, or a released episode with one) with seasons (released, ready episodes only), cast, crew, trailer (ready ones, with its link), captions, ratings counts and access tier. **Never** a playback URL or upload details; `video` is `{ status, duration }` (a series: the total) (**live**; ratings counts later) |
+| `GET streaming/titles/:id` | ✓ | ✓ | One title, same shape; `404` for anything not public (**live**) |
+| `GET streaming/titles?q=` | ✓ | later | Search by title, story, cast and crew (**live**) |
+| `GET streaming/types`, `GET streaming/categories` | ✓ | ✓ | `{ id, name, slug }` (**live**; `GET streaming/advisories` too) |
+| `GET stream/site` | ✓ | ✓ | Hero ids, rows `{ id, label, source, enabled }`, community card, announcement (**live**) |
+| `GET streaming/plans` | ✓ | | The web's plan list, active ones in order (prices for PesaPal) (**live**) |
 
 ### Playback (`streaming`)
 
