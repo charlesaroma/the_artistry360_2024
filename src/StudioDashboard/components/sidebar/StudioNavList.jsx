@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/utils/cn";
 import { STUDIO_NAV } from "@/StudioDashboard/lib/constants";
 import { prefetchStudioPath, useNavBadges } from "@/store/tanstackStore/queries/admin";
+import { useAuth } from "@/store/context/AuthContext";
 
 const linkClass = (nested) => ({ isActive }) =>
   cn(
@@ -59,12 +60,13 @@ export default function StudioNavList({ onNavigate }) {
   // Groups start open so every module is in view; a click folds one away.
   const [manual, setManual] = useState({});
   const badges = useNavBadges();
+  const { admin } = useAuth();
   const countOf = (item) => (item.badge ? badges[item.badge] : 0);
 
   return (
     <>
       <nav aria-label="Studio" className="relative z-10 flex flex-1 flex-col gap-1 overflow-y-auto p-4">
-        {STUDIO_NAV.map((group) => {
+        {STUDIO_NAV.filter((group) => !group.roles || group.roles.includes(admin?.role)).map((group) => {
           if (!group.label) return <Link key={group.id} item={group.items[0]} count={countOf(group.items[0])} onNavigate={onNavigate} />;
 
           const holdsActive = group.items.some((i) => matchPath({ path: i.to, end: Boolean(i.end) }, pathname));

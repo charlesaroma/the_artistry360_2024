@@ -9,5 +9,6 @@ export * from "./organizers";
 export * from "./uploads";
 export * from "./options";
 export * from "./settings";
+export * from "./maintenance";
 export { prefetchStudioPath } from "./prefetch";
 export { useNavBadges, type BadgeKey } from "./badges";

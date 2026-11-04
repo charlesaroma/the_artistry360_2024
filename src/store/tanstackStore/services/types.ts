@@ -282,6 +282,9 @@ export interface VoteOrder {
   kind: "votes" | "vip";
   votes: number;
   amountUGX: number;
+  /** Charges paid on top (PesaPal and system maintenance), and the total; missing on older payments. */
+  chargesUGX?: number;
+  totalUGX?: number;
   /** As PesaPal reports it: MTN MoMo, Airtel Money, Visa card… */
   method: string;
   /** Set by PesaPal's word (its IPN, or the server's check when the payer returns): votes are added only once completed, and taken back if reversed. */
@@ -302,6 +305,9 @@ export interface StreamPayment {
   planId?: Id;
   titleId?: Id;
   amountUGX: number;
+  /** Charges paid on top (PesaPal and system maintenance), and the total; missing on older payments. */
+  chargesUGX?: number;
+  totalUGX?: number;
   /** MTN MoMo, Airtel Money, Visa card, App Store, Google Play… */
   method: string;
   status: "completed" | "pending" | "failed";

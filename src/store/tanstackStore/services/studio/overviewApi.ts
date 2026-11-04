@@ -18,7 +18,7 @@ interface OverviewFigures {
   /** Null for roles other than Super Admin and Finance. */
   revenue: { months: RevenueMonth[]; thisMonth: number; lastMonth: number } | null;
   members: typeof members & { total: number };
-  queues: { payoutsDue: number };
+  queues: { payoutsDue: number; maintenanceDue: boolean };
   recentActivity: { id: string; action: string; detail: string; tone: string; at: string }[];
 }
 
@@ -28,7 +28,7 @@ const sum = (m: RevenueMonth | undefined) => (m ? m.subscriptions + m.payPerView
 const seededFigures = (): OverviewFigures => ({
   revenue: { months: revenueByMonth, thisMonth: sum(revenueByMonth.at(-1)), lastMonth: sum(revenueByMonth.at(-2)) },
   members: { ...members, total: members.subscribers + members.freeMembers },
-  queues: { payoutsDue: queues.payoutsDue },
+  queues: { payoutsDue: queues.payoutsDue, maintenanceDue: false },
   recentActivity,
 });
 
@@ -72,6 +72,7 @@ export async function getOverview({ signal }: RequestOptions = {}) {
     members: figures.members,
     queues: {
       payoutsDue: figures.queues.payoutsDue,
+      maintenanceDue: figures.queues.maintenanceDue,
       organisersPending: requests.filter((r) => r.status === "pending").length,
       campaignsPendingReview: campaigns.filter((c) => c.publishStatus === "draft").length,
       enquiriesUnread: enquiries.filter((e) => !e.read).length,

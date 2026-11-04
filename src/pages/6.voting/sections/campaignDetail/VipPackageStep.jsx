@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Search, Sparkles, Ticket } from "lucide-react";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
+import PriceBreakdown from "@/components/payments/PriceBreakdown";
+import { useCharges } from "@/store/tanstackStore/queries/site";
 
 // UGX with thousands separators, e.g. UGX 90,000.
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
@@ -82,6 +84,7 @@ export default function VipPackageStep({
 }) {
   // Defaults for a campaign with no VIP terms set.
   const price = campaign.vipPriceUGX || 90000;
+  const charges = useCharges(price);
   const dailyVotes = campaign.vipDailyVotes || 10;
   const ticketPerk = campaign.vipTicketPerk || "Free Movie Premiere & Event Ticket";
 
@@ -166,6 +169,8 @@ export default function VipPackageStep({
 
         <ContestantPicker participants={participants} chosen={participant} dailyVotes={dailyVotes} disabled={upgradingVip} onChoose={onChoose} />
 
+        <PriceBreakdown label="VIP package" charges={charges} />
+
         {error && (
           <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             {error}
@@ -187,7 +192,7 @@ export default function VipPackageStep({
           ) : (
             <Lock className="h-4 w-4" aria-hidden="true" />
           )}
-          {upgradingVip ? "Opening PesaPal…" : participant ? `Pay ${ugx(price)} with PesaPal` : "Choose a contestant to continue"}
+          {upgradingVip ? "Opening PesaPal…" : participant ? `Pay ${ugx(charges.totalUGX)} with PesaPal` : "Choose a contestant to continue"}
         </button>
 
         <PaymentLogos className="justify-center" />

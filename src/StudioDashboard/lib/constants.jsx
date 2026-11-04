@@ -23,6 +23,7 @@ import {
   Trophy,
   UserStar,
   Vote,
+  Wrench,
 } from "lucide-react";
 
 /**
@@ -30,7 +31,8 @@ import {
  * this order, one past the sidebar position because 1.auth comes first; the
  * modules inside a group are not numbered (3.streaming/library). A group
  * without a label renders as a
- * plain link. `badge` names a count from useNavBadges (things waiting there).
+ * plain link. `badge` names a count from useNavBadges (things waiting there);
+ * `roles`, when set, are the only Studio roles the group shows for.
  */
 export const STUDIO_NAV = [
   { id: "overview", items: [{ to: "/studio", label: "Overview", icon: LayoutDashboard, end: true, badge: "enquiries" }] },
@@ -75,6 +77,8 @@ export const STUDIO_NAV = [
       { to: "/studio/voting/payouts", label: "Payouts", icon: HandCoins, badge: "payouts" },
     ],
   },
+  // Finance and Super Admins only (`roles`): the developers' share of every payment, and its payouts.
+  { id: "maintenance", roles: ["super-admin", "finance"], items: [{ to: "/studio/maintenance", label: "System maintenance", icon: Wrench }] },
   { id: "settings", items: [{ to: "/studio/settings", label: "Settings", icon: Settings }] },
 ];
 

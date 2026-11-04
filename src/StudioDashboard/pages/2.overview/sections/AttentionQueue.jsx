@@ -11,6 +11,8 @@ export default function AttentionQueue({ queues, streaming }) {
     { n: queues.organisersPending, label: ["organiser request to review", "organiser requests to review"], hint: "Review within 24–48 h", to: "/studio/voting/requests", tone: "bg-warning" },
     { n: queues.campaignsPendingReview, label: ["campaign pending review", "campaigns pending review"], hint: "Invisible until published", to: "/studio/voting/campaigns?status=draft", tone: "bg-warning" },
     { n: queues.payoutsDue, label: ["organiser payout due", "organiser payouts due"], hint: "Within 14 business days of close", to: "/studio/voting/revenue", tone: "bg-warning" },
+    // Finance and Super Admins only: the server sends false to everyone else.
+    { n: queues.maintenanceDue ? 1 : 0, label: ["system maintenance payout due", "system maintenance payouts due"], hint: "The balance has reached its payout amount", to: "/studio/maintenance", tone: "bg-warning" },
     { n: queues.enquiriesUnread, label: ["unread enquiry", "unread enquiries"], hint: "From the contact form; reply below", to: null, tone: "bg-info" },
     { n: streaming.draftsWithoutVideo.length, label: ["draft with no video", "drafts with no video"], hint: "Finish or delete them", to: "/studio/streaming", tone: "bg-text-muted" },
     { n: streaming.inPipeline, label: ["video uploading or processing", "videos uploading or processing"], hint: "They go live when ready", to: "/studio/streaming", tone: "bg-brand" },

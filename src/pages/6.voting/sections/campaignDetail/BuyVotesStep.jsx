@@ -1,7 +1,9 @@
 /* Buy Votes Step */
 import { useState } from "react";
 import { ArrowLeft, Lock, LoaderCircle, Minus, Plus } from "lucide-react";
+import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
+import { useCharges } from "@/store/tanstackStore/queries/site";
 
 const MAX = 10000; // the API caps one order here
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
@@ -18,6 +20,8 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
   const price = campaign.votePriceUGX ?? 500;
   const votes = Number(text);
   const valid = Number.isInteger(votes) && votes >= 1 && votes <= MAX;
+  // The charges go on top of the votes' price; the total is what PesaPal asks for.
+  const charges = useCharges(valid ? votes * price : 0);
 
   const step = (by) => setText(String(Math.min(MAX, Math.max(1, (valid ? votes : 0) + by))));
 
@@ -80,10 +84,14 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
           </p>
         </div>
 
-        <div className="flex items-baseline justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-          <span className="text-sm text-text-secondary">Total</span>
-          <span className="font-mono text-lg font-bold text-text-primary">{valid ? ugx(votes * price) : "–"}</span>
-        </div>
+        {valid ? (
+          <PriceBreakdown label={`${votes.toLocaleString()} vote${votes === 1 ? "" : "s"}`} charges={charges} />
+        ) : (
+          <div className="flex items-baseline justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+            <span className="text-sm text-text-secondary">Total</span>
+            <span className="font-mono text-lg font-bold text-text-primary">–</span>
+          </div>
+        )}
 
         {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
@@ -99,7 +107,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
           aria-busy={buying || undefined}
         >
           {buying ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
-          {buying ? "Confirming payment…" : valid ? `Pay ${ugx(votes * price)} with PesaPal` : "Pay with PesaPal"}
+          {buying ? "Confirming payment…" : valid ? `Pay ${ugx(charges.totalUGX)} with PesaPal` : "Pay with PesaPal"}
         </button>
         {buying ? (
           <p className="text-center text-xs leading-relaxed text-text-muted">

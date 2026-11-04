@@ -27,7 +27,13 @@ export const transactionColumns = [
     accessorKey: "amountUGX",
     header: "Amount",
     cell: ({ row, getValue }) => (
-      <span className={`whitespace-nowrap font-mono text-sm font-bold tabular-nums ${AMOUNT_TONE[row.original.status]}`}>{formatUGX(getValue())}</span>
+      <span className="flex flex-col">
+        <span className={`whitespace-nowrap font-mono text-sm font-bold tabular-nums ${AMOUNT_TONE[row.original.status]}`}>{formatUGX(getValue())}</span>
+        {/* The price is the client's; the charges went on top, to PesaPal and system maintenance. */}
+        {row.original.chargesUGX > 0 && (
+          <span className="whitespace-nowrap text-xs tabular-nums text-text-muted">+ {formatUGX(row.original.chargesUGX)} charges · {formatUGX(row.original.totalUGX)} paid</span>
+        )}
+      </span>
     ),
   },
   {

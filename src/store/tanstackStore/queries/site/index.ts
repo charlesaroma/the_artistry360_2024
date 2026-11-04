@@ -3,6 +3,9 @@
 // share a hook share the cache entry.
 import { useQuery } from "@tanstack/react-query";
 
+import { getChargeRates } from "../../services/payments/chargesApi";
+import { chargesFor } from "@/utils/charges";
+
 import { academyQueries } from "./academy";
 import { contentQueries } from "./content";
 import { profileQueries } from "./talent";
@@ -19,6 +22,15 @@ export const useCampaigns = () => useQuery(campaignQueries.list());
 export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id));
 export const useClassTimetable = () => useQuery(academyQueries.timetable());
 export const useClassPlayback = (id?: string) => useQuery(academyQueries.playback(id));
+
+/**
+ * A price with the charges on top, as the payer will be asked for it. Until
+ * the rates arrive, the usual ones; the server works out what's charged.
+ */
+export function useCharges(priceUGX: number) {
+  const { data: rates } = useQuery({ queryKey: ["site", "charges"], queryFn: ({ signal }) => getChargeRates({ signal }), staleTime: 10 * 60_000 });
+  return chargesFor(priceUGX, rates);
+}
 
 export { academyQueries, campaignQueries, contentQueries, profileQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting };
 export { useRequestCampaign, useRequestBooking, useSendMessage } from "./forms";

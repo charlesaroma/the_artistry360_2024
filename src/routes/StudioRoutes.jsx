@@ -28,6 +28,7 @@ import {
   VotingPayouts,
   StreamingTransactions,
   StreamingComments,
+  SystemMaintenance,
   StudioSettings,
 } from "@/StudioDashboard/StudioPages";
 
@@ -78,6 +79,7 @@ export default function studioRoutes() {
         <Route path="voting/organisers" element={<VotingOrganisers />} />
         <Route path="voting/payouts" element={<VotingPayouts />} />
         <Route path="voting/transactions" element={<VotingTransactions />} />
+        <Route path="maintenance" element={<SystemMaintenance />} />
         <Route path="settings" element={<StudioSettings />} />
       </Route>
 

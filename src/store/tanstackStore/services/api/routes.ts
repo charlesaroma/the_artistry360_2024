@@ -48,6 +48,8 @@ export const routes = {
   studioOrganizers: "voting/studio/organizers",
   studioPayouts: "voting/studio/payouts",
   paymentOrders: "payments/orders",
+  paymentCharges: "payments/charges",
+  maintenance: "payments/maintenance",
   contentNews: "content/news",
   contentEvents: "content/events",
   gallery: "gallery",
