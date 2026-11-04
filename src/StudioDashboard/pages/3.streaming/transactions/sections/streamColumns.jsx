@@ -1,4 +1,5 @@
 /* Stream Transaction Columns */
+import CheckPaymentButton from "@/components/dashboard/payments/CheckPaymentButton";
 import PaymentStatus from "@/components/dashboard/payments/PaymentStatus";
 import { AMOUNT_TONE, paidAt } from "@/components/dashboard/payments/paymentFields";
 import { formatUGX } from "@/utils/formatCurrency";
@@ -40,5 +41,15 @@ export const streamColumns = [
     ),
   },
   { accessorKey: "amountUGX", header: "Amount", cell: ({ row, getValue }) => <span className={`whitespace-nowrap font-mono text-sm font-bold tabular-nums ${AMOUNT_TONE[row.original.status]}`}>{formatUGX(getValue())}</span> },
-  { accessorKey: "status", header: "Status", cell: ({ getValue }) => <PaymentStatus status={getValue()} /> },
+  {
+    accessorKey: "status",
+    header: "Status",
+    // Not paid yet, or closed unpaid, through PesaPal: Check asks PesaPal now, and starts the plan or rental if it went through.
+    cell: ({ row, getValue }) => (
+      <span className="flex items-center gap-2">
+        <PaymentStatus status={getValue()} />
+        {(getValue() === "pending" || getValue() === "failed") && !isAppStore(row.original.method) && <CheckPaymentButton reference={row.original.reference} />}
+      </span>
+    ),
+  },
 ];

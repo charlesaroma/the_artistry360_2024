@@ -3,7 +3,7 @@ import { infiniteQueryOptions, queryOptions, skipToken, useMutation, useQuery } 
 
 import * as campaigns from "../../services/voting/studioCampaignsApi";
 import * as organisers from "../../services/voting/organisersApi";
-import { listVoteOrders } from "../../services/voting/ordersApi";
+import { checkPayment, listVoteOrders } from "../../services/voting/ordersApi";
 import { getVoteSummary, listVotes, type VoteLedgerFilters } from "../../services/voting/voteAuditApi";
 import type { OrganiserRequest, StudioCampaign } from "../../services/types";
 import type { Id } from "../../services/api/types";
@@ -108,3 +108,7 @@ export const organiserRequestsResource: CollectionResource<OrganiserRequest, nev
   queries: organiserRequestQueries,
   update: organisers.updateOrganiserRequest,
 };
+
+/** Transactions › Check, for voting and streaming payments (Finance). */
+export { checkPayment };
+export type { PaymentCheck } from "../../services/voting/ordersApi";

@@ -20,3 +20,20 @@ export const listVoteOrders = ({ signal }: RequestOptions = {}) =>
       .map((o) => ({ ...o, campaignTitle: titles.get(o.campaignId) ?? "Deleted campaign", contestantName: o.participantId ? names.get(o.participantId) ?? "Removed contestant" : "" }))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, 250, signal);
+
+/**
+ * The Transactions Check: asks PesaPal about one payment now and applies its
+ * answer (a paid one completes, adding its votes, plan or rental). Voting and
+ * streaming alike. Live: `POST payments/orders/:reference/check` (Finance).
+ */
+export interface PaymentCheck {
+  reference: string;
+  status: "pending" | "completed" | "failed" | "reversed";
+  changed: boolean;
+  message: string;
+}
+
+export const checkPayment = (reference: string) =>
+  !useMockApi
+    ? http.post<PaymentCheck>(`${routes.paymentOrders}/${encodeURIComponent(reference)}/check`, undefined, { realm: "admin" })
+    : mockApi((): PaymentCheck => ({ reference, status: "pending", changed: false, message: "Demo mode: there's no PesaPal to ask." }), 600);
