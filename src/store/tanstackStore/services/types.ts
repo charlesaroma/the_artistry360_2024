@@ -57,6 +57,8 @@ export interface Episode {
   /** The episode's own upload: same states as a film's. */
   video: TitleVideo;
   playbackUrl: string;
+  /** Subtitles for this episode, one file per language (the title's are for a film). */
+  captions?: Caption[];
   /** Where the intro runs, for "Skip intro". Seconds. */
   intro?: { start: number; end: number } | null;
   /** Scheduled drop; empty means out as soon as the video is ready. */

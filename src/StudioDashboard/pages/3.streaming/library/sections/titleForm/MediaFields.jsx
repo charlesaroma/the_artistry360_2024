@@ -2,6 +2,7 @@
 import { useFormContext } from "react-hook-form";
 
 import { cn } from "@/utils/cn";
+import CaptionsField from "./CaptionsField";
 import ImageDrop from "./ImageDrop";
 import VideoField from "./VideoField";
 
@@ -27,6 +28,7 @@ export default function MediaFields({ titleId, frames = [] }) {
         <>
           <VideoField titleId={titleId} kind="video" />
           <VideoField titleId={titleId} kind="trailer" />
+          <CaptionsField titleId={titleId} />
         </>
       )}
 

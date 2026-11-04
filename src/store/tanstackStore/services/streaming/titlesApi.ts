@@ -5,7 +5,7 @@ import { useMockApi } from "../api/config";
 import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
-import type { Episode, Season, Title, TitleTrailer, TitleVideo } from "../types";
+import type { Caption, Episode, Season, Title, TitleTrailer, TitleVideo } from "../types";
 import { streamingTitlesSeed } from "@/data/streamingTitles";
 
 const titles = createCollection<Title>("streaming-titles:2", streamingTitlesSeed as Title[], { idPrefix: "ttl" });
@@ -227,4 +227,37 @@ export function setEpisodeVideo(titleId: Id, episodeId: Id, video: Partial<Title
 export function previewPlayback({ titleId, episodeId = null }: { titleId: Id; episodeId?: Id | null }, { signal }: RequestOptions = {}) {
   if (!useMockApi) return http.post<{ url: string; expiresAt: string; duration: number }>(routes.studioPlayback, { titleId, episodeId }, { ...admin, signal });
   return mockApi(() => ({ url: DEMO_HLS, expiresAt: new Date(Date.now() + 6 * 3600_000).toISOString(), duration: 0 }), 200, signal);
+}
+
+/**
+ * Captions: one WebVTT file per language, on a film or an episode. The file's
+ * text goes up (an .srt is turned into WebVTT by the API) and lands in Spaces.
+ * Live: `PUT streaming/titles/:id[/episodes/:episodeId]/captions/:lang`
+ * `{ label, text }`, `DELETE` the same. The mock keeps the text inline.
+ */
+const captionsPath = (titleId: Id, episodeId: Id | null | undefined, lang: string) =>
+  `${path(titleId)}${episodeId ? `/episodes/${episodeId}` : ""}/captions/${encodeURIComponent(lang)}`;
+
+export function setCaptions({ titleId, episodeId = null, lang, label, text }: { titleId: Id; episodeId?: Id | null; lang: string; label: string; text: string }) {
+  if (!useMockApi) return http.put<Title>(captionsPath(titleId, episodeId, lang), { label, text }, admin);
+  return mockApi(() => {
+    const src = `data:text/vtt;charset=utf-8,${encodeURIComponent(text)}`;
+    const put = (list: Caption[] = []) => [...list.filter((c) => c.lang !== lang), { lang, label, src }];
+    if (!episodeId) return titles.update(titleId, stamp({ captions: put(titles.get(titleId)?.captions) }));
+    return withSeasons(titleId, (seasons) => {
+      const { episode } = findEpisode(seasons, episodeId);
+      episode.captions = put(episode.captions);
+    });
+  });
+}
+
+export function removeCaptions({ titleId, episodeId = null, lang }: { titleId: Id; episodeId?: Id | null; lang: string }) {
+  if (!useMockApi) return http.del<Title>(captionsPath(titleId, episodeId, lang), admin);
+  return mockApi(() => {
+    if (!episodeId) return titles.update(titleId, stamp({ captions: (titles.get(titleId)?.captions ?? []).filter((c) => c.lang !== lang) }));
+    return withSeasons(titleId, (seasons) => {
+      const { episode } = findEpisode(seasons, episodeId);
+      episode.captions = (episode.captions ?? []).filter((c) => c.lang !== lang);
+    });
+  });
 }

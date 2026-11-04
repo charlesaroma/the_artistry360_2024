@@ -11,6 +11,7 @@ import { captureFrames, readVideoMeta } from "@/StudioDashboard/lib/media";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
 import { formatBytes } from "@/utils/format";
 import { localTimeZone, VIDEO_EXTENSIONS } from "@/utils/streaming";
+import CaptionsField from "../titleForm/CaptionsField";
 import ImageDrop from "../titleForm/ImageDrop";
 import { episodeSchema, fromEpisodeForm, toEpisodeForm } from "./episodeSchema";
 
@@ -89,6 +90,9 @@ export default function EpisodeForm({ series, seasonNo, episode, nextNumber, onD
         </div>
         {fileError && <p role="alert" className="text-xs font-semibold text-danger">{fileError}</p>}
       </fieldset>
+
+      {/* Captions save at once, so only for an episode that exists. */}
+      {episode && <CaptionsField titleId={series.id} episodeId={episode.id} />}
 
       <ImageDrop label="Still" hint="16:9, a frame from the episode. Left empty, one is taken from the video." value={still} onChange={(v) => setValue("still", v, { shouldDirty: true })} aspect="aspect-video" maxWidth={640} />
 
