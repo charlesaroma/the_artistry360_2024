@@ -5,6 +5,7 @@ import RequireAuth from "@/StudioDashboard/components/auth/RequireAuth";
 import {
   StudioLayout,
   StudioLogin,
+  StudioInvite,
   StudioOverview,
   StreamingLibrary,
   StreamingCatalog,
@@ -35,6 +36,8 @@ export default function studioRoutes() {
     <>
       {/* Admin door - full screen, outside the guard and the member login */}
       <Route path="studio/login" element={<StudioLogin />} />
+      {/* A set-password link from Settings › Team: the person isn't signed in yet. */}
+      <Route path="studio/invite/:token" element={<StudioInvite />} />
 
       <Route
         path="studio"

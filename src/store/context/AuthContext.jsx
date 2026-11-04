@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useQueryClient } from "@tanstack/react-query";
 
 import { onTokenChange } from "@/store/tanstackStore/services/api/tokens";
-import { acceptInvite as acceptInviteApi, currentUser, logout as logoutRealm, organizerLogin, signInVoterWith, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
+import { acceptInvite as acceptInviteApi, acceptStaffLink, currentUser, rememberAdmin, logout as logoutRealm, organizerLogin, signInVoterWith, studioLogin } from "@/store/tanstackStore/services/auth/authApi";
 import { preloadApple, renderGoogleButton, voterProviders } from "@/store/tanstackStore/services/auth/identityProviders";
 import { useMockApi } from "@/store/tanstackStore/services/api/config";
 import { realmRoot } from "@/store/tanstackStore/queries/keys";
@@ -81,14 +81,24 @@ export function AuthProvider({ children }) {
     return user;
   }, []);
 
+  // Admin only: a set-password link from Settings › Team, and your own new name or email.
+  const acceptStudioLink = useCallback(async (payload) => {
+    const user = await acceptStaffLink(payload);
+    setUsers((u) => ({ ...u, admin: user }));
+    return user;
+  }, []);
+  const updateAdmin = useCallback((user) => {
+    setUsers((u) => ({ ...u, admin: rememberAdmin(user) }));
+  }, []);
+
   const signOut = useCallback(async (realm) => {
     await logoutRealm(realm);
     forget(realm);
   }, [forget]);
 
   const value = useMemo(
-    () => ({ member: users.member, admin: users.admin, organizer: users.organizer, loading, signIn, signInVoter, voterSignIn, signInOrganizer, acceptInvite, signOut }),
-    [users, loading, signIn, signInVoter, signInOrganizer, acceptInvite, signOut],
+    () => ({ member: users.member, admin: users.admin, organizer: users.organizer, loading, signIn, signInVoter, voterSignIn, signInOrganizer, acceptInvite, acceptStudioLink, updateAdmin, signOut }),
+    [users, loading, signIn, signInVoter, signInOrganizer, acceptInvite, acceptStudioLink, updateAdmin, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

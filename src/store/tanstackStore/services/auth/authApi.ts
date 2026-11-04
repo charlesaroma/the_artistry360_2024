@@ -92,6 +92,11 @@ function liveRealm<U>(realm: Realm, paths: { refresh: string; logout: string }, 
 
   return {
     accept,
+    /** The user changed their own details (Studio › Settings): keep the new ones. */
+    update: (next: U) => {
+      if (user) user = next;
+      return next;
+    },
     /** On boot there's no access token in memory: the refresh cookie gets one. */
     current: (): Promise<U | null> => {
       if (accessToken(realm) && user) return Promise.resolve(user);
@@ -213,6 +218,36 @@ export function acceptInvite({ token, contactName, password }: { token: string; 
     sessionStorage.setItem(ORGANIZER_KEY, JSON.stringify(user));
     return user;
   }, 500);
+}
+
+/* A Studio set-password link (Settings › Team): GET/POST auth/studio/invite/:token */
+
+export interface StaffLink {
+  name: string;
+  email: string;
+  role: AdminUser["role"];
+  roleLabel: string;
+  /** True for a new member; false for a reset link. */
+  fresh: boolean;
+}
+
+const linkPath = (token: string) => `${routes.studioInvite}/${encodeURIComponent(token)}`;
+const noLinksOnMocks = () => new ApiError("Set-password links need the live API.", 410);
+
+export const getStaffLink = (token: string) =>
+  studio ? http.get<StaffLink>(linkPath(token), { realm: "admin", refresh: false }) : mockApi(() => { throw noLinksOnMocks(); }, 200);
+
+/** Sets the password (and name) and signs in. Single use. */
+export function acceptStaffLink({ token, name, password }: { token: string; name?: string; password: string }): Promise<AdminUser> {
+  if (studio) return http.post<LiveBody>(linkPath(token), { name, password }, { realm: "admin", refresh: false }).then(studio.accept);
+  return mockApi(() => { throw noLinksOnMocks(); }, 300);
+}
+
+/** After changing your own name or email: the session keeps the new details. */
+export function rememberAdmin(user: AdminUser) {
+  if (studio) return studio.update(user);
+  sessionStorage.setItem("a360:mock:admin", JSON.stringify(user));
+  return user;
 }
 
 /** The signed-in user for a realm, or null. */

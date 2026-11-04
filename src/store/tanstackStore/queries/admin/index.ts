@@ -8,5 +8,6 @@ export * from "./voting";
 export * from "./organizers";
 export * from "./uploads";
 export * from "./options";
+export * from "./settings";
 export { prefetchStudioPath } from "./prefetch";
 export { useNavBadges, type BadgeKey } from "./badges";

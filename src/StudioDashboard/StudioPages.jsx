@@ -10,6 +10,7 @@ export const StudioLayout = lazy(() => import("./StudioLayout"));
 
 // Auth
 export const StudioLogin = lazy(() => import("./pages/1.auth/studio-login"));
+export const StudioInvite = lazy(() => import("./pages/1.auth/studio-invite"));
 
 export const StudioOverview = lazy(() => import("./pages/2.overview/overview"));
 
