@@ -19,7 +19,9 @@ const GAP = 2; // surface gap between stacked segments
 const monthLabel = (ym) => new Intl.DateTimeFormat("en-UG", { month: "short" }).format(new Date(`${ym}-01T00:00:00`));
 const total = (m) => SERIES.reduce((s, x) => s + m[x.key], 0);
 
+// No money yet still draws an axis, up to UGX 100K.
 function niceMax(v) {
+  if (v <= 0) return 100000;
   const step = 10 ** Math.floor(Math.log10(v));
   return Math.ceil(v / step) * step;
 }
@@ -34,6 +36,7 @@ export default function RevenueChart({ months }) {
   const barW = Math.min(36, slot * 0.5);
   const y = (v) => PAD.top + plotH - (v / max) * plotH;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max);
+  const empty = months.every((m) => total(m) === 0);
 
   return (
     <Panel title="Revenue by source" className="h-full">
@@ -48,6 +51,7 @@ export default function RevenueChart({ months }) {
       </ul>
 
       <div className="relative">
+        {empty && <p className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-sm text-text-muted">No payments in the last six months.</p>}
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Stacked bar chart of monthly revenue by source for the last six months. The table below has the figures.">
           {/* Grid And Axis */}
           {ticks.map((t) => (

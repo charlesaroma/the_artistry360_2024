@@ -5,17 +5,7 @@ import { Mail } from "lucide-react";
 
 import Panel from "@/StudioDashboard/components/Panel";
 import { useEnquiryRead } from "@/store/tanstackStore/queries/admin";
-
-// A short relative time, e.g. "12 min ago" or "Yesterday".
-const ago = (iso) => {
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  return days === 1 ? "Yesterday" : `${days} days ago`;
-};
+import { timeAgo } from "@/utils/format";
 
 export default function RecentEnquiries({ items }) {
   const markRead = useEnquiryRead();
@@ -35,7 +25,7 @@ export default function RecentEnquiries({ items }) {
                   <span className="rounded-full border border-brand/20 bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand">{q.subject}</span>
                 </p>
                 <p className="mt-1 line-clamp-2 text-xs text-text-muted">{q.message}</p>
-                <p className="mt-1 text-xs text-text-muted">{q.email} · {ago(q.receivedAt)}</p>
+                <p className="mt-1 text-xs text-text-muted">{q.email} · {timeAgo(q.receivedAt)}</p>
               </div>
               <a
                 href={`mailto:${q.email}?subject=${encodeURIComponent(`Re: ${q.subject}`)}`}

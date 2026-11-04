@@ -54,6 +54,8 @@ export const routes = {
   liveClasses: "academy/live-classes",
   classTimetable: "academy/timetable",
   studioOptions: "studio/options",
+  studioOverview: "studio/overview",
+  enquiries: "enquiries",
   streamingTitles: "streaming/titles",
   studioTitles: "streaming/studio/titles",
   streamingTypes: "streaming/types",

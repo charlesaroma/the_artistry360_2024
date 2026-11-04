@@ -1,6 +1,6 @@
 /* Kpi Grid */
 import { Link } from "react-router-dom";
-import { Banknote, Eye, GraduationCap, Mail, UserCheck, Vote } from "lucide-react";
+import { Banknote, Eye, Mail, UserCheck, Users, Vote } from "lucide-react";
 
 import { cn } from "@/utils/cn";
 import { formatUGXCompact } from "@/utils/formatCurrency";
@@ -25,17 +25,34 @@ function Tile({ label, value, detail, trend, icon: Glyph, to }) {
   );
 }
 
+/** The headline figures. Revenue is null for roles that don't see money, and its tile goes. */
 export default function KpiGrid({ revenue, members, streaming, voting, queues }) {
-  // Month-on-month change in whole percent; 0 when there is no last month to compare.
-  const change = revenue.lastMonth ? Math.round(((revenue.thisMonth - revenue.lastMonth) / revenue.lastMonth) * 100) : 0;
+  // Month-on-month change in whole percent; none when there is no last month to compare.
+  const change = revenue?.lastMonth ? Math.round(((revenue.thisMonth - revenue.lastMonth) / revenue.lastMonth) * 100) : null;
 
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-      <Tile label="Revenue" icon={Banknote} value={formatUGXCompact(revenue.thisMonth)} detail={`${change >= 0 ? "+" : ""}${change}% vs last month`} trend={change >= 0 ? "up" : "down"} />
-      <Tile label="Subscribers" icon={UserCheck} value={members.subscribers.toLocaleString()} detail={`+${members.subscribersChange} this month`} trend="up" />
+    <div className={cn("grid grid-cols-2 gap-4 md:grid-cols-3", revenue ? "xl:grid-cols-6" : "xl:grid-cols-5")}>
+      {revenue && (
+        <Tile
+          label="Revenue"
+          icon={Banknote}
+          value={formatUGXCompact(revenue.thisMonth)}
+          detail={change === null ? "this month" : `${change >= 0 ? "+" : ""}${change}% vs last month`}
+          trend={change === null ? null : change >= 0 ? "up" : "down"}
+        />
+      )}
+      <Tile
+        label="Subscribers"
+        icon={UserCheck}
+        value={members.subscribers.toLocaleString()}
+        detail={`+${members.subscribersChange} this month`}
+        trend={members.subscribersChange > 0 ? "up" : null}
+        to="/studio/streaming/subscriptions"
+      />
       <Tile label="Views" icon={Eye} value={streaming.views.toLocaleString()} detail={`${streaming.published} titles live`} to="/studio/streaming" />
       <Tile label="Live campaigns" icon={Vote} value={voting.live.length} detail={`${voting.totalVotes.toLocaleString()} votes cast`} to="/studio/voting" />
-      <Tile label="Students" icon={GraduationCap} value={members.activeStudents} detail={`${members.freeMembers.toLocaleString()} free members`} />
+      {/* Live classes are a later phase: with them back, a Students tile (members.activeStudents, GraduationCap) returns here. */}
+      <Tile label="Members" icon={Users} value={members.total.toLocaleString()} detail={`${members.freeMembers.toLocaleString()} without a plan`} />
       <Tile label="Enquiries" icon={Mail} value={queues.enquiriesUnread} detail="unread" />
     </div>
   );

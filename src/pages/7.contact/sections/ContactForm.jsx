@@ -51,7 +51,7 @@ export default function ContactForm() {
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-brand">Message received</p>
             <p className="mt-0.5 text-xs text-text-secondary">
-              Online delivery is still being connected. For anything urgent, email theartistry360@gmail.com or call +256 773 897 080.
+              Thank you. We'll reply to your email. For anything urgent, email theartistry360@gmail.com or call +256 773 897 080.
             </p>
           </div>
         </div>

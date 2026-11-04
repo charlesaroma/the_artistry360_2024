@@ -17,6 +17,7 @@ import VotingSnapshot from "./sections/VotingSnapshot";
 /**
  * The analytics overview (MOU 3C): money, members, what needs a person, and
  * live snapshots of streaming and voting. One 24px rhythm between blocks.
+ * Money (the Revenue tile and chart) shows for a Super Admin and Finance only.
  */
 export default function StudioOverview() {
   const { data, isLoading } = useQuery(overviewQueries.summary());
@@ -28,11 +29,15 @@ export default function StudioOverview() {
       <OverviewHeader />
       <KpiGrid revenue={data.revenue} members={data.members} streaming={data.streaming} voting={data.voting} queues={data.queues} />
 
-      {/* Revenue and Needs Attention */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="xl:col-span-2"><RevenueChart months={data.revenue.months} /></div>
+      {/* Revenue and Needs Attention. Roles that don't see money get the queue alone. */}
+      {data.revenue ? (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+          <div className="xl:col-span-2"><RevenueChart months={data.revenue.months} /></div>
+          <AttentionQueue queues={data.queues} streaming={data.streaming} />
+        </div>
+      ) : (
         <AttentionQueue queues={data.queues} streaming={data.streaming} />
-      </div>
+      )}
 
       {/* Snapshots: streaming and voting. Live classes are a later phase: with ClassesSnapshot back, make it lg:grid-cols-3. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

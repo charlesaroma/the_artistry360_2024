@@ -35,3 +35,14 @@ export function formatDateRange(start, end) {
   }
   return `${a.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Kampala" })} – ${b.toLocaleDateString("en-GB", opts)}`;
 }
+
+/** A short relative time: "Just now", "12 min ago", "3 h ago", "Yesterday", "4 days ago". */
+export function timeAgo(iso) {
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "Yesterday" : `${days} days ago`;
+}

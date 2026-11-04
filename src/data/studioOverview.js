@@ -1,7 +1,8 @@
 /* Studio Overview Seed */
-// Studio Overview seeds: the figures only the backend can know (money,
-// members, approvals). Streaming and voting numbers are computed live from
-// their own services in services/studio/overviewApi.js.
+// Studio Overview seeds, for the mocks: the figures only the server knows
+// (money, members, payouts, the activity feed). Live, they come from
+// GET studio/overview; streaming and voting numbers are always computed from
+// their own services in services/studio/overviewApi.ts.
 
 // Last six months, whole UGX, by revenue source (MOU 3B, 3D).
 export const revenueByMonth = [
@@ -27,10 +28,13 @@ export const queues = {
   payoutsDue: 1,
 };
 
+// Minutes ago, so the demo feed always reads as recent.
+const ago = (minutes) => new Date(Date.now() - minutes * 60000).toISOString();
+
 export const recentActivity = [
-  { action: "New subscriber", detail: "Monthly plan paid through MTN MoMo", time: "5 mins ago", tone: "success" },
-  { action: "Campaign ended", detail: "\"Actor of the Month\" closed with 2,340 votes", time: "1 hour ago", tone: "info" },
-  { action: "Boost votes purchased", detail: "50 votes for T-003 — UGX 25,000", time: "3 hours ago", tone: "gold" },
-  { action: "Enquiry received", detail: "Patricia A. asked about screen acting classes", time: "Yesterday", tone: "info" },
-  { action: "Gallery updated", detail: "12 new photos in On Set", time: "2 days ago", tone: "brand" },
+  { id: "act-1", action: "New subscriber", detail: "Monthly plan · UGX 25,000 by MTN MoMo", at: ago(5), tone: "success" },
+  { id: "act-2", action: "Campaign ended", detail: "\"Actor of the Month\" closed with 2,340 votes", at: ago(60), tone: "info" },
+  { id: "act-3", action: "Votes bought", detail: "50 votes in Actor of the Month · UGX 25,000 by Airtel Money", at: ago(180), tone: "gold" },
+  { id: "act-4", action: "Enquiry received", detail: "Patricia A.: Screen acting classes", at: ago(26 * 60), tone: "info" },
+  { id: "act-5", action: "Booking request", detail: "Daniel K. asked for 2 talents (BK-1004)", at: ago(2 * 24 * 60), tone: "brand" },
 ];
