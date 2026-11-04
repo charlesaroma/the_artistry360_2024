@@ -70,6 +70,16 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 
 Both clients use exactly these paths. **W** marks endpoints stream.theartistry360.com uses, and **A** marks ones the Flutter app uses. "Me" always means the member in the access token; no route takes a member id. The app's demo files (`assets/demo/*.json` in the app repo) are exact examples of the responses, parsed by the same models as the live API.
 
+**Live now (the stream site runs on these with `VITE_API_MOCKS=false`).** Where a shape differs from the tables below, this list is what the API answers:
+
+- **Sign-in:** Google and Apple only, `POST auth/google` / `auth/apple` `{ idToken, name? }` (the web uses Google's button and Apple's popup, as voting does), `auth/refresh`, `auth/logout`, `GET auth/me`. No email, password, phone or `GET auth/member/google` redirect yet.
+- **Access:** `GET library/access` → `{ subscription: { planId, status: "active", renewsAt, cancelAtPeriodEnd } | null, purchases: titleId[], rentals: [{ titleId, expiresAt, started }] }`. A plan stays `active` to the end of what's paid; `renewsAt` is that end. Nothing renews by itself: each PesaPal payment adds the plan's days (30, 91, 365) on top.
+- **Paying:** `POST payments/orders` `{ kind: "subscription", planId }` or `{ kind: "ppv", titleId }` (signed in) → `{ reference, redirectUrl }`; PesaPal returns the member to `STREAM_URL/payment/return?OrderMerchantReference=…`, which polls `GET payments/orders/:reference`. A rental is watchable for 24 hours from its first play (30 days to start). `409 already_rented`, `409 not_for_sale`.
+- **Playback:** `POST streaming/playback` (see Playback). Free titles play signed out; others `401`, then `403 locked` with `details.reason` `subscribe` or `rent` (+ `priceUGX`).
+- **Library:** all the rows below, plus `GET library/watchlist`, `library/ratings`, `library/progress` (Continue watching: `{ titleId: { seconds, duration, updatedAt, episodeId? } }`), `library/episode-progress` (`{ episodeId: { seconds, duration, done, updatedAt } }`); each write answers with its part. `PUT library/progress` takes no `done` (past 95% counts as watched). Public titles carry `ratings: { meh, like, love }`.
+- **Comments:** as below; three reports from different members hide a comment. 5 posts a minute per member (`429`). Studio: `GET streaming/studio/comments?status=reported|hidden|all`, `PATCH …/:cid { hidden }` (restoring clears its reports), `DELETE …/:cid` (Content Manager).
+- **Account:** `GET payments/history` → `{ id, kind: subscription|purchase, planId?, titleId?, description, amountUGX, method, reference, status: paid|refunded, paidAt }`; `POST payments/subscription/cancel|resume` → the access above; `PATCH auth/me { name }`; `POST auth/sessions/revoke-all`; `POST auth/me/delete { confirm: "DELETE" }` (payments kept, unlinked from the account). Email, phone, password, providers and the sessions list come later.
+
 ### Sign-in and session (`auth`)
 
 | Endpoint | W | A | Notes |
