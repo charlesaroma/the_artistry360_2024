@@ -6,7 +6,7 @@ import Icon from "@/components/ui/Icon";
 import { compactCount, timeLeftLabel } from "@/utils/voting";
 
 /** Status pill shown on the card image */
-function StatusBadge({ status, endDate }) {
+function StatusBadge({ status }) {
   if (status === "finished") {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-caption font-semibold text-text-muted backdrop-blur-sm">
@@ -55,7 +55,7 @@ export default function CampaignCard({ campaign }) {
           <span className="rounded-full bg-black/60 px-2.5 py-1 text-caption font-bold uppercase tracking-wider text-text-muted backdrop-blur-sm">
             {campaign.category}
           </span>
-          <StatusBadge status={campaign.status} endDate={campaign.endDate} />
+          <StatusBadge status={campaign.status} />
         </div>
 
         {/* Winner ribbon for finished */}

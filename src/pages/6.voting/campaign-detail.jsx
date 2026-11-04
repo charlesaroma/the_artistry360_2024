@@ -41,10 +41,20 @@ export default function VotingCampaignDetail() {
   // shows the fresh count after a vote refreshes the leaderboard.
   // A contestant's own link (?contestant=…) opens with their vote window up.
   const [linkedId] = useState(() => searchParams.get(CONTESTANT_PARAM));
-  const [selectedId, setSelectedId] = useState(linkedId);
+  // Demo mode only: ?payment=success&kind=bought|vip&votes=N&participant=ID&ticket=CODE opens
+  // the window on its "done" step, read once from the address (then tidied away below).
+  const [demoPayment] = useState(() => {
+    if (!trustsPaymentReturnParams || searchParams.get("payment") !== "success" || !searchParams.get("participant")) return null;
+    const votes = Number(searchParams.get("votes")) || 0;
+    return {
+      participantId: searchParams.get("participant"),
+      done: searchParams.get("kind") === "vip" ? { kind: "vip", votes: votes || 10, ticketCode: searchParams.get("ticket") || "" } : { kind: "bought", votes },
+    };
+  });
+  const [selectedId, setSelectedId] = useState(demoPayment?.participantId ?? linkedId);
   // Initial step/done data passed from PesaPal return URL or VIP shortcut.
-  const [initialStep, setInitialStep] = useState(null);
-  const [initialDone, setInitialDone] = useState(null);
+  const [initialStep, setInitialStep] = useState(demoPayment ? "done" : null);
+  const [initialDone, setInitialDone] = useState(demoPayment?.done ?? null);
   // Open with no contestant chosen yet (the VIP button).
   const [windowOpen, setWindowOpen] = useState(false);
 
@@ -76,23 +86,10 @@ export default function VotingCampaignDetail() {
     if (linkedFound && finished) document.getElementById(`contestant-${linkedId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [linkedId, linkedFound, finished, data, searchParams, campaignId, navigate]);
 
-  // Demo mode only: ?payment=success&kind=bought|vip&votes=N&participant=ID&ticket=CODE
+  // The demo payment was read on the first render: tidy the address.
   useEffect(() => {
-    if (!trustsPaymentReturnParams || !data || searchParams.get("payment") !== "success") return;
-    const kind = searchParams.get("kind");
-    const participantId = searchParams.get("participant");
-    const votes = Number(searchParams.get("votes")) || 0;
-    const ticketCode = searchParams.get("ticket") || "";
-    if (!participantId) return;
-    setSelectedId(participantId);
-    setInitialStep("done");
-    setInitialDone(
-      kind === "vip"
-        ? { kind: "vip", votes: data.campaign?.vipDailyVotes || 10, ticketCode }
-        : { kind: "bought", votes },
-    );
-    navigate(`/voting/${campaignId}`, { replace: true });
-  }, [data, searchParams, campaignId, navigate]);
+    if (demoPayment && searchParams.get("payment") === "success") navigate(`/voting/${campaignId}`, { replace: true });
+  }, [demoPayment, searchParams, campaignId, navigate]);
 
   if (isLoading) return <PageLoader />;
   if (!campaign) return <Navigate to="/voting" replace />;
