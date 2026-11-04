@@ -4,6 +4,7 @@
 import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import * as ads from "../../services/streaming/adsApi";
+import * as comments from "../../services/streaming/commentsApi";
 import * as advisoriesApi from "../../services/streaming/advisoriesApi";
 import * as categories from "../../services/streaming/categoriesApi";
 import * as payments from "../../services/streaming/paymentsApi";
@@ -138,3 +139,16 @@ export function useSeriesEditor(titleId: Id) {
 }
 
 export const createSeries = titles.createSeries;
+
+/* Comments (moderation): ["admin", "comments", status] */
+export const studioCommentQueries = {
+  list: (status: comments.CommentFilter) =>
+    queryOptions({
+      queryKey: [...adminRoot, "comments", status] as const,
+      queryFn: ({ signal }) => comments.listComments(status, { signal }),
+      meta: { label: "comments" },
+    }),
+};
+export const setCommentHidden = comments.setHidden;
+export const deleteStudioComment = comments.deleteComment;
+export type { CommentFilter, StudioComment } from "../../services/streaming/commentsApi";

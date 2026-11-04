@@ -6,10 +6,11 @@
 // them, and both save on their own as each step lands.
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleCheck, Clapperboard, Film, LoaderCircle, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
+import { CircleCheck, Clapperboard, Film, LoaderCircle, Play, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 
 import { setTitleTrailer, setTitleVideo, titleQueries, validateVideo } from "@/store/tanstackStore/queries/admin";
 import UploadProgress from "@/StudioDashboard/components/UploadProgress";
+import PreviewPlayer from "@/StudioDashboard/pages/3.streaming/shared/PreviewPlayer";
 import { readVideoMeta } from "@/StudioDashboard/lib/media";
 import { trailerUploadId } from "@/StudioDashboard/lib/uploads/UploadsContext";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
@@ -61,6 +62,7 @@ export default function VideoField({ titleId, kind }) {
   const [over, setOver] = useState(false);
   // The autoplay switch's value while it saves, so it flips on the click itself.
   const [pendingAutoplay, setPendingAutoplay] = useState(null);
+  const [previewing, setPreviewing] = useState(false);
   const save = useMutation({
     mutationFn: (patch) => k.write(titleId, patch),
     meta: { invalidates: [titleQueries.all()], success: "Saved" },
@@ -140,6 +142,9 @@ export default function VideoField({ titleId, kind }) {
             </label>
           )}
           <span className="flex gap-2">
+            <button type="button" onClick={() => setPreviewing(true)} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border-subtle px-3 text-xs font-bold text-text-primary hover:bg-surface-card">
+              <Play className="h-4 w-4" aria-hidden="true" /> Preview
+            </button>
             <button type="button" onClick={() => inputRef.current?.click()} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border-subtle px-3 text-xs font-bold text-text-primary hover:bg-surface-card">
               <RefreshCw className="h-4 w-4" aria-hidden="true" /> Replace
             </button>
@@ -172,6 +177,13 @@ export default function VideoField({ titleId, kind }) {
 
       {problem && <p role="alert" className="text-xs font-semibold text-danger">{problem}</p>}
       {note && <p className="text-xs text-warning">{note}</p>}
+      {previewing && (
+        <PreviewPlayer
+          target={kind === "trailer" ? { url: media.playbackUrl } : { titleId }}
+          label={`${title?.title ?? "Title"}${kind === "trailer" ? " · trailer" : ""}`}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
     </fieldset>
   );
 }

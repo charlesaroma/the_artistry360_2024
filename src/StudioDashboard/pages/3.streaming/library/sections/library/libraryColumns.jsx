@@ -1,5 +1,5 @@
 /* Library Table Columns */
-import { Eye, EyeOff, Pencil, Star, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Pencil, Play, Star, Trash2 } from "lucide-react";
 
 import { formatDuration, formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
@@ -10,8 +10,18 @@ import { seriesSummary } from "../series/seriesSummary";
 const action =
   "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors";
 
+/** What Preview plays for a row: a film's video, or a series' first ready episode. Null when nothing is ready. */
+export function previewTarget(t) {
+  if (t.format !== "series") return t.video?.status === "ready" ? { titleId: t.id, label: t.title } : null;
+  for (const season of t.seasons ?? []) {
+    const episode = season.episodes.find((e) => e.video?.status === "ready");
+    if (episode) return { titleId: t.id, episodeId: episode.id, label: `${t.title} · S${season.number}:E${episode.number} ${episode.title}` };
+  }
+  return null;
+}
+
 // Column definitions for the library table. Callbacks come from LibraryPanel so the columns stay pure.
-export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) {
+export function libraryColumns({ typeName, onEdit, onPreview, onTogglePublish, onDelete }) {
   return [
     {
       accessorKey: "title",
@@ -89,8 +99,15 @@ export function libraryColumns({ typeName, onEdit, onTogglePublish, onDelete }) 
       cell: ({ row }) => {
         const t = row.original;
         const live = t.publishStatus === "published";
+        const preview = previewTarget(t);
         return (
           <div className="flex items-center justify-end gap-1">
+            {/* Preview: watch what was uploaded. Shown once something is ready to play. */}
+            {preview && (
+              <button type="button" onClick={() => onPreview(preview)} className={`${action} hover:bg-surface-card hover:text-text-primary`} aria-label={`Preview ${t.title}`} title="Preview">
+                <Play className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
             <button type="button" onClick={() => onEdit(t)} className={`${action} hover:bg-surface-card hover:text-text-primary`} aria-label={`Edit ${t.title}`} title="Edit">
               <Pencil className="h-4 w-4" aria-hidden="true" />
             </button>

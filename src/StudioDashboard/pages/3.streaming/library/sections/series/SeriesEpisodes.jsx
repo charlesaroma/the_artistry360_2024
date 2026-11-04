@@ -105,7 +105,7 @@ export default function SeriesEpisodes({ titleId }) {
                     <Button variant="danger" loading={editor.busy} onClick={() => act(async () => { await editor.deleteEpisode(e.id); setConfirming(null); })}>Delete</Button>
                   </li>
                 ) : (
-                  <EpisodeRow key={e.id} episode={e} onEdit={(ep) => setForm({ episode: ep })} onDelete={setConfirming} />
+                  <EpisodeRow key={e.id} titleId={series.id} episode={e} onEdit={(ep) => setForm({ episode: ep })} onDelete={setConfirming} />
                 ),
               )}
             </ol>

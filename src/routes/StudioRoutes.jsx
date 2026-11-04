@@ -26,6 +26,7 @@ import {
   VotingOrganisers,
   VotingPayouts,
   StreamingTransactions,
+  StreamingComments,
   StudioSettings,
 } from "@/StudioDashboard/StudioPages";
 
@@ -51,6 +52,7 @@ export default function studioRoutes() {
         <Route path="streaming/subscriptions" element={<StreamingSubscriptions />} />
         <Route path="streaming/ads" element={<StreamingAds />} />
         <Route path="streaming/site" element={<StreamingSite />} />
+        <Route path="streaming/comments" element={<StreamingComments />} />
 
         {/* Website */}
         <Route path="talent" element={<StudioTalent />} />

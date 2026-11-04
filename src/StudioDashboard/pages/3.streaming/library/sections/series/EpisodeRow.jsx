@@ -1,8 +1,10 @@
 /* Episode Row */
-import { CalendarClock, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { CalendarClock, Pencil, Play, Trash2 } from "lucide-react";
 
 import UploadProgress from "@/StudioDashboard/components/UploadProgress";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
+import PreviewPlayer from "@/StudioDashboard/pages/3.streaming/shared/PreviewPlayer";
 import StatusChip from "@/StudioDashboard/pages/3.streaming/shared/StatusChip";
 import { formatDateTime, formatDuration } from "@/utils/format";
 import { VIDEO_STATUS } from "@/utils/streaming";
@@ -10,8 +12,9 @@ import { VIDEO_STATUS } from "@/utils/streaming";
 const action = "grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors";
 
 /** One episode: still, number and title, length, video state (live while uploading), release. */
-export default function EpisodeRow({ episode, onEdit, onDelete }) {
+export default function EpisodeRow({ titleId, episode, onEdit, onDelete }) {
   const uploads = useUploads();
+  const [previewing, setPreviewing] = useState(false);
   const upload = uploads.uploads[episode.id];
   const scheduled = episode.releaseAt && new Date(episode.releaseAt) > new Date();
   // While its video is moving, the row shows live progress in place of the status chip.
@@ -34,6 +37,11 @@ export default function EpisodeRow({ episode, onEdit, onDelete }) {
             {episode.intro && <span>Intro marked</span>}
           </span>
         </span>
+        {!live && episode.video?.status === "ready" && (
+          <button type="button" onClick={() => setPreviewing(true)} aria-label={`Preview episode ${episode.number}`} title="Preview" className={`${action} hover:bg-white/8 hover:text-text-primary`}>
+            <Play className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
         <button type="button" onClick={() => onEdit(episode)} aria-label={`Edit episode ${episode.number}`} title="Edit" className={`${action} hover:bg-white/8 hover:text-text-primary`}>
           <Pencil className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -44,6 +52,7 @@ export default function EpisodeRow({ episode, onEdit, onDelete }) {
       {live && (
         <UploadProgress upload={upload} onPause={() => uploads.pause(episode.id)} onResume={() => uploads.resume(episode.id)} onCancel={() => uploads.cancel(episode.id)} />
       )}
+      {previewing && <PreviewPlayer target={{ titleId, episodeId: episode.id }} label={`Episode ${episode.number}: ${episode.title}`} onClose={() => setPreviewing(false)} />}
     </li>
   );
 }

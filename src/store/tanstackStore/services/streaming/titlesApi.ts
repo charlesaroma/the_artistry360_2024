@@ -218,3 +218,13 @@ export function setEpisodeVideo(titleId: Id, episodeId: Id, video: Partial<Title
     }
   }, 0);
 }
+
+/**
+ * A link to watch a title's video (or an episode's) from the Studio, drafts
+ * and unreleased episodes too: the same locked HLS viewers get, good for a
+ * few hours. Live: `POST streaming/studio/playback`. The mock plays the demo stream.
+ */
+export function previewPlayback({ titleId, episodeId = null }: { titleId: Id; episodeId?: Id | null }, { signal }: RequestOptions = {}) {
+  if (!useMockApi) return http.post<{ url: string; expiresAt: string; duration: number }>(routes.studioPlayback, { titleId, episodeId }, { ...admin, signal });
+  return mockApi(() => ({ url: DEMO_HLS, expiresAt: new Date(Date.now() + 6 * 3600_000).toISOString(), duration: 0 }), 200, signal);
+}

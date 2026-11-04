@@ -5,6 +5,7 @@ import { Clapperboard } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import DataTable from "@/components/dashboard/DataTable";
 import { nameOf, useTitleTypes } from "@/StudioDashboard/pages/3.streaming/shared/useTaxonomy";
+import PreviewPlayer from "@/StudioDashboard/pages/3.streaming/shared/PreviewPlayer";
 import LibraryToolbar from "./LibraryToolbar";
 import { libraryColumns } from "./libraryColumns";
 
@@ -16,6 +17,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
   const [deleting, setDeleting] = useState(null);
+  const [previewing, setPreviewing] = useState(null);
   const { data: types = [] } = useTitleTypes();
 
   // Type and status first, then a text search over title, synopsis, cast and crew.
@@ -36,6 +38,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
       libraryColumns({
         typeName: (id) => nameOf(types, id),
         onEdit: (t) => onEdit({ title: t, tab: "details" }),
+        onPreview: setPreviewing,
         onDelete: setDeleting,
         onTogglePublish: (t) =>
           // Publishing stamps a release date if there isn't one; unpublishing keeps the date.
@@ -76,6 +79,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
           <TitleEditor key={editing.title.id} title={editing.title} initialTab={editing.tab} onClose={() => onEdit(null)} onSave={titles.update} />
         </Suspense>
       )}
+      {previewing && <PreviewPlayer target={previewing} label={previewing.label} onClose={() => setPreviewing(null)} />}
       <ConfirmDialog
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
