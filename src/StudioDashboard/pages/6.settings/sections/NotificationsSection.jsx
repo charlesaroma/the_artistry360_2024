@@ -32,7 +32,8 @@ export default function NotificationsSection() {
           )}
           <p className="text-xs text-text-muted">Email me when:</p>
           {events.map((e) => (
-            <label key={e.key} className="group flex cursor-pointer items-center justify-between gap-4">
+            // relative: the hidden checkbox is positioned; without it, it lands against the page and the window scrolls past the Studio.
+            <label key={e.key} className="group relative flex cursor-pointer items-center justify-between gap-4">
               <span className="text-sm text-text-secondary transition-colors group-hover:text-text-primary">{e.label}</span>
               <input type="checkbox" role="switch" className="peer sr-only" checked={e.on} onChange={() => toggle(e.key)} disabled={save.isPending} />
               <span
