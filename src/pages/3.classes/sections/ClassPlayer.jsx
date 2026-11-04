@@ -7,7 +7,9 @@ import { useClassPlayback } from "@/store/tanstackStore/queries/site";
 /**
  * Watch a class live, or its recording, in a dialog. The link (HLS) is
  * fetched when the dialog opens and never kept, since a signed one expires.
- * Safari plays HLS itself; other browsers load hls.js, only then.
+ * hls.js plays it wherever the browser has Media Source Extensions (loaded
+ * only then); the browser's own HLS only where it hasn't (iPhone). Recent
+ * Chrome claims HLS itself but stalls on signed streams, so it isn't asked first.
  */
 export default function ClassPlayer({ liveClass, onClose }) {
   const { data: playback, error, refetch, isFetching } = useClassPlayback(liveClass.id);
@@ -19,19 +21,20 @@ export default function ClassPlayer({ liveClass, onClose }) {
     const video = videoRef.current;
     const url = playback?.url;
     if (!video || !url) return;
-    if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = url;
-      return;
-    }
     let hls = null;
     let stopped = false;
     import("hls.js").then(({ default: Hls }) => {
       if (stopped) return;
-      if (!Hls.isSupported()) return setFailed(true);
-      hls = new Hls({ lowLatencyMode: playback.kind === "live" });
-      hls.on(Hls.Events.ERROR, (_, data) => data.fatal && setFailed(true));
-      hls.loadSource(url);
-      hls.attachMedia(video);
+      if (Hls.isSupported()) {
+        hls = new Hls({ lowLatencyMode: playback.kind === "live" });
+        hls.on(Hls.Events.ERROR, (_, data) => data.fatal && setFailed(true));
+        hls.loadSource(url);
+        hls.attachMedia(video);
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = url;
+      } else {
+        setFailed(true);
+      }
     });
     return () => {
       stopped = true;
