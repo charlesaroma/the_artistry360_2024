@@ -5,7 +5,7 @@
  visitors / voters ──▶│ theartistry360.com   (this repo, Netlify)│── /studio ──▶ Studio staff
                       │ React SPA, lazy chunks                  │
                       └──────────────┬─────────────────────────┘
-                                     │ /api/* (Netlify proxy, same origin)
+                                     │ https://api.theartistry360.com/api/* (same site)
  members ──▶ stream.theartistry360.com (web) ─┐
  members ──▶ Flutter app (Android / iOS) ─────┼──▶ api.theartistry360.com  (Node + Express + TypeScript, DigitalOcean)
                                               │        │            │             │

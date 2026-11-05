@@ -16,8 +16,7 @@ export default defineConfig({
     alias: { '@': path.resolve(import.meta.dirname, 'src') },
   },
   server: {
-    // Mirrors the Netlify proxy, so the client calls a relative /api in every
-    // environment.
+    // Development only: a build calls the API directly (.env.production).
     proxy: { '/api': 'http://localhost:5000' },
   },
 })

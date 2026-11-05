@@ -173,7 +173,7 @@ Scheduled titles and episodes go live with no Studio edit at all. The API's rele
 - `useLiveInvalidation("public")` in `AppProviders`, for every visitor.
 - `useLiveInvalidation("admin")` in `StudioLayout`.
 
-It is off until `VITE_REALTIME_URL` (the API origin, e.g. `https://api.theartistry360.com`) is set in `.env.example`, and `socket.io-client` only loads then. The stream site (`useLiveInvalidation("public" | "member")`) and the Flutter app implement the same contract. The server side is in `17-api-server.md` section 8.
+It is off until `VITE_REALTIME_URL` (the API origin, e.g. `https://api.theartistry360.com`) is set (`.env.development` and `.env.production` set it), and `socket.io-client` only loads then. The stream site (`useLiveInvalidation("public" | "member")`) and the Flutter app implement the same contract. The server side is in `17-api-server.md` section 8.
 
 | Namespace | Auth | May touch |
 |---|---|---|

@@ -10,8 +10,8 @@ Status: design, updated 1 October 2026 for in-app payments and the app's Account
 
 | Client | Reaches the API | Signed in by |
 |---|---|---|
-| theartistry360.com + Studio | Same origin through the Netlify `/api` proxy | Bearer access token in memory; httpOnly refresh cookie per realm (member, admin) |
-| stream.theartistry360.com | Same origin through its Netlify proxy | Bearer access token; httpOnly refresh cookie (member) |
+| theartistry360.com + Studio | Directly, `https://api.theartistry360.com/api/v1` (`.env.production`); the Vite dev proxy to `:5000` locally. The API is on the same site, so its SameSite=strict cookie still travels | Bearer access token in memory; httpOnly refresh cookie per realm (member, admin) |
+| stream.theartistry360.com | The same: directly in a build, the Vite dev proxy locally | Bearer access token; httpOnly refresh cookie (member) |
 | Flutter app | Directly, `https://api.theartistry360.com/api/v1` | Bearer access token; refresh token in the response body, kept in secure storage (`16-mobile-app.md`, section 6) |
 
 The routes are identical for all three. Only the way the refresh token travels differs (a cookie for web, the body for mobile), chosen by the `X-Client: web | mobile` header at sign-in.

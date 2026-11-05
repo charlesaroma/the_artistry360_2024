@@ -37,7 +37,7 @@
 
 - `vite.config.js`: `@` points to `src`, the dev proxy sends `/api` to `http://localhost:5000`, and `__APP_BUILD__` (Netlify's `COMMIT_REF`) busts the persisted cache per deploy.
 - `tsconfig.json`: the same alias, `strict` for `.ts`, `allowJs` for the `.jsx` UI; `npm run typecheck`. `src/vite-env.d.ts` types the env and `__APP_BUILD__`.
-- `.env.example`: copy it to `.env.local`. It sets `VITE_API_BASE_URL` (empty means same-origin `/api`), `VITE_API_VERSION`, `VITE_API_TIMEOUT`, `VITE_API_MOCKS` and `VITE_REALTIME_URL` (empty keeps realtime off).
+- `.env.development` and `.env.production` (committed) say where the API is: `npm run dev` uses the local server (`VITE_API_BASE_URL` empty, so the Vite proxy sends `/api` to `:5000`; `VITE_REALTIME_URL=http://localhost:5000`), `npm run build` uses `https://api.theartistry360.com` for both. Both set `VITE_API_MOCKS=false`. `.env.example` lists what goes in `.env.local`: only the Google and Apple sign-in ids. `.env.local` wins over both mode files.
 - `public/_redirects`: SPA fallback. Add `/api/*  https://api.theartistry360.com/api/:splat  200!` when the API is live.
 
 ## Still to add, with the backend

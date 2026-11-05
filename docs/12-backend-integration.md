@@ -8,7 +8,7 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 
 ## Contract
 
-- **Base:** `/api/v1`. Same origin through the Netlify proxy (`/api/*`) and the Vite dev proxy (`:5000`).
+- **Base:** `/api/v1`. `https://api.theartistry360.com` in a build (`.env.production`); relative through the Vite dev proxy to `:5000` in `npm run dev` (`.env.development`).
 - **Success:** `{ data }`, or `{ data, meta }` for paged lists.
 - **Failure:** `{ error: { code, message, details?, requestId } }`. `details.fieldErrors` is keyed by field so forms can show them (`ApiError.fieldErrors`).
 - **Auth:**
