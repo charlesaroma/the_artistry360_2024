@@ -97,7 +97,8 @@ export interface Title {
   poster: string;
   backdrop: string;
   video: TitleVideo;
-  access: { tier: AccessTier; priceUGX: number; ppv?: PpvSchedule };
+  /** `priceUGX` is the fee right now (the client edits it any time); `premiereAt` and `ticketUrl` announce a premiere. */
+  access: { tier: AccessTier; priceUGX: number; premiereAt?: string | null; ticketUrl?: string | null };
   publishStatus: PublishStatus;
   releaseAt: string | null;
   featured: boolean;
@@ -113,19 +114,6 @@ export interface VideoType {
 
 export type Category = VideoType;
 export type Advisory = VideoType;
-
-/**
- * Pay-per-view price over time. Before `premiereAt`: early access; for
- * `premiereDays` after it: premiere; then standard. The server decides the
- * price actually charged; `access.priceUGX` is the price right now.
- */
-export interface PpvSchedule {
-  premiereAt: string;
-  earlyUGX: number;
-  premiereUGX: number;
-  standardUGX: number;
-  premiereDays: number;
-}
 
 /** A way to bill a plan (Weekly, Monthly…). Edited in the Studio; a plan's `interval` is one of these ids. */
 export interface BillingPeriod {
