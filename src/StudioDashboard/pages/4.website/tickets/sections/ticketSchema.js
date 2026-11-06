@@ -1,6 +1,8 @@
 /* Ticket Form Schema */
 import { z } from "zod";
 
+import { MAX_TICKETS_CEILING, MAX_TICKETS_PER_ORDER, TICKET_CATEGORIES } from "@/utils/tickets";
+
 const type = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(1, "Name the ticket type.").max(80),
@@ -15,20 +17,29 @@ const type = z.object({
 const question = z.object({
   id: z.string().optional(),
   label: z.string().trim().min(1, "Write the question.").max(80, "Keep it under 80 characters."),
+  kind: z.enum(["text", "choice"]),
+  // One choice per line in the form; stored as a list.
+  optionsText: z.string(),
   required: z.boolean(),
 });
 
+/** The choices typed one per line (or separated by commas): trimmed, no blanks, no repeats. */
+export const parseOptions = (text) => [...new Set(text.split(/[\n,]/).map((o) => o.trim()).filter(Boolean))];
+
 export const ticketSchema = z
   .object({
-    title: z.string().trim().min(1, "Give the ticket a title.").max(120, "Keep it under 120 characters."),
+    title: z.string().trim().min(1, "Give the event a title.").max(120, "Keep it under 120 characters."),
+    category: z.string(),
+    organizer: z.string().trim().max(80, "Keep it under 80 characters."),
     description: z.string().trim().min(1, "Say what the ticket is for.").max(3000, "Keep it under 3,000 characters."),
     image: z.string().min(1, "Add an image."),
     startsAt: z.string(),
     venue: z.string().trim().max(200),
-    organizer: z.string().trim().max(80, "Keep it under 80 characters."),
     status: z.enum(["Draft", "On sale", "Closed"]),
     types: z.array(type).min(1, "Add at least one ticket type."),
-    questions: z.array(question).max(5, "Up to 5 questions."),
+    questions: z.array(question).max(8, "Up to 8 questions."),
+    maxPerOrder: z.coerce.number().int("Whole tickets only.").min(1, "At least 1.").max(MAX_TICKETS_CEILING, `Up to ${MAX_TICKETS_CEILING}.`),
+    terms: z.string().trim().max(1000, "Keep it under 1,000 characters."),
   })
   .superRefine((v, ctx) => {
     const seen = new Set();
@@ -40,6 +51,12 @@ export const ticketSchema = z
       // Seats already sold cannot be taken back.
       if (t.sold && t.seats < t.sold) ctx.addIssue({ code: "custom", path: ["types", i, "seats"], message: `${t.sold} already sold: seats cannot go below that.` });
     });
+    v.questions.forEach((q, i) => {
+      if (q.kind !== "choice") return;
+      const options = parseOptions(q.optionsText);
+      if (options.length < 2 || options.length > 10) ctx.addIssue({ code: "custom", path: ["questions", i, "optionsText"], message: "Give 2 to 10 choices, one per line." });
+      else if (options.some((o) => o.length > 40)) ctx.addIssue({ code: "custom", path: ["questions", i, "optionsText"], message: "Keep each choice under 40 characters." });
+    });
   });
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -50,52 +67,73 @@ const toLocalInput = (iso) => {
 
 export const emptyTicket = () => ({
   title: "",
+  category: TICKET_CATEGORIES[0],
+  organizer: "",
   description: "",
   image: "",
   startsAt: "",
   venue: "",
-  organizer: "",
   status: "Draft",
   questions: [],
+  maxPerOrder: MAX_TICKETS_PER_ORDER,
+  terms: "",
   types: [{ name: "Regular", priceUGX: 20000, seats: 100, perk: "", onSaleFrom: "", onSaleUntil: "" }],
 });
 
 export const toTicketForm = (e) => (e ? {
   title: e.title,
+  category: e.category || "Other",
+  organizer: e.organizer ?? "",
   description: e.description,
   image: e.image,
   startsAt: e.startsAt ? toLocalInput(e.startsAt) : "",
   venue: e.venue ?? "",
-  organizer: e.organizer ?? "",
   status: e.status,
-  questions: (e.questions ?? []).map((q) => ({ id: q.id, label: q.label, required: q.required })),
+  questions: (e.questions ?? []).map((q) => ({ id: q.id, label: q.label, kind: q.kind ?? "text", optionsText: (q.options ?? []).join("\n"), required: q.required })),
+  maxPerOrder: e.maxPerOrder || MAX_TICKETS_PER_ORDER,
+  terms: e.terms ?? "",
   types: e.types.map((t) => ({ id: t.id, name: t.name, priceUGX: t.priceUGX, seats: t.seats, perk: t.perk ?? "", onSaleFrom: t.onSaleFrom ? toLocalInput(t.onSaleFrom) : "", onSaleUntil: t.onSaleUntil ? toLocalInput(t.onSaleUntil) : "", sold: t.sold ?? 0 })),
 } : emptyTicket());
 
-const newTypeId = () => `tt_${Math.random().toString(36).slice(2, 8)}`;
+const newId = (prefix) => `${prefix}_${Math.random().toString(36).slice(2, 8)}`;
 
-/** Back to the stored shape: ISO date, ids for new types, no `sold` (the server counts it). */
+/** Back to the stored shape: ISO dates, ids for new rows, choices as a list, no `sold` (the server counts it). */
 export const fromTicketForm = (v) => ({
   title: v.title,
+  category: v.category,
+  organizer: v.organizer,
   description: v.description,
   image: v.image,
   startsAt: v.startsAt ? new Date(v.startsAt).toISOString() : null,
   venue: v.venue,
-  organizer: v.organizer,
   status: v.status,
-  questions: v.questions.map((q) => ({ id: q.id || `q_${Math.random().toString(36).slice(2, 8)}`, label: q.label, required: q.required })),
+  maxPerOrder: v.maxPerOrder,
+  terms: v.terms,
+  questions: v.questions.map((q) => ({
+    id: q.id || newId("q"), label: q.label, kind: q.kind, required: q.required,
+    ...(q.kind === "choice" ? { options: parseOptions(q.optionsText) } : {}),
+  })),
   types: v.types.map((t) => ({
-    id: t.id || newTypeId(), name: t.name, priceUGX: t.priceUGX, seats: t.seats, perk: t.perk,
+    id: t.id || newId("tt"), name: t.name, priceUGX: t.priceUGX, seats: t.seats, perk: t.perk,
     onSaleFrom: t.onSaleFrom ? new Date(t.onSaleFrom).toISOString() : null,
     onSaleUntil: t.onSaleUntil ? new Date(t.onSaleUntil).toISOString() : null,
   })),
 });
 
-/** One-tap starting points for a new type: name, price, seats and a perk to edit. */
+/** One-tap starting points for a new type: any event, any price. Rename and adjust freely. */
 export const TYPE_PRESETS = [
-  { label: "Regular", type: { name: "Regular", priceUGX: 30000, seats: 100, perk: "" } },
-  { label: "VIP", type: { name: "VIP", priceUGX: 100000, seats: 20, perk: "Front rows and a meet-and-greet" } },
+  { label: "General", type: { name: "General admission", priceUGX: 30000, seats: 100, perk: "" } },
+  { label: "VIP", type: { name: "VIP", priceUGX: 100000, seats: 20, perk: "Priority seating and extras" } },
   { label: "Early bird", type: { name: "Early bird", priceUGX: 20000, seats: 50, perk: "A lower price for the first buyers" } },
   { label: "Student", type: { name: "Student", priceUGX: 15000, seats: 30, perk: "Show a student ID at the door" } },
-  { label: "Free entry", type: { name: "Free entry", priceUGX: 0, seats: 50, perk: "" } },
+  { label: "Group", type: { name: "Group of 4", priceUGX: 100000, seats: 25, perk: "Admits four people on one ticket purchase" } },
+  { label: "Free", type: { name: "Free entry", priceUGX: 0, seats: 50, perk: "" } },
+];
+
+/** Starting questions an organiser may want; each is editable once added. */
+export const QUESTION_PRESETS = [
+  { label: "Organisation", question: { label: "Organisation or company", kind: "text", optionsText: "", required: false } },
+  { label: "Dietary needs", question: { label: "Dietary requirements", kind: "choice", optionsText: "None\nVegetarian\nHalal\nOther", required: false } },
+  { label: "Accessibility", question: { label: "Do you need step-free access?", kind: "choice", optionsText: "No\nYes", required: false } },
+  { label: "How did you hear", question: { label: "How did you hear about us?", kind: "choice", optionsText: "Social media\nA friend\nRadio or TV\nOther", required: false } },
 ];
