@@ -18,6 +18,9 @@ import {
   StudioNewsPreview,
   StudioGallery,
   StudioClassYears,
+  StudioTicketCheckIn,
+  StudioTicketSales,
+  StudioTickets,
   // StudioLiveClasses, (a later phase)
   VotingOverview,
   VotingCampaigns,
@@ -66,6 +69,9 @@ export default function studioRoutes() {
         <Route path="news/:id/preview" element={<StudioNewsPreview />} />
         <Route path="gallery" element={<StudioGallery />} />
         <Route path="class-years" element={<StudioClassYears />} />
+        <Route path="tickets" element={<StudioTickets />} />
+        <Route path="tickets/check-in" element={<StudioTicketCheckIn />} />
+        <Route path="tickets/:id/sales" element={<StudioTicketSales />} />
         {/* Live classes are a later phase (with its menu item in StudioDashboard/lib/constants.jsx). */}
         {/* <Route path="live-classes" element={<StudioLiveClasses />} /> */}
         {/* Old address from when live classes sat under Streaming */}

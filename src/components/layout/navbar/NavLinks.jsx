@@ -12,7 +12,7 @@ export default function NavLinks() {
   const warm = (path) => () => prefetchSitePath(queryClient, path);
   return (
     <>
-      <ul className="hidden items-center gap-1 lg:flex">
+      <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
         {NAV_ITEMS.map((item) => (
           <li key={item.path}>
             <NavLink
@@ -23,7 +23,7 @@ export default function NavLinks() {
               onFocus={warm(item.path)}
               className={({ isActive }) =>
                 cn(
-                  "relative inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold uppercase tracking-[0.15em] transition-colors duration-200",
+                  "relative inline-flex min-h-11 items-center rounded-full px-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors duration-200 xl:px-4 xl:tracking-[0.15em]",
                   isActive ? "bg-brand/10 text-brand" : "text-text-secondary hover:bg-white/4 hover:text-text-primary",
                 )
               }

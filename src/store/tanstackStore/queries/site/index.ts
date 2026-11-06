@@ -9,6 +9,7 @@ import { chargesFor } from "@/utils/charges";
 import { academyQueries } from "./academy";
 import { contentQueries } from "./content";
 import { profileQueries } from "./talent";
+import { ticketQueries, useBuyTickets } from "./tickets";
 import { campaignQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting } from "./voting";
 
 export const useClasses = () => useQuery(contentQueries.classes());
@@ -18,6 +19,8 @@ export const useGallery = () => useQuery(contentQueries.gallery());
 export const useProfiles = (page = 1) => useQuery(profileQueries.list(page));
 export const useProfile = (id?: string) => useQuery(profileQueries.detail(id));
 export const useMonologues = (talentId?: string) => useQuery(profileQueries.monologues(talentId));
+export const useTicketEvents = () => useQuery(ticketQueries.list());
+export const useTicketEvent = (id?: string) => useQuery(ticketQueries.detail(id));
 export const useCampaigns = () => useQuery(campaignQueries.list());
 export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id));
 export const useClassTimetable = () => useQuery(academyQueries.timetable());
@@ -32,6 +35,7 @@ export function useCharges(priceUGX: number) {
   return chargesFor(priceUGX, rates);
 }
 
+export { useBuyTickets };
 export { academyQueries, campaignQueries, contentQueries, profileQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting };
 export { useRequestCampaign, useRequestBooking, useSendMessage } from "./forms";
 export { prefetchSitePath } from "./prefetch";

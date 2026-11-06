@@ -22,6 +22,8 @@ import {
   UserAgreementPage,
   PrivacyPage,
   PaymentReturnPage,
+  TicketDetailPage,
+  TicketsPage,
 } from "./SitePages";
 
 // Returned as a fragment so App keeps one <Routes>.
@@ -29,6 +31,7 @@ export default function siteRoutes() {
   return (
     <>
       {/* PesaPal's return, often inside the PesaPal window: no header or footer. */}
+      <Route path="payment/return/tickets/:id" element={<PaymentReturnPage section="tickets" />} />
       <Route path="payment/return/:campaignId" element={<PaymentReturnPage />} />
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
@@ -42,6 +45,8 @@ export default function siteRoutes() {
         <Route path="gallery" element={<GalleryPage />} />
 
         {/* Voting */}
+        <Route path="tickets" element={<TicketsPage />} />
+        <Route path="tickets/:id" element={<TicketDetailPage />} />
         <Route path="voting" element={<VotingPage />} />
         <Route path="voting/ongoing" element={<OngoingCampaignsPage />} />
         <Route path="voting/finished" element={<FinishedCampaignsPage />} />

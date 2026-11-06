@@ -10,6 +10,7 @@ import { votingCampaignsSeed } from "../src/data/votingCampaigns.js";
 import { contestantsSeed } from "../src/data/votingParticipants.js";
 import { talentSeed } from "../src/data/talent.js";
 import { newsEventsData } from "../src/data/studioNews.js";
+import { ticketEventsSeed } from "../src/data/tickets.js";
 import { PRIVATE_PREFIXES, STATIC_PAGES } from "../src/seo/seo.js";
 
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
@@ -28,8 +29,13 @@ for (const p of contestantsSeed) {
 const profiles = byId(talentSeed.filter((t) => t.published), ["id", "talentId", "primaryRole", "base", "profileImg"]);
 const articles = byId(newsEventsData.filter((a) => a.status === "Published"), ["id", "title", "excerpt", "category", "date", "endDate", "location", "image"]);
 
+// Tickets that are public (not drafts): title, what it is for, image, date, venue and the prices. Closed ones keep
+// their page but stay out of the sitemap below.
+const tickets = byId(ticketEventsSeed.filter((t) => t.status !== "Draft"), ["id", "title", "description", "image", "startsAt", "venue", "status"]);
+for (const t of ticketEventsSeed) if (tickets[t.id]) tickets[t.id].types = t.types.map((x) => pick(x, ["id", "name", "priceUGX"]));
+
 mkdirSync("public/seo", { recursive: true });
-writeFileSync("public/seo/catalog.json", JSON.stringify({ generatedAt: new Date().toISOString(), campaigns, profiles, articles }));
+writeFileSync("public/seo/catalog.json", JSON.stringify({ generatedAt: new Date().toISOString(), campaigns, profiles, articles, tickets }));
 
 // The production address. Netlify sets URL to the site's primary domain.
 const SITE = (process.env.SITE_URL || process.env.URL || "https://theartistry360.com").replace(/\/+$/, "");
@@ -38,6 +44,7 @@ const urls = [
   ...Object.keys(campaigns).map((id) => `/voting/${id}`),
   ...Object.keys(profiles).map((id) => `/profile/${id}`),
   ...Object.keys(articles).map((id) => `/events/${id}`),
+  ...Object.values(tickets).filter((t) => t.status === "On sale").map((t) => `/tickets/${t.id}`),
 ];
 const loc = (u) => `${SITE}${u}`.replace(/&/g, "&amp;");
 writeFileSync(
@@ -48,4 +55,4 @@ writeFileSync(
 const allowed = Object.keys(STATIC_PAGES).filter((path) => PRIVATE_PREFIXES.some((p) => path.startsWith(`${p}/`)));
 writeFileSync("public/robots.txt", `User-agent: *\nAllow: /\n${PRIVATE_PREFIXES.map((p) => `Disallow: ${p}`).join("\n")}\n${allowed.map((p) => `Allow: ${p}`).join("\n")}\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
-console.log(`seo: ${Object.keys(campaigns).length} campaigns, ${Object.keys(profiles).length} profiles, ${Object.keys(articles).length} articles; ${urls.length} sitemap URLs`);
+console.log(`seo: ${Object.keys(campaigns).length} campaigns, ${Object.keys(profiles).length} profiles, ${Object.keys(articles).length} articles, ${Object.keys(tickets).length} tickets; ${urls.length} sitemap URLs`);

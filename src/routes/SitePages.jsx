@@ -14,6 +14,8 @@ export const BookTalentPage = lazy(() => import("@/pages/4.profiles/book"));
 export const GalleryPage = lazy(() => import("@/pages/5.gallery/gallery"));
 export const VotingPage = lazy(() => import("@/pages/6.voting/voting"));
 export const PaymentReturnPage = lazy(() => import("@/pages/6.voting/payment-return"));
+export const TicketsPage = lazy(() => import("@/pages/9.tickets/tickets"));
+export const TicketDetailPage = lazy(() => import("@/pages/9.tickets/ticket-detail"));
 export const OngoingCampaignsPage = lazy(() => import("@/pages/6.voting/ongoing"));
 export const FinishedCampaignsPage = lazy(() => import("@/pages/6.voting/finished"));
 export const HowToVotePage = lazy(() => import("@/pages/6.voting/how-to-vote"));

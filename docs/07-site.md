@@ -1,6 +1,6 @@
 # 07 — Public Site
 
-**Rule:** folders follow the navbar (`1.home` … `7.contact`), then pages outside the nav (`8.legal`). The public site has no login: the only sign-in is Google, inside voting, to claim a free vote or boost. Page files are thin; sections do the work.
+**Rule:** folders follow the navbar (`1.home` … `7.contact`), then `9.tickets` (in the navbar, between Voting and Contact) and the pages outside the nav (`8.legal`). The public site has no login: the only sign-in is Google, inside voting, to claim a free vote or boost. Page files are thin; sections do the work.
 
 | Folder | Route(s) | Data | Notes |
 |---|---|---|---|
@@ -11,6 +11,7 @@
 | `5.gallery` | `/gallery` | `useGallery` | Alumni carousel, filterable talent grid. A photo opens the lightbox (`sections/GalleryLightbox.jsx`): previous / next, arrow keys, swipe, film strip of the filtered set, "3 / 18", Esc; focus returns to the photo |
 | `6.voting` | `/voting`, `/voting/ongoing`, `/voting/finished`, `/voting/how-to-vote`, `/voting/:campaignId`, `/organizer/signup` | `useCampaigns`, `useCampaign` | See `10-voting.md` |
 | `7.contact` | `/contact` | `contactApi.sendMessage` | react-hook-form + zod; honest "queued" confirmation |
+| `9.tickets` | `/tickets`, `/tickets/:id`, `/payment/return/tickets/:id` | `useTicketEvents`, `useTicketEvent`, `useBuyTickets` (mock now; `docs/20`) | Tickets the Studio posts (image, what it is for, types and prices, seats). Guest checkout through the PesaPal window (`PesapalStep`); after paying, each ticket shows with a QR code. Footer and navbar link |
 | `8.legal` | `/voting-terms`, `/user-agreement` | static | Privacy Policy page still to add (MOU 3A) |
 
 ## SEO

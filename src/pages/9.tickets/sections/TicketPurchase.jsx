@@ -1,0 +1,103 @@
+/* Ticket Purchase */
+// Pick how many of each type, give your details, pay. No account: PesaPal
+// knows the payer. The price is only shown here; the server prices the order
+// from the ticket types and checks the seats.
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+import PriceBreakdown from "@/components/payments/PriceBreakdown";
+import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
+import { useBuyTickets, useCharges } from "@/store/tanstackStore/queries/site";
+import { formatUGX } from "@/utils/formatCurrency";
+import { MAX_TICKETS_PER_ORDER } from "@/utils/tickets";
+import QuantityStepper from "./QuantityStepper";
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Enter your full name.").max(80),
+  email: z.string().trim().email("Enter a valid email: your tickets are sent there."),
+  phone: z.string().trim().min(7, "Enter a phone number we can reach you on.").max(20),
+});
+
+export default function TicketPurchase({ event, onIssued, onCheckout }) {
+  const [qty, setQty] = useState({});
+  const [error, setError] = useState("");
+  const buy = useBuyTickets();
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", phone: "" } });
+
+  const count = Object.values(qty).reduce((n, v) => n + v, 0);
+  const subtotal = event.types.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.priceUGX, 0);
+  const charges = useCharges(subtotal);
+  const closed = event.status === "Closed" || event.soldOut;
+
+  // One tap, applied to the latest counts: the type's seats left and the order's overall limit both hold.
+  const step = (type, delta) =>
+    setQty((q) => {
+      const total = Object.values(q).reduce((n, v) => n + v, 0);
+      const mine = q[type.id] ?? 0;
+      const room = Math.min(type.seatsLeft, MAX_TICKETS_PER_ORDER - (total - mine));
+      return { ...q, [type.id]: Math.min(Math.max(0, mine + delta), Math.max(0, room)) };
+    });
+
+  const submit = handleSubmit(async (buyer) => {
+    setError("");
+    if (count < 1) return setError("Choose at least one ticket.");
+    try {
+      const items = event.types.map((t) => ({ typeId: t.id, qty: qty[t.id] ?? 0 })).filter((i) => i.qty > 0);
+      const result = await buy.mutateAsync({ eventId: event.id, items, buyer });
+      // Live: the PesaPal window. Demo: the tickets, already issued.
+      if ("redirectUrl" in result) onCheckout({ ...result, amountUGX: charges.totalUGX, label: `${count} ticket${count > 1 ? "s" : ""} · ${event.title}` });
+      else onIssued(result.tickets);
+    } catch (e) {
+      setError(e?.message || "We could not start the payment. Check your connection and try again.");
+    }
+  });
+
+  if (closed) {
+    return (
+      <div className="rounded-3xl border border-white/10 bg-surface-card p-6 text-center">
+        <h2 className="text-subheading text-text-primary">{event.status === "Closed" ? "Sales are closed" : "Sold out"}</h2>
+        <p className="mt-2 text-small text-text-secondary">{event.status === "Closed" ? "Tickets for this are no longer on sale." : "Every ticket has been taken."}</p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-surface-card p-5 sm:p-6">
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Choose tickets</legend>
+        {event.types.map((t) => {
+          const others = count - (qty[t.id] ?? 0);
+          const max = Math.max(0, Math.min(t.seatsLeft, MAX_TICKETS_PER_ORDER - others));
+          return (
+            <div key={t.id} className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-body font-semibold text-text-primary">{t.name}</p>
+                <p className="font-mono text-small text-text-secondary">{formatUGX(t.priceUGX)}</p>
+                {t.soldOut ? <p className="text-caption font-bold uppercase tracking-widest text-danger">Sold out</p> : t.seatsLeft <= 10 && <p className="text-caption text-warning">Only {t.seatsLeft} left</p>}
+              </div>
+              {!t.soldOut && <QuantityStepper label={t.name} value={qty[t.id] ?? 0} max={max} onStep={(d) => step(t, d)} />}
+            </div>
+          );
+        })}
+        <p className="text-caption text-text-muted">Up to {MAX_TICKETS_PER_ORDER} tickets at a time.</p>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Your details</legend>
+        <Field label="Full name" autoComplete="name" input={register("name")} error={errors.name?.message} />
+        <Field label="Email" type="email" autoComplete="email" input={register("email")} error={errors.email?.message} hint="Your tickets are sent here." />
+        <Field label="Phone" type="tel" inputMode="tel" autoComplete="tel" input={register("phone")} error={errors.phone?.message} />
+      </fieldset>
+
+      {count > 0 && <PriceBreakdown label={`${count} ticket${count > 1 ? "s" : ""}`} charges={charges} />}
+      {error && <p role="alert" className="text-small font-semibold text-danger">{error}</p>}
+      <Button type="submit" loading={buy.isPending} disabled={count < 1} className="w-full">
+        {count < 1 ? "Choose a ticket" : `Pay ${formatUGX(charges.totalUGX)}`}
+      </Button>
+      <p className="text-center text-caption text-text-muted">Secure payment by PesaPal: MTN MoMo, Airtel Money or card.</p>
+    </form>
+  );
+}

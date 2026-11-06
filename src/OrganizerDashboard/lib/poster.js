@@ -3,7 +3,7 @@
 // WhatsApp Status, Instagram and Facebook: the contestant's photo, name and
 // number, the campaign, a QR code to the vote page, and the logo. Nothing is
 // uploaded; the file is made on the device.
-import { qrDataUrl } from "./qr";
+import { qrDataUrl } from "@/utils/qr";
 
 const BRAND = "#f67d12";
 const INK = "#faf7f2";

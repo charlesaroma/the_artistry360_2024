@@ -32,7 +32,8 @@ the_artistry360_2024/
     │                               PageLoader, Icon, BrandIcons, NetworkStatus
     ├── pages/
     │   ├── 1.home/  2.about/  3.classes/  4.profiles/  5.gallery/  6.voting/  7.contact/
-    │   └── 8.legal/              ← voting-terms, user-agreement
+    │   ├── 8.legal/              ← voting-terms, user-agreement
+    │   └── 9.tickets/            ← tickets list, one ticket + buy panel, QR tickets (in the navbar; numbered after 8.legal because 8.legal was already outside the nav)
     └── StudioDashboard/          ← directly in src/, never inside pages/
         ├── StudioLayout.jsx  StudioPages.jsx (lazy barrel)
         ├── components/           ← auth/ (AuthCard, RequireAuth), header/, sidebar/, PageHeader, Panel, StudioTable, UploadProgress, UploadDock

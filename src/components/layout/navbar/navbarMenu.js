@@ -1,5 +1,5 @@
 /* Navbar Menu */
-// Order matches the numbered page folders: 2.home … 8.contact (1.auth sits outside the nav).
+// Order matches the page order in the bar; Tickets (9.tickets) sits before Contact, which stays last.
 export const NAV_ITEMS = [
   { title: "Home", path: "/" },
   { title: "About", path: "/about" },
@@ -7,6 +7,7 @@ export const NAV_ITEMS = [
   { title: "Profiles", path: "/profile" },
   { title: "Gallery", path: "/gallery" },
   { title: "Voting", path: "/voting" },
+  { title: "Tickets", path: "/tickets" },
   { title: "Contact", path: "/contact" },
 ];
 

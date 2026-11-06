@@ -31,6 +31,7 @@ const Footer = () => {
               { to: "/classes", label: "Classes" },
               { to: "/gallery", label: "Gallery" },
               { to: "/voting", label: "Voting Campaigns" },
+              { to: "/tickets", label: "Tickets" },
               { to: "/contact", label: "Contact Us" },
             ].map((link) => (
               <li key={link.to}>

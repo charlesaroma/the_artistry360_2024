@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import { useMyContestants } from "@/store/tanstackStore/queries/organizer";
 import { day } from "@/OrganizerDashboard/lib/campaignState";
 import { FORMATS, download, drawPoster, slug } from "@/OrganizerDashboard/lib/poster";
-import { qrDataUrl } from "@/OrganizerDashboard/lib/qr";
+import { qrDataUrl } from "@/utils/qr";
 
 const linkFor = (path) => `${window.location.origin}${path}`;
 

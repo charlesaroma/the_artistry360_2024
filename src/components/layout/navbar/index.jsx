@@ -26,7 +26,7 @@ export default function Navbar() {
       <nav
         aria-label="Main"
         data-glass=""
-        className="molten-glass fixed inset-x-[max(0.5rem,calc(clamp(1rem,4vw,3.5rem)-1.25rem))] top-3 z-50 mx-auto flex h-14 max-w-[calc(80rem-2*clamp(1rem,4vw,3.5rem)+2.5rem)] items-center justify-between rounded-2xl px-5 md:top-4"
+        className="molten-glass fixed inset-x-[max(0.5rem,calc(clamp(1rem,4vw,3.5rem)-1.25rem))] top-3 z-50 mx-auto flex h-14 max-w-[calc(92rem-2*clamp(1rem,4vw,3.5rem)+2.5rem)] items-center justify-between rounded-2xl px-5 md:top-4"
       >
         <Logo onClick={() => setOpen(false)} />
         <NavLinks />

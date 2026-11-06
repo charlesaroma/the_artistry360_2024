@@ -33,6 +33,7 @@ export const STATIC_PAGES = {
   "/classes": { title: "Acting Classes: Beginner to Advanced", description: "On-camera acting classes in Kampala for beginner, intermediate and advanced actors, plus live classes with our coaches. See the timetable." },
   "/profile": { title: "Book Screen Talent", description: "Browse The Artistry360's roster of actors, models, presenters and crew in Uganda, shortlist the talent you need and request a booking." },
   "/gallery": { title: "Gallery", description: "Photos from The Artistry360's sets, classes, showcases and alumni: behind the scenes, on camera and on the red carpet." },
+  "/tickets": { title: "Tickets: Premieres and Events", description: "Buy tickets for The Artistry360 premieres, showcases and events in Kampala. Pay with MTN MoMo, Airtel Money or card and get your tickets by email." },
   "/voting": { title: "Voting Campaigns", description: "Vote for your favourite contestants in talent, film and pageant campaigns. One free vote a day; boost with MTN MoMo, Airtel Money or card." },
   "/voting/ongoing": { title: "Live Voting Campaigns", description: "Campaigns open for votes right now. Pick a contestant, cast your free daily vote or buy votes with mobile money." },
   "/voting/finished": { title: "Past Campaigns and Winners", description: "Final results and winners of past voting campaigns on The Artistry360." },
@@ -115,6 +116,37 @@ export function contestantSeo(c, p) {
     title: fullTitle(`Vote for ${p.fullName} · ${c.title}`),
     description: oneLine(`${p.fullName} is in ${c.title}. Cast your free vote today. Voting closes ${day(c.endDate)}.`),
     image: p.photo || c.image,
+  };
+}
+
+/** /tickets/:id: an event with tickets on sale. The image and "what it is for" lead the preview. */
+export function ticketSeo(t) {
+  const path = `/tickets/${t.id}`;
+  const prices = (t.types ?? []).map((x) => x.priceUGX).filter((n) => Number.isFinite(n));
+  const low = prices.length ? Math.min(...prices) : undefined;
+  const high = prices.length ? Math.max(...prices) : undefined;
+  const open = t.status !== "Closed" && !t.soldOut;
+  const data = {
+    "@type": "Event",
+    name: t.title,
+    description: oneLine(t.description),
+    image: t.image,
+    ...(t.startsAt ? { startDate: t.startsAt } : {}),
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    location: { "@type": "Place", name: t.venue || SITE, address: t.venue || "Kampala, Uganda" },
+    organizer: { "@type": "Organization", name: SITE },
+    ...(low !== undefined
+      ? { offers: { "@type": "AggregateOffer", priceCurrency: "UGX", lowPrice: low, highPrice: high, availability: open ? "https://schema.org/InStock" : "https://schema.org/SoldOut", url: `https://theartistry360.com${path}` } }
+      : {}),
+  };
+  return {
+    title: fullTitle(`Tickets: ${t.title}`),
+    description: oneLine(t.description),
+    path,
+    image: t.image,
+    type: "website",
+    jsonLd: [data, crumbs([["Home", "/"], ["Tickets", "/tickets"], [t.title, path]])],
   };
 }
 

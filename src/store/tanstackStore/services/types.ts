@@ -573,3 +573,87 @@ export interface Monologue {
   duration?: number;
   createdAt: string;
 }
+
+/* Tickets: an event's tickets sold on the main site (docs/20-ticketing-backend-handoff.md) */
+export type TicketEventStatus = "Draft" | "On sale" | "Closed";
+
+/** One kind of ticket for an event ("Regular", "VIP"). `sold` is filled by the server. */
+export interface TicketType {
+  id: Id;
+  name: string;
+  priceUGX: number;
+  /** Capacity for this type. */
+  seats: number;
+  sold?: number;
+}
+
+/** What the Studio edits: a ticket the admin posts, with its image and what it is for. */
+export interface TicketEvent {
+  id: Id;
+  title: string;
+  /** What the ticket is for, shown on the ticket page. */
+  description: string;
+  image: string;
+  startsAt: string | null;
+  venue: string;
+  status: TicketEventStatus;
+  types: TicketType[];
+  createdAt?: string;
+}
+
+/** What the public ticket page gets: seats left instead of capacity. */
+export interface PublicTicketType {
+  id: Id;
+  name: string;
+  priceUGX: number;
+  seatsLeft: number;
+  soldOut: boolean;
+}
+export interface PublicTicketEvent {
+  id: Id;
+  title: string;
+  description: string;
+  image: string;
+  startsAt: string | null;
+  venue: string;
+  status: Exclude<TicketEventStatus, "Draft">;
+  types: PublicTicketType[];
+  soldOut: boolean;
+  fromUGX: number;
+}
+
+export interface TicketBuyer {
+  name: string;
+  email: string;
+  phone: string;
+}
+
+/** A ticket a buyer holds: its code is what the door scans. */
+export interface IssuedTicket {
+  code: string;
+  typeId: Id;
+  typeName: string;
+}
+
+/** One sold ticket, as the Studio's sales list and check-in see it. */
+export interface TicketSale {
+  /** The ticket code. */
+  id: Id;
+  code: string;
+  eventId: Id;
+  typeId: Id;
+  typeName: string;
+  buyerName: string;
+  email: string;
+  phone: string;
+  amountUGX: number;
+  paidAt: string;
+  orderRef: string;
+  status: "valid" | "used" | "void";
+  usedAt: string | null;
+}
+
+export interface CheckInResult {
+  result: "valid" | "used" | "invalid";
+  ticket?: TicketSale;
+}

@@ -11,6 +11,7 @@ import {
   Film,
   Globe,
   GraduationCap,
+  Ticket,
   Images,
   Inbox,
   LayoutDashboard,
@@ -61,6 +62,7 @@ export const STUDIO_NAV = [
       { to: "/studio/news", label: "News & Events", icon: Newspaper },
       { to: "/studio/gallery", label: "Gallery", icon: Images },
       { to: "/studio/class-years", label: "Class Photos", icon: GraduationCap },
+      { to: "/studio/tickets", label: "Tickets", icon: Ticket },
       // Live classes are a later phase (with its route in routes/StudioRoutes.jsx).
       // { to: "/studio/live-classes", label: "Live Classes", icon: Radio },
     ],

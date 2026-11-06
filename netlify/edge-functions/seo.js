@@ -14,7 +14,7 @@
  * /seo/catalog.json, written at build time from the seed
  * (scripts/seo-catalog.mjs). See docs/18-seo.md.
  */
-import { articleSeo, campaignSeo, contestantSeo, headTags, pageSeo, profileSeo, SITE, STATIC_PAGES } from "../../src/seo/seo.js";
+import { articleSeo, campaignSeo, contestantSeo, headTags, pageSeo, profileSeo, SITE, STATIC_PAGES, ticketSeo } from "../../src/seo/seo.js";
 
 const TTL = 5 * 60 * 1000;
 let cached = null; // { at, catalog }
@@ -76,6 +76,9 @@ export async function metaFor(url) {
     } else if (section === "profile") {
       const p = await lookup(url, "profiles", id);
       if (p) return profileSeo(p);
+    } else if (section === "tickets") {
+      const t = await lookup(url, "tickets", id);
+      if (t) return ticketSeo(t);
     } else if (section === "events" || section === "news") {
       const a = await lookup(url, "articles", id);
       if (a) return articleSeo(a);
@@ -91,6 +94,7 @@ const API = {
   campaigns: (id) => `voting/campaigns/${id}`,
   profiles: (id) => `talent/profiles/${id}`,
   articles: (id) => `content/events/${id}`,
+  tickets: (id) => `tickets/events/${id}`,
 };
 
 async function lookup(url, kind, id) {

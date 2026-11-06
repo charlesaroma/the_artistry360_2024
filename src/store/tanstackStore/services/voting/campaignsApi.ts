@@ -198,11 +198,13 @@ export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId
 export interface PaymentOrderStatus {
   reference: string;
   status: "pending" | "completed" | "failed" | "reversed";
-  kind: "votes" | "vip";
+  kind: "votes" | "vip" | "ticket";
   votes: number;
   amountUGX: number;
   campaignId: Id;
   participantId: Id;
+  /** A ticket order, once PesaPal confirms: the codes the buyer now holds. */
+  tickets?: { code: string; typeId: Id; typeName: string }[];
 }
 
 /**
