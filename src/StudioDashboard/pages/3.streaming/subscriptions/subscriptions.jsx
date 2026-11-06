@@ -7,18 +7,21 @@ import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageHeader from "@/components/dashboard/PageHeader";
 import Panel from "@/StudioDashboard/components/Panel";
-import { planQueries, plansResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import { billingPeriodsResource, planQueries, pricingV2, plansResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { formatUGXCompact } from "@/utils/formatCurrency";
+import BillingPeriodsPanel from "./sections/BillingPeriodsPanel";
+import PpvDefaultsPanel from "./sections/PpvDefaultsPanel";
 import PlanCard from "./sections/PlanCard";
 import PlanForm from "./sections/PlanForm";
 import SubscribersTable from "./sections/SubscribersTable";
 
-// Months per billing interval, to spread each plan's price over a month.
-const MONTHS = { month: 1, quarter: 3, year: 12 };
+// A plan's price spread over a month, from its billing period's length in days.
+const MONTH_DAYS = 30;
 
 /** Plans on sale, and who is paying for them (MOU 3D). Payments run through PesaPal. */
 export default function StreamingSubscriptions() {
   const plans = useCollection(plansResource);
+  const periods = useCollection(billingPeriodsResource);
   const { data: subscribers = [] } = useQuery(planQueries.subscribers());
   const [editing, setEditing] = useState(null); // null | "new" | plan
   const [deleting, setDeleting] = useState(null);
@@ -28,7 +31,8 @@ export default function StreamingSubscriptions() {
   // Monthly recurring revenue: each active subscriber's price per month. Subscribers on a deleted plan are skipped.
   const mrr = active.reduce((sum, s) => {
     const p = plans.items.find((x) => x.id === s.planId);
-    return p ? sum + p.priceUGX / MONTHS[p.interval] : sum;
+    const days = periods.items.find((x) => x.id === p?.interval)?.days;
+    return p && days ? sum + (p.priceUGX * MONTH_DAYS) / days : sum;
   }, 0);
   const planName = useCallback((id) => plans.items.find((p) => p.id === id)?.name ?? id, [plans.items]);
 
@@ -58,13 +62,21 @@ export default function StreamingSubscriptions() {
       <Panel title="Plans">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {plans.items.map((p) => (
-            <PlanCard key={p.id} plan={p} subscribers={activeOn(p.id)} onEdit={() => setEditing(p)} onDelete={() => setDeleting(p)} />
+            <PlanCard key={p.id} plan={p} periods={periods.items} subscribers={activeOn(p.id)} onEdit={() => setEditing(p)} onDelete={() => setDeleting(p)} />
           ))}
         </div>
         <p className="mt-4 text-xs text-text-muted">
-          Pay-per-view prices are set on each title. In the mobile app, Apple and Google may require subscriptions through their own billing and take a commission (MOU 9.1).
+          Pay-per-view prices are set on each title and change with its premiere. In the mobile app, Apple and Google may require subscriptions through their own billing and take a commission (MOU 9.1).
         </p>
       </Panel>
+
+      {/* Editable billing periods and pay-per-view defaults: on in demo mode, live once the API has them. */}
+      {pricingV2 && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <BillingPeriodsPanel periods={periods} plans={plans.items} />
+          <PpvDefaultsPanel />
+        </div>
+      )}
 
       <Panel title="Subscribers">
         <SubscribersTable subscribers={subscribers} planName={planName} />
@@ -74,6 +86,7 @@ export default function StreamingSubscriptions() {
       {editing && (
         <PlanForm
           plan={editing === "new" ? null : editing}
+          periods={periods.items}
           onClose={() => setEditing(null)}
           onSave={(data) => (editing === "new" ? plans.create(data) : plans.update(editing.id, data))}
         />
