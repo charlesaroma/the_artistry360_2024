@@ -72,6 +72,12 @@ export default function AccessFields({ videoReady = true }) {
         {status === "scheduled" && (
           <Field label="Release at" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} hint={`Your time zone: ${localTimeZone()}.`} className="max-w-xs" />
         )}
+        {/* Early access sells the film before its premiere, so the title must already be live. */}
+        {tier === "ppv" && pricingV2 && status !== "published" && (
+          <p className="rounded-xl border border-warning/20 bg-warning-muted p-3 text-xs text-warning">
+            Early access (before the premiere) only works when the title is published. A draft or scheduled title is hidden, so nobody can buy it early. Choose “Publish now” to sell it ahead of the premiere.
+          </p>
+        )}
         {/* Publishing ahead of the video is allowed; say it waits for the video. */}
         {status !== "draft" && !videoReady && (
           <p className="rounded-xl border border-info/20 bg-info-muted p-3 text-xs text-info">
