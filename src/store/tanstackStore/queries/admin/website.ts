@@ -2,13 +2,14 @@
 import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import * as gallery from "../../services/content/galleryApi";
+import * as classYears from "../../services/content/classYearsApi";
 import * as news from "../../services/content/newsApi";
 import * as live from "../../services/academy/liveClassesApi";
 import * as talent from "../../services/talent/talentApi";
 import * as bookings from "../../services/talent/bookingsApi";
 import * as monologues from "../../services/talent/monologuesApi";
 import { listProfiles } from "../../services/talent/profilesApi";
-import type { Article, Booking, GalleryItem, LiveClass, Monologue, Talent, TalentInput } from "../../services/types";
+import type { Article, Booking, ClassYear, GalleryItem, LiveClass, Monologue, Talent, TalentInput } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import type { Id } from "../../services/api/types";
 import { adminRoot, siteRoot } from "../keys";
@@ -51,6 +52,17 @@ export const galleryResource: CollectionResource<GalleryItem, NewRow<GalleryItem
   remove: gallery.deleteGalleryItem,
   // /gallery shows the visible ones.
   alsoInvalidates: [contentQueries.gallery().queryKey],
+};
+
+export const classYearQueries = collectionQueries<ClassYear>("class-years", classYears.listClassYears, { label: "class photos" });
+export const classYearsResource: CollectionResource<ClassYear, NewRow<ClassYear>, Partial<ClassYear>> = {
+  noun: "Class photo",
+  queries: classYearQueries,
+  create: classYears.createClassYear,
+  update: classYears.updateClassYear,
+  remove: classYears.deleteClassYear,
+  // /classes shows the visible ones.
+  alsoInvalidates: [contentQueries.classes().queryKey],
 };
 
 export const liveClassQueries = {
