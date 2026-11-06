@@ -10,6 +10,7 @@ import {
   CreditCard,
   Film,
   Globe,
+  GraduationCap,
   Images,
   Inbox,
   LayoutDashboard,
@@ -59,6 +60,7 @@ export const STUDIO_NAV = [
       { to: "/studio/bookings", label: "Bookings", icon: CalendarCheck, badge: "bookings" },
       { to: "/studio/news", label: "News & Events", icon: Newspaper },
       { to: "/studio/gallery", label: "Gallery", icon: Images },
+      { to: "/studio/class-years", label: "Class Photos", icon: GraduationCap },
       // Live classes are a later phase (with its route in routes/StudioRoutes.jsx).
       // { to: "/studio/live-classes", label: "Live Classes", icon: Radio },
     ],
