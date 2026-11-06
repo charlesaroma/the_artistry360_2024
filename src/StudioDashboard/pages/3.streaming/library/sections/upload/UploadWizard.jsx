@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
-import { titleQueries, titlesResource } from "@/store/tanstackStore/queries/admin";
+import { titleQueries, titlesResource, typeQueries, typesResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import UploadProgress from "@/StudioDashboard/components/UploadProgress";
 import { captureFrames, readVideoMeta } from "@/StudioDashboard/lib/media";
 import { useUploads } from "@/StudioDashboard/lib/uploads/useUploads";
@@ -17,6 +17,7 @@ import DetailsFields from "../titleForm/DetailsFields";
 import MediaFields from "../titleForm/MediaFields";
 import { fromFormValues, titleSchema, toFormValues } from "../titleForm/titleSchema";
 import FileDropzone from "./FileDropzone";
+import TypesNotice from "./TypesNotice";
 import WizardStepper from "./WizardStepper";
 
 const STEPS = ["Video", "Details", "Media", "Credits", "Access"];
@@ -48,6 +49,12 @@ export default function UploadWizard({ isOpen, onClose }) {
   const [frames, setFrames] = useState([]);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Why starting the upload failed, in the server's own words.
+  const [problem, setProblem] = useState("");
+  // Every title needs a type, and the first draft is made the moment a file is picked.
+  const types = useCollection(typesResource);
+  const noTypes = !types.isLoading && (Boolean(types.error) || types.items.length === 0);
+  const defaultType = types.items.find((t) => t.slug === "film") ?? types.items[0];
 
   const form = useForm({ resolver: zodResolver(titleSchema), defaultValues: toFormValues({}), mode: "onTouched" });
   const upload = titleId ? uploads.uploads[titleId] : null;
@@ -55,18 +62,25 @@ export default function UploadWizard({ isOpen, onClose }) {
 
   const handleFile = async (file) => {
     setReading(true);
-    const [meta, stills] = await Promise.all([readVideoMeta(file), captureFrames(file)]);
-    const name = titleFromFile(file.name);
-    // A machine-named file starts as "Untitled video" with an empty Title field,
-    // so the Details step asks for a real name before it can be saved.
-    const draft = await titlesResource.create({ title: name || "Untitled video", poster: stills[1] ?? "", backdrop: stills[1] ?? "" });
-    form.reset({ ...toFormValues(draft), title: name });
-    setFrames(stills);
-    setTitleId(draft.id);
-    uploads.start({ file, titleId: draft.id, title: name || "Untitled video", meta });
-    refresh();
-    setReading(false);
-    setStep(1);
+    setProblem("");
+    try {
+      const [meta, stills] = await Promise.all([readVideoMeta(file), captureFrames(file)]);
+      const name = titleFromFile(file.name);
+      // A machine-named file starts as "Untitled video" with an empty Title field,
+      // so the Details step asks for a real name before it can be saved.
+      const draft = await titlesResource.create({ title: name || "Untitled video", type: defaultType?.id, poster: stills[1] ?? "", backdrop: stills[1] ?? "" });
+      form.reset({ ...toFormValues(draft), title: name });
+      setFrames(stills);
+      setTitleId(draft.id);
+      uploads.start({ file, titleId: draft.id, title: name || "Untitled video", meta });
+      refresh();
+      setStep(1);
+    } catch (e) {
+      // Without this the wizard stayed on "reading" and nothing said why.
+      setProblem(e?.message || "The upload could not start. Try again.");
+    } finally {
+      setReading(false);
+    }
   };
 
   const next = async () => {
@@ -121,7 +135,12 @@ export default function UploadWizard({ isOpen, onClose }) {
       <WizardStepper steps={STEPS} current={step} canJump={Boolean(titleId)} onJump={setStep} />
 
       {/* Step 0: choose the file. The upload starts as soon as it is accepted. */}
-      {step === 0 && <FileDropzone onFile={handleFile} busy={reading} />}
+      {step === 0 && (noTypes ? (
+        <TypesNotice error={types.error} onRetry={() => queryClient.invalidateQueries({ queryKey: typeQueries.all() })} onNavigate={close} />
+      ) : (
+        <FileDropzone onFile={handleFile} busy={reading} />
+      ))}
+      {step === 0 && problem && <p role="alert" className="mt-4 text-sm font-semibold text-danger">{problem}</p>}
 
       {step > 0 && (
         <FormProvider {...form}>
