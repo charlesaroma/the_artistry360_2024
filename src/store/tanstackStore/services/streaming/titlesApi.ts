@@ -8,7 +8,7 @@ import { createCollection } from "../store/collectionStore";
 import type { Caption, Episode, Season, Title, TitleTrailer, TitleVideo } from "../types";
 import { streamingTitlesSeed } from "@/data/streamingTitles";
 
-const titles = createCollection<Title>("streaming-titles:3", streamingTitlesSeed as Title[], { idPrefix: "ttl" });
+const titles = createCollection<Title>("streaming-titles:4", streamingTitlesSeed as Title[], { idPrefix: "ttl" });
 
 const stamp = <T extends object>(data: T) => ({ ...data, updatedAt: new Date().toISOString() });
 
