@@ -10,6 +10,8 @@ export const ticketEventsSeed = [
     image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&q=80&w=1200&h=800",
     startsAt: "2026-12-12T17:00:00.000Z",
     venue: "Kampala, venue to be announced",
+    category: "Film and premiere",
+    maxPerOrder: 10,
     status: "On sale",
     createdAt: "2026-11-01T09:00:00.000Z",
     types: [
@@ -24,6 +26,8 @@ export const ticketEventsSeed = [
     image: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&q=80&w=1200&h=800",
     startsAt: "2026-12-20T15:00:00.000Z",
     venue: "The Artistry360 studio, Kagwa Road, Kampala",
+    category: "Theatre and performance",
+    maxPerOrder: 6,
     status: "On sale",
     createdAt: "2026-11-03T09:00:00.000Z",
     types: [{ id: "tt_entry", name: "Entry", priceUGX: 10000, seats: 80 }],
