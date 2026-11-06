@@ -32,7 +32,14 @@ TicketEvent {
     "onSaleFrom": "2026-11-20T00:00:00.000Z" | null,   // sales window: optional early-bird / late-release
     "onSaleUntil": "..." | null
   }],
-  "questions": [{ "id": "q_a1b2c3", "label": "T-shirt size", "required": true }]   // up to 5, asked once per order
+  "organizer": "" | "A partner's name",             // empty = The Artistry360; shown on the page, tickets and receipt
+  "category": "Film and premiere",                  // from a fixed list (below) or "Other"; a label on the cards
+  "maxPerOrder": 10,                                // 1 to 20 tickets in one order; empty = 10
+  "terms": "" | "Refunds, age limits...",           // up to 1,000 chars; empty = the standard terms
+  "questions": [                                    // up to 8, asked once per order
+    { "id": "q_a1b2c3", "label": "Name for the certificate", "kind": "text", "required": true },
+    { "id": "q_d4e5f6", "label": "Dietary requirements", "kind": "choice", "options": ["None", "Vegetarian", "Halal", "Other"], "required": false }
+  ]
 }
 
 // Public shape (what the website gets): seats left instead of capacity, no drafts
@@ -41,7 +48,8 @@ PublicTicketEvent {
   "status": "On sale" | "Closed",
   "types": [{ "id", "name", "priceUGX", "perk", "seatsLeft": 117, "soldOut": false,
               "window": "open" | "upcoming" | "ended", "onSaleFrom": null, "onSaleUntil": null }],
-  "questions": [{ "id", "label", "required" }],
+  "organizer", "category", "maxPerOrder", "terms",
+  "questions": [{ "id", "label", "kind", "options", "required" }],
   "soldOut": false,          // every type sold out
   "fromUGX": 30000           // the lowest price a person can buy RIGHT NOW (open and not sold out); 0 = free entry
 }
@@ -57,7 +65,7 @@ Ticket {
 }
 ```
 
-Validation on create and update (Studio): `title` 1 to 120 chars; `description` 1 to 3,000; `image` an `https:` URL; `venue` up to 200; at least **one** type; type `name` unique within the event, 1 to 80 chars; `priceUGX` an integer 0 to 10,000,000 (0 is a free ticket); `seats` an integer 1 to 100,000 and **never below the number already sold**; a type that has sold tickets cannot be removed. Changing a type's price applies to **new** purchases only. `perk` up to 160 chars. `onSaleUntil` must be after `onSaleFrom`. `questions`: at most 5, `label` 1 to 80 chars. Answers are plain text, at most 120 chars each, **escaped wherever shown** (the sales list, CSV, email): never rendered as HTML, and prefixed with `'` in the CSV when they start with `= + - @` (spreadsheet formula injection).
+Validation on create and update (Studio): `title` 1 to 120 chars; `description` 1 to 3,000; `image` an `https:` URL; `venue` up to 200; at least **one** type; type `name` unique within the event, 1 to 80 chars; `priceUGX` an integer 0 to 10,000,000 (0 is a free ticket); `seats` an integer 1 to 100,000 and **never below the number already sold**; a type that has sold tickets cannot be removed. Changing a type's price applies to **new** purchases only. `perk` up to 160 chars. `onSaleUntil` must be after `onSaleFrom`. `category` one of: Film and premiere, Concert and music, Theatre and performance, Workshop and class, Conference and talk, Festival and fair, Sports, Fundraiser, Exhibition, Other. `organizer` up to 80 chars. `maxPerOrder` 1 to 20. `terms` up to 1,000 chars. `questions`: at most 8; `label` 1 to 80 chars; `kind` `text` or `choice`; a `choice` has 2 to 10 unique `options` of at most 40 chars, and its answer must be one of them (`422` otherwise). Answers are plain text, at most 120 chars each, **escaped wherever shown** (the sales list, CSV, email): never rendered as HTML, and prefixed with `'` in the CSV when they start with `= + - @` (spreadsheet formula injection).
 
 ---
 
@@ -79,7 +87,7 @@ Validation on create and update (Studio): `title` 1 to 120 chars; `description` 
 | `PATCH tickets/events/:id` | Content Manager, Super Admin | Update (rules in section 2). |
 | `DELETE tickets/events/:id` | Content Manager, Super Admin | `409 has_sales` once any ticket was sold: close it instead. |
 | `GET tickets/events/:id/sales` | Content Manager, Finance, Super Admin | `Ticket[]`, newest first. |
-| `POST tickets/events/:id/issue` `{ typeId, qty, name, email?, phone?, note }` | Content Manager, Super Admin | **Complimentary tickets** (guest, cast, press). Returns the new `Ticket[]` (`source: "complimentary"`, `amountUGX: 0`, `issuedBy` from the session). Same seat check and 1 to 10 limit as a purchase (`409 sold_out`); `name` and `note` required; emails the codes when an email is given. Audit-logged. |
+| `POST tickets/events/:id/issue` `{ typeId, qty, name, email?, phone?, note }` | Content Manager, Super Admin | **Complimentary tickets** (guest, cast, press). Returns the new `Ticket[]` (`source: "complimentary"`, `amountUGX: 0`, `issuedBy` from the session). Same seat check and `maxPerOrder` limit as a purchase (`409 sold_out`); `name` and `note` required; emails the codes when an email is given. Audit-logged. |
 | `PATCH tickets/sales/:code` `{ status: "void" }` | Content Manager, Super Admin | Voids a ticket (refund, lost, duplicate): it fails check-in and **frees the seat**. `409` if it is already `used`. Audit-logged. Voiding a paid ticket does not refund it: that stays a manual PesaPal action. |
 | `POST tickets/check-in` `{ code, eventId? }` | **every Studio role** | See section 5. |
 | `GET tickets/events/:id/guest-list` | **every Studio role** | The **offline door list**: `[{ code, typeName, buyerName, status: "valid" \| "used" }]` for tickets that are not void. **No email, phone or answers.** Rate-limit it and audit-log every download (who, event, when): it is the most sensitive read a door helper has. |
@@ -102,7 +110,7 @@ Answer (same as votes): `{ reference, redirectUrl }` for the PesaPal window.
 1. **Price on the server.** Sum `qty * type.priceUGX` from the stored types. Ignore any amount from the client. Charges on top work as today (`GET payments/charges`): `amountUGX` is the ticket price (what revenue counts), plus `chargesUGX`, `totalUGX`.
 2. **Free orders.** If the server-computed total is 0, **skip PesaPal**: create the tickets at once and answer `{ reference, tickets: [{ code, typeId, typeName }] }` instead of `{ reference, redirectUrl }` (the page handles both). Same limits, seat check and email. Rate-limit harder: free tickets are the easiest to abuse (cap per email and per IP per event).
 3. **Windows and questions.** A type is buyable only while `onSaleFrom <= now < onSaleUntil` (either may be null): otherwise `409 not_open`. Use the **server clock**. Each `required` question needs a non-blank answer (`422`). Store `answers` on every ticket of the order.
-4. **Limits:** the event must be `On sale` (`409 not_on_sale`); 1 to **10 tickets** per order in total (`422`); `qty` a positive integer; buyer `name` (2 to 80), valid `email`, `phone` (7 to 20) all required (`422`).
+4. **Limits:** the event must be `On sale` (`409 not_on_sale`); 1 to the event's **`maxPerOrder`** tickets (default 10) per order in total (`422`); `qty` a positive integer; buyer `name` (2 to 80), valid `email`, `phone` (7 to 20) all required (`422`).
 5. **Seats, atomically.** Check and reserve in one step. Not enough left in a type: `409 sold_out` with the type's name in the message (the page shows it). **Hold the seats while PesaPal is open** (suggest 10 minutes; see section 9 for the full hold rules) so two people cannot pay for the last seat; release them if the order fails, is reversed or the hold expires. A failed order must sell nothing.
 6. **Rate-limit** order creation per IP, as for votes.
 7. **Codes only after payment.** On PesaPal's confirmation (IPN or the status check) create one `Ticket` per seat, each with a **unique, unguessable code**: `TKT-` plus 8 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no look-alikes, so it can be read out at the door), from a cryptographically secure source, with a uniqueness check. Never derive it from the order or a counter.
@@ -222,7 +230,7 @@ What the screens do, so the API can match without guessing:
 - **Checkout** shows the price, then the charges, then the total *before* the pay button; for a free order it shows no charges and the button reads "Get N free tickets". It asks the event's `questions` under the buyer's details. Guest checkout only: name, email, phone.
 - **Types** show their `perk`, "Opens {date}" for `upcoming`, "Until {date}" while open, "Sales ended" for `ended`, "Only N left" at 10 or fewer, "Sold out", and the card says "Free entry" when `fromUGX` is 0.
 - **After purchase**: QR per ticket, Save QR, Print, and **Add to calendar** (an .ics the page builds itself).
-- **Studio, Tickets**: post and edit (types with perks and sales windows, one-tap presets Regular / VIP / Early bird / Student / Free entry, checkout questions), sell-through bars, copy link.
+- **Studio, Tickets**: post and edit (types with perks and sales windows, one-tap presets General / VIP / Early bird / Student / Group / Free, checkout questions typed or chosen from a list, kind of event, organiser, order limit and the event's own terms), sell-through bars, copy link.
 - **Studio, Sales**: totals, sales by type, search, CSV (including the answers), **Issue free tickets**, **Void**.
 - **Studio, Check-in**: pick the event, scan (the browser's own detector where it exists, a built-in decoder elsewhere, so iPhones work) or type; green / amber / red answers with a buzz and a beep; last scans; a running count; **offline mode** (section 5). On a dropped connection mid-scan the phone falls back to its downloaded list on its own.
 
