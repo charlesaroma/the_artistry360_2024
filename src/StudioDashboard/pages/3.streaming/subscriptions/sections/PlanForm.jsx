@@ -5,13 +5,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import Modal from "@/components/ui/Modal";
-import { INTERVALS, fromPlanForm, planSchema, toPlanForm } from "./planSchema";
+import { fromPlanForm, planSchema, toPlanForm } from "./planSchema";
 
-export default function PlanForm({ plan, onClose, onSave }) {
+export default function PlanForm({ plan, periods, onClose, onSave }) {
+  // Active periods, plus the plan's own if it was since switched off, so editing never loses it.
+  const options = periods.filter((p) => p.active || p.id === plan?.interval).map((p) => ({ value: p.id, label: p.name }));
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(planSchema),
     // Benefits are edited as lines of text and turned back into a list on save.
-    defaultValues: toPlanForm(plan),
+    defaultValues: toPlanForm(plan, options[0]?.value),
   });
   const submit = handleSubmit(async (v) => {
     await onSave(fromPlanForm(v));
@@ -35,7 +37,7 @@ export default function PlanForm({ plan, onClose, onSave }) {
         <Field label="Plan Name" input={register("name")} error={errors.name?.message} />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Field label="Price (UGX)" type="number" inputMode="numeric" step={500} input={register("priceUGX")} error={errors.priceUGX?.message} />
-          <Field label="Billed" options={INTERVALS} input={register("interval")} />
+          <Field label="Billed" options={options} input={register("interval")} error={errors.interval?.message} />
         </div>
         <Field label="Benefits" as="textarea" rows={4} input={register("benefits")} hint="One per line. Shown on the pricing cards." />
         <div className="flex flex-col gap-3">
