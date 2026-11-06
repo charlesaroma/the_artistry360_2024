@@ -1,10 +1,10 @@
 /* Issued Tickets */
 // The tickets a buyer now holds, each with its QR code for the door.
 import { useEffect, useState } from "react";
-import { CircleCheck, Download, Printer } from "lucide-react";
+import { CalendarPlus, CircleCheck, Download, Printer } from "lucide-react";
 
 import { qrDataUrl } from "@/utils/qr";
-import { ticketWhen } from "@/utils/tickets";
+import { downloadCalendar, ticketWhen } from "@/utils/tickets";
 
 function TicketPass({ ticket, event }) {
   const [qr, setQr] = useState("");
@@ -45,9 +45,16 @@ export default function IssuedTickets({ tickets, event, emailed = true }) {
             {emailed && " We also emailed them to you."}
           </p>
         </div>
+        <div className="flex flex-wrap gap-2 print:hidden">
+        {event.startsAt && (
+          <button type="button" onClick={() => downloadCalendar(event)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 text-xs font-bold uppercase tracking-widest text-text-primary hover:border-brand">
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" /> Add to calendar
+          </button>
+        )}
         <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 text-xs font-bold uppercase tracking-widest text-text-primary hover:border-brand print:hidden">
           <Printer className="h-4 w-4" aria-hidden="true" /> Print
         </button>
+        </div>
       </div>
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {tickets.map((t) => <TicketPass key={t.code} ticket={t} event={event} />)}
