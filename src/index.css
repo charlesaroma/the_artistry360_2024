@@ -154,6 +154,16 @@ html, body {
 @utility page-top {
   padding-top: calc(5rem + clamp(2rem, 5vw, 4rem));
 }
+/* A calm entrance for lists: each child sets --i (0, 1, 2…) and rises in turn. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@utility rise-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise-in 0.6s var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
 @utility eyebrow {
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
