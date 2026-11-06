@@ -181,6 +181,8 @@ These replace the web's earlier `me/watchlist` and `me/progress/:titleId`.
 
 ## Pay-per-view premiere pricing and editable billing periods (frontend ready, backend to build)
 
+**The full handoff, in build order with a test checklist, is `19-pricing-backend-handoff.md`.** The entries below are the short form.
+
 Built in the Studio and the stream site in demo mode. Against the live API nothing new is sent until `VITE_PRICING_V2=true` is set (the Studio then also shows the new screens). **The server is the only authority on price and on rental time.** What the pages show is for display.
 
 1. **Titles** (`streaming/titles*`): `access` may carry `ppv: { premiereAt (ISO), earlyUGX, premiereUGX, standardUGX, premiereDays }`. Stages: before `premiereAt` early access (trailer free, full film buyable), the next `premiereDays` premiere, then standard. Defaults the Studio pre-fills: 100,000 / 50,000 / 1,000 / 14 days. Validate `earlyUGX >= premiereUGX >= standardUGX >= 500`, `premiereDays` 1 to 90. Return `access.priceUGX` = the price right now. A title with no `ppv` keeps its flat `priceUGX`. A title is visible during early access (published); `premiereAt` is not `releaseAt`.
