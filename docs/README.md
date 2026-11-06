@@ -66,6 +66,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | `16-mobile-app.md` | Pointer: the Flutter app and its docs live in `Flutter Apps/the-artistry360-streaming-app/` |
 | `17-api-server.md` | The one Node server for every client: realms and sessions, payments, playback, realtime, push, build order |
 | `18-seo.md` | Page titles, descriptions, share cards (edge function), structured data, sitemap and robots |
+| `19-pricing-backend-handoff.md` | For Josh: pay-per-view premiere pricing, 24-hour rentals, billing periods, class photos, app store products: what the API must do, with a test checklist |
 | `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
 | `artistry360-design.md` | Tokens and visual rules and the logo |
 | `brand/README.md` | The Orbit A logo: variations, colours, clear space, animation (`BrandLogo`), web icons. Files are in `public/brand/` |
