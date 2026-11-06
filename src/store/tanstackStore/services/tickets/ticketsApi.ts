@@ -13,7 +13,7 @@ import { createCollection, type NewRow } from "../store/collectionStore";
 import type { CheckInResult, GuestListEntry, IssuedTicket, IssueTicketsInput, OfflineCheckIn, PublicTicketEvent, PublicTicketType, SyncResult, TicketBuyer, TicketEvent, TicketSale } from "../types";
 import type { Checkout } from "../voting/campaignsApi";
 import { ticketEventsSeed } from "@/data/tickets";
-import { MAX_TICKETS_PER_ORDER, typeWindow } from "@/utils/tickets";
+import { maxPerOrderOf, typeWindow } from "@/utils/tickets";
 
 const events = createCollection<TicketEvent>("ticket-events", ticketEventsSeed as TicketEvent[], { idPrefix: "tkt_evt" });
 const sales = createCollection<TicketSale>("ticket-sales", [], { idPrefix: "sale" });
@@ -48,6 +48,9 @@ function toPublic(e: TicketEvent): PublicTicketEvent {
     startsAt: e.startsAt,
     venue: e.venue,
     organizer: e.organizer ?? "",
+    category: e.category ?? "",
+    maxPerOrder: maxPerOrderOf(e),
+    terms: e.terms ?? "",
     status: e.status === "Closed" ? "Closed" : "On sale",
     types,
     questions: e.questions ?? [],
@@ -103,11 +106,14 @@ export function buyTickets({ eventId, items, buyer, answers }: BuyTicketsInput):
     const chosen = items.filter((i) => i.qty > 0);
     const count = chosen.reduce((n, i) => n + i.qty, 0);
     if (count < 1) throw new ApiError("Choose at least one ticket.", 422);
-    if (count > MAX_TICKETS_PER_ORDER) throw new ApiError(`You can buy up to ${MAX_TICKETS_PER_ORDER} tickets at a time.`, 422);
+    if (count > maxPerOrderOf(e)) throw new ApiError(`You can buy up to ${maxPerOrderOf(e)} tickets at a time.`, 422);
     if (!buyer.name.trim() || !buyer.email.trim() || !buyer.phone.trim()) throw new ApiError("Enter your name, email and phone.", 422);
 
     for (const q of e.questions ?? []) {
-      if (q.required && !answers?.[q.id]?.trim()) throw new ApiError(`Please answer: ${q.label}`, 422);
+      const a = answers?.[q.id]?.trim() ?? "";
+      if (q.required && !a) throw new ApiError(`Please answer: ${q.label}`, 422);
+      if (a && q.kind === "choice" && !q.options?.includes(a)) throw new ApiError(`Choose one of the options for: ${q.label}`, 422);
+      if (a.length > 120) throw new ApiError(`Keep the answer to ${q.label} under 120 characters.`, 422);
     }
     // Seats first, so a failed order sells nothing.
     for (const i of chosen) {
@@ -181,7 +187,7 @@ export function issueTickets(eventId: Id, input: IssueTicketsInput): Promise<Tic
     if (!e) throw new ApiError("We could not find that ticket.", 404);
     const t = e.types.find((x) => x.id === input.typeId);
     if (!t) throw new ApiError("That ticket type is not available.", 422);
-    if (!Number.isInteger(input.qty) || input.qty < 1 || input.qty > MAX_TICKETS_PER_ORDER) throw new ApiError(`Issue 1 to ${MAX_TICKETS_PER_ORDER} tickets at a time.`, 422);
+    if (!Number.isInteger(input.qty) || input.qty < 1 || input.qty > maxPerOrderOf(e)) throw new ApiError(`Issue 1 to ${maxPerOrderOf(e)} tickets at a time.`, 422);
     if (!input.name.trim() || !input.note.trim()) throw new ApiError("Enter the guest's name and why they get a free ticket.", 422);
     if (t.seats - soldOf(e.id, t.id) < input.qty) throw new ApiError(`${t.name} has only ${Math.max(0, t.seats - soldOf(e.id, t.id))} seats left.`, 409, { code: "sold_out" });
     const reference = `TKT-COMP-${Date.now().toString(36).toUpperCase()}`;
