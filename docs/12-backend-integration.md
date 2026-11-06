@@ -33,7 +33,7 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 | `content.getEvent` | `GET content/events/:id` (published only; a 404 shows the page's "not found"; also read by the SEO edge function, `18-seo.md`) (**live**) |
 | `news.*` | `GET/POST content/news`, `PATCH/DELETE content/news/:id` (any Studio role reads, drafts included; Content Manager edits; `endDate` on or after `date`) (**live**) |
 | `gallery.getGallery` / Studio CRUD | `GET gallery` (visible photos: `{ alumniImages, talentImages, categories }`), `GET gallery/photos` (Studio: all, hidden too), `POST gallery`, `PATCH/DELETE gallery/:id` (Content Manager). Images are https links or image data URLs until `media` uploads land (**live**) |
-| `classYears.*` (Studio CRUD; `/classes` reads the visible ones) | **To build.** Public: `GET content/class-years` → visible `[{ id, year, linkText, image }]`, oldest first. Studio: `GET content/class-years` (all, with `status`), `POST`, `PATCH /:id`, `DELETE /:id` `{ year (4 digits, unique), linkText, image, status: "Visible" \| "Hidden" }`. Content Manager role. Runs on mocks today (`services/content/classYearsApi.ts`). |
+| `classYears.*` (Studio CRUD; `/classes` reads the visible ones) | **Live.** Public: `GET content/class-years` → visible `[{ id, year, linkText, image }]`, oldest first. Studio: `GET content/studio/class-years` (all, with `status`, newest first), `POST content/class-years`, `PATCH /:id`, `DELETE /:id` `{ year (4 digits, unique: else 409), linkText, image, status: "Visible" \| "Hidden" }`. Content Manager role. |
 | `profiles.listProfiles` / `getProfile` | `GET talent/profiles?page=&pageSize=` → `{ items, page, pageCount, total }`, `GET talent/profiles/:slug` (published only, allowlisted fields) (**live**) |
 | `bookings.requestBooking` | `POST talent/bookings` (public; rate limit per IP, re-validate every field, reject unknown talent IDs, drop honeypot hits: a filled `website` looks received and saves nothing) (**live**) |
 | `bookings.list/update/delete/setStatus` | `GET talent/bookings`, `PATCH talent/bookings/:id`, `PATCH talent/bookings` (bulk status), `DELETE talent/bookings` (bulk) (any Studio role reads; Content Manager acts; guest contact details) (**live**) |
@@ -179,9 +179,9 @@ These replace the web's earlier `me/watchlist` and `me/progress/:titleId`.
 | `GET content/faq` | | ✓ | `[{ question, answer }]`, edited in the Studio |
 | `GET app/config` | | ✓ | Public, cached a minute: `minVersion` per platform, feature flags, maintenance message |
 
-## Pay-per-view premiere pricing and editable billing periods (frontend ready, backend to build)
+## Pay-per-view premiere pricing and editable billing periods (built on the server, November 2026)
 
-**The full handoff, in build order with a test checklist, is `19-pricing-backend-handoff.md`.** The entries below are the short form.
+**The full handoff, in build order with a test checklist, is `19-pricing-backend-handoff.md`; its "Server status" says what is live.** The entries below are the short form.
 
 Built in the Studio and the stream site in demo mode. Against the live API nothing new is sent until `VITE_PRICING_V2=true` is set (the Studio then also shows the new screens). **The server is the only authority on price and on rental time.** What the pages show is for display.
 

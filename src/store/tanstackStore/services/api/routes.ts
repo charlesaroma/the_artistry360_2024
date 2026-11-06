@@ -54,6 +54,8 @@ export const routes = {
   contentEvents: "content/events",
   gallery: "gallery",
   galleryPhotos: "gallery/photos",
+  classYears: "content/class-years",
+  classYearsStudio: "content/studio/class-years",
   talent: "talent",
   talentProfiles: "talent/profiles",
   talentMonologues: "talent/monologues",

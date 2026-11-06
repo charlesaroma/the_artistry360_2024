@@ -6,6 +6,24 @@ For Josh. The frontends are finished and run on mocks; this is exactly what the 
 
 ---
 
+## Server status (Josh, 6 November 2026)
+
+Built and checked on the local server; **not on the live server until it is deployed** (add `VITE_PRICING_V2=true` to the Studio's `.env.production` then, not before). `.env.development` already has it.
+
+| Section | Status |
+|---|---|
+| 1, 2. Stages and titles | Live. `access.ppv` saved and returned; `priceUGX` worked out on every read. Leaving `ppv` out of a PATCH keeps the schedule; `ppv: null` takes it off. |
+| 3. Orders | Live. Price and stage locked into the order (`amountUGX`, new `ppvStage`). `409 price_changed` `{ stage, priceUGX, totalUGX }` when `expectedPriceUGX` is stale; the stream site's buy dialog now sends it. New: `409 included_in_plan` when a subscriber tries to buy a film their plan already covers. |
+| 4. Rentals and playback | Live. 24 hours from payment; plays before `premiereAt`; `403 locked` with `{ reason, stage, priceUGX, nextChangeAt }`; the play link never outlives the rental. `started` is gone from `rentals`. Rentals bought before this keep their old window. `GET payments/catalog` does not exist, so `rentalHours` isn't served; it's 24 in code (`RENTAL_HOURS`). |
+| 5. Billing periods and plans | Live, as specified. Plans also return `period` in the Studio list. A plan with active subscribers is archived (`active: false`) on delete. |
+| Monthly package | **Confirmed by the client:** subscribers watch ppv films at the standard stage; early access and premiere stay paid. Server (`services/streaming/pricing.mjs`) and the stream site's `accessFor` have it. **The app does not yet** (`check_access.dart`). |
+| 6. Defaults | Not built (optional); still in the browser. |
+| 7. App store products | Not built: the app buys on the website for now. |
+| 8. Class photos | Live; the Studio list is `GET content/studio/class-years`. `classYearsApi.ts` and the Classes page are wired to it. |
+| 9. Audit log | Title price, plan and billing period changes are recorded (`AuditEntry`: who, when, before, after). No Studio screen reads them yet. |
+
+---
+
 ## 0. How we switch over (nothing breaks while you build)
 
 - **Stream site and app:** read `access.ppv` when it is there; a title without it keeps its flat `access.priceUGX`. So you can ship titles first, with no client change.
