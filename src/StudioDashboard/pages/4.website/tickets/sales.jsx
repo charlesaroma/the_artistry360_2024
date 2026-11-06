@@ -1,20 +1,24 @@
 /* Studio Ticket Sales */
 // Who bought a ticket: search, totals and a CSV for the door or the books.
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, Gift } from "lucide-react";
 
 import DataTable from "@/components/dashboard/DataTable";
 import PageHeader from "@/components/dashboard/PageHeader";
 import Button from "@/components/ui/Button";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import Modal from "@/components/ui/Modal";
 import PageLoader from "@/components/ui/PageLoader";
-import { TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
+import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
-import { ticketEventsResource, ticketSalesQuery, useCollection } from "@/store/tanstackStore/queries/admin";
+import { ticketEventsResource, ticketSalesQuery, useCollection, useIssueTickets, useVoidTicket } from "@/store/tanstackStore/queries/admin";
 import { downloadCsv } from "@/utils/csv";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
-import { SALE_STATUS, saleColumns } from "./sections/saleColumns";
+import IssueForm from "./sections/IssueForm";
+import { makeSaleColumns, SALE_STATUS } from "./sections/saleColumns";
 
 function Tile({ label, value }) {
   return (
@@ -31,6 +35,14 @@ export default function StudioTicketSales() {
   const events = useCollection(ticketEventsResource);
   const { data: sales = [], isLoading } = useQuery({ ...ticketSalesQuery(id), enabled: TICKET_SALES_VIEWERS.includes(admin.role) });
   const event = events.items.find((e) => e.id === id);
+  const canManage = TICKET_MANAGERS.includes(admin.role);
+  const issue = useIssueTickets(id);
+  const voidIt = useVoidTicket();
+  const [issuing, setIssuing] = useState(false);
+  const [issued, setIssued] = useState(null); // the tickets just given out
+  const [voiding, setVoiding] = useState(null);
+  const [error, setError] = useState("");
+  const columns = makeSaleColumns(canManage ? { onVoid: setVoiding } : {});
 
   if (!TICKET_SALES_VIEWERS.includes(admin.role)) {
     return <p className="mx-auto max-w-xl rounded-2xl border border-border-default bg-surface-card/60 p-6 text-sm text-text-secondary">Ticket sales are for Content Managers, Finance and Super Admins.</p>;
@@ -42,11 +54,26 @@ export default function StudioTicketSales() {
   const seats = event?.types.reduce((n, t) => n + t.seats, 0) ?? 0;
   const checkedIn = live.filter((s) => s.status === "used").length;
 
+  const gifted = live.filter((s) => s.source === "complimentary").length;
+  // Per type: sold of seats, so the busy ones stand out.
+  const perType = (event?.types ?? []).map((t) => ({ ...t, n: live.filter((s) => s.typeId === t.id).length }));
+
+  const confirmVoid = async () => {
+    setError("");
+    try {
+      await voidIt.mutateAsync(voiding.code);
+    } catch (e) {
+      setError(e?.message || "That could not be voided.");
+    }
+    setVoiding(null);
+  };
+
+  const questions = event?.questions ?? [];
   const exportCsv = () =>
     downloadCsv(
       `tickets-${(event?.title ?? id).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.csv`,
-      ["Ticket", "Type", "Buyer", "Email", "Phone", "Paid (UGX)", "Bought", "Status", "Checked in at", "Order"],
-      sales.map((s) => [s.code, s.typeName, s.buyerName, s.email, s.phone, s.amountUGX, formatDateTime(s.paidAt), SALE_STATUS[s.status]?.label ?? s.status, s.usedAt ? formatDateTime(s.usedAt) : "", s.orderRef]),
+      ["Ticket", "Type", "Buyer", "Email", "Phone", "Paid (UGX)", "Bought", "Status", "Checked in at", "Order", "Source", "Note", ...questions.map((q) => q.label)],
+      sales.map((s) => [s.code, s.typeName, s.buyerName, s.email, s.phone, s.amountUGX, formatDateTime(s.paidAt), SALE_STATUS[s.status]?.label ?? s.status, s.usedAt ? formatDateTime(s.usedAt) : "", s.orderRef, s.source === "complimentary" ? "Complimentary" : "Purchase", s.note ?? "", ...questions.map((q) => s.answers?.[q.id] ?? "")]),
     );
 
   return (
@@ -56,6 +83,7 @@ export default function StudioTicketSales() {
       </Link>
       <PageHeader title={event ? `${event.title}: sales` : "Ticket sales"} description="Everyone who bought a ticket. Void tickets (from a reversed payment) are kept here but do not count.">
         <Button variant="ghost" onClick={exportCsv} disabled={sales.length === 0}><Download className="h-4 w-4" aria-hidden="true" /> Export CSV</Button>
+        {canManage && event && <Button variant="ghost" onClick={() => setIssuing(true)}><Gift className="h-4 w-4" aria-hidden="true" /> Issue free tickets</Button>}
         <Button to="/studio/tickets/check-in">Check-in</Button>
       </PageHeader>
 
@@ -66,12 +94,58 @@ export default function StudioTicketSales() {
         <Tile label="Revenue" value={formatUGX(revenue)} />
       </div>
 
+      {perType.length > 1 && (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Sales by ticket type">
+          {perType.map((t) => (
+            <li key={t.id} className="rounded-2xl border border-border-default bg-surface-card/60 p-4">
+              <p className="flex items-baseline justify-between gap-2 text-sm"><span className="truncate font-semibold text-text-primary">{t.name}</span><span className="shrink-0 font-mono text-xs text-text-secondary">{t.n} / {t.seats}</span></p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (t.n / t.seats) * 100)}%` }} /></div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {gifted > 0 && <p className="text-xs text-text-muted">{gifted} complimentary ticket{gifted === 1 ? "" : "s"} are included in the count; they add nothing to revenue.</p>}
+      {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm font-semibold text-danger">{error}</p>}
+
       <DataTable
-        columns={saleColumns}
+        columns={columns}
         data={sales}
         noun="tickets"
         emptyText="No tickets sold yet."
         search={{ placeholder: "Search by name, email, phone or ticket code", text: (s) => [s.code, s.buyerName, s.email, s.phone, s.typeName] }}
+      />
+    
+      {issuing && event && (
+        <Modal isOpen onClose={() => setIssuing(false)} title="Issue free tickets" size="md">
+          <IssueForm
+            event={event}
+            onCancel={() => setIssuing(false)}
+            onIssue={async (v) => {
+              const made = await issue.mutateAsync(v);
+              setIssuing(false);
+              setIssued(made);
+            }}
+          />
+        </Modal>
+      )}
+      {issued && (
+        <Modal isOpen onClose={() => setIssued(null)} title="Tickets issued" size="sm">
+          <p className="mb-4 text-sm text-text-secondary">{issued[0]?.email ? `The codes were emailed to ${issued[0].email}. ` : "No email was given: pass these codes on yourself. "}Each code works once at the door.</p>
+          <ul className="mb-6 flex flex-col gap-2">
+            {issued.map((t) => <li key={t.code} className="rounded-xl bg-white/5 px-4 py-3 text-center font-mono text-lg font-bold tracking-wider text-text-primary">{t.code}</li>)}
+          </ul>
+          <Button onClick={() => setIssued(null)} className="w-full">Done</Button>
+        </Modal>
+      )}
+      <ConfirmDialog
+        isOpen={Boolean(voiding)}
+        onClose={() => setVoiding(null)}
+        onConfirm={confirmVoid}
+        loading={voidIt.isPending}
+        title="Void this ticket?"
+        confirmLabel="Void ticket"
+        itemName={voiding?.code}
+        itemDetail="It will fail check-in and the seat is freed. This cannot be undone."
       />
     </div>
   );
