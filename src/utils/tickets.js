@@ -1,7 +1,20 @@
 /* Ticket Helpers */
 
-/** Most tickets in one order (the server enforces it too). */
+/** Most tickets in one order when an event sets no limit of its own (the server enforces it too). */
 export const MAX_TICKETS_PER_ORDER = 10;
+/** The highest limit an event may set for itself. */
+export const MAX_TICKETS_CEILING = 20;
+/** What one order may hold for this event. */
+export const maxPerOrderOf = (event) => event?.maxPerOrder || MAX_TICKETS_PER_ORDER;
+
+/** What kind of event it is: a label on the cards and a hint for search. Free to pick "Other". */
+export const TICKET_CATEGORIES = [
+  "Film and premiere", "Concert and music", "Theatre and performance", "Workshop and class", "Conference and talk",
+  "Festival and fair", "Sports", "Fundraiser", "Exhibition", "Other",
+];
+
+/** Shown when an event writes no terms of its own. */
+export const DEFAULT_TERMS = "One QR code admits one person, once. Keep your codes private: whoever scans a code first gets in. Tickets are non-refundable unless the event is cancelled or rescheduled.";
 
 /** "Sat 12 Dec 2026, 8:00 pm" in the viewer's time zone; empty when there is no date. */
 export function ticketWhen(startsAt) {
