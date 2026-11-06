@@ -4,16 +4,32 @@
 // PesaPal's return lands in a full tab (?OrderMerchantReference=…).
 import { useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, CalendarClock, LoaderCircle, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarClock, LoaderCircle, MapPin, Ticket } from "lucide-react";
+
+import DateBlock from "@/components/tickets/DateBlock";
+import { formatUGX } from "@/utils/formatCurrency";
 
 import PageLoader from "@/components/ui/PageLoader";
 import { ticketSeo } from "@/seo/seo";
 import { useSeo } from "@/seo/useSeo";
 import { usePaymentReturn, useTicketEvent } from "@/store/tanstackStore/queries/site";
-import { ticketWhen } from "@/utils/tickets";
+import { DEFAULT_TERMS, ticketWhen } from "@/utils/tickets";
+import Countdown from "./sections/Countdown";
 import IssuedTickets from "./sections/IssuedTickets";
 import PayDialog from "./sections/PayDialog";
 import TicketPurchase from "./sections/TicketPurchase";
+
+function Fact({ Icon, label, children }) {
+  return (
+    <div className="flex items-start gap-3 sm:px-5 sm:first:pl-0">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+      <div className="min-w-0">
+        <dt className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">{label}</dt>
+        <dd className="text-small font-semibold text-text-primary">{children}</dd>
+      </div>
+    </div>
+  );
+}
 
 export default function TicketDetailPage() {
   const { id } = useParams();
@@ -21,14 +37,15 @@ export default function TicketDetailPage() {
   const { data: event, isLoading } = useTicketEvent(id);
   useSeo(event && ticketSeo(event));
 
-  const [issued, setIssued] = useState(null);
+  const [issued, setIssued] = useState(null); // { tickets, receipt }
   const [checkout, setCheckout] = useState(null);
   const [payError, setPayError] = useState("");
 
   // Back from PesaPal in a full tab: the order is checked, never taken at the URL's word.
   const payment = usePaymentReturn(params.get("OrderMerchantReference"));
-  const returned = payment.order?.status === "completed" ? payment.order.tickets : null;
-  const tickets = issued ?? returned;
+  const returned = payment.order?.status === "completed" ? { tickets: payment.order.tickets, receipt: { reference: payment.order.reference, amountUGX: payment.order.amountUGX } } : null;
+  const bought = issued ?? returned;
+  const tickets = bought?.tickets ?? null;
 
   if (isLoading) return <PageLoader />;
   // A draft or unknown ticket: back to the list.
@@ -49,18 +66,36 @@ export default function TicketDetailPage() {
           </p>
         )}
         {payError && <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 p-4 text-small font-semibold text-danger">{payError}</p>}
-        {tickets && <IssuedTickets tickets={tickets} event={event} />}
+        {tickets && <IssuedTickets tickets={tickets} event={event} receipt={bought.receipt} />}
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
-          <div className="flex flex-col gap-6">
-            <img src={event.image} alt="" className="aspect-[4/3] w-full rounded-3xl object-cover" />
-            <div>
-              <h1 className="text-title text-text-primary">{event.title}</h1>
-              <div className="mt-4 flex flex-col gap-2 text-body text-text-secondary">
-                {when && <p className="flex items-center gap-2"><CalendarClock className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" /> {when}</p>}
-                {event.venue && <p className="flex items-center gap-2"><MapPin className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" /> {event.venue}</p>}
+          <div className="flex flex-col gap-8">
+            <div className="relative isolate flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[2rem] ring-1 ring-white/10 sm:min-h-[28rem]">
+              <img src={event.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/50 to-black/5" aria-hidden="true" />
+              <DateBlock startsAt={event.startsAt} className="absolute left-5 top-5 scale-110 origin-top-left" />
+              <div className="flex flex-col gap-3 p-6 sm:p-8">
+                <Countdown startsAt={event.startsAt} />
+                {event.category && <p className="eyebrow">{event.category}</p>}
+                <h1 className="text-title text-text-primary">{event.title}</h1>
+                <p className="text-small text-text-secondary">Organised by <span className="font-semibold text-text-primary">{event.organizer || "The Artistry360"}</span></p>
               </div>
-              <p className="mt-6 whitespace-pre-line text-lead leading-relaxed text-text-secondary">{event.description}</p>
+            </div>
+
+            <dl className="grid grid-cols-1 gap-5 border-y border-white/10 py-5 sm:grid-cols-3 sm:divide-x sm:divide-white/10">
+              <Fact Icon={CalendarClock} label="When">{when || "To be announced"}</Fact>
+              <Fact Icon={MapPin} label="Where">{event.venue || "To be announced"}</Fact>
+              <Fact Icon={Ticket} label="Entry">{event.fromUGX === 0 ? "Free" : `From ${formatUGX(event.fromUGX)}`}</Fact>
+            </dl>
+
+            <div className="max-w-[65ch]">
+              <h2 className="eyebrow mb-3">About this event</h2>
+              <p className="whitespace-pre-line text-lead leading-relaxed text-text-secondary">{event.description}</p>
+            </div>
+
+            <div className="max-w-[65ch] border-t border-white/10 pt-6">
+              <h2 className="eyebrow mb-3">Good to know</h2>
+              <p className="whitespace-pre-line text-small leading-relaxed text-text-muted">{event.terms || DEFAULT_TERMS}</p>
             </div>
           </div>
 
@@ -69,7 +104,7 @@ export default function TicketDetailPage() {
             <TicketPurchase
               key={tickets ? "bought" : "buying"}
               event={event}
-              onIssued={(t) => { setPayError(""); setIssued(t); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onIssued={(t, receipt) => { setPayError(""); setIssued({ tickets: t, receipt }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
               onCheckout={setCheckout}
             />
           </div>
@@ -79,7 +114,7 @@ export default function TicketDetailPage() {
       <PayDialog
         checkout={checkout}
         onClose={() => setCheckout(null)}
-        onCompleted={(order) => { setCheckout(null); setPayError(""); setIssued(order.tickets ?? []); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+        onCompleted={(order) => { setCheckout(null); setPayError(""); setIssued({ tickets: order.tickets ?? [], receipt: { reference: order.reference, amountUGX: order.amountUGX } }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
         onFailed={(message) => { setCheckout(null); setPayError(message.replace("nothing was added", "no tickets were issued")); }}
       />
     </div>
