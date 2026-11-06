@@ -97,7 +97,7 @@ export interface Title {
   poster: string;
   backdrop: string;
   video: TitleVideo;
-  access: { tier: AccessTier; priceUGX: number };
+  access: { tier: AccessTier; priceUGX: number; ppv?: PpvSchedule };
   publishStatus: PublishStatus;
   releaseAt: string | null;
   featured: boolean;
@@ -114,11 +114,33 @@ export interface VideoType {
 export type Category = VideoType;
 export type Advisory = VideoType;
 
+/**
+ * Pay-per-view price over time. Before `premiereAt`: early access; for
+ * `premiereDays` after it: premiere; then standard. The server decides the
+ * price actually charged; `access.priceUGX` is the price right now.
+ */
+export interface PpvSchedule {
+  premiereAt: string;
+  earlyUGX: number;
+  premiereUGX: number;
+  standardUGX: number;
+  premiereDays: number;
+}
+
+/** A way to bill a plan (Weekly, Monthly…). Edited in the Studio; a plan's `interval` is one of these ids. */
+export interface BillingPeriod {
+  id: Id;
+  name: string;
+  days: number;
+  active: boolean;
+}
+
 export interface Plan {
   id: Id;
   name: string;
   priceUGX: number;
-  interval: "month" | "quarter" | "year";
+  /** A billing period id ("month", "quarter", "year", "week", or one added in the Studio). */
+  interval: string;
   benefits: string[];
   active: boolean;
   highlight: boolean;
@@ -210,6 +232,17 @@ export interface Article {
   image: string;
   status: "Published" | "Draft";
 }
+/** A class year photo on /classes. Visible ones show, oldest class first. */
+export interface ClassYear {
+  id: Id;
+  /** "2024". A year, kept as text so it sorts and shows as typed. */
+  year: string;
+  /** The link under the year, e.g. "Meet our alumni 2024"; it goes to /gallery. */
+  linkText: string;
+  image: string;
+  status: "Visible" | "Hidden";
+}
+
 /** A gallery photo. Visible ones show on /gallery: "Alumni" in the slider, the rest in the grid. */
 export interface GalleryItem {
   id: Id;
