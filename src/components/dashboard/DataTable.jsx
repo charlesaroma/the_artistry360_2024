@@ -4,6 +4,7 @@ import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from "@
 import { ChevronDown, ChevronUp, ChevronsUpDown, Search, X } from "lucide-react";
 
 import { usePaging } from "@/components/dashboard/usePaging";
+import DataCards from "./DataCards";
 import TablePager, { TableSummary } from "./TablePager";
 
 /**
@@ -43,6 +44,17 @@ export default function DataTable({ columns, data, search, resetKey = "", noun =
   const all = table.getRowModel().rows;
   const paging = usePaging(all.length, { resetKey: `${resetKey}|${query}|${JSON.stringify(sorting)}`, pageSize });
   const rows = paging.slice(all);
+  // The same message for the table and the narrow card list.
+  const emptyContent = query ? (
+    <span className="flex flex-col items-center gap-3">
+      No {noun} match “{q.trim()}”.
+      <button type="button" onClick={() => setQ("")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-text-primary hover:border-brand">
+        <X className="h-3.5 w-3.5" aria-hidden="true" /> Clear search
+      </button>
+    </span>
+  ) : (
+    emptyText
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,9 +65,11 @@ export default function DataTable({ columns, data, search, resetKey = "", noun =
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={search.placeholder} className="input min-h-11 rounded-xl pl-10" />
         </label>
       )}
-      <div className="relative w-full overflow-hidden rounded-2xl border border-white/5 bg-surface-elevated/40 shadow-2xl backdrop-blur-md">
+      <div className="@container relative w-full overflow-hidden rounded-2xl border border-white/5 bg-surface-elevated/40 shadow-2xl backdrop-blur-md">
         <TableSummary paging={paging} noun={noun} />
-        <div className="overflow-x-auto">
+        {/* Narrow panel: cards. Wider: the table, which scrolls sideways if its columns need more room. */}
+        <DataCards rows={rows} empty={emptyContent} />
+        <div className="hidden overflow-x-auto @2xl:block">
           <table className="w-full border-collapse text-left font-sans">
             <thead>
               {table.getHeaderGroups().map((group) => (
@@ -99,16 +113,7 @@ export default function DataTable({ columns, data, search, resetKey = "", noun =
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={columns.length} className="px-6 py-16 text-center text-sm text-text-muted">
-                    {query ? (
-                      <span className="flex flex-col items-center gap-3">
-                        No {noun} match “{q.trim()}”.
-                        <button type="button" onClick={() => setQ("")} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-bold text-text-primary hover:border-brand">
-                          <X className="h-3.5 w-3.5" aria-hidden="true" /> Clear search
-                        </button>
-                      </span>
-                    ) : (
-                      emptyText
-                    )}
+                    {emptyContent}
                   </td>
                 </tr>
               )}
