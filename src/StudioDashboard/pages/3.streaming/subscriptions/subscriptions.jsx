@@ -70,13 +70,11 @@ export default function StreamingSubscriptions() {
         </p>
       </Panel>
 
-      {/* Editable billing periods and pay-per-view defaults: on in demo mode, live once the API has them. */}
-      {pricingV2 && (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-          <BillingPeriodsPanel periods={periods} plans={plans.items} />
-          <PpvDefaultsPanel />
-        </div>
-      )}
+      {/* Billing periods: always listed; editable (and the pay-per-view defaults) once the API has them. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <BillingPeriodsPanel periods={periods} plans={plans.items} readOnly={!pricingV2} />
+        {pricingV2 && <PpvDefaultsPanel />}
+      </div>
 
       <Panel title="Subscribers">
         <SubscribersTable subscribers={subscribers} planName={planName} />
