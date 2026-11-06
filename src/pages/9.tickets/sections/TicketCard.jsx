@@ -6,7 +6,7 @@ import { ArrowRight, CalendarClock, MapPin } from "lucide-react";
 
 import { formatUGX } from "@/utils/formatCurrency";
 import { priceLabel, ticketWhen } from "@/utils/tickets";
-import DateBlock from "./DateBlock";
+import DateBlock from "@/components/tickets/DateBlock";
 
 export default function TicketCard({ event, index = 0 }) {
   const closed = event.status === "Closed";
@@ -30,7 +30,11 @@ export default function TicketCard({ event, index = 0 }) {
         )}
       </span>
 
-      <span className="flex min-w-0 flex-1 flex-col gap-3 p-5 sm:p-6">
+      <span className="relative flex min-w-0 flex-1 flex-col gap-3 p-5 sm:border-l sm:border-dashed sm:border-white/20 sm:p-6">
+        {/* Side by side, the tear line runs down between picture and details. */}
+        <span aria-hidden="true" className="absolute -left-[10px] -top-[10px] hidden h-5 w-5 rounded-full bg-surface-primary sm:block" />
+        <span aria-hidden="true" className="absolute -bottom-[10px] -left-[10px] hidden h-5 w-5 rounded-full bg-surface-primary sm:block" />
+        {event.category && <span className="text-caption font-bold uppercase tracking-widest text-brand">{event.category}</span>}
         <span className="text-heading text-text-primary">{event.title}</span>
         <span className="flex flex-col gap-1.5 text-small text-text-secondary">
           {when && <span className="flex items-center gap-2"><CalendarClock className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /> {when}</span>}
@@ -38,9 +42,9 @@ export default function TicketCard({ event, index = 0 }) {
         </span>
 
         {/* The stub: a dashed tear line with a notch at each end. */}
-        <span className="relative mt-auto flex items-end justify-between gap-3 border-t border-dashed border-white/20 pt-4">
-          <span aria-hidden="true" className="absolute -left-[calc(1.25rem+10px)] -top-[10px] h-5 w-5 rounded-full bg-surface-primary sm:-left-[calc(1.5rem+10px)]" />
-          <span aria-hidden="true" className="absolute -right-[calc(1.25rem+10px)] -top-[10px] h-5 w-5 rounded-full bg-surface-primary sm:-right-[calc(1.5rem+10px)]" />
+        <span className="relative mt-auto flex items-end justify-between gap-3 border-t border-dashed border-white/20 pt-4 sm:border-solid sm:border-white/10">
+          <span aria-hidden="true" className="absolute -left-[calc(1.25rem+10px)] -top-[10px] h-5 w-5 rounded-full bg-surface-primary sm:hidden" />
+          <span aria-hidden="true" className="absolute -right-[calc(1.25rem+10px)] -top-[10px] h-5 w-5 rounded-full bg-surface-primary sm:hidden" />
           <span className="flex flex-col">
             <span className="text-caption font-bold uppercase tracking-widest text-text-muted">{event.fromUGX === 0 ? "Entry" : "From"}</span>
             <strong className="font-mono text-lg text-text-primary">{event.fromUGX === 0 ? "Free" : priceLabel(event.fromUGX, formatUGX)}</strong>
