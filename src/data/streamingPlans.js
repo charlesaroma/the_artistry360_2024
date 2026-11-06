@@ -1,6 +1,14 @@
 /* Streaming Plans Seed */
 // Subscription plans and a sample of subscribers (MOU 3D). Prices are
 // placeholders until The Artistry360 confirms pricing in Phase 1 (MOU 8.1).
+// How a plan can be billed. Studio-editable; a plan's `interval` is one of these ids.
+export const billingPeriodsSeed = [
+  { id: "week", name: "Weekly", days: 7, active: true },
+  { id: "month", name: "Monthly", days: 30, active: true },
+  { id: "quarter", name: "Every 3 months", days: 91, active: true },
+  { id: "year", name: "Yearly", days: 365, active: true },
+];
+
 export const streamingPlansSeed = [
   {
     id: "plan_monthly",
