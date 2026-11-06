@@ -29,6 +29,13 @@ export const apiRoot = `${apiBaseUrl}/api/${apiVersion}`;
  */
 export const useMockApi = (import.meta.env?.VITE_API_MOCKS ?? "true") !== "false";
 
+/**
+ * Premiere pricing for pay-per-view, editable billing periods and the
+ * pay-per-view defaults. On in demo mode; against the live API only once the
+ * server has them (set VITE_PRICING_V2=true). Until then nothing new is sent.
+ */
+export const pricingV2 = useMockApi || import.meta.env?.VITE_PRICING_V2 === "true";
+
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
   const query = toQuery(params);
