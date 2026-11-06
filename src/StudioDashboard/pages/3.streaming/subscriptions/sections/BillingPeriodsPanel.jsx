@@ -10,7 +10,7 @@ import Panel from "@/StudioDashboard/components/Panel";
 
 const EMPTY = { name: "", days: "30" };
 
-export default function BillingPeriodsPanel({ periods, plans }) {
+export default function BillingPeriodsPanel({ periods, plans, readOnly = false }) {
   const [editing, setEditing] = useState(null); // null | "new" | period
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
@@ -34,7 +34,7 @@ export default function BillingPeriodsPanel({ periods, plans }) {
   const remove = (p) => periods.remove(p.id).catch((e) => setError(e?.message || "Could not delete."));
 
   return (
-    <Panel title="Billing periods" action={<Button variant="ghost" onClick={() => open("new")}><Plus className="h-4 w-4" aria-hidden="true" /> Add</Button>}>
+    <Panel title="Billing periods" action={readOnly ? undefined : <Button variant="ghost" onClick={() => open("new")}><Plus className="h-4 w-4" aria-hidden="true" /> Add</Button>}>
       <ul className="flex flex-col divide-y divide-white/5">
         {periods.items.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
@@ -42,6 +42,8 @@ export default function BillingPeriodsPanel({ periods, plans }) {
               <p className={`text-sm font-semibold ${p.active ? "text-text-primary" : "text-text-muted line-through"}`}>{p.name}</p>
               <p className="text-xs text-text-muted">{p.days} days · used by {usedBy(p.id)} plan{usedBy(p.id) === 1 ? "" : "s"}</p>
             </div>
+            {!readOnly && (
+            <>
             <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-text-secondary">
               <input type="checkbox" className="h-4 w-4 accent-(--color-brand)" checked={p.active} onChange={() => toggle(p)} /> On
             </label>
@@ -54,6 +56,8 @@ export default function BillingPeriodsPanel({ periods, plans }) {
               aria-label={`Delete ${p.name}`}
               className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-danger-muted hover:text-danger disabled:cursor-not-allowed disabled:opacity-30"
             ><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+            </>
+            )}
           </li>
         ))}
       </ul>
@@ -71,7 +75,11 @@ export default function BillingPeriodsPanel({ periods, plans }) {
         </div>
       )}
       {error && <p role="alert" className="mt-3 text-sm font-semibold text-danger">{error}</p>}
-      <p className="mt-4 text-xs text-text-muted">A new length applies to new payments only. Members already subscribed keep the days they paid for.</p>
+      <p className="mt-4 text-xs text-text-muted">
+        {readOnly
+          ? "These are the billing options plans can use today. Adding a weekly period, renaming or changing a length arrives with the next server update; this list becomes editable then."
+          : "A new length applies to new payments only. Members already subscribed keep the days they paid for."}
+      </p>
     </Panel>
   );
 }
