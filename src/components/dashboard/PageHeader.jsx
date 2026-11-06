@@ -11,7 +11,7 @@ export default function PageHeader({ title, description, children }) {
         <h1 className="text-2xl font-bold text-text-primary md:text-3xl">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-text-muted">{description}</p>}
       </div>
-      {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
+      {children && <div className="flex w-full flex-wrap gap-2 md:w-auto md:shrink-0 [&>*]:flex-1 md:[&>*]:flex-none">{children}</div>}
     </header>
   );
 }
