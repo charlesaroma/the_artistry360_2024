@@ -12,7 +12,7 @@ import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { useBuyTickets, useCharges } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
-import { MAX_TICKETS_PER_ORDER, priceLabel, ticketWhen } from "@/utils/tickets";
+import { maxPerOrderOf, priceLabel, ticketWhen } from "@/utils/tickets";
 import QuantityStepper from "./QuantityStepper";
 
 const baseSchema = z.object({
@@ -24,10 +24,15 @@ const baseSchema = z.object({
 /** The buyer's details plus an answer per question; a required one cannot be blank. */
 const schemaFor = (questions = []) =>
   baseSchema.extend({
-    answers: z.object(Object.fromEntries(questions.map((q) => [q.id, q.required ? z.string().trim().min(1, "Please answer this.").max(120) : z.string().trim().max(120)]))),
+    answers: z.object(Object.fromEntries(questions.map((q) => [q.id, q.required ? z.string().trim().min(1, q.kind === "choice" ? "Please choose one." : "Please answer this.").max(120) : z.string().trim().max(120)]))),
   });
 
+function Step({ n }) {
+  return <span className="grid h-6 w-6 place-items-center rounded-full bg-brand text-xs font-bold text-black" aria-hidden="true">{n}</span>;
+}
+
 export default function TicketPurchase({ event, onIssued, onCheckout }) {
+  const limit = maxPerOrderOf(event);
   const [qty, setQty] = useState({});
   const [error, setError] = useState("");
   const buy = useBuyTickets();
@@ -45,7 +50,7 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
     setQty((q) => {
       const total = Object.values(q).reduce((n, v) => n + v, 0);
       const mine = q[type.id] ?? 0;
-      const room = canBuy(type) ? Math.min(type.seatsLeft, MAX_TICKETS_PER_ORDER - (total - mine)) : 0;
+      const room = canBuy(type) ? Math.min(type.seatsLeft, limit - (total - mine)) : 0;
       return { ...q, [type.id]: Math.min(Math.max(0, mine + delta), Math.max(0, room)) };
     });
 
@@ -58,7 +63,7 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
       // Live: the PesaPal window. Demo: the tickets, already issued.
       // A free order has nothing to pay: the tickets come straight back.
       if ("redirectUrl" in result) onCheckout({ ...result, amountUGX: charges.totalUGX, label: `${count} ticket${count > 1 ? "s" : ""} · ${event.title}` });
-      else onIssued(result.tickets);
+      else onIssued(result.tickets, { reference: result.reference, amountUGX: result.amountUGX, buyerName: buyer.name, paidAt: new Date().toISOString() });
     } catch (e) {
       setError(e?.message || "We could not start the payment. Check your connection and try again.");
     }
@@ -76,10 +81,10 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-surface-card p-5 sm:p-6">
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Choose tickets</legend>
+        <legend className="mb-1 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-text-secondary"><Step n={1} /> Choose tickets</legend>
         {event.types.map((t) => {
           const others = count - (qty[t.id] ?? 0);
-          const max = Math.max(0, Math.min(t.seatsLeft, MAX_TICKETS_PER_ORDER - others));
+          const max = Math.max(0, Math.min(t.seatsLeft, limit - others));
           return (
             <div key={t.id} className={`flex items-center justify-between gap-3 ${canBuy(t) ? "" : "opacity-70"}`}>
               <div className="min-w-0">
@@ -98,16 +103,18 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
             </div>
           );
         })}
-        <p className="text-caption text-text-muted">Up to {MAX_TICKETS_PER_ORDER} tickets at a time.</p>
+        <p className="text-caption text-text-muted">Up to {limit} tickets at a time.</p>
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Your details</legend>
+        <legend className="mb-1 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-text-secondary"><Step n={2} /> Your details</legend>
         <Field label="Full name" autoComplete="name" input={register("name")} error={errors.name?.message} />
         <Field label="Email" type="email" autoComplete="email" input={register("email")} error={errors.email?.message} hint="Your tickets are sent here." />
         <Field label="Phone" type="tel" inputMode="tel" autoComplete="tel" input={register("phone")} error={errors.phone?.message} />
         {(event.questions ?? []).map((q) => (
-          <Field key={q.id} label={q.required ? q.label : `${q.label} (optional)`} input={register(`answers.${q.id}`)} error={errors.answers?.[q.id]?.message} />
+          q.kind === "choice"
+            ? <Field key={q.id} label={q.required ? q.label : `${q.label} (optional)`} options={[{ value: "", label: "Choose…" }, ...(q.options ?? []).map((o) => ({ value: o, label: o }))]} input={register(`answers.${q.id}`)} error={errors.answers?.[q.id]?.message} />
+            : <Field key={q.id} label={q.required ? q.label : `${q.label} (optional)`} input={register(`answers.${q.id}`)} error={errors.answers?.[q.id]?.message} />
         ))}
       </fieldset>
 
