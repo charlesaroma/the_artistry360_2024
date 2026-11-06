@@ -63,8 +63,8 @@ export const streamingTitlesSeed = [
     poster: "https://images.unsplash.com/photo-1507924538820-ede94a04019d?auto=format&fit=crop&q=80&w=480",
     backdrop: "",
     video: { status: "processing", assetId: "ast_demo_003", duration: 0, width: 0, height: 0, fileName: "silent-echo-final.mov", size: 9663676416 },
-    // Premiere pricing: early access until the premiere, 50K for two weeks, then 1,000.
-    access: { tier: "ppv", priceUGX: 100000, ppv: { premiereAt: "2026-12-12T18:00:00.000Z", earlyUGX: 100000, premiereUGX: 50000, standardUGX: 1000, premiereDays: 14 } },
+    // One fee the client edits any time, and a premiere announced with a ticket link.
+    access: { tier: "ppv", priceUGX: 100000, premiereAt: "2026-12-12T18:00:00.000Z", ticketUrl: "https://tickets.example.com/the-silent-echo" },
     publishStatus: "draft",
     releaseAt: null,
     featured: false,
