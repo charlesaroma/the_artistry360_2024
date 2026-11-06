@@ -608,6 +608,8 @@ export interface TicketEvent {
   image: string;
   startsAt: string | null;
   venue: string;
+  /** Who runs the event, shown on the ticket page, the tickets and the receipt. Empty means The Artistry360. */
+  organizer?: string;
   status: TicketEventStatus;
   types: TicketType[];
   /** Extra details asked at checkout; the answers come back on each sale. */
@@ -635,6 +637,7 @@ export interface PublicTicketEvent {
   image: string;
   startsAt: string | null;
   venue: string;
+  organizer?: string;
   status: Exclude<TicketEventStatus, "Draft">;
   types: PublicTicketType[];
   questions?: TicketQuestion[];
