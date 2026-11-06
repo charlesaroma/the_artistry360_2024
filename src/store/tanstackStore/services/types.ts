@@ -584,7 +584,19 @@ export interface TicketType {
   priceUGX: number;
   /** Capacity for this type. */
   seats: number;
+  /** What this type includes ("Front rows, meet-and-greet"); shown under its name. Optional. */
+  perk?: string;
+  /** Sales window, e.g. an early-bird price: buyers can pick this type only between these (ISO). Optional. */
+  onSaleFrom?: string | null;
+  onSaleUntil?: string | null;
   sold?: number;
+}
+
+/** A question asked once per order at checkout ("T-shirt size", "Name for the certificate"). */
+export interface TicketQuestion {
+  id: Id;
+  label: string;
+  required: boolean;
 }
 
 /** What the Studio edits: a ticket the admin posts, with its image and what it is for. */
@@ -598,6 +610,8 @@ export interface TicketEvent {
   venue: string;
   status: TicketEventStatus;
   types: TicketType[];
+  /** Extra details asked at checkout; the answers come back on each sale. */
+  questions?: TicketQuestion[];
   createdAt?: string;
 }
 
@@ -606,8 +620,13 @@ export interface PublicTicketType {
   id: Id;
   name: string;
   priceUGX: number;
+  perk?: string;
   seatsLeft: number;
   soldOut: boolean;
+  /** `upcoming` before `onSaleFrom`, `ended` after `onSaleUntil`; only `open` can be bought. */
+  window: "open" | "upcoming" | "ended";
+  onSaleFrom?: string | null;
+  onSaleUntil?: string | null;
 }
 export interface PublicTicketEvent {
   id: Id;
@@ -618,6 +637,7 @@ export interface PublicTicketEvent {
   venue: string;
   status: Exclude<TicketEventStatus, "Draft">;
   types: PublicTicketType[];
+  questions?: TicketQuestion[];
   soldOut: boolean;
   fromUGX: number;
 }
@@ -651,9 +671,46 @@ export interface TicketSale {
   orderRef: string;
   status: "valid" | "used" | "void";
   usedAt: string | null;
+  /** `purchase` through PesaPal; `complimentary` issued by Studio staff (a guest, cast, press), amount 0. */
+  source?: "purchase" | "complimentary";
+  /** Why a complimentary ticket was issued, and who by (the server fills `issuedBy` from the session). */
+  note?: string;
+  issuedBy?: string;
+  /** The buyer's answers to the event's questions, keyed by question id. */
+  answers?: Record<string, string>;
 }
 
-export interface CheckInResult {
+/** One line of the door's offline guest list: just what is needed to let someone in. */
+export interface GuestListEntry {
+  code: string;
+  typeName: string;
+  buyerName: string;
+  status: "valid" | "used";
+}
+
+/** A check-in made offline, replayed when the connection returns. `at` is when it happened on the phone. */
+export interface OfflineCheckIn {
+  code: string;
+  at: string;
+}
+export interface SyncResult {
+  code: string;
   result: "valid" | "used" | "invalid";
+}
+
+/** `wrong_event`: a real ticket, but for another event than the door is checking. */
+export interface CheckInResult {
+  result: "valid" | "used" | "invalid" | "wrong_event";
   ticket?: TicketSale;
+  /** The title of the event the ticket is really for (with `wrong_event`). */
+  eventTitle?: string;
+}
+
+export interface IssueTicketsInput {
+  typeId: Id;
+  qty: number;
+  name: string;
+  email?: string;
+  phone?: string;
+  note: string;
 }
