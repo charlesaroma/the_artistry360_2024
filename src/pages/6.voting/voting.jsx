@@ -49,11 +49,8 @@ export default function VotingPage() {
     <div className="page-top section-b relative w-full">
       <div className="shell flex flex-col gap-[clamp(2rem,4vw,3.5rem)]">
 
-        {/* Page Header: compact, so the campaigns lead */}
-        <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h1 className="text-heading font-bold text-text-primary">Voting</h1>
-          <p className="text-small text-text-muted">One free vote a day · support your favourites</p>
-        </header>
+        {/* No visible heading (the client wants the campaigns to lead); kept for screen readers and search engines. */}
+        <h1 className="sr-only">Voting</h1>
 
         {/* Featured */}
         {featured && <FeaturedCampaign campaign={featured} />}
