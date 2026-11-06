@@ -4,7 +4,9 @@ import { useFormContext } from "react-hook-form";
 import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
+import { pricingV2 } from "@/store/tanstackStore/queries/admin";
 import { ACCESS_TIERS, localTimeZone } from "@/utils/streaming";
+import PpvSchedule from "./PpvSchedule";
 
 const PUBLISH_CHOICES = [
   { value: "draft", label: "Save as draft", hint: "Only visible in the Studio." },
@@ -46,8 +48,9 @@ export default function AccessFields({ videoReady = true }) {
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Who can watch</legend>
         <RadioCards name="access.tier" options={ACCESS_TIERS} />
-        {/* Price only matters for pay-per-view. */}
-        {tier === "ppv" && (
+        {/* Pay-per-view: the price follows the premiere; against an API without that, one price. */}
+        {tier === "ppv" && pricingV2 && <PpvSchedule />}
+        {tier === "ppv" && !pricingV2 && (
           <Field
             label="Price (UGX)"
             type="number"
