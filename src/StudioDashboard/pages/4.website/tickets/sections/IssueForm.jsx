@@ -8,11 +8,11 @@ import { z } from "zod";
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { MAX_TICKETS_PER_ORDER } from "@/utils/tickets";
+import { maxPerOrderOf } from "@/utils/tickets";
 
-const schema = z.object({
+const schemaFor = (max) => z.object({
   typeId: z.string().min(1, "Choose a ticket type."),
-  qty: z.coerce.number().int("Whole tickets only.").min(1, "At least 1.").max(MAX_TICKETS_PER_ORDER, `Up to ${MAX_TICKETS_PER_ORDER} at a time.`),
+  qty: z.coerce.number().int("Whole tickets only.").min(1, "At least 1.").max(max, `Up to ${max} at a time.`),
   name: z.string().trim().min(2, "Enter the guest's name.").max(80),
   email: z.union([z.literal(""), z.string().trim().email("Enter a valid email, or leave it empty.")]),
   phone: z.string().trim().max(20),
@@ -23,7 +23,7 @@ export default function IssueForm({ event, onIssue, onCancel }) {
   const [problem, setProblem] = useState("");
   const [saving, setSaving] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schemaFor(maxPerOrderOf(event))),
     defaultValues: { typeId: event.types[0]?.id ?? "", qty: 1, name: "", email: "", phone: "", note: "" },
   });
 
