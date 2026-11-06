@@ -10,10 +10,10 @@ import { useMockApi } from "../api/config";
 import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection, type NewRow } from "../store/collectionStore";
-import type { CheckInResult, IssuedTicket, PublicTicketEvent, TicketBuyer, TicketEvent, TicketSale } from "../types";
+import type { CheckInResult, GuestListEntry, IssuedTicket, IssueTicketsInput, OfflineCheckIn, PublicTicketEvent, PublicTicketType, SyncResult, TicketBuyer, TicketEvent, TicketSale } from "../types";
 import type { Checkout } from "../voting/campaignsApi";
 import { ticketEventsSeed } from "@/data/tickets";
-import { MAX_TICKETS_PER_ORDER } from "@/utils/tickets";
+import { MAX_TICKETS_PER_ORDER, typeWindow } from "@/utils/tickets";
 
 const events = createCollection<TicketEvent>("ticket-events", ticketEventsSeed as TicketEvent[], { idPrefix: "tkt_evt" });
 const sales = createCollection<TicketSale>("ticket-sales", [], { idPrefix: "sale" });
@@ -34,8 +34,12 @@ const withSold = (e: TicketEvent): TicketEvent => ({ ...e, types: e.types.map((t
 function toPublic(e: TicketEvent): PublicTicketEvent {
   const types = e.types.map((t) => {
     const seatsLeft = Math.max(0, t.seats - soldOf(e.id, t.id));
-    return { id: t.id, name: t.name, priceUGX: t.priceUGX, seatsLeft, soldOut: seatsLeft === 0 };
+    return {
+      id: t.id, name: t.name, priceUGX: t.priceUGX, perk: t.perk, seatsLeft, soldOut: seatsLeft === 0,
+      window: typeWindow(t) as PublicTicketType["window"], onSaleFrom: t.onSaleFrom ?? null, onSaleUntil: t.onSaleUntil ?? null,
+    };
   });
+  const buyable = types.filter((t) => t.window === "open" && !t.soldOut);
   return {
     id: e.id,
     title: e.title,
@@ -45,8 +49,10 @@ function toPublic(e: TicketEvent): PublicTicketEvent {
     venue: e.venue,
     status: e.status === "Closed" ? "Closed" : "On sale",
     types,
+    questions: e.questions ?? [],
     soldOut: types.length > 0 && types.every((t) => t.soldOut),
-    fromUGX: types.length ? Math.min(...types.map((t) => t.priceUGX)) : 0,
+    // The cheapest ticket a person can buy right now (else the cheapest there is).
+    fromUGX: Math.min(...(buyable.length ? buyable : types).map((t) => t.priceUGX)),
   };
 }
 
@@ -72,6 +78,8 @@ export interface BuyTicketsInput {
   eventId: Id;
   items: { typeId: Id; qty: number }[];
   buyer: TicketBuyer;
+  /** Answers to the event's questions, keyed by question id. */
+  answers?: Record<string, string>;
 }
 /** Live: a PesaPal checkout. Demo: the tickets, already issued. */
 export type BuyTicketsResult = Checkout | { reference: string; amountUGX: number; tickets: IssuedTicket[] };
@@ -83,9 +91,9 @@ export type BuyTicketsResult = Checkout | { reference: string; amountUGX: number
  * and answers a checkout for the PesaPal window; the codes exist only once
  * PesaPal confirms. Demo: the pause stands in for PesaPal.
  */
-export function buyTickets({ eventId, items, buyer }: BuyTicketsInput): Promise<BuyTicketsResult> {
+export function buyTickets({ eventId, items, buyer, answers }: BuyTicketsInput): Promise<BuyTicketsResult> {
   if (!useMockApi) {
-    const body = { kind: "ticket", eventId, items: items.map((i) => ({ ticketTypeId: i.typeId, qty: i.qty })), buyer };
+    const body = { kind: "ticket", eventId, items: items.map((i) => ({ ticketTypeId: i.typeId, qty: i.qty })), buyer, ...(answers ? { answers } : {}) };
     return http.post<Checkout>(routes.paymentOrders, body);
   }
   return mockApi(() => {
@@ -97,10 +105,14 @@ export function buyTickets({ eventId, items, buyer }: BuyTicketsInput): Promise<
     if (count > MAX_TICKETS_PER_ORDER) throw new ApiError(`You can buy up to ${MAX_TICKETS_PER_ORDER} tickets at a time.`, 422);
     if (!buyer.name.trim() || !buyer.email.trim() || !buyer.phone.trim()) throw new ApiError("Enter your name, email and phone.", 422);
 
+    for (const q of e.questions ?? []) {
+      if (q.required && !answers?.[q.id]?.trim()) throw new ApiError(`Please answer: ${q.label}`, 422);
+    }
     // Seats first, so a failed order sells nothing.
     for (const i of chosen) {
       const t = e.types.find((x) => x.id === i.typeId);
       if (!t) throw new ApiError("That ticket type is not available.", 422);
+      if (typeWindow(t) !== "open") throw new ApiError(`${t.name} tickets are not on sale right now.`, 409, { code: "not_open" });
       if (t.seats - soldOf(e.id, t.id) < i.qty) throw new ApiError(`${t.name} tickets are sold out or have too few left.`, 409, { code: "sold_out" });
     }
     const reference = `TKT-ORD-${Date.now().toString(36).toUpperCase()}`;
@@ -116,7 +128,7 @@ export function buyTickets({ eventId, items, buyer }: BuyTicketsInput): Promise<
         sales.create({
           id: code, code, eventId: e.id, typeId: t.id, typeName: t.name,
           buyerName: buyer.name.trim(), email: buyer.email.trim(), phone: buyer.phone.trim(),
-          amountUGX: t.priceUGX, paidAt, orderRef: reference, status: "valid", usedAt: null,
+          amountUGX: t.priceUGX, paidAt, orderRef: reference, status: "valid", usedAt: null, source: "purchase", answers,
         });
       }
     }
@@ -155,18 +167,91 @@ export const listTicketSales = (eventId: Id, { signal }: RequestOptions = {}) =>
     : mockApi(() => sales.list().filter((s) => s.eventId === eventId).sort((a, b) => b.paidAt.localeCompare(a.paidAt)), 250, signal);
 
 /**
- * Check a ticket in at the door. Live: `POST tickets/check-in { code }` →
- * `{ result: "valid" | "used" | "invalid", ticket? }`. "valid" marks it used,
- * so the same code is "used" the second time.
+ * Issue complimentary tickets (a guest, cast, press): no payment, amount 0,
+ * marked `complimentary` with a note. Live: `POST tickets/events/:id/issue`
+ * `{ typeId, qty, name, email?, phone?, note }` → the new `TicketSale[]`;
+ * the server checks seats like a purchase, takes `issuedBy` from the session
+ * and emails the codes when there is an email.
  */
-export function checkInTicket(code: string): Promise<CheckInResult> {
+export function issueTickets(eventId: Id, input: IssueTicketsInput): Promise<TicketSale[]> {
+  if (!useMockApi) return http.post<TicketSale[]>(`${path(eventId)}/issue`, input, admin);
+  return mockApi(() => {
+    const e = events.get(eventId);
+    if (!e) throw new ApiError("We could not find that ticket.", 404);
+    const t = e.types.find((x) => x.id === input.typeId);
+    if (!t) throw new ApiError("That ticket type is not available.", 422);
+    if (!Number.isInteger(input.qty) || input.qty < 1 || input.qty > MAX_TICKETS_PER_ORDER) throw new ApiError(`Issue 1 to ${MAX_TICKETS_PER_ORDER} tickets at a time.`, 422);
+    if (!input.name.trim() || !input.note.trim()) throw new ApiError("Enter the guest's name and why they get a free ticket.", 422);
+    if (t.seats - soldOf(e.id, t.id) < input.qty) throw new ApiError(`${t.name} has only ${Math.max(0, t.seats - soldOf(e.id, t.id))} seats left.`, 409, { code: "sold_out" });
+    const reference = `TKT-COMP-${Date.now().toString(36).toUpperCase()}`;
+    const paidAt = new Date().toISOString();
+    return Array.from({ length: input.qty }, () => {
+      const code = newCode();
+      return sales.create({
+        id: code, code, eventId: e.id, typeId: t.id, typeName: t.name,
+        buyerName: input.name.trim(), email: input.email?.trim() ?? "", phone: input.phone?.trim() ?? "",
+        amountUGX: 0, paidAt, orderRef: reference, status: "valid", usedAt: null, source: "complimentary", note: input.note.trim(), issuedBy: "You",
+      });
+    });
+  }, 400);
+}
+
+/**
+ * Void a ticket (a refund, a lost or duplicated ticket): it fails check-in and
+ * frees the seat. A checked-in ticket cannot be voided. Live:
+ * `PATCH tickets/sales/:code { status: "void" }`.
+ */
+export const voidTicket = (code: string) =>
+  !useMockApi
+    ? http.patch<TicketSale>(`${routes.ticketSales}/${encodeURIComponent(code)}`, { status: "void" }, admin)
+    : mockApi(() => {
+        const s = sales.get(code);
+        if (!s) throw new ApiError("We could not find that ticket.", 404);
+        if (s.status === "used") throw new ApiError("That ticket was already checked in.", 409);
+        return sales.update(code, { status: "void" }) as TicketSale;
+      }, 300);
+
+/**
+ * Check a ticket in at the door. Live: `POST tickets/check-in { code, eventId? }`
+ * → `{ result: "valid" | "used" | "invalid" | "wrong_event", ticket?, eventTitle? }`.
+ * "valid" marks it used, so the same code is "used" the second time. With an
+ * `eventId` a ticket for another event is "wrong_event" and is NOT marked used.
+ */
+export function checkInTicket({ code, eventId }: { code: string; eventId?: Id }): Promise<CheckInResult> {
   const clean = code.trim().toUpperCase();
-  if (!useMockApi) return http.post<CheckInResult>(routes.ticketCheckIn, { code: clean }, admin);
+  if (!useMockApi) return http.post<CheckInResult>(routes.ticketCheckIn, { code: clean, ...(eventId ? { eventId } : {}) }, admin);
   return mockApi(() => {
     const s = sales.get(clean);
     if (!s || s.status === "void") return { result: "invalid" as const };
+    if (eventId && s.eventId !== eventId) return { result: "wrong_event" as const, ticket: s, eventTitle: events.get(s.eventId)?.title };
     if (s.status === "used") return { result: "used" as const, ticket: s };
     const used = sales.update(clean, { status: "used", usedAt: new Date().toISOString() });
     return { result: "valid" as const, ticket: used ?? s };
   }, 300);
+}
+
+/**
+ * The door's offline guest list for one event: every valid or used ticket's
+ * code, type and buyer name, nothing else (no email or phone). Live:
+ * `GET tickets/events/:id/guest-list`, open to every Studio role like check-in.
+ */
+export const getGuestList = (eventId: Id): Promise<GuestListEntry[]> =>
+  !useMockApi
+    ? http.get<GuestListEntry[]>(`${path(eventId)}/guest-list`, admin)
+    : mockApi(() => sales.list().filter((s) => s.eventId === eventId && s.status !== "void").map((s) => ({ code: s.code, typeName: s.typeName, buyerName: s.buyerName, status: s.status as "valid" | "used" })), 300);
+
+/**
+ * Replay check-ins made offline, oldest first. Live: `POST tickets/check-in/sync
+ * { eventId, checkIns: [{ code, at }] }` → one answer per code: `valid` (marked
+ * used, with `usedAt` = `at`), `used` (someone else got in first) or `invalid`.
+ */
+export function syncCheckIns(eventId: Id, checkIns: OfflineCheckIn[]): Promise<SyncResult[]> {
+  if (!useMockApi) return http.post<SyncResult[]>(`${routes.ticketCheckIn}/sync`, { eventId, checkIns }, admin);
+  return mockApi(() => checkIns.map(({ code, at }) => {
+    const s = sales.get(code);
+    if (!s || s.status === "void" || s.eventId !== eventId) return { code, result: "invalid" as const };
+    if (s.status === "used") return { code, result: "used" as const };
+    sales.update(code, { status: "used", usedAt: at });
+    return { code, result: "valid" as const };
+  }), 400);
 }
