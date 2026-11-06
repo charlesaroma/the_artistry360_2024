@@ -12,8 +12,22 @@ import UploadDock from "./components/UploadDock";
 import UploadsProvider from "./lib/uploads/UploadsProvider";
 import { useStudioPage } from "./lib/useStudioPage";
 
+const NAV_KEY = "a360-studio-nav-collapsed";
+const DESKTOP = "(min-width: 1024px)";
+
 export default function StudioLayout() {
+  // Below lg the menu is a drawer (menuOpen); from lg up it is a column that can be hidden (collapsed, remembered).
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(NAV_KEY) === "1"; } catch { return false; }
+  });
+  const toggleMenu = () => {
+    if (!window.matchMedia(DESKTOP).matches) return setMenuOpen(true);
+    setCollapsed((c) => {
+      try { localStorage.setItem(NAV_KEY, c ? "0" : "1"); } catch { /* private mode: lasts this visit */ }
+      return !c;
+    });
+  };
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const mainRef = useRef(null);
@@ -37,11 +51,11 @@ export default function StudioLayout() {
   return (
     <UploadsProvider>
     <div className="flex h-dvh overflow-hidden bg-surface-secondary text-text-primary">
-      <StudioSidebar mobileOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+      <StudioSidebar mobileOpen={menuOpen} collapsed={collapsed} onClose={() => setMenuOpen(false)} />
 
       <main ref={mainRef} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
-        <StudioHeader onOpenMenu={() => setMenuOpen(true)} onLogout={handleLogout} />
-        <div className="min-w-0 flex-1 p-4 sm:p-6 md:p-10">
+        <StudioHeader onToggleMenu={toggleMenu} navCollapsed={collapsed} onLogout={handleLogout} />
+        <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">
           {/* Each module is its own chunk; the shell stays put while one loads */}
           <QueryErrorBoundary resetKey={pathname}>
             <Suspense fallback={<PageLoader className="min-h-[60vh]" />}>

@@ -6,8 +6,8 @@
  */
 export default function PageHeader({ title, description, children }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
+    <header className="mb-6 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0 md:flex-1">
         <h1 className="text-2xl font-bold text-text-primary md:text-3xl">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-text-muted">{description}</p>}
       </div>

@@ -6,11 +6,11 @@ import NotificationsMenu from "./NotificationsMenu";
 import StudioBreadcrumb from "./StudioBreadcrumb";
 import ProfileMenu from "./ProfileMenu";
 
-export default function StudioHeader({ onOpenMenu, onLogout }) {
+export default function StudioHeader({ onToggleMenu, navCollapsed = false, onLogout }) {
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-surface-elevated/90 px-4 backdrop-blur-sm sm:px-6">
-      {/* Menu Toggle: the sidebar is always visible from md up. */}
-      <button type="button" onClick={onOpenMenu} aria-label="Open menu" className="grid h-11 w-11 cursor-pointer place-items-center text-text-primary md:hidden">
+      {/* Menu toggle: opens the drawer below lg; from lg up it hides or shows the sidebar. */}
+      <button type="button" onClick={onToggleMenu} aria-label="Menu" aria-expanded={!navCollapsed} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center text-text-primary">
         <Menu className="h-6 w-6" aria-hidden="true" />
       </button>
       <StudioBreadcrumb />

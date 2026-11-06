@@ -15,11 +15,11 @@ function StudioMark({ className }) {
   );
 }
 
-export default function StudioSidebar({ mobileOpen, onClose }) {
+export default function StudioSidebar({ mobileOpen, collapsed = false, onClose }) {
   return (
     <>
-      {/* Desktop */}
-      <aside className="relative z-20 hidden w-64 shrink-0 flex-col overflow-hidden border-r border-white/5 bg-surface-elevated/80 backdrop-blur-xl md:flex">
+      {/* Desktop (lg and up): a column the header button can hide */}
+      <aside className={cn("relative z-20 hidden w-64 shrink-0 flex-col overflow-hidden border-r border-white/5 bg-surface-elevated/80 backdrop-blur-xl", !collapsed && "lg:flex")} aria-hidden={collapsed}>
         <div className="pointer-events-none absolute -left-24 -top-24 h-48 w-48 rounded-full bg-brand/10 blur-[80px]" />
         <div className="relative z-10 flex items-center justify-center border-b border-white/5 px-8 py-6">
           <StudioMark className="h-12 w-auto" />
@@ -27,10 +27,10 @@ export default function StudioSidebar({ mobileOpen, onClose }) {
         <StudioNavList />
       </aside>
 
-      {/* Mobile drawer - always mounted so it can animate */}
+      {/* Drawer (phones and tablets) - always mounted so it can animate */}
       <div
         className={cn(
-          "fixed inset-0 z-50 transition-opacity duration-300 md:hidden",
+          "fixed inset-0 z-50 transition-opacity duration-300 lg:hidden",
           mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
         aria-hidden={!mobileOpen}
