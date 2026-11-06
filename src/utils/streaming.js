@@ -7,7 +7,7 @@
 
 /** MOU 3D: subscription, pay-per-view, and a free ad-supported tier. */
 export const ACCESS_TIERS = [
-  { value: "ppv", label: "Pay-per-view", hint: "Pay per film, 24 hours to watch. Price follows the premiere." },
+  { value: "ppv", label: "Pay-per-view", hint: "Pay per film, 24 hours to watch. You set the fee and can change it any time." },
   { value: "subscription", label: "Subscribers", hint: "Included in the subscription." },
   { value: "free", label: "Free (ad-supported)", hint: "Anyone signed in; Google IMA video ads play." },
 ];
@@ -15,32 +15,22 @@ export const ACCESS_TIERS = [
 /** What a rental lasts, counted from payment. One number for every screen. */
 export const RENTAL_HOURS = 24;
 
-/** The client's price stages for a new pay-per-view title; editable in the Studio and per title. */
-export const PPV_DEFAULTS = { earlyUGX: 100000, premiereUGX: 50000, standardUGX: 1000, premiereDays: 14 };
+/** Quick-fill fees beside the price box. Any amount can be typed: the client sets the fee, and changes it, whenever they like. */
+export const FEE_PRESETS = [1000, 50000, 100000, 150000];
 
-export const PPV_STAGES = {
-  early: { label: "Early access", chip: "bg-brand/10 text-brand border-brand/20" },
-  premiere: { label: "Premiere", chip: "bg-info-muted text-info border-info/20" },
-  standard: { label: "Standard", chip: "bg-white/5 text-text-secondary border-white/10" },
-};
+/** True while a film's premiere date is still ahead (it is announced; anyone can already watch by paying the fee). */
+export function isPremiering(access, now = new Date()) {
+  const at = access?.premiereAt;
+  return Boolean(at) && new Date(at).getTime() > now.getTime();
+}
 
-const DAY = 86_400_000;
-
-/**
- * The pay-per-view price at `now`: early access before the premiere, premiere
- * pricing for `premiereDays` after it, then standard. A title with no
- * schedule keeps its flat `priceUGX`. Display only: the server charges its
- * own price. Same rule as the stream site's utils/access.js.
- */
-export function ppvStage(access, now = new Date()) {
-  const s = access?.ppv;
-  if (!s?.premiereAt) return { stage: "standard", priceUGX: access?.priceUGX ?? 0, nextChangeAt: null };
-  const start = new Date(s.premiereAt).getTime();
-  const end = start + s.premiereDays * DAY;
-  const t = now.getTime();
-  if (t < start) return { stage: "early", priceUGX: s.earlyUGX, nextChangeAt: new Date(start).toISOString() };
-  if (t < end) return { stage: "premiere", priceUGX: s.premiereUGX, nextChangeAt: new Date(end).toISOString() };
-  return { stage: "standard", priceUGX: s.standardUGX, nextChangeAt: null };
+/** A ticket link must be an https address. */
+export function isHttpsUrl(value) {
+  try {
+    return new URL(String(value)).protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export const AGE_RATINGS = ["G", "PG", "13+", "16+", "18+"];
