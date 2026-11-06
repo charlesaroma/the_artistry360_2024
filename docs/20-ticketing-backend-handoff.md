@@ -8,6 +8,8 @@ For Josh. The Studio and the main website screens for tickets are built and run 
 
 The client posts **a ticket** in the Studio (Website > Tickets): an image, what it is for, an optional date and venue, and one or more **ticket types** (Regular, VIP…) each with a price and a number of seats. People buy on the main website (`/tickets`, `/tickets/:id`) **without an account**, paying through PesaPal. Each ticket gets a **code** (`TKT-XXXXXXXX`) shown with a QR code and emailed to the buyer. Staff see who bought (and export it) and **check people in at the door** by scanning the code.
 
+Beyond paid tickets it covers **free tickets**, **complimentary tickets** staff issue to guests, **early-bird windows**, **questions asked at checkout**, and a door that **keeps working offline**.
+
 It is not tied to a film. The stream site's premiere banner just has a "Buy a ticket" link (`access.ticketUrl`); the Studio fills it with the ticket page's address.
 
 ---
@@ -24,27 +26,38 @@ TicketEvent {
   "startsAt": "2026-12-12T17:00:00.000Z" | null,
   "venue": "Kampala..." | "",
   "status": "Draft" | "On sale" | "Closed",
-  "types": [{ "id": "tt_regular", "name": "Regular", "priceUGX": 30000, "seats": 120, "sold": 3 }]   // sold: server-filled
+  "types": [{
+    "id": "tt_regular", "name": "Regular", "priceUGX": 30000, "seats": 120, "sold": 3,   // sold: server-filled
+    "perk": "Open seating" | "",                       // what it includes, up to 160 chars, optional
+    "onSaleFrom": "2026-11-20T00:00:00.000Z" | null,   // sales window: optional early-bird / late-release
+    "onSaleUntil": "..." | null
+  }],
+  "questions": [{ "id": "q_a1b2c3", "label": "T-shirt size", "required": true }]   // up to 5, asked once per order
 }
 
 // Public shape (what the website gets): seats left instead of capacity, no drafts
 PublicTicketEvent {
   "id", "title", "description", "image", "startsAt", "venue",
   "status": "On sale" | "Closed",
-  "types": [{ "id", "name", "priceUGX", "seatsLeft": 117, "soldOut": false }],
+  "types": [{ "id", "name", "priceUGX", "perk", "seatsLeft": 117, "soldOut": false,
+              "window": "open" | "upcoming" | "ended", "onSaleFrom": null, "onSaleUntil": null }],
+  "questions": [{ "id", "label", "required" }],
   "soldOut": false,          // every type sold out
-  "fromUGX": 30000           // the lowest type price
+  "fromUGX": 30000           // the lowest price a person can buy RIGHT NOW (open and not sold out); 0 = free entry
 }
 
 Ticket {
   "code": "TKT-8JRLAW9L", "eventId", "typeId", "typeName",
   "buyerName", "email", "phone", "amountUGX": 30000,
   "paidAt": "...", "orderRef": "TKT-ORD-...",
-  "status": "valid" | "used" | "void", "usedAt": null | "..."
+  "status": "valid" | "used" | "void", "usedAt": null | "...",
+  "source": "purchase" | "complimentary",       // complimentary: issued by staff, amountUGX 0
+  "note": "Cast guest", "issuedBy": "Joshua K.", // complimentary only; issuedBy from the session, never the body
+  "answers": { "q_a1b2c3": "L" }                 // the buyer's answers, keyed by question id
 }
 ```
 
-Validation on create and update (Studio): `title` 1 to 120 chars; `description` 1 to 3,000; `image` an `https:` URL; `venue` up to 200; at least **one** type; type `name` unique within the event, 1 to 80 chars; `priceUGX` an integer 0 to 10,000,000 (0 is a free ticket); `seats` an integer 1 to 100,000 and **never below the number already sold**; a type that has sold tickets cannot be removed. Changing a type's price applies to **new** purchases only.
+Validation on create and update (Studio): `title` 1 to 120 chars; `description` 1 to 3,000; `image` an `https:` URL; `venue` up to 200; at least **one** type; type `name` unique within the event, 1 to 80 chars; `priceUGX` an integer 0 to 10,000,000 (0 is a free ticket); `seats` an integer 1 to 100,000 and **never below the number already sold**; a type that has sold tickets cannot be removed. Changing a type's price applies to **new** purchases only. `perk` up to 160 chars. `onSaleUntil` must be after `onSaleFrom`. `questions`: at most 5, `label` 1 to 80 chars. Answers are plain text, at most 120 chars each, **escaped wherever shown** (the sales list, CSV, email): never rendered as HTML, and prefixed with `'` in the CSV when they start with `= + - @` (spreadsheet formula injection).
 
 ---
 
@@ -66,7 +79,11 @@ Validation on create and update (Studio): `title` 1 to 120 chars; `description` 
 | `PATCH tickets/events/:id` | Content Manager, Super Admin | Update (rules in section 2). |
 | `DELETE tickets/events/:id` | Content Manager, Super Admin | `409 has_sales` once any ticket was sold: close it instead. |
 | `GET tickets/events/:id/sales` | Content Manager, Finance, Super Admin | `Ticket[]`, newest first. |
-| `POST tickets/check-in` `{ code }` | **every Studio role** | See section 5. |
+| `POST tickets/events/:id/issue` `{ typeId, qty, name, email?, phone?, note }` | Content Manager, Super Admin | **Complimentary tickets** (guest, cast, press). Returns the new `Ticket[]` (`source: "complimentary"`, `amountUGX: 0`, `issuedBy` from the session). Same seat check and 1 to 10 limit as a purchase (`409 sold_out`); `name` and `note` required; emails the codes when an email is given. Audit-logged. |
+| `PATCH tickets/sales/:code` `{ status: "void" }` | Content Manager, Super Admin | Voids a ticket (refund, lost, duplicate): it fails check-in and **frees the seat**. `409` if it is already `used`. Audit-logged. Voiding a paid ticket does not refund it: that stays a manual PesaPal action. |
+| `POST tickets/check-in` `{ code, eventId? }` | **every Studio role** | See section 5. |
+| `GET tickets/events/:id/guest-list` | **every Studio role** | The **offline door list**: `[{ code, typeName, buyerName, status: "valid" \| "used" }]` for tickets that are not void. **No email, phone or answers.** Rate-limit it and audit-log every download (who, event, when): it is the most sensitive read a door helper has. |
+| `POST tickets/check-in/sync` `{ eventId, checkIns: [{ code, at }] }` | **every Studio role** | Replays check-ins made offline, oldest first. See section 5. |
 
 ### Buying: `POST payments/orders` (no sign-in)
 
@@ -83,24 +100,36 @@ Answer (same as votes): `{ reference, redirectUrl }` for the PesaPal window.
 ## 4. The order
 
 1. **Price on the server.** Sum `qty * type.priceUGX` from the stored types. Ignore any amount from the client. Charges on top work as today (`GET payments/charges`): `amountUGX` is the ticket price (what revenue counts), plus `chargesUGX`, `totalUGX`.
-2. **Limits:** the event must be `On sale` (`409 not_on_sale`); 1 to **10 tickets** per order in total (`422`); `qty` a positive integer; buyer `name` (2 to 80), valid `email`, `phone` (7 to 20) all required (`422`).
-3. **Seats, atomically.** Check and reserve in one step. Not enough left in a type: `409 sold_out` with the type's name in the message (the page shows it). **Hold the seats while PesaPal is open** (suggest 15 minutes) so two people cannot pay for the last seat; release them if the order fails, is reversed or the hold expires. A failed order must sell nothing.
-4. **Rate-limit** order creation per IP, as for votes.
-5. **Codes only after payment.** On PesaPal's confirmation (IPN or the status check) create one `Ticket` per seat, each with a **unique, unguessable code**: `TKT-` plus 8 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no look-alikes, so it can be read out at the door), from a cryptographically secure source, with a uniqueness check. Never derive it from the order or a counter.
-6. **`GET payments/orders/:reference`** (the payer's own order, existing) answers, once completed, `kind: "ticket"` and `tickets: [{ code, typeId, typeName }]`. The website shows them with QR codes. (`status`: `pending | completed | failed | reversed`, as today.)
-7. **PesaPal's callback URL** for ticket orders is `/payment/return/tickets/:eventId` on the main site (the page that finishes the payment inside the PesaPal window or in a tab).
-8. **Reversal:** set that order's tickets to `void` and release the seats. A `void` ticket fails check-in.
+2. **Free orders.** If the server-computed total is 0, **skip PesaPal**: create the tickets at once and answer `{ reference, tickets: [{ code, typeId, typeName }] }` instead of `{ reference, redirectUrl }` (the page handles both). Same limits, seat check and email. Rate-limit harder: free tickets are the easiest to abuse (cap per email and per IP per event).
+3. **Windows and questions.** A type is buyable only while `onSaleFrom <= now < onSaleUntil` (either may be null): otherwise `409 not_open`. Use the **server clock**. Each `required` question needs a non-blank answer (`422`). Store `answers` on every ticket of the order.
+4. **Limits:** the event must be `On sale` (`409 not_on_sale`); 1 to **10 tickets** per order in total (`422`); `qty` a positive integer; buyer `name` (2 to 80), valid `email`, `phone` (7 to 20) all required (`422`).
+5. **Seats, atomically.** Check and reserve in one step. Not enough left in a type: `409 sold_out` with the type's name in the message (the page shows it). **Hold the seats while PesaPal is open** (suggest 10 minutes; see section 9 for the full hold rules) so two people cannot pay for the last seat; release them if the order fails, is reversed or the hold expires. A failed order must sell nothing.
+6. **Rate-limit** order creation per IP, as for votes.
+7. **Codes only after payment.** On PesaPal's confirmation (IPN or the status check) create one `Ticket` per seat, each with a **unique, unguessable code**: `TKT-` plus 8 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no look-alikes, so it can be read out at the door), from a cryptographically secure source, with a uniqueness check. Never derive it from the order or a counter.
+8. **`GET payments/orders/:reference`** (the payer's own order, existing) answers, once completed, `kind: "ticket"` and `tickets: [{ code, typeId, typeName }]`. The website shows them with QR codes. (`status`: `pending | completed | failed | reversed`, as today.)
+9. **PesaPal's callback URL** for ticket orders is `/payment/return/tickets/:eventId` on the main site (the page that finishes the payment inside the PesaPal window or in a tab).
+10. **Reversal:** set that order's tickets to `void` and release the seats. A `void` ticket fails check-in.
 
 ---
 
-## 5. Check-in (`POST tickets/check-in { code }`)
+## 5. Check-in (`POST tickets/check-in { code, eventId? }`)
 
-Normalise the code (trim, upper-case). Answer:
-- `{ "result": "valid", "ticket": Ticket }`: the ticket exists and is `valid`. **Mark it `used` with `usedAt = now`, atomically**, so two phones scanning at once cannot both get `valid`.
+Normalise the code (trim, upper-case). The Studio door sends `eventId` (the event it is checking in for). Answer:
+- `{ "result": "valid", "ticket": Ticket }`: the ticket exists, is `valid` and belongs to `eventId` (when sent). **Mark it `used` with `usedAt = now`, atomically**, so two phones scanning at once cannot both get `valid`.
 - `{ "result": "used", "ticket": Ticket }`: it was already used (the Studio shows when).
+- `{ "result": "wrong_event", "ticket": Ticket, "eventTitle": "..." }`: a real ticket, but for **another** event than `eventId`. **Do not mark it used.**
 - `{ "result": "invalid" }`: no such code, or the ticket is `void`.
 
-Rate-limit this per user and per IP (a scanner should never need more than a few calls a second) and write every check-in to the audit log (who, when, which ticket). The Studio check-in page works on a phone at the door, so keep it fast.
+Rate-limit this per user and per IP (a scanner should never need more than a few calls a second) and write every check-in to the audit log (who, when, which ticket). The Studio check-in page works on a phone at the door, so keep it fast. A `valid` answer must never be cacheable.
+
+### Offline sync (`POST tickets/check-in/sync`)
+
+The door phone can download the guest list (`GET tickets/events/:id/guest-list`) and keep scanning with no signal. Check-ins made offline are queued on the phone with the time they happened (`at`) and replayed in order when the connection returns. For each `{ code, at }`, in order, apply the normal rules for that event and answer `[{ code, result: "valid" | "used" | "invalid" }]`:
+- `valid`: it was still `valid`: mark it `used` with `usedAt = at` (the real time, not the sync time), audit-log it.
+- `used`: someone else (another phone, or the online door) got that ticket in first. **Keep the earlier check-in**; the Studio tells the helper "N were already used elsewhere" so the sales list can be checked. This is the only way two doors can both let one ticket in, and it is a known, accepted trade-off of offline mode.
+- `invalid`: void, unknown or another event's code.
+
+Cap one sync at, say, 2,000 entries; make it idempotent (replaying the same list changes nothing more). Reject an `at` in the future (clamp to now) or older than the event's creation.
 
 ---
 
@@ -117,6 +146,8 @@ After codes are created, email the buyer: the event's title, date and venue, the
 - Roles: Content Manager and Super Admin post and edit; Content Manager, Finance and Super Admin see sales; **check-in is open to every Studio role** (a door helper may be a Moderator).
 - Audit-log event edits (price, seats, status), deletions and every check-in: who, when, before and after.
 - Do not leak how many tickets exist beyond `seatsLeft` on the public shape.
+- The guest list holds names and codes only; it sits in the door phone's `localStorage` until it is removed or fully synced. Audit-log downloads. Offline mode trades a little security for reliability: a lost phone exposes one event's codes and first/last names, not contact details.
+- Complimentary and void actions are audit-logged with before/after; `issuedBy` always comes from the session.
 
 ---
 
@@ -135,11 +166,65 @@ Buying
 - [ ] After payment `GET payments/orders/:reference` returns the codes; the email arrives with the same codes.
 - [ ] Every code is unique and unguessable (8 random characters from the alphabet above).
 
+Free, complimentary, windows and questions
+- [ ] A free order (total 0) skips PesaPal and returns `tickets` directly; one email cannot take more than the per-event cap.
+- [ ] A type outside its window is `409 not_open` even if the client sends it; `window` in the public shape matches the server clock.
+- [ ] A required question left blank is `422`; answers are escaped in the list, CSV and email, and a formula-looking answer is neutralised in the CSV.
+- [ ] `issue` creates `complimentary` tickets with amount 0 and `issuedBy` from the session; over capacity is `409 sold_out`; a Moderator or Finance user gets `403`.
+- [ ] Voiding frees the seat and fails check-in; a `used` ticket cannot be voided.
+
+Holds
+- [ ] Two buyers on the last seat: one holds it, the other gets `409 sold_out`; the hold frees itself after 10 minutes; a failed or cancelled payment frees it at once.
+- [ ] A payment confirmed after its hold expired re-checks seats and either issues or fails and refunds.
+- [ ] The same IPN delivered twice issues the tickets once.
+
 Door
+- [ ] `wrong_event` is answered for another event's code and does **not** mark it used.
+- [ ] `guest-list` contains no email, phone or answers, and works for every Studio role; each download is audit-logged.
+- [ ] `check-in/sync`: oldest first; a code already used answers `used` and keeps the earlier time; replaying the same list changes nothing.
 - [ ] `valid` then `used` then `used` for the same code (lower-case input works); an unknown code is `invalid`; a `void` ticket is `invalid`.
 - [ ] Two simultaneous check-ins of one code: exactly one gets `valid`.
 - [ ] Any Studio role can check in; only the allowed roles can see sales or edit events.
 - [ ] Every check-in and event edit is in the audit log.
+
+---
+
+## 9. Seat holds, tiers and the payment webhook (the inventory rules)
+
+These are the rules that stop the event turning into chaos. The pages already behave as if they hold; the server has to make them true.
+
+**Holds.** When an order is created (step 5 above), reserve the seats in the **same atomic step** that checks them, with an `expiresAt` (10 minutes). While held they count as taken, so the page shows fewer `seatsLeft`. Release the hold when: the order fails or is reversed, PesaPal reports it cancelled, or `expiresAt` passes (a background job every minute, or lazily on every seat check). If two people take the last seat in the same second, exactly one gets the hold and the other gets `409 sold_out`. If PesaPal confirms **after** the hold expired, re-check the seats: if still free, issue the tickets; if sold to someone else meanwhile, mark the order `failed` and refund through PesaPal (alert the Studio).
+
+**Tiers and early bird.** The Studio models a tier switch with two things the server must enforce:
+- a **window**: `onSaleFrom` and `onSaleUntil` on a type (server clock);
+- a **cap**: the type's `seats` (e.g. an "Early bird" with 50 seats). When the cap is sold the type is `soldOut`, which is the "after the first 50 tickets" switch; the next type ("Regular") is simply the one still buyable.
+`window` in the public shape is computed by the server (`upcoming` before the start, `ended` after the end, `open` otherwise), so a stale browser clock cannot sell an expired tier. Validate again at order time, not only when listing.
+
+**Capacity.** `seats` per type is a hard cap. Count `valid + used + held` against it (never `void`). The public `soldOut` flips the moment the last seat is taken or held, and the event page's "Sold out" follows on its next fetch (the page refetches every 30 seconds and after every purchase).
+
+**The webhook is the only thing that completes an order.** Never trust the redirect back to the website, or a client saying "I paid". Only PesaPal's IPN (and a server-side status check against PesaPal when the buyer returns) moves an order from `pending` to `completed`; only then create the tickets and send the email. Verify the IPN (the order's `OrderTrackingId` against PesaPal's status API, not the IPN body alone), make it **idempotent** (the same IPN twice issues the tickets once), and log every transition.
+
+---
+
+## 10. The ticket itself: codes, PDF and email
+
+- **Code.** One unguessable code per seat, as in step 7. The QR on the website encodes **only the code string** (`TKT-XXXXXXXX`); the door looks it up. Nothing sensitive (name, price, event) is in the QR. If you later want offline-verifiable tickets, sign the code (HMAC) and put the signature in the QR; the Studio reads the first `TKT-` match, so a longer payload that starts with or contains the code still works.
+- **One QR = one entry.** Enforced by section 5. A second scan answers `used` with the time, which the Studio shows in amber.
+- **Email + PDF.** On completion, email the buyer a clean mobile-friendly **PDF** with one page per ticket: event title, date, venue, type and perk, the QR code, the code in large type, and the order reference and total on a receipt page. Attach it and also show the codes in the email body. If the PDF or email fails, retry; never fail the order, and the page still shows the codes (it does). Complimentary tickets get the same email without a price.
+- **Resend.** Optional but useful: `POST tickets/sales/:code/resend` (Content Manager, Super Admin) to email a ticket again. Rate-limit it. The Studio does not call it yet; tell us the path when it exists and we add the button.
+
+---
+
+## 11. Frontend behaviour you can rely on
+
+What the screens do, so the API can match without guessing:
+
+- **Checkout** shows the price, then the charges, then the total *before* the pay button; for a free order it shows no charges and the button reads "Get N free tickets". It asks the event's `questions` under the buyer's details. Guest checkout only: name, email, phone.
+- **Types** show their `perk`, "Opens {date}" for `upcoming`, "Until {date}" while open, "Sales ended" for `ended`, "Only N left" at 10 or fewer, "Sold out", and the card says "Free entry" when `fromUGX` is 0.
+- **After purchase**: QR per ticket, Save QR, Print, and **Add to calendar** (an .ics the page builds itself).
+- **Studio, Tickets**: post and edit (types with perks and sales windows, one-tap presets Regular / VIP / Early bird / Student / Free entry, checkout questions), sell-through bars, copy link.
+- **Studio, Sales**: totals, sales by type, search, CSV (including the answers), **Issue free tickets**, **Void**.
+- **Studio, Check-in**: pick the event, scan (the browser's own detector where it exists, a built-in decoder elsewhere, so iPhones work) or type; green / amber / red answers with a buzz and a beep; last scans; a running count; **offline mode** (section 5). On a dropped connection mid-scan the phone falls back to its downloaded list on its own.
 
 ---
 
