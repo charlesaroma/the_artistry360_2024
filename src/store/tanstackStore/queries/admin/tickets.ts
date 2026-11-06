@@ -1,8 +1,8 @@
 /* Studio Ticket Queries */
 import { queryOptions, useMutation } from "@tanstack/react-query";
 
-import { checkInTicket, createTicketEvent, deleteTicketEvent, listStudioTicketEvents, listTicketSales, updateTicketEvent } from "../../services/tickets/ticketsApi";
-import type { TicketEvent } from "../../services/types";
+import { checkInTicket, createTicketEvent, deleteTicketEvent, issueTickets, getGuestList, listStudioTicketEvents, listTicketSales, syncCheckIns, updateTicketEvent, voidTicket } from "../../services/tickets/ticketsApi";
+import type { IssueTicketsInput, TicketEvent } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
@@ -33,3 +33,24 @@ export const ticketSalesQuery = (eventId: Id) =>
 /** Door check-in: the answer is shown on screen, and the sold/used counts refresh. */
 export const useCheckInTicket = () =>
   useMutation({ mutationFn: checkInTicket, meta: { handlesErrors: true, invalidates: [[...adminRoot, "tickets"]] } });
+
+/** Complimentary tickets: the sales list, the event's sold counts and the public seats-left refresh. */
+export const useIssueTickets = (eventId: Id) =>
+  useMutation({
+    mutationFn: (input: IssueTicketsInput) => issueTickets(eventId, input),
+    meta: { handlesErrors: true, invalidates: [[...adminRoot, "tickets"], [...ticketQueries.all()]] },
+  });
+
+/** Void a ticket: it fails check-in and the seat is free again. */
+export const useVoidTicket = () =>
+  useMutation({ mutationFn: voidTicket, meta: { handlesErrors: true, invalidates: [[...adminRoot, "tickets"], [...ticketQueries.all()]] } });
+
+/** The offline guest list for one event (the door downloads it before the doors open). */
+export const useDownloadGuestList = () => useMutation({ mutationFn: getGuestList, meta: { handlesErrors: true } });
+
+/** Replays offline check-ins; the sold/used counts refresh after. */
+export const useSyncCheckIns = () =>
+  useMutation({
+    mutationFn: ({ eventId, checkIns }: { eventId: Id; checkIns: Parameters<typeof syncCheckIns>[1] }) => syncCheckIns(eventId, checkIns),
+    meta: { handlesErrors: true, invalidates: [[...adminRoot, "tickets"]] },
+  });
