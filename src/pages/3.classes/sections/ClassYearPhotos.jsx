@@ -4,7 +4,8 @@ import { NavLink } from "react-router-dom";
 
 const ClassYearPhotos = () => {
   const { data: classesData } = useClasses();
-  if (!classesData) return null;
+  // Hidden when the Studio has no visible class photos.
+  if (!classesData?.classYears?.length) return null;
   return (
     <div className="shell section-y flex flex-col">
       {/* Header */}
@@ -26,7 +27,7 @@ const ClassYearPhotos = () => {
 
           return (
             <div
-              key={yearClass.year}
+              key={yearClass.id ?? yearClass.year}
               className={`flex flex-col ${isEven ? "lg:flex-row" : "lg:flex-row-reverse"} items-center gap-8 lg:gap-12`}
             >
               {/* Image Group */}
@@ -34,7 +35,7 @@ const ClassYearPhotos = () => {
                 <div className="absolute inset-0 bg-brand/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none"></div>
                 <img
                   src={yearClass.image}
-                  alt={`${yearClass.label} ${yearClass.year}`}
+                  alt={`Class of ${yearClass.year}`}
                   className="w-full h-[320px] md:h-[460px] object-cover group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
@@ -45,7 +46,7 @@ const ClassYearPhotos = () => {
               >
                 {/* Year heading */}
                 <p className="text-text-secondary text-xs font-bold uppercase tracking-widest mb-3">
-                  {yearClass.label}
+                  Class of
                 </p>
                 <h3 className="text-title text-text-primary mb-6">
                   {yearClass.year}
@@ -59,7 +60,7 @@ const ClassYearPhotos = () => {
                   to="/gallery"
                   className="text-text-secondary text-base hover:text-brand transition-colors duration-300 inline-flex items-center gap-3 group/link w-fit"
                 >
-                  <span className="font-semibold">{yearClass.subLabel}</span>
+                  <span className="font-semibold">{yearClass.linkText}</span>
                   <span className="group-hover/link:translate-x-2 transition-transform duration-300 text-brand font-bold text-lg">
                     →
                   </span>
