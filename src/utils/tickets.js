@@ -13,3 +13,36 @@ export function ticketWhen(startsAt) {
 
 /** The public address of a ticket page, for the Studio's Copy link and the stream site's ticket link. */
 export const ticketUrl = (id, origin = window.location.origin) => `${origin}/tickets/${encodeURIComponent(id)}`;
+
+/** Is a ticket type on sale now? "upcoming" before its start, "ended" after its end (an early-bird price). */
+export function typeWindow(type, now = Date.now()) {
+  if (type.onSaleFrom && now < new Date(type.onSaleFrom).getTime()) return "upcoming";
+  if (type.onSaleUntil && now > new Date(type.onSaleUntil).getTime()) return "ended";
+  return "open";
+}
+
+/** "Free" for 0, else "UGX 30,000" (pass the formatter in so this stays a plain helper). */
+export const priceLabel = (ugx, format) => (ugx === 0 ? "Free" : format(ugx));
+
+/** Downloads a calendar file (.ics) for an event; does nothing when it has no date. */
+export function downloadCalendar(event) {
+  if (!event.startsAt) return;
+  const start = new Date(event.startsAt);
+  const stamp = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const esc = (t) => String(t ?? "").replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Artistry360//Tickets//EN", "BEGIN:VEVENT",
+    `UID:${event.id}@theartistry360.com`, `DTSTAMP:${stamp(new Date())}`,
+    `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(start.getTime() + 3 * 3600_000))}`,
+    `SUMMARY:${esc(event.title)}`, event.venue ? `LOCATION:${esc(event.venue)}` : null, "END:VEVENT", "END:VCALENDAR",
+  ].filter(Boolean);
+  const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** A ticket code inside any text (a scanned QR, a pasted message). */
+export const TICKET_CODE = /TKT-[A-Z0-9]{8}/;
