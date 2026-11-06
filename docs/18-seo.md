@@ -10,7 +10,7 @@ Every public page gives search engines and link previews its own title, descript
 | In the browser | `src/seo/head.js`, `src/seo/useSeo.js`, `components/seo/RouteSeo.jsx` | `RouteSeo` (in `SiteLayout`) sets fixed and private pages from the path. Campaign, profile and article pages call `useSeo(…)` once their data is in; the 404 says noindex; the Studio (`useStudioPage`) says noindex. Every tag carries `data-seo`, and each page replaces the whole set |
 | At the edge | `netlify/edge-functions/seo.js` | Before the page is sent, swaps the default `<title>` and every `data-seo` tag in `index.html` for the page's own. Unknown ids keep the home card. Private pages also get `X-Robots-Tag: noindex` |
 | Data for the edge | `scripts/seo-catalog.mjs` (npm `prebuild`) | Writes `public/seo/catalog.json` (published campaigns, published talent's public fields, published articles), `public/sitemap.xml` and `public/robots.txt`. Generated, not committed |
-| Defaults | `index.html`, `public/share/default.png` | The home card (1200 × 630, the logo on black) for anything without its own |
+| Defaults | `index.html`, `public/share/theartistry360-card.jpg` | The home card (1200 × 630 JPEG): the academy logo, "Train on camera. Get cast." and the orange Orbit A panel, for anything without its own. It is deliberately different from the Stream card (`stream.theartistry360.com/share/stream-card.jpg`). `default.png` holds the same design for links shared before the rename |
 
 ## What each page says
 

@@ -21,11 +21,11 @@
     <meta data-seo property="og:title" content="The Artistry360 · Acting Academy &amp; Screen Talent in Kampala" />
     <meta data-seo property="og:description" content="An acting academy and talent agency in Kampala, Uganda. Train on camera from beginner to advanced, book screen talent, and vote in our campaigns." />
     <meta data-seo property="og:url" content="https://theartistry360.com/" />
-    <meta data-seo property="og:image" content="https://theartistry360.com/share/default.png" />
+    <meta data-seo property="og:image" content="https://theartistry360.com/share/theartistry360-card.jpg" />
     <meta data-seo property="og:image:width" content="1200" />
     <meta data-seo property="og:image:height" content="630" />
     <meta data-seo name="twitter:card" content="summary_large_image" />
-    <meta data-seo name="twitter:image" content="https://theartistry360.com/share/default.png" />
+    <meta data-seo name="twitter:image" content="https://theartistry360.com/share/theartistry360-card.jpg" />
     <style>
       #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #000; transition: opacity 0.45s ease; }
       #splash.splash-out { opacity: 0; pointer-events: none; }
@@ -61,7 +61,23 @@
       // The full draw-in plays on the first visit of a session only.
       try { if (!sessionStorage.getItem("a360-splash")) { document.getElementById("splash").setAttribute("data-first", ""); sessionStorage.setItem("a360-splash", "1"); } } catch (e) {}
     </script>
-    <div id="root"></div>
+    <!-- Plain-HTML fallback for crawlers and Google's OAuth homepage check, which
+         may not run JavaScript. React replaces everything inside #root on mount. -->
+    <div id="root">
+      <main style="max-width:40rem;margin:0 auto;padding:4rem 1.5rem;font-family:system-ui,sans-serif;color:#faf7f2;line-height:1.6">
+        <h1>The Artistry360</h1>
+        <p>The Artistry360 is an acting academy and talent agency in Kampala, Uganda. We train actors on camera from beginner to advanced, connect screen talent with directors and producers, and run public voting campaigns.</p>
+        <p>Members can sign in with Google or Apple to cast votes. We use your name and email only to identify your account and your votes.</p>
+        <nav aria-label="Footer">
+          <a href="/about" style="color:#f67d12">About</a> ·
+          <a href="/classes" style="color:#f67d12">Classes</a> ·
+          <a href="/voting" style="color:#f67d12">Voting</a> ·
+          <a href="/contact" style="color:#f67d12">Contact</a> ·
+          <a href="/privacy" style="color:#f67d12">Privacy policy</a> ·
+          <a href="/user-agreement" style="color:#f67d12">User agreement</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

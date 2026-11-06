@@ -6,7 +6,7 @@
 // See docs/18-seo.md.
 
 export const SITE = "The Artistry360";
-export const DEFAULT_IMAGE = "/share/default.png";
+export const DEFAULT_IMAGE = "/share/theartistry360-card.jpg";
 const DESCRIPTION =
   "An acting academy and talent agency in Kampala, Uganda. Train on camera from beginner to advanced, book screen talent, and vote in our campaigns.";
 
