@@ -5,8 +5,8 @@ import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
 import { pricingV2 } from "@/store/tanstackStore/queries/admin";
-import { ACCESS_TIERS, localTimeZone } from "@/utils/streaming";
-import PpvSchedule from "./PpvSchedule";
+import { ACCESS_TIERS, FEE_PRESETS, isPremiering, localTimeZone } from "@/utils/streaming";
+import PremiereFields from "./PremiereFields";
 
 const PUBLISH_CHOICES = [
   { value: "draft", label: "Save as draft", hint: "Only visible in the Studio." },
@@ -38,30 +38,46 @@ function RadioCards({ name, options }) {
 }
 
 export default function AccessFields({ videoReady = true }) {
-  const { register, watch, formState: { errors } } = useFormContext();
+  const { register, watch, setValue, formState: { errors } } = useFormContext();
   const tier = watch("access.tier");
   const status = watch("publishStatus");
   const price = watch("access.priceUGX");
+  const premiereAt = watch("access.premiereAt");
 
   return (
     <div className="flex flex-col gap-8">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Who can watch</legend>
         <RadioCards name="access.tier" options={ACCESS_TIERS} />
-        {/* Pay-per-view: the price follows the premiere; against an API without that, one price. */}
-        {tier === "ppv" && pricingV2 && <PpvSchedule />}
-        {tier === "ppv" && !pricingV2 && (
-          <Field
-            label="Price (UGX)"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={500}
-            input={register("access.priceUGX")}
-            error={errors.access?.priceUGX?.message}
-            hint={Number(price) > 0 ? `Viewers pay ${formatUGX(price)} through PesaPal.` : "Paid through PesaPal: MTN MoMo, Airtel Money or card."}
-            className="max-w-xs"
-          />
+        {/* Pay-per-view: one fee, changed whenever the client likes; a premiere date and ticket link are optional extras. */}
+        {tier === "ppv" && (
+          <>
+            <Field
+              label="Fee (UGX)"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={500}
+              input={register("access.priceUGX")}
+              error={errors.access?.priceUGX?.message}
+              hint={Number(price) > 0 ? `Viewers pay ${formatUGX(price)} (plus PesaPal charges) and watch for 24 hours. You can change the fee any time.` : "Paid through PesaPal: MTN MoMo, Airtel Money or card. You can change the fee any time."}
+              className="max-w-xs"
+            />
+            {/* Quick amounts; any other amount can be typed above. */}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Quick fees">
+              {FEE_PRESETS.map((fee) => (
+                <button
+                  key={fee}
+                  type="button"
+                  onClick={() => setValue("access.priceUGX", fee, { shouldDirty: true, shouldValidate: true })}
+                  className={cn("min-h-9 cursor-pointer rounded-full border px-3 text-xs font-bold transition-colors", Number(price) === fee ? "border-brand bg-brand/10 text-brand" : "border-white/10 text-text-secondary hover:border-white/30")}
+                >
+                  {formatUGX(fee)}
+                </button>
+              ))}
+            </div>
+            {pricingV2 && <PremiereFields />}
+          </>
         )}
       </fieldset>
 
@@ -73,9 +89,9 @@ export default function AccessFields({ videoReady = true }) {
           <Field label="Release at" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} hint={`Your time zone: ${localTimeZone()}.`} className="max-w-xs" />
         )}
         {/* Early access sells the film before its premiere, so the title must already be live. */}
-        {tier === "ppv" && pricingV2 && status !== "published" && (
+        {tier === "ppv" && pricingV2 && isPremiering({ premiereAt }) && status !== "published" && (
           <p className="rounded-xl border border-warning/20 bg-warning-muted p-3 text-xs text-warning">
-            Early access (before the premiere) only works when the title is published. A draft or scheduled title is hidden, so nobody can buy it early. Choose “Publish now” to sell it ahead of the premiere.
+            The premiere is still ahead. People can only watch it early (and see the announcement) when the title is published. A draft or scheduled title is hidden. Choose “Publish now” to announce it and sell it ahead of the premiere.
           </p>
         )}
         {/* Publishing ahead of the video is allowed; say it waits for the video. */}
