@@ -3,7 +3,7 @@ import { Eye, EyeOff, Pencil, Play, Star, Trash2 } from "lucide-react";
 
 import { formatDuration, formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
-import { ACCESS_TIERS, PPV_STAGES, PUBLISH_STATUS, VIDEO_STATUS, labelOf, ppvStage } from "@/utils/streaming";
+import { ACCESS_TIERS, PUBLISH_STATUS, VIDEO_STATUS, isPremiering, labelOf } from "@/utils/streaming";
 import StatusChip from "@/StudioDashboard/pages/3.streaming/shared/StatusChip";
 import { seriesSummary } from "../series/seriesSummary";
 
@@ -78,12 +78,11 @@ export function libraryColumns({ typeName, onEdit, onPreview, onTogglePublish, o
       cell: ({ row }) => {
         const access = row.original.access ?? {};
         const { tier } = access;
-        const now = tier === "ppv" ? ppvStage(access) : null;
         return (
           <span className="flex flex-col whitespace-nowrap text-sm text-text-secondary">
             {/* Pay-per-view shows the price right now and its stage; other tiers show their short name. */}
-            {tier === "ppv" ? formatUGX(now.priceUGX) : labelOf(ACCESS_TIERS, tier).replace(" (ad-supported)", "")}
-            {access.ppv && <span className="text-xs text-text-muted">{PPV_STAGES[now.stage].label}</span>}
+            {tier === "ppv" ? formatUGX(access.priceUGX) : labelOf(ACCESS_TIERS, tier).replace(" (ad-supported)", "")}
+            {tier === "ppv" && isPremiering(access) && <span className="text-xs text-text-muted">Premieres {new Date(access.premiereAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>}
           </span>
         );
       },
