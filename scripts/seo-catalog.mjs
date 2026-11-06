@@ -25,7 +25,7 @@ for (const p of contestantsSeed) {
   if (c) (c.participants ??= []).push(pick(p, ["id", "fullName", "photo"]));
 }
 // Public fields only: never the surname, phone or email.
-const profiles = byId(talentSeed.filter((t) => t.published), ["id", "talentId", "firstName", "primaryRole", "base", "shortBio", "profileImg"]);
+const profiles = byId(talentSeed.filter((t) => t.published), ["id", "talentId", "primaryRole", "base", "profileImg"]);
 const articles = byId(newsEventsData.filter((a) => a.status === "Published"), ["id", "title", "excerpt", "category", "date", "endDate", "location", "image"]);
 
 mkdirSync("public/seo", { recursive: true });

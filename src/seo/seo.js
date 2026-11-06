@@ -146,20 +146,20 @@ export function articleSeo(a) {
   };
 }
 
-/** /profile/:id. Public fields only: first name, ID, role, base, short bio. */
+/**
+ * /profile/:id. Identity is protected: only the talent ID, role and base.
+ * Never the name (first or last) or the bio, which can mention one.
+ */
 export function profileSeo(p) {
   const path = `/profile/${p.id}`;
-  const name = `${p.firstName}, ${p.primaryRole} (${p.talentId})`;
+  const name = `Talent ${p.talentId} · ${p.primaryRole}`;
   return {
     title: fullTitle(name),
-    description: oneLine(p.shortBio || `${p.primaryRole} on The Artistry360's talent roster${p.base ? `, based in ${p.base}` : ""}. Request a booking.`),
+    description: oneLine(`${p.primaryRole} on The Artistry360's talent roster${p.base ? `, based in ${p.base}` : ""}. Identity protected: request a booking to be introduced.`),
     path,
     image: p.profileImg,
     type: "profile",
-    jsonLd: [
-      { "@type": "Person", name: p.firstName, jobTitle: p.primaryRole, image: p.profileImg, homeLocation: p.base, memberOf: { "@type": "Organization", name: SITE } },
-      crumbs([["Home", "/"], ["Talent", "/profile"], [name, path]]),
-    ],
+    jsonLd: [crumbs([["Home", "/"], ["Talent", "/profile"], [name, path]])],
   };
 }
 

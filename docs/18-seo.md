@@ -18,7 +18,7 @@ Every public page gives search engines and link previews its own title, descript
 - **Home:** `EducationalOrganization` (name, legal name, address on Kagwa Road, phone, email, and the Instagram, YouTube and TikTok accounts) and `WebSite`.
 - **Campaign** (`/voting/:id`): "Vote: <title>", its description plus "Voting closes <date>", its poster, `Event` (online) and a `BreadcrumbList`. This is the link contestants share to get votes.
 - **Article** (`/events/:id`, also `/news/:id`): its title, excerpt and image. Category *Event* is an `Event`; the rest are `NewsArticle`. Canonical is always `/events/:id`.
-- **Talent profile** (`/profile/:id`): "<first name>, <role> (T-001)", the short bio, the profile photo and a `Person` with the first name only. **Never** the surname, phone or email.
+- **Talent profile** (`/profile/:id`): "Talent T-001 · <role>", a generic description (role and base), and the profile photo (from the live record). **Never** any name (first or last), the bio (it can mention a name), phone or email: the roster is identity-protected, so the tab, the link preview and the structured data show the talent ID only.
 - **Private** (`/studio`, `/profile/book`): disallowed in `robots.txt`, `noindex` in the page, and `X-Robots-Tag` from `_headers` and the edge.
 - **404:** `noindex` (the SPA fallback serves it with status 200).
 - **Images:** Unsplash images are cropped to 1200 × 630 on request; anything else is used as is.
