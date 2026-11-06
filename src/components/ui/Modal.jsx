@@ -30,7 +30,8 @@ export default function Modal({ isOpen, onClose, title, size = "md", dismissable
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
+    // Phones: a sheet from the bottom, nearly full width; from sm up: the centred card.
+    <div className="fixed inset-0 z-1000 flex items-end justify-center sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-surface-primary/80 backdrop-blur-md" onClick={dismissable ? onClose : undefined} />
 
       <div
@@ -38,17 +39,17 @@ export default function Modal({ isOpen, onClose, title, size = "md", dismissable
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          "relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-surface-elevated/95 shadow-2xl backdrop-blur-xl",
+          "relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-surface-elevated/95 shadow-2xl backdrop-blur-xl sm:max-h-[90dvh] sm:rounded-3xl",
           SIZES[size],
         )}
       >
         <div className="pointer-events-none absolute -right-32 -top-32 h-64 w-64 rounded-full bg-brand/20 blur-[100px]" />
 
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between border-b border-white/5 p-6 md:px-8">
-          <div className="flex items-center gap-3">
-            <span className="h-6 w-2 rounded-full bg-brand" />
-            <h3 id={titleId} className="text-subheading text-text-primary">{title}</h3>
+        <div className="relative z-10 flex items-center justify-between gap-3 border-b border-white/5 px-4 py-3 sm:p-6 md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="h-6 w-2 shrink-0 rounded-full bg-brand" />
+            <h3 id={titleId} className="text-subheading min-w-0 text-text-primary">{title}</h3>
           </div>
           <button
             type="button"
@@ -62,9 +63,9 @@ export default function Modal({ isOpen, onClose, title, size = "md", dismissable
         </div>
 
         {/* Body */}
-        <div className="relative z-10 flex-1 overflow-y-auto p-6 md:p-8">{children}</div>
+        <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">{children}</div>
 
-        {footer && <div className="relative z-10 border-t border-white/5 p-6 md:px-8">{footer}</div>}
+        {footer && <div className="relative z-10 border-t border-white/5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 md:px-8">{footer}</div>}
       </div>
     </div>,
     document.body,
