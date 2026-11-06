@@ -179,18 +179,16 @@ These replace the web's earlier `me/watchlist` and `me/progress/:titleId`.
 | `GET content/faq` | | ✓ | `[{ question, answer }]`, edited in the Studio |
 | `GET app/config` | | ✓ | Public, cached a minute: `minVersion` per platform, feature flags, maintenance message |
 
-## Pay-per-view premiere pricing and editable billing periods (frontend ready, backend to build)
+## Pay-per-view fee, premiere and editable billing periods (frontend ready, backend to build)
 
-**The full handoff, in build order with a test checklist, is `19-pricing-backend-handoff.md`.** The entries below are the short form.
+**The full handoff, in build order with a test checklist, is `19-pricing-backend-handoff.md`.** The entries below are the short form. There are **no automatic price stages**: a ppv film has one fee the client edits any time.
 
-Built in the Studio and the stream site in demo mode. Against the live API nothing new is sent until `VITE_PRICING_V2=true` is set (the Studio then also shows the new screens). **The server is the only authority on price and on rental time.** What the pages show is for display.
-
-1. **Titles** (`streaming/titles*`): `access` may carry `ppv: { premiereAt (ISO), earlyUGX, premiereUGX, standardUGX, premiereDays }`. Stages: before `premiereAt` early access (trailer free, full film buyable), the next `premiereDays` premiere, then standard. Defaults the Studio pre-fills: 100,000 / 50,000 / 1,000 / 14 days. Validate `earlyUGX >= premiereUGX >= standardUGX >= 500`, `premiereDays` 1 to 90. Return `access.priceUGX` = the price right now. A title with no `ppv` keeps its flat `priceUGX`. A title is visible during early access (published); `premiereAt` is not `releaseAt`.
-2. **Orders** (`POST payments/orders` `{ kind: "ppv", titleId }`): compute the price from the stage at order creation, ignore any client amount; charges as `GET payments/charges`. If the stage changes between creating the order and paying, answer `409 price_changed` with the new price.
-3. **Rentals:** `expiresAt = paidAt + 24 h` (`films.rentalHours` default 24). `GET library/access` returns `rentals[{ titleId, expiresAt }]`; `POST streaming/playback` returns `403 locked` `{ reason: "rent", stage, priceUGX, nextChangeAt }` when there is none or it ended. There is no "time to start" window any more.
-4. **Billing periods:** `GET/POST streaming/billing-periods`, `PATCH/DELETE streaming/billing-periods/:id` `{ name, days (1 to 366), active }`; seeded `week` 7, `month` 30, `quarter` 91, `year` 365. A plan's `interval` is a period id. Refuse deleting a period a plan uses (`409 in_use`); switching it off hides it from the plan form. A period or price change applies to new payments only; subscribers keep the days they paid for. Public `GET streaming/plans` embeds `period: { name, days }`.
-5. **Plans and access:** the monthly package (UGX 20,000) unlocks titles at the standard stage. Titles in early access or premiere stay pay-per-film even for subscribers.
-6. **Defaults (optional):** the Studio keeps the 100,000 / 50,000 / 1,000 / 14-day defaults in this browser until a settings field exists (suggest `streaming/settings.ppvDefaults`).
+1. **Titles** (`streaming/titles*`): `access: { tier, priceUGX, premiereAt?, ticketUrl? }`. `priceUGX` is the fee right now (ppv >= 500) and is edited freely; `premiereAt` is an optional ISO date (an announcement, not a block); `ticketUrl` an optional `https://` link (max 500). Both nullable; titles without them are unchanged. `premiereAt` is not `releaseAt`: a film sold before its premiere must be `published`.
+2. **Orders** (`POST payments/orders` `{ kind: "ppv", titleId }`): the price is the title's fee read on the server **at creation** and locked into the order. Optional `expectedPriceUGX`; a mismatch is `409 price_changed { priceUGX, totalUGX }`.
+3. **Rentals:** `expiresAt = paidAt + 24 h` (`films.rentalHours`, default 24). `GET library/access` returns `rentals[{ titleId, expiresAt }]`; `POST streaming/playback` lets a buyer play **before** `premiereAt`, and answers `403 locked { reason: "rent", priceUGX }` without a rental. The trailer is always open.
+4. **Billing periods:** `GET/POST streaming/billing-periods`, `PATCH/DELETE streaming/billing-periods/:id` `{ name, days (1 to 366), active }`; seeded `week` 7, `month` 30, `quarter` 91, `year` 365. A plan's `interval` is a period id. Deleting a period a plan uses is `409 in_use`. Public `GET streaming/plans` embeds `period: { name, days }`. A change applies to new payments only.
+5. **Subscribers:** a ppv film is paid per film by everyone, plan members included. It joins the plan only when the client changes its tier to Subscribers.
+6. **Mobile app:** films are paid on the website's payment page inside the app, not through Apple/Google billing, so any fee works.
 
 ## Swapping a service
 
