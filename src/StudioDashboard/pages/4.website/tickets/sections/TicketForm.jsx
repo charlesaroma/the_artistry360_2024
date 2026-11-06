@@ -59,6 +59,8 @@ export default function TicketForm({ event, onSave, onCancel }) {
         <Field label="Venue (optional)" input={register("venue")} error={errors.venue?.message} placeholder="e.g. Cinema Hall, Kampala" />
       </div>
 
+      <Field label="Organised by (optional)" input={register("organizer")} error={errors.organizer?.message} placeholder="The Artistry360" hint="Shown on the ticket page, the tickets and the receipt. Leave empty for The Artistry360; type a partner or campaign name for an event run with them." />
+
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Ticket types</legend>
         {fields.map((f, i) => (
