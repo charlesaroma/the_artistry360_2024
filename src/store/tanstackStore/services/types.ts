@@ -592,10 +592,16 @@ export interface TicketType {
   sold?: number;
 }
 
-/** A question asked once per order at checkout ("T-shirt size", "Name for the certificate"). */
+/**
+ * A question asked once per order at checkout: a free-text answer ("Name for
+ * the certificate") or a choice from a list ("Meal: Vegetarian / Halal / Any").
+ */
 export interface TicketQuestion {
   id: Id;
   label: string;
+  kind: "text" | "choice";
+  /** The choices, for `kind: "choice"` (2 to 10). */
+  options?: string[];
   required: boolean;
 }
 
@@ -610,6 +616,12 @@ export interface TicketEvent {
   venue: string;
   /** Who runs the event, shown on the ticket page, the tickets and the receipt. Empty means The Artistry360. */
   organizer?: string;
+  /** What kind of event (from the Studio's list, or "Other"): a label on the cards. */
+  category?: string;
+  /** Most tickets one order may hold for this event (1 to 20); empty means 10. */
+  maxPerOrder?: number;
+  /** The event's own terms, refund rules and house rules; empty shows the standard ones. */
+  terms?: string;
   status: TicketEventStatus;
   types: TicketType[];
   /** Extra details asked at checkout; the answers come back on each sale. */
@@ -638,6 +650,9 @@ export interface PublicTicketEvent {
   startsAt: string | null;
   venue: string;
   organizer?: string;
+  category?: string;
+  maxPerOrder?: number;
+  terms?: string;
   status: Exclude<TicketEventStatus, "Draft">;
   types: PublicTicketType[];
   questions?: TicketQuestion[];
