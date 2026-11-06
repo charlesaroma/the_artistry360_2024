@@ -53,7 +53,7 @@ utils/streaming.js   vocab: tiers, statuses, limits
 | `poster` (2:3), `backdrop` (16:9), `trailer` | Images are downscaled in the browser before saving. The trailer is an upload (Media step / tab), through the same direct-upload pipeline as the film, saved as `trailer: { status, assetId, fileName, size, duration, playbackUrl, autoplay }`. When `ready` it is what the stream site's home hero autoplays (muted, its first 60 s) unless `autoplay` is off, and Stream Site › Hero can switch trailers off site-wide |
 | `cast[]`, `crew[]` | `{ name, role }`; crew roles suggest Director, Writer, … Instructor |
 | `video` | `{ status, assetId, fileName, size, duration, width, height }` |
-| `access` | `{ tier: free \| subscription \| ppv, priceUGX }` (PPV ≥ UGX 500) |
+| `access` | `{ tier: free \| subscription \| ppv, priceUGX, ppv?: { premiereAt, earlyUGX, premiereUGX, standardUGX, premiereDays } }`. `priceUGX` is the price right now; `ppv` is the schedule (early access, premiere, standard). PPV standard ≥ UGX 500. See docs/12. |
 | `publishStatus`, `releaseAt` | `draft`, `scheduled`, `published`, `archived` |
 | `featured`, `views`, `updatedAt` | |
 
