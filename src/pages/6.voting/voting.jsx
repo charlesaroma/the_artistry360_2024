@@ -66,7 +66,7 @@ export default function VotingPage() {
           <div
             role="tablist"
             aria-label="Campaign status"
-            className="mb-8 flex items-center gap-1 rounded-full bg-surface-card/60 p-1 ring-1 ring-white/8 w-fit"
+            className="mb-8 flex w-full items-center gap-1 rounded-full bg-surface-card/60 p-1 ring-1 ring-white/8 sm:w-fit"
           >
             {TABS.map((tab) => {
               const count = tab.id === "live" ? live.length : tab.id === "upcoming" ? upcoming.length : finished.length;
@@ -79,13 +79,13 @@ export default function VotingPage() {
                   aria-controls={`panel-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "relative inline-flex min-h-10 items-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.12em] transition-all duration-200",
+                    "relative inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-all duration-200 sm:flex-none sm:gap-2 sm:px-5 sm:text-xs sm:tracking-[0.12em]",
                     activeTab === tab.id
                       ? "bg-brand text-black shadow-[0_2px_12px_color-mix(in_oklab,var(--color-brand)_35%,transparent)]"
                       : "text-text-secondary hover:text-text-primary hover:bg-white/6",
                   )}
                 >
-                  <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", tab.dot)} aria-hidden="true" />
+                  <span className={cn("hidden h-1.5 w-1.5 shrink-0 rounded-full sm:block", tab.dot)} aria-hidden="true" />
                   {tab.label}
                   {count > 0 && (
                     <span className={cn(
