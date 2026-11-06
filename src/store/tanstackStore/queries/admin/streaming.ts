@@ -5,6 +5,7 @@ import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import * as ads from "../../services/streaming/adsApi";
 import * as comments from "../../services/streaming/commentsApi";
+import * as billingPeriods from "../../services/streaming/billingPeriodsApi";
 import * as advisoriesApi from "../../services/streaming/advisoriesApi";
 import * as categories from "../../services/streaming/categoriesApi";
 import * as payments from "../../services/streaming/paymentsApi";
@@ -12,12 +13,15 @@ import * as plans from "../../services/streaming/plansApi";
 import * as site from "../../services/streaming/streamSiteApi";
 import * as titles from "../../services/streaming/titlesApi";
 import * as types from "../../services/streaming/typesApi";
-import type { AdSettings, Advisory, Category, Plan, StreamSite, Title, VideoType } from "../../services/types";
+import type { AdSettings, Advisory, BillingPeriod, Category, Plan, StreamSite, Title, VideoType } from "../../services/types";
 import type { Id } from "../../services/api/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import { notify } from "../../notices";
 import { adminRoot } from "../keys";
 import { collectionQueries, documentQueries, type CollectionResource, type DocumentResource } from "./collection";
+
+/** Premiere pricing, editable billing periods and pay-per-view defaults are on (demo mode, or the API has them). */
+export { pricingV2 } from "../../services/api/config";
 
 export const titleQueries = collectionQueries<Title>("titles", titles.listTitles, { label: "the library" });
 export const titlesResource: CollectionResource<Title, Partial<Title> & { title: string }, Partial<Title>> = {
@@ -92,6 +96,16 @@ export const plansResource: CollectionResource<Plan, NewRow<Plan>, Partial<Plan>
   create: plans.createPlan,
   update: plans.updatePlan,
   remove: plans.deletePlan,
+};
+
+export const billingPeriodQueries = collectionQueries<BillingPeriod>("billing-periods", billingPeriods.listBillingPeriods, { staleTime: Infinity, label: "billing periods" });
+export const billingPeriodsResource: CollectionResource<BillingPeriod, NewRow<BillingPeriod>, Partial<BillingPeriod>> = {
+  noun: "Billing period",
+  queries: billingPeriodQueries,
+  create: billingPeriods.createBillingPeriod,
+  update: billingPeriods.updateBillingPeriod,
+  remove: billingPeriods.deleteBillingPeriod,
+  handlesErrors: true,
 };
 
 export const adsQueries = documentQueries<AdSettings>("ads", ads.getAdSettings, "ad settings");
