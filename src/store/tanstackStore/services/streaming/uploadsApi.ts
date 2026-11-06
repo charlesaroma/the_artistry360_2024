@@ -62,6 +62,9 @@ export function validateVideo(file: File | null | undefined) {
   return null;
 }
 
+const EXTENSION_TYPES: Record<string, string> = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", mkv: "video/x-matroska" };
+const contentTypeFor = (fileName: string) => EXTENSION_TYPES[fileName.split(".").pop()?.toLowerCase() ?? ""] ?? "video/mp4";
+
 /** Asks the API for somewhere to send the bytes; the title's slot shows "uploading" from here. */
 export async function requestDirectUpload({
   fileName,
@@ -78,7 +81,12 @@ export async function requestDirectUpload({
   episodeId?: Id | null;
   kind?: "video" | "trailer";
 }): Promise<DirectUpload> {
-  if (!useMockApi) return http.post<DirectUpload>(routes.streamingUploads, { titleId, episodeId, kind, fileName, size, contentType }, admin);
+  if (!useMockApi) {
+    // A strict API treats `null` and "" as values, not as "left out": send only what is set,
+    // and a content type even when the browser could not tell one (some .mkv/.mov files).
+    const body = { titleId, kind, fileName, size, contentType: contentType || contentTypeFor(fileName), ...(episodeId ? { episodeId } : {}) };
+    return http.post<DirectUpload>(routes.streamingUploads, body, admin);
+  }
   await mockDelay(300);
   return { assetId: `ast_${Date.now().toString(36)}`, partSize: size, partCount: 1 };
 }
