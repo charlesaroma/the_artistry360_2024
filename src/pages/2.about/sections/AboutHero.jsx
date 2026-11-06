@@ -10,8 +10,14 @@ export default function AboutHero() {
         <span className="bg-linear-to-r from-brand to-brand-light bg-clip-text text-transparent">performing artists</span>
       </h1>
       <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
-        The Artistry360 is an acting academy and creative arts brand in Kampala. We train actors from their first class to
-        their first role on screen, and we produce films that put them in front of an audience.
+        The Artistry360 is a premier talent development academy, casting hub and creative incubator in Kampala, dedicated to
+        shaping the next generation of African storytellers. It is built on one conviction: raw passion deserves world-class
+        preparation.
+      </p>
+      <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-text-muted">
+        We bridge the gap between natural talent and the demands of the global entertainment industry, with hands-on
+        training, industry-standard casting and grassroots outreach that give creatives the tools, discipline and community
+        to step into the spotlight and stay there.
       </p>
     </section>
   );

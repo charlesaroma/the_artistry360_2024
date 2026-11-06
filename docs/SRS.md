@@ -7,7 +7,7 @@ Scope: products A (website), B (voting) and C (Studio) from `PRD.md`. IDs are st
 | ID | Requirement | Status |
 |---|---|---|
 | A-1 | Home page with hero, highlights, events, CTAs | done (content pending) |
-| A-2 | About page: story, vision, mission, founder, team, partners | partial (founder, pillars) |
+| A-2 | About page: story, vision, mission, founder, team, partners | partial (story, vision, mission, founder, pillars done; team, partners pending) |
 | A-3 | Classes/programmes with enrolment enquiry form | partial (no enquiry form) |
 | A-4 | Productions and gallery | partial (gallery only) |
 | A-5 | Events and news list + detail, Studio-managed | partial (home strip; Studio CRUD) |
