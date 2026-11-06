@@ -10,7 +10,8 @@ import PhotoField from "@/components/dashboard/PhotoField";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { cn } from "@/utils/cn";
-import { fromTicketForm, ticketSchema, toTicketForm } from "./ticketSchema";
+import { formatUGX } from "@/utils/formatCurrency";
+import { fromTicketForm, TYPE_PRESETS, ticketSchema, toTicketForm } from "./ticketSchema";
 
 const STATUSES = [
   { value: "Draft", label: "Draft", hint: "Only visible in the Studio." },
@@ -23,7 +24,11 @@ export default function TicketForm({ event, onSave, onCancel }) {
   const [problem, setProblem] = useState("");
   const { register, control, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(ticketSchema), defaultValues: toTicketForm(event) });
   const { fields, append, remove } = useFieldArray({ control, name: "types" });
+  const qs = useFieldArray({ control, name: "questions" });
   const status = useWatch({ control, name: "status" });
+  const types = useWatch({ control, name: "types" });
+  const capacity = (types ?? []).reduce((n, t) => n + (Number(t.seats) || 0), 0);
+  const potential = (types ?? []).reduce((n, t) => n + (Number(t.seats) || 0) * (Number(t.priceUGX) || 0), 0);
 
   const submit = handleSubmit(async (values) => {
     setSaving(true);
@@ -60,9 +65,18 @@ export default function TicketForm({ event, onSave, onCancel }) {
           <div key={f.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 p-4">
             <Field label="Name" input={register(`types.${i}.name`)} error={errors.types?.[i]?.name?.message} placeholder="Regular, VIP…" />
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Price (UGX)" type="number" inputMode="numeric" step={500} input={register(`types.${i}.priceUGX`)} error={errors.types?.[i]?.priceUGX?.message} />
+              <Field label="Price (UGX)" type="number" inputMode="numeric" step={500} input={register(`types.${i}.priceUGX`)} error={errors.types?.[i]?.priceUGX?.message} hint={Number(types?.[i]?.priceUGX) === 0 ? "Free: no payment is taken." : "0 makes it free."} />
               <Field label="Seats" type="number" inputMode="numeric" input={register(`types.${i}.seats`)} error={errors.types?.[i]?.seats?.message} hint={f.sold ? `${f.sold} sold` : undefined} />
             </div>
+            <Field label="What it includes (optional)" input={register(`types.${i}.perk`)} error={errors.types?.[i]?.perk?.message} placeholder="e.g. Front rows and a meet-and-greet" />
+            <details className="group rounded-xl border border-white/10 px-4 open:pb-4" open={Boolean(types?.[i]?.onSaleFrom || types?.[i]?.onSaleUntil)}>
+              <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold uppercase tracking-widest text-text-secondary hover:text-brand">Sales window (optional)</summary>
+              <p className="mb-3 text-xs text-text-muted">For an early-bird price: buyers can pick this type only between these times. Leave both empty to sell it whenever the ticket is on sale.</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label="Opens" type="datetime-local" input={register(`types.${i}.onSaleFrom`)} error={errors.types?.[i]?.onSaleFrom?.message} />
+                <Field label="Closes" type="datetime-local" input={register(`types.${i}.onSaleUntil`)} error={errors.types?.[i]?.onSaleUntil?.message} />
+              </div>
+            </details>
             <button
               type="button"
               onClick={() => remove(i)}
@@ -75,7 +89,29 @@ export default function TicketForm({ event, onSave, onCancel }) {
           </div>
         ))}
         {errors.types?.message && <p role="alert" className="text-xs font-semibold text-danger">{errors.types.message}</p>}
-        <Button variant="ghost" onClick={() => append({ name: "", priceUGX: 20000, seats: 50 })} className="w-fit"><Plus className="h-4 w-4" aria-hidden="true" /> Add a type</Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-widest text-text-muted">Add</span>
+          {TYPE_PRESETS.map((p) => (
+            <Button key={p.label} variant="ghost" onClick={() => append({ ...p.type, onSaleFrom: "", onSaleUntil: "" })}><Plus className="h-4 w-4" aria-hidden="true" /> {p.label}</Button>
+          ))}
+        </div>
+        <p className="text-xs text-text-muted">Tip for an early-bird: give it a small number of seats (say 50) and, below it, a Regular type that opens when the early bird ends. Once the early bird sells out or its window closes, people can only pick Regular.</p>
+        <p className="rounded-xl bg-white/5 px-4 py-3 text-sm text-text-secondary">
+          <strong className="text-text-primary">{capacity.toLocaleString("en-UG")}</strong> seats in total · up to <strong className="font-mono text-text-primary">{formatUGX(potential)}</strong> if everything sells (before PesaPal charges).
+        </p>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Questions for buyers (optional)</legend>
+        <p className="text-xs text-text-muted">Asked once per order at checkout, e.g. "T-shirt size" or "Name for the certificate". The answers show in the sales list and the CSV.</p>
+        {qs.fields.map((q, i) => (
+          <div key={q.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 p-4 sm:flex-row sm:items-end">
+            <Field label="Question" className="flex-1" input={register(`questions.${i}.label`)} error={errors.questions?.[i]?.label?.message} />
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-text-secondary"><input type="checkbox" className="h-4 w-4 cursor-pointer accent-brand" {...register(`questions.${i}.required`)} /> Required</label>
+            <button type="button" onClick={() => qs.remove(i)} aria-label="Remove question" className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-danger-muted hover:text-danger"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+          </div>
+        ))}
+        {qs.fields.length < 5 && <Button variant="ghost" onClick={() => qs.append({ label: "", required: false })} className="w-fit"><Plus className="h-4 w-4" aria-hidden="true" /> Add a question</Button>}
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
