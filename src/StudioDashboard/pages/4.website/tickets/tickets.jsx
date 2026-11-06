@@ -3,12 +3,12 @@
 // seats), see how many are sold, and open its sales. Door check-in has its own page.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarClock, Check, Copy, Pencil, Plus, ScanLine, Trash2, Users } from "lucide-react";
+import { CalendarClock, Check, Copy, MapPin, Pencil, Plus, ScanLine, Ticket, Trash2, Users } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import Modal from "@/components/ui/Modal";
 import PageHeader from "@/components/dashboard/PageHeader";
+import DateBlock from "@/components/tickets/DateBlock";
 import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
 import { ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
@@ -29,11 +29,21 @@ const soldTotals = (e) => ({
   revenue: e.types.reduce((n, t) => n + (t.sold ?? 0) * t.priceUGX, 0),
 });
 
+function Stat({ label, value, mono }) {
+  return (
+    <div className="flex flex-col gap-1 px-4 first:pl-0">
+      <dt className="text-xs font-bold uppercase tracking-widest text-text-muted">{label}</dt>
+      <dd className={cn("text-xl font-bold tabular-nums text-text-primary", mono && "font-mono text-lg",)}>{value}</dd>
+    </div>
+  );
+}
+
 export default function StudioTickets() {
   const { admin } = useAuth();
   const canManage = TICKET_MANAGERS.includes(admin.role);
   const canSales = TICKET_SALES_VIEWERS.includes(admin.role);
   const tickets = useCollection(ticketEventsResource);
+  const all = tickets.items.reduce((n, e) => { const t = soldTotals(e); return { sold: n.sold + t.sold, seats: n.seats + t.seats, revenue: n.revenue + t.revenue }; }, { sold: 0, seats: 0, revenue: 0 });
   const [editing, setEditing] = useState(null); // null | "new" | event
   const [deleting, setDeleting] = useState(null);
   const [copied, setCopied] = useState(null);
@@ -69,41 +79,69 @@ export default function StudioTickets() {
 
       {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm font-semibold text-danger">{error}</p>}
 
-      {tickets.items.length === 0 ? (
-        <p className="rounded-2xl border border-border-default p-10 text-center text-sm text-text-muted">No tickets yet. {canManage ? "Post the first one." : "A Content Manager posts them."}</p>
+      {!tickets.isLoading && tickets.items.length > 0 && (
+        <dl className="grid grid-cols-2 divide-x divide-white/10 border-y border-white/10 py-4 lg:grid-cols-4">
+          <Stat label="On sale" value={`${tickets.items.filter((e) => e.status === "On sale").length} of ${tickets.items.length}`} />
+          <Stat label="Tickets sold" value={`${all.sold} / ${all.seats}`} />
+          <Stat label="Ticket revenue" value={formatUGX(all.revenue)} mono />
+          <Stat label="Seats left" value={Math.max(0, all.seats - all.sold)} />
+        </dl>
+      )}
+
+      {tickets.isLoading ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading tickets">
+          {[0, 1, 2].map((n) => <div key={n} className="h-96 animate-pulse rounded-3xl bg-white/5" />)}
+        </div>
+      ) : tickets.items.length === 0 ? (
+        <div className="relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border border-dashed border-white/15 px-6 py-16 text-center">
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand/10 ring-1 ring-brand/30"><Ticket className="h-8 w-8 text-brand" aria-hidden="true" /></span>
+          <h2 className="text-heading text-text-primary">No tickets posted yet</h2>
+          <p className="max-w-md text-sm text-text-secondary">Post your first ticket: add a poster, the date and venue, then ticket types and prices. It goes live on the website when you set it to On sale, and you check people in at the door from here.</p>
+          {canManage ? <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" aria-hidden="true" /> Post a ticket</Button> : <p className="text-xs text-text-muted">A Content Manager posts them.</p>}
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {tickets.items.map((e) => {
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {tickets.items.map((e, i) => {
             const t = soldTotals(e);
             const when = ticketWhen(e.startsAt);
+            const pct = t.seats ? Math.min(100, (t.sold / t.seats) * 100) : 0;
             return (
-              <article key={e.id} className={cn("flex flex-col overflow-hidden rounded-2xl border border-border-default bg-surface-card/60", e.status === "Closed" && "opacity-80")}>
-                <img src={e.image} alt="" className="aspect-[16/9] w-full object-cover" loading="lazy" />
-                <div className="flex flex-1 flex-col gap-3 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-bold text-text-primary">{e.title}</h3>
-                    <span className={cn("shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-widest", CHIP[e.status])}>{e.status}</span>
+              <article key={e.id} style={{ "--i": i }} className={cn("rise-in group flex flex-col overflow-hidden rounded-3xl border border-border-default bg-surface-card/60 transition-colors hover:border-white/20", e.status === "Closed" && "opacity-85")}>
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <img src={e.image} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden="true" />
+                  <DateBlock startsAt={e.startsAt} className="absolute left-4 top-4" />
+                  <span className={cn("absolute right-4 top-4 rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-widest backdrop-blur-sm", CHIP[e.status])}>{e.status}</span>
+                  <h3 className="absolute inset-x-4 bottom-3 text-heading text-text-primary drop-shadow">{e.title}</h3>
+                </div>
+                <div className="flex flex-1 flex-col gap-4 p-5">
+                  <div className="flex flex-col gap-1 text-xs text-text-muted">
+                    {when && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4 shrink-0" aria-hidden="true" /> {when}</p>}
+                    {e.venue && <p className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> <span className="truncate">{e.venue}</span></p>}
                   </div>
-                  {when && <p className="flex items-center gap-2 text-xs text-text-muted"><CalendarClock className="h-4 w-4 shrink-0" aria-hidden="true" /> {when}</p>}
-                  <ul className="flex flex-col gap-1.5 text-sm">
-                    {e.types.map((ty) => (
-                      <li key={ty.id} className="flex items-baseline gap-2">
-                        <span className="min-w-0 flex-1 truncate text-text-secondary" title={ty.name}>{ty.name}</span>
-                        <span className="shrink-0 font-mono text-xs text-text-secondary">{priceLabel(ty.priceUGX, formatUGX)}</span>
-                        {typeWindow(ty) !== "open" && <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-text-muted">{typeWindow(ty) === "upcoming" ? "Opens soon" : "Ended"}</span>}
-                        <span className={cn("shrink-0 font-mono text-xs tabular-nums", (ty.sold ?? 0) >= ty.seats ? "font-bold text-danger" : "text-text-muted")}>
-                          {ty.sold ?? 0}/{ty.seats}{(ty.sold ?? 0) >= ty.seats ? " sold out" : ""}
-                        </span>
-                      </li>
-                    ))}
+                  <ul className="flex flex-col divide-y divide-white/5 text-sm">
+                    {e.types.map((ty) => {
+                      const full = (ty.sold ?? 0) >= ty.seats;
+                      return (
+                        <li key={ty.id} className="flex items-baseline gap-2 py-1.5">
+                          <span className="min-w-0 flex-1 truncate text-text-secondary" title={ty.name}>{ty.name}</span>
+                          {typeWindow(ty) !== "open" && <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-text-muted">{typeWindow(ty) === "upcoming" ? "Opens soon" : "Ended"}</span>}
+                          <span className="shrink-0 font-mono text-xs text-text-secondary">{priceLabel(ty.priceUGX, formatUGX)}</span>
+                          <span className={cn("w-16 shrink-0 text-right font-mono text-xs tabular-nums", full ? "font-bold text-danger" : "text-text-muted")}>{ty.sold ?? 0}/{ty.seats}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
-                  <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${t.sold} of ${t.seats} seats sold`}>
-                    <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${t.seats ? Math.min(100, (t.sold / t.seats) * 100) : 0}%` }} />
+                  <div className="mt-auto">
+                    <div className="mb-2 flex items-baseline justify-between text-sm">
+                      <span className="text-text-secondary"><strong className="text-text-primary">{t.sold}</strong> of {t.seats} sold</span>
+                      <strong className="font-mono text-text-primary">{formatUGX(t.revenue)}</strong>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${t.sold} of ${t.seats} seats sold`}>
+                      <div className="h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
-                  <p className="border-t border-white/5 pt-3 text-sm text-text-secondary">
-                    <strong className="text-text-primary">{t.sold}</strong> of {t.seats} sold · <strong className="font-mono text-text-primary">{formatUGX(t.revenue)}</strong>
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1 border-t border-white/5 pt-3">
                     {canSales && (
                       <Link to={`/studio/tickets/${e.id}/sales`} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-brand hover:bg-brand/10">
                         <Users className="h-4 w-4" aria-hidden="true" /> Sales
@@ -127,16 +165,14 @@ export default function StudioTickets() {
       )}
 
       {editing && (
-        <Modal isOpen onClose={() => setEditing(null)} title={editing === "new" ? "Post a ticket" : `Edit ${editing.title}`} size="lg">
-          <TicketForm
-            event={editing === "new" ? null : editing}
-            onCancel={() => setEditing(null)}
-            onSave={async (data) => {
-              await (editing === "new" ? tickets.create(data) : tickets.update(editing.id, data));
-              setEditing(null);
-            }}
-          />
-        </Modal>
+        <TicketForm
+          event={editing === "new" ? null : editing}
+          onCancel={() => setEditing(null)}
+          onSave={async (data) => {
+            await (editing === "new" ? tickets.create(data) : tickets.update(editing.id, data));
+            setEditing(null);
+          }}
+        />
       )}
       <ConfirmDialog
         isOpen={Boolean(deleting)}
