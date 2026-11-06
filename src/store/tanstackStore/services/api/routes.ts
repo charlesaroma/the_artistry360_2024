@@ -50,6 +50,7 @@ export const routes = {
   paymentOrders: "payments/orders",
   ticketEvents: "tickets/events",
   ticketCheckIn: "tickets/check-in",
+  ticketSales: "tickets/sales",
   paymentCharges: "payments/charges",
   maintenance: "payments/maintenance",
   contentNews: "content/news",
