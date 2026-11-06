@@ -1,6 +1,6 @@
 # The Artistry360 — Product Requirements
 
-**Source:** MOU A360-RTH-MOU-2026-01 (18 Sept 2026) between Thee Artistry360 (U) SMC Ltd (the Client; Alexon Audax Mulookozi, Founder) and Raijin Tech Hub Co. Ltd (the Developer; Charles Aroma O, Director). Target completion 30 November 2026.
+**Source:** MOU A360-RTH-MOU-2026-01 (18 Sept 2026) between Thee Artistry360 (U) SMC Ltd (the Client; Alexon Audax Mulokozi, Founder) and Raijin Tech Hub Co. Ltd (the Developer; Charles Aroma O, Director). Target completion 30 November 2026.
 
 ## Why
 
