@@ -3,8 +3,11 @@ import Icon from "@/components/ui/Icon";
 import { Link } from "react-router-dom";
 import { Calendar, Eye, Pencil, Tag, Trash2 } from "lucide-react";
 
+// A container, so columns appear by the card's own width (the sidebar changes how much room there is), and the
+// status and buttons drop to a second line instead of squeezing the title.
 const ArticleCard = ({ article, onEdit, onDelete }) => (
-  <div className="group flex items-center gap-4 p-3 bg-surface-elevated/10 hover:bg-white/5 border border-white/5 hover:border-brand/40 rounded-xl transition-all duration-300">
+  <div className="@container">
+  <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 p-3 bg-surface-elevated/10 hover:bg-white/5 border border-white/5 hover:border-brand/40 rounded-xl transition-all duration-300">
     {/* Thumbnail */}
     <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-white/5 relative">
       <img
@@ -15,7 +18,7 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
     </div>
 
     {/* Content Info */}
-    <div className="flex-1 min-w-0 flex flex-col justify-center">
+    <div className="min-w-0 flex-1 basis-48 flex flex-col justify-center">
       <div className="flex items-center gap-2 mb-0.5">
         <span className="text-xs font-mono text-brand/80 font-bold bg-brand/5 px-1.5 py-0.5 rounded border border-brand/20 uppercase">
           {article.id}
@@ -30,7 +33,7 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
     </div>
 
     {/* Metadata Columns */}
-    <div className="hidden lg:flex flex-col items-start w-32 shrink-0">
+    <div className="hidden @3xl:flex flex-col items-start w-32 shrink-0">
       <span className="text-xs text-text-muted uppercase font-black tracking-widest mb-1">
         Category
       </span>
@@ -42,7 +45,7 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
       </div>
     </div>
 
-    <div className="hidden md:flex flex-col items-start w-28 shrink-0">
+    <div className="hidden @2xl:flex flex-col items-start w-28 shrink-0">
       <span className="text-xs text-text-muted uppercase font-black tracking-widest mb-1">
         Date
       </span>
@@ -74,7 +77,7 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
     </div>
 
     {/* Quick Actions */}
-    <div className="flex items-center gap-1.5 ml-4 shrink-0">
+    <div className="flex items-center gap-1.5 shrink-0 @xl:ml-4">
       {/* Opens inside the Studio, drafts included; the live page link is there once published. */}
       <Link
         to={`/studio/news/${article.id}/preview`}
@@ -99,6 +102,7 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
         <Icon icon={Trash2} className="w-4 h-4" />
       </button>
     </div>
+  </div>
   </div>
 );
 
