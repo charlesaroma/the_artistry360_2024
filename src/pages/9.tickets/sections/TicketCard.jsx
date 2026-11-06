@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, MapPin } from "lucide-react";
 
 import { formatUGX } from "@/utils/formatCurrency";
-import { ticketWhen } from "@/utils/tickets";
+import { priceLabel, ticketWhen } from "@/utils/tickets";
 
 /** One ticket on the list: image, what it is, when and where, and the price to start from. */
 export default function TicketCard({ event }) {
@@ -32,7 +32,7 @@ export default function TicketCard({ event }) {
         </span>
         <span className="mt-auto flex items-center justify-between gap-3 pt-2">
           <span className="text-small text-text-muted">
-            From <strong className="font-mono text-base text-text-primary">{formatUGX(event.fromUGX)}</strong>
+            {event.fromUGX === 0 ? <strong className="text-base text-text-primary">Free entry</strong> : <>From <strong className="font-mono text-base text-text-primary">{priceLabel(event.fromUGX, formatUGX)}</strong></>}
           </span>
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand">
             {unavailable ? "Details" : "Get tickets"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
