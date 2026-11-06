@@ -47,6 +47,7 @@ function toPublic(e: TicketEvent): PublicTicketEvent {
     image: e.image,
     startsAt: e.startsAt,
     venue: e.venue,
+    organizer: e.organizer ?? "",
     status: e.status === "Closed" ? "Closed" : "On sale",
     types,
     questions: e.questions ?? [],
