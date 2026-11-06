@@ -1,38 +1,24 @@
-# 19. Backend handoff: pay-per-view premiere pricing, billing periods, class photos
+# 19. Backend handoff: pay-per-view fee and premiere, billing periods, class photos
 
-For Josh. The frontends are finished and run on mocks; this is exactly what the API has to do so we can switch them to live. The shorter contract entries are in `12-backend-integration.md`; this page is the full list, in the order I would build it.
+For Josh. The frontends run on mocks; this is exactly what the API has to do so we can switch them to live. The shorter contract entries are in `12-backend-integration.md`; this page is the full list, in the order I would build it.
 
-**Rule for everything below: the server is the only authority on price, stage and rental time.** The pages show prices for display; never trust an amount, a stage or a time sent by a client.
+> **Updated after the client's explanation (this replaces the earlier three-stage design).** There are **no automatic price stages**. A pay-per-view film has **one fee that the client edits whenever they like** (100,000 for a premiere, 150,000 for a school with rich parents, 50,000 two weeks later, 1,000 eventually). Nothing changes by date. The premiere date is only an announcement. If you started on `access.ppv { earlyUGX, premiereUGX, standardUGX, premiereDays }`, drop it: the server work is now much smaller.
+
+**Rule for everything below: the server is the only authority on price and rental time.** The pages show prices for display; never trust an amount sent by a client.
 
 ---
 
 ## 0. How we switch over (nothing breaks while you build)
 
-- **Stream site and app:** read `access.ppv` when it is there; a title without it keeps its flat `access.priceUGX`. So you can ship titles first, with no client change.
-- **Studio:** shows the new screens and sends the new fields only when the Studio is built with `VITE_PRICING_V2=true`. Until then it sends exactly what it sends today, so the live Studio keeps working.
-- We turn the flag on, one endpoint at a time, as you confirm each one. Please tell us when each section below is live.
+- **Stream site and app:** read `access.premiereAt` and `access.ticketUrl` when they are there; a title without them behaves exactly as today. So you can ship titles first with no client change.
+- **Studio:** shows the premiere date and ticket link inputs (and the billing-periods screen) only when built with `VITE_PRICING_V2=true`. The fee box already works today. Until the flag is on the Studio sends exactly what it sends now.
+- We turn the flag on as you confirm each section. Please tell us when each is live.
 
 ---
 
-## 1. The price stages (the core idea)
+## 1. The idea in one paragraph
 
-A pay-per-view (`ppv`) title has a schedule. Three stages:
-
-| Stage | When | Default price |
-|---|---|---|
-| `early` (early access) | `now < premiereAt` | UGX 100,000 |
-| `premiere` | `premiereAt <= now < premiereAt + premiereDays` | UGX 50,000 |
-| `standard` | `now >= premiereAt + premiereDays` | UGX 1,000 |
-
-- Boundaries: a stage starts at its first instant (`now == premiereAt` is already `premiere`).
-- `premiereDays` default 14. Every price and `premiereDays` can differ per title.
-- **Every purchase can be watched for 24 hours from payment** (section 4).
-- Early access means: the trailer is free for everyone, the full film can be bought and watched **before** the premiere date.
-
-Reference implementations, which you can mirror and test against:
-- Studio: `src/utils/streaming.js` → `ppvStage`
-- Stream site: `src/utils/access.js` → `ppvStage`
-- App: `lib/domain/models/film_pricing.dart` → `stageAt`
+A pay-per-view (`ppv`) film has a **fee** (`priceUGX`). Anyone can watch it, **before or after its premiere**, by paying that fee: the trailer is free, the full film costs the fee, and a purchase can be watched for **24 hours from payment**. The client changes the fee in the Studio whenever they want (after the premiere has passed, when many people have already watched, etc.). The film's page may also show **"Premiering on <date>"** with a **Buy a ticket** link (an outside page) and a **Watch now · UGX <fee>** button for people who don't want to wait. That is all there is to it.
 
 ---
 
@@ -42,30 +28,24 @@ Reference implementations, which you can mirror and test against:
 
 ```jsonc
 "access": {
-  "tier": "ppv",                 // free | subscription | ppv
-  "priceUGX": 100000,            // SERVER-FILLED: the price right now (see below)
-  "ppv": {                       // only for tier ppv, optional
-    "premiereAt": "2026-12-12T18:00:00.000Z",   // ISO, UTC
-    "earlyUGX": 100000,
-    "premiereUGX": 50000,
-    "standardUGX": 1000,
-    "premiereDays": 14
-  }
+  "tier": "ppv",                              // free | subscription | ppv
+  "priceUGX": 100000,                         // the fee right now; the client edits it any time (ppv >= 500)
+  "premiereAt": "2026-12-12T18:00:00.000Z",   // optional, ISO UTC, or null
+  "ticketUrl": "https://tickets.example.com/kings-and-queens"   // optional, or null
 }
 ```
 
 ### Rules
 
-1. Accept `access.ppv` on `POST streaming/titles` and `PATCH streaming/titles/:id`; return it on reads (public and Studio).
-2. Validate when `tier == "ppv"` and `ppv` is present:
-   - `premiereAt` is a valid ISO date-time;
-   - `earlyUGX >= premiereUGX >= standardUGX >= 500`;
-   - `premiereDays` is an integer from 1 to 90.
-3. **Ignore any `priceUGX` the client sends when `ppv` is present.** Compute it from the stage and return it on every read as "the price right now". (The Studio sends its own computed value; it is a hint, not a source.)
-4. A `ppv` title **without** `ppv` keeps today's behaviour: the flat `priceUGX` (>= 500). Existing titles need no migration.
-5. For tiers other than `ppv`, drop `ppv` and set `priceUGX` to 0.
-6. **`premiereAt` is not `releaseAt`.** `releaseAt` still hides a title until it is live. An early-access film must be `published` (visible) while `premiereAt` is in the future. The Studio warns when a ppv title is not published.
-7. Public reads must never leak anything unpublished. Early access does not change the visibility rule (`published`, video `ready`).
+1. Accept and return `premiereAt` and `ticketUrl` on `POST streaming/titles` and `PATCH streaming/titles/:id` (public and Studio reads). Both optional and nullable; a title without them is exactly as it is today. **No migration.**
+2. Validate:
+   - `premiereAt`: a valid ISO date-time or null. Any date (past or future) is accepted.
+   - `ticketUrl`: null, or a string that parses as a URL with **`https:` only** (reject `http:`, `javascript:`, `data:`), at most 500 characters.
+   - `priceUGX`: integer >= 500 when `tier == "ppv"` (unchanged).
+3. For tiers other than `ppv`, ignore both fields and keep `priceUGX` at 0.
+4. **`premiereAt` is not `releaseAt`.** `releaseAt` still hides a title until it is live. Selling before the premiere needs the film to be `published` (visible) with a ready video; `premiereAt` is just a date to show. The Studio warns when a ppv film with a future premiere is not published.
+5. Public reads never leak anything unpublished. Nothing about visibility changes.
+6. `priceUGX` is a normal editable field: a `PATCH` changes the fee for new purchases at once. It never changes an order already created (section 3).
 
 ---
 
@@ -75,14 +55,14 @@ Request (unchanged): `{ kind: "ppv", titleId }` (and `{ kind: "subscription", pl
 
 For `ppv`:
 
-1. Compute the stage and price **at order creation**, from the title's schedule. Ignore any amount from the client.
-2. **Lock that price into the order.** The customer pays what they were shown when the order was created, even if the stage changes while PesaPal is open. Grant the rental from the order's locked price on payment, not by recomputing at payment time.
-3. Charges work as today (`GET payments/charges`): `amountUGX` (the price, what revenue counts), `chargesUGX`, `totalUGX`. At the 1,000 stage the total is about UGX 1,090.
+1. Take the **title's current `priceUGX` at order creation**. Ignore any amount from the client.
+2. **Lock that price into the order.** The customer pays what they were shown when the order was created, even if the client edits the fee while PesaPal is open. Grant the rental from the order, not by re-reading the title at payment time.
+3. Charges work as today (`GET payments/charges`): `amountUGX` (the fee, what revenue counts), `chargesUGX`, `totalUGX`.
 4. Errors:
    - `409 already_rented`: they already hold an active rental of that film (unchanged).
    - `409 not_for_sale`: not a ppv title, or not purchasable (unchanged).
-   - **`409 price_changed`** (new): only if the stage changes between the page loading and the order being created and the client sent the price it was showing (`expectedPriceUGX`, optional field). Body: `{ stage, priceUGX, totalUGX }` so the page can show the new price. If the client sends no expected price, just use the current stage's price.
-5. Store the order's `stage` and `priceUGX` (revenue reports will want to split early, premiere and standard).
+   - **`409 price_changed`** (new, optional): if the client sends `expectedPriceUGX` and it no longer matches the title's fee. Body: `{ priceUGX, totalUGX }` so the page can show the new price. Without `expectedPriceUGX`, just use the current fee.
+5. Store the order's `priceUGX` (revenue reports will want to see what each film sold at, and whether before or after `premiereAt`).
 
 ---
 
@@ -93,8 +73,8 @@ For `ppv`:
 1. On confirmed payment: `expiresAt = paidAt + 24 h`. Put the hours in config (`films.rentalHours`, default 24) rather than in code; `GET payments/catalog` already returns it.
 2. `GET library/access` returns `rentals: [{ titleId, expiresAt }]`. Expired rentals drop out. (The old `started` field is no longer needed.)
 3. `POST streaming/playback { titleId, episodeId?, quality? }`:
-   - **Allowed for a buyer with an active rental, even before `premiereAt`.** This is what makes early access work.
-   - No active rental and not free/subscribed: `403 locked` with details `{ reason: "rent", stage, priceUGX, nextChangeAt }` (`nextChangeAt` is the next stage boundary, or null at `standard`). Signed out: `401`.
+   - **Allowed for a buyer with an active rental, even before `premiereAt`.** There is no premiere check at all: `premiereAt` never blocks a buyer. This is what makes "watch before the premiere" work.
+   - No active rental and not free/subscribed: `403 locked` with details `{ reason: "rent", priceUGX }`. Signed out: `401`.
    - The signed URL must not outlive `expiresAt`.
 4. **The trailer is always open** (no access check).
 5. After a rental expires the member may rent again (no `already_rented`).
@@ -126,45 +106,37 @@ Seed: `week` 7, `month` 30, `quarter` 91, `year` 365 (these ids are what existin
 - On a subscription order, set the subscription's length from the period's `days` **at order time** and store it on the subscription, so later edits to the period do not shorten or extend existing members.
 - Reminder emails (3 days before the end) keep working off the stored end date.
 
-### The monthly package
+### Subscribers and premieres: does a member on a plan pay again?
 
-UGX 20,000 a month, "all movies". **Open question for the client** (we assumed): a subscription unlocks titles whose stage is `standard`; films in `early` or `premiere` stay pay-per-film even for subscribers, so premiere sales are protected. **Today neither the sites nor the app unlock `ppv` titles for subscribers** (only `subscription`-tier titles). When the client confirms, it is one line in `accessFor` on each frontend and the same rule in `POST streaming/playback`. Please do not build it until we confirm.
+**Yes.** A pay-per-view film is paid per film by **everyone, subscribers included**, whatever its fee and whether or not it has premiered. A member on a 3-month plan who sees *Kings & Queens* announced pays the film's current fee (say UGX 100,000) to watch it early. The plan does not cover it.
 
----
+A film joins the plan only when the **client changes its tier to "Subscribers"** in the Studio. That is the client's manual decision, like the fee; there is no automatic "included after N days" and nothing for the server to schedule.
 
-## 6. Pay-per-view defaults (optional)
+- A title whose tier is `subscription` is included in an active plan (as today) and is never sold per film.
+- `POST payments/orders` for a `ppv` title charges the fee whether or not the member has a plan.
+- `POST streaming/playback` for a `ppv` title needs an active rental. An active plan alone does not open it.
+- A plan that ends while a rental is active does not shorten the rental, and a rental never extends a plan.
+- Revenue reports keep plan revenue and per-film revenue apart, so subscribers' per-film spending is visible.
 
-The Studio has a "Pay-per-view defaults" panel (early, premiere, standard price and premiere days) that pre-fills a new ppv title. Today it is kept in the browser. When convenient, add it to the Studio settings:
-
-`GET/PATCH streaming/settings` → `ppvDefaults: { earlyUGX, premiereUGX, standardUGX, premiereDays }` (same validation as section 2). Not needed for go-live.
-
----
-
-## 7. Mobile app (Apple and Google billing)
-
-The app sells films through the stores, so prices are store products.
-
-1. **We (or the client) create three consumable products shared by every film:** `film_100000`, `film_50000`, `film_1000` (Apple: `com.theartistry360.stream.film.100000` / `.50000` / `.1000`). Not one product per film.
-2. `GET payments/catalog` → for a film with a schedule:
-   ```jsonc
-   "films": { "rentalHours": 24, "offers": [{
-     "titleId": "ttl_004",
-     "premiereAt": "2026-12-12T18:00:00Z", "premiereDays": 14,
-     "stages": {
-       "early":    { "priceUGX": 100000, "store": { "apple": "com.theartistry360.stream.film.100000", "google": "film_100000" } },
-       "premiere": { "priceUGX": 50000,  "store": { "apple": "...film.50000",  "google": "film_50000" } },
-       "standard": { "priceUGX": 1000,   "store": { "apple": "...film.1000",   "google": "film_1000" } }
-     }
-   }]}
-   ```
-   A film without a schedule keeps `{ titleId, priceUGX, store }`. Plans also carry `period: { name, days }`.
-3. `POST payments/apple/verify` and `POST payments/google/verify` already receive `productId` and `titleId`. Verify the receipt, then grant `expiresAt = paidAt + 24 h`.
-4. **If the product bought does not match the film's stage at that moment** (the stage changed while the store sheet was open), **still grant the rental**: the store has already charged the customer. Record the mismatch for review, never refuse.
-5. Store prices differ from the website (price tiers, the stores' commission, MOU 9.1). Revenue should record the store's amount, not UGX from the catalog.
+The frontends already behave like this (plans never unlock `ppv` titles), so there is nothing to build on our side for it.
 
 ---
 
-## 8. Class year photos (new, small)
+## 6. Mobile app (no store billing)
+
+The app does **not** sell films through Apple or Google billing. Tapping pay opens **the website's payment page (PesaPal) inside the app**, so the person doesn't feel they left it (the same approach as the Nyati app). Consequences for the server:
+
+1. Any fee works (150,000 etc.); there are no store price points to match and no store products to create.
+2. The app uses the same `POST payments/orders` and PesaPal return as the stream website, with the member realm's token.
+3. Plans carry `period: { name, days }` (section 5) so a new billing period shows correctly in the app.
+4. The old store endpoints (`POST payments/apple|google/verify`) are not needed for films; keep them only if plans are still sold in the stores.
+5. **Check before an App Store or Play Store release:** both stores have rules about steering digital purchases away from their own billing. Please confirm with them that this approach is accepted for this app.
+
+The app screens (premiere banner, ticket link, the web payment page) are a follow-up on our side.
+
+---
+
+## 7. Class year photos (new, small)
 
 The Studio has Website > Class Photos; the Classes page shows them. Runs on mocks until this exists.
 
@@ -179,27 +151,38 @@ Content Manager role. `image` is the same photo URL/upload path as the gallery p
 
 ---
 
-## 9. Security and permissions
+## 8. Security and permissions
 
-- Never trust a client amount, stage, expiry or `priceUGX` on a ppv title.
-- Titles and class photos: Content Manager. Plans, billing periods, defaults, revenue: Finance (Super Admin always).
-- Lock the order price at creation (section 3); never let a later price edit change an order already created.
+- Never trust a client amount or expiry. The price of an order is the title's fee read on the server at creation.
+- Titles and class photos: Content Manager. Plans, billing periods, revenue: Finance (Super Admin always).
+- Lock the order price at creation (section 3); never let a later fee edit change an order already created. Audit-log fee edits too.
 - Audit-log price and plan edits (who, when, before, after): the client edits money-affecting data and will ask who changed what.
 - Rate-limit order creation as for the other payment calls.
 
 ---
 
-## 10. Test checklist
+## 9. Test checklist
 
-Stages and money
-- [ ] `now` one millisecond before `premiereAt` is `early`; at `premiereAt` is `premiere`; at `premiereAt + premiereDays` is `standard`.
-- [ ] A client-sent `priceUGX` on a ppv title with a schedule is ignored.
-- [ ] Order created in `premiere` and paid after the stage flips to `standard` is granted at the premiere price.
-- [ ] `409 price_changed` when the expected price is stale.
-- [ ] Charges at UGX 1,000, 50,000 and 100,000 match `GET payments/charges`.
+Fee and money
+- [ ] A `PATCH` of `access.priceUGX` changes the price for new orders at once.
+- [ ] An order created at 100,000 and paid after the fee is edited to 50,000 is granted at 100,000.
+- [ ] `409 price_changed` when `expectedPriceUGX` is stale; without it the current fee is used.
+- [ ] A client-sent amount on `POST payments/orders` is ignored.
+- [ ] Charges at UGX 1,000, 50,000, 100,000 and 150,000 match `GET payments/charges`.
+
+Premiere and ticket link
+- [ ] `premiereAt` and `ticketUrl` save, read back and clear (set to null).
+- [ ] `ticketUrl` rejects `http://`, `javascript:` and `data:` addresses and anything over 500 characters.
+- [ ] A title with neither field is unchanged.
+
+Subscribers
+- [ ] A member with an active plan is charged the fee for a `ppv` film (before and after the premiere).
+- [ ] A plan alone does not open a `ppv` film in `POST streaming/playback`; an active rental does.
+- [ ] Changing a film's tier to Subscribers makes the plan cover it.
+- [ ] A plan expiring does not shorten a running rental.
 
 Rentals
-- [ ] A buyer can play an early-access film before `premiereAt`; a non-buyer gets `403 locked` with `{ reason, stage, priceUGX, nextChangeAt }`.
+- [ ] A buyer can play a film **before** `premiereAt`; a non-buyer gets `403 locked` with `{ reason: "rent", priceUGX }`.
 - [ ] Access ends exactly 24 hours after payment; the signed URL does not outlive it.
 - [ ] After expiry the film can be rented again; before it, `409 already_rented`.
 
@@ -210,7 +193,7 @@ Billing periods and plans
 - [ ] Existing plans (`month`, `quarter`, `year`) work unchanged.
 
 Safety
-- [ ] An unpublished early-access film is not visible publicly.
+- [ ] An unpublished film with a future premiere is not visible publicly.
 - [ ] A Content Manager cannot edit plans or billing periods; Finance can.
 - [ ] Price and plan edits appear in the audit log.
 
@@ -221,4 +204,4 @@ Class photos
 
 ## What stays with us (frontends)
 
-Studio, stream site and app screens, the shared stage rule, the contract docs, switching `VITE_PRICING_V2` on, and the store-product setup request to the client. Questions on any of this: message us; we will answer in this file so there is one source.
+Studio, stream site and app screens, the contract docs and switching `VITE_PRICING_V2` on. Questions on any of this: message us; we will answer in this file so there is one source.
