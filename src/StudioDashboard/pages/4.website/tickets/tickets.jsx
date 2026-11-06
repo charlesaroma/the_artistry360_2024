@@ -14,7 +14,7 @@ import { useAuth } from "@/store/context/AuthContext";
 import { ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
-import { ticketUrl, ticketWhen } from "@/utils/tickets";
+import { priceLabel, ticketUrl, ticketWhen, typeWindow } from "@/utils/tickets";
 import TicketForm from "./sections/TicketForm";
 
 const CHIP = {
@@ -89,14 +89,18 @@ export default function StudioTickets() {
                     {e.types.map((ty) => (
                       <li key={ty.id} className="flex items-baseline gap-2">
                         <span className="min-w-0 flex-1 truncate text-text-secondary" title={ty.name}>{ty.name}</span>
-                        <span className="shrink-0 font-mono text-xs text-text-secondary">{formatUGX(ty.priceUGX)}</span>
+                        <span className="shrink-0 font-mono text-xs text-text-secondary">{priceLabel(ty.priceUGX, formatUGX)}</span>
+                        {typeWindow(ty) !== "open" && <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-text-muted">{typeWindow(ty) === "upcoming" ? "Opens soon" : "Ended"}</span>}
                         <span className={cn("shrink-0 font-mono text-xs tabular-nums", (ty.sold ?? 0) >= ty.seats ? "font-bold text-danger" : "text-text-muted")}>
                           {ty.sold ?? 0}/{ty.seats}{(ty.sold ?? 0) >= ty.seats ? " sold out" : ""}
                         </span>
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-auto border-t border-white/5 pt-3 text-sm text-text-secondary">
+                  <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${t.sold} of ${t.seats} seats sold`}>
+                    <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${t.seats ? Math.min(100, (t.sold / t.seats) * 100) : 0}%` }} />
+                  </div>
+                  <p className="border-t border-white/5 pt-3 text-sm text-text-secondary">
                     <strong className="text-text-primary">{t.sold}</strong> of {t.seats} sold · <strong className="font-mono text-text-primary">{formatUGX(t.revenue)}</strong>
                   </p>
                   <div className="flex flex-wrap items-center gap-1">
