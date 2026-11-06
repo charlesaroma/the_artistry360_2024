@@ -10,7 +10,6 @@ import Panel from "@/StudioDashboard/components/Panel";
 import { billingPeriodsResource, planQueries, pricingV2, plansResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { formatUGXCompact } from "@/utils/formatCurrency";
 import BillingPeriodsPanel from "./sections/BillingPeriodsPanel";
-import PpvDefaultsPanel from "./sections/PpvDefaultsPanel";
 import PlanCard from "./sections/PlanCard";
 import PlanForm from "./sections/PlanForm";
 import SubscribersTable from "./sections/SubscribersTable";
@@ -70,11 +69,8 @@ export default function StreamingSubscriptions() {
         </p>
       </Panel>
 
-      {/* Billing periods: always listed; editable (and the pay-per-view defaults) once the API has them. */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <BillingPeriodsPanel periods={periods} plans={plans.items} readOnly={!pricingV2} />
-        {pricingV2 && <PpvDefaultsPanel />}
-      </div>
+      {/* Billing periods: always listed; editable once the API has them. */}
+      <BillingPeriodsPanel periods={periods} plans={plans.items} readOnly={!pricingV2} />
 
       <Panel title="Subscribers">
         <SubscribersTable subscribers={subscribers} planName={planName} />
