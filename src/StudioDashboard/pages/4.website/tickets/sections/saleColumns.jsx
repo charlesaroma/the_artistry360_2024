@@ -1,4 +1,6 @@
 /* Ticket Sales Table Columns */
+import { Ban } from "lucide-react";
+
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
 
@@ -9,7 +11,8 @@ export const SALE_STATUS = {
 };
 
 // First column is the card heading on phones (see DataCards).
-export const saleColumns = [
+/** `onVoid(sale)` is given only to people who may void; the button shows for tickets not yet used. */
+export const makeSaleColumns = ({ onVoid } = {}) => [
   { accessorKey: "code", header: "Ticket", cell: ({ getValue }) => <span className="font-mono text-sm font-bold tracking-wider text-text-primary">{getValue()}</span> },
   { accessorKey: "typeName", header: "Type", cell: ({ getValue }) => <span className="text-sm text-text-secondary">{getValue()}</span> },
   {
@@ -24,7 +27,16 @@ export const saleColumns = [
       </span>
     ),
   },
-  { accessorKey: "amountUGX", header: "Paid", cell: ({ getValue }) => <span className="whitespace-nowrap font-mono text-sm">{formatUGX(getValue())}</span> },
+  {
+    accessorKey: "amountUGX",
+    header: "Paid",
+    cell: ({ row }) => (
+      <span className="flex flex-col">
+        <span className="whitespace-nowrap font-mono text-sm">{row.original.source === "complimentary" ? "Free" : formatUGX(row.original.amountUGX)}</span>
+        {row.original.source === "complimentary" && <span className="text-xs text-text-muted" title={row.original.note}>Complimentary{row.original.note ? `: ${row.original.note}` : ""}</span>}
+      </span>
+    ),
+  },
   { accessorKey: "paidAt", header: "Bought", cell: ({ getValue }) => <span className="text-sm text-text-secondary">{formatDateTime(getValue())}</span> },
   {
     accessorKey: "status",
@@ -39,4 +51,14 @@ export const saleColumns = [
       );
     },
   },
+  ...(onVoid ? [{
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    enableSorting: false,
+    cell: ({ row }) => row.original.status === "valid" && (
+      <button type="button" onClick={() => onVoid(row.original)} aria-label={`Void ticket ${row.original.code}`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-danger-muted hover:text-danger" title="Void this ticket">
+        <Ban className="h-4 w-4" aria-hidden="true" />
+      </button>
+    ),
+  }] : []),
 ];
