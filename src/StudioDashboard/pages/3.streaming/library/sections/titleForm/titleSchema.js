@@ -28,6 +28,8 @@ export const titleSchema = z
     access: z.object({
       tier: z.enum(["free", "subscription", "ppv"]),
       priceUGX: z.coerce.number().int().min(0),
+      // Pay-per-view only, with pricingV2: price stages after a premiere, or one fixed price. Form only, never sent.
+      pricing: z.enum(["premiere", "fixed"]).optional(),
       // Pay-per-view price stages (premiere pricing). Only used when pricingV2 is on.
       ppv: z
         .object({
@@ -43,12 +45,12 @@ export const titleSchema = z
     releaseAt: z.string().nullable(),
     featured: z.boolean(),
   })
-  .refine((v) => v.access.tier !== "ppv" || pricingV2 || v.access.priceUGX >= 500, {
+  .refine((v) => v.access.tier !== "ppv" || (pricingV2 && v.access.pricing === "premiere") || v.access.priceUGX >= 500, {
     path: ["access", "priceUGX"],
     message: "Pay-per-view needs a price of at least UGX 500.",
   })
   .superRefine((v, ctx) => {
-    if (v.access.tier !== "ppv" || !pricingV2) return;
+    if (v.access.tier !== "ppv" || !pricingV2 || v.access.pricing !== "premiere") return;
     const s = v.access.ppv;
     const bad = (key, message) => ctx.addIssue({ code: "custom", path: ["access", "ppv", key], message });
     if (!s?.premiereAt || Number.isNaN(new Date(s.premiereAt).getTime())) return bad("premiereAt", "Pick the premiere date and time.");
@@ -82,6 +84,8 @@ export function toFormValues(title) {
     access: {
       tier: title.access?.tier ?? (pricingV2 ? "ppv" : "subscription"),
       priceUGX: title.access?.priceUGX ?? 0,
+      // A pay-per-view film saved without a schedule has one price; anything else starts on premiere pricing.
+      pricing: title.access?.tier === "ppv" && !title.access?.ppv ? "fixed" : "premiere",
       // A title with no schedule yet starts from the Studio's defaults; the date is the editor's to pick.
       ppv: pricingV2
         ? { ...getPpvDefaults(), ...(title.access?.ppv ?? {}), premiereAt: title.access?.ppv?.premiereAt ? toLocalInput(title.access.ppv.premiereAt) : "" }
@@ -116,6 +120,8 @@ export function fromFormValues(values) {
 function accessOut(a) {
   if (a.tier !== "ppv") return { tier: a.tier, priceUGX: 0 };
   if (!pricingV2 || !a.ppv) return { tier: a.tier, priceUGX: a.priceUGX };
+  // Fixed price: one price, and any schedule the film had is taken off.
+  if (a.pricing === "fixed") return { tier: a.tier, priceUGX: a.priceUGX, ppv: null };
   const ppv = { ...a.ppv, premiereAt: new Date(a.ppv.premiereAt).toISOString() };
   return { tier: a.tier, priceUGX: ppvStage({ priceUGX: 0, ppv }).priceUGX, ppv };
 }

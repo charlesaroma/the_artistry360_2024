@@ -8,6 +8,12 @@ import { pricingV2 } from "@/store/tanstackStore/queries/admin";
 import { ACCESS_TIERS, localTimeZone } from "@/utils/streaming";
 import PpvSchedule from "./PpvSchedule";
 
+// How a pay-per-view film is priced (with pricingV2).
+const PRICING_CHOICES = [
+  { value: "premiere", label: "Premiere pricing", hint: "Early access before the premiere, then the premiere price, then a standard price." },
+  { value: "fixed", label: "Fixed price", hint: "One price, always." },
+];
+
 const PUBLISH_CHOICES = [
   { value: "draft", label: "Save as draft", hint: "Only visible in the Studio." },
   { value: "published", label: "Publish now", hint: "Live on stream.theartistry360.com once the video is ready." },
@@ -15,11 +21,11 @@ const PUBLISH_CHOICES = [
 ];
 
 // Radio buttons styled as cards; the real input is visually hidden and the card shows focus.
-function RadioCards({ name, options }) {
+function RadioCards({ name, options, className = "sm:grid-cols-3" }) {
   const { register, watch } = useFormContext();
   const current = watch(name);
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className={cn("grid grid-cols-1 gap-3", className)}>
       {options.map((o) => (
         <label
           key={o.value}
@@ -42,15 +48,22 @@ export default function AccessFields({ videoReady = true }) {
   const tier = watch("access.tier");
   const status = watch("publishStatus");
   const price = watch("access.priceUGX");
+  const premiere = tier === "ppv" && pricingV2 && watch("access.pricing") === "premiere";
 
   return (
     <div className="flex flex-col gap-8">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Who can watch</legend>
         <RadioCards name="access.tier" options={ACCESS_TIERS} />
-        {/* Pay-per-view: the price follows the premiere; against an API without that, one price. */}
-        {tier === "ppv" && pricingV2 && <PpvSchedule />}
-        {tier === "ppv" && !pricingV2 && (
+        {/* Pay-per-view: premiere pricing (stages) or one fixed price; against an API without stages, always one price. */}
+        {tier === "ppv" && pricingV2 && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Pricing</legend>
+            <RadioCards name="access.pricing" options={PRICING_CHOICES} className="sm:grid-cols-2" />
+          </fieldset>
+        )}
+        {premiere && <PpvSchedule />}
+        {tier === "ppv" && !premiere && (
           <Field
             label="Price (UGX)"
             type="number"
@@ -73,7 +86,7 @@ export default function AccessFields({ videoReady = true }) {
           <Field label="Release at" type="datetime-local" input={register("releaseAt")} error={errors.releaseAt?.message} hint={`Your time zone: ${localTimeZone()}.`} className="max-w-xs" />
         )}
         {/* Early access sells the film before its premiere, so the title must already be live. */}
-        {tier === "ppv" && pricingV2 && status !== "published" && (
+        {premiere && status !== "published" && (
           <p className="rounded-xl border border-warning/20 bg-warning-muted p-3 text-xs text-warning">
             Early access (before the premiere) only works when the title is published. A draft or scheduled title is hidden, so nobody can buy it early. Choose “Publish now” to sell it ahead of the premiere.
           </p>
