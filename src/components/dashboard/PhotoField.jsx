@@ -26,7 +26,7 @@ export default function PhotoField({ label, value, onChange, aspect = "aspect-sq
     if (file.size > MAX_BYTES) return setProblem("Keep photos under 10 MB.");
     setBusy(true);
     try {
-      onChange(await imageToDataUrl(file, maxWidth));
+      onChange(await imageToDataUrl(file, maxWidth), file.name);
     } catch {
       setProblem("That image couldn't be read. Try another.");
     } finally {

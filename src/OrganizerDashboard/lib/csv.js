@@ -38,6 +38,46 @@ export function parseContestants(text) {
 const key = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]/g, "");
 
 /**
+ * A person's name from a photo's file name: "charles_aroma.jpg" and
+ * "Charles Aroma (1).png" both give "Charles Aroma". Names already in mixed
+ * case are left alone ("McDonald"); all-lower or all-upper get title case.
+ */
+export function nameFromFile(fileName) {
+  const name = String(fileName)
+    .replace(/\.[a-z0-9]{2,5}$/i, "")
+    .replace(/\s*\(\d+\)\s*$/, "")
+    .replace(/[_\-.]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (name !== name.toLowerCase() && name !== name.toUpperCase()) return name;
+  return name.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, sp, ch) => sp + ch.toUpperCase());
+}
+
+/**
+ * Photos nobody claimed become new participants named after the file.
+ * Number-only names ("3.jpg") are skipped, and so are names already taken.
+ * Returns the new rows with the file each one came from, plus skipped files.
+ */
+export function rowsFromPhotos(files, existingRows = []) {
+  const taken = new Set(existingRows.map((r) => key(r.fullName)));
+  const rows = [];
+  const photos = [];
+  const skipped = [];
+  for (const f of files) {
+    const fullName = nameFromFile(f.name);
+    const k = key(fullName);
+    if (!k || /^\d+$/.test(k) || taken.has(k)) {
+      skipped.push(f);
+      continue;
+    }
+    taken.add(k);
+    rows.push({ fullName, bio: "", photo: "" });
+    photos.push(f);
+  }
+  return { rows, photos, skipped };
+}
+
+/**
  * Pairs photos with rows: a file named after the contestant ("Aisha
  * Nakamura.jpg", "aisha-nakamura.png") or after their line number ("3.jpg",
  * "03.jpg"). Returns each row's file (or null) and the files left over.
