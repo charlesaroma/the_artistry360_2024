@@ -11,6 +11,7 @@ import PhotoField from "@/components/dashboard/PhotoField";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import Modal from "@/components/ui/Modal";
+import { eventTicketLink, newsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
 import { MAX_TICKETS_CEILING, TICKET_CATEGORIES } from "@/utils/tickets";
@@ -27,10 +28,11 @@ const STATUSES = [
 
 const FORM_ID = "ticket-form";
 
-export default function TicketForm({ event, onSave, onCancel }) {
+// `prefill` starts a new ticket from something else (an article): it fills the form, nothing more.
+export default function TicketForm({ event, prefill, onSave, onCancel }) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
-  const { register, control, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(ticketSchema), defaultValues: toTicketForm(event) });
+  const { register, control, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(ticketSchema), defaultValues: { ...toTicketForm(event), ...(event ? {} : prefill) } });
   const types = useFieldArray({ control, name: "types" });
   const questions = useFieldArray({ control, name: "questions" });
   const status = useWatch({ control, name: "status" });
@@ -38,12 +40,24 @@ export default function TicketForm({ event, onSave, onCancel }) {
   const seatsTotal = (watched ?? []).reduce((n, t) => n + (Number(t.seats) || 0), 0);
   const potential = (watched ?? []).reduce((n, t) => n + (Number(t.seats) || 0) * (Number(t.priceUGX) || 0), 0);
 
+  // Optional: the news event this ticket is for. A ticket belongs to one article; choosing another moves it.
+  const articles = useCollection(newsResource);
+  const linkedArticle = event ? articles.items.find((a) => a.ticketEventId === event.id) : null;
+  const [chosenArticle, setChosenArticle] = useState(null); // null = untouched
+  const articleId = chosenArticle ?? linkedArticle?.id ?? "";
+  const articleOptions = [
+    { value: "", label: "No news event" },
+    ...articles.items
+      .filter((a) => a.category === "Event" || a.id === linkedArticle?.id)
+      .map((a) => ({ value: a.id, label: `${a.title} · ${a.date}${a.ticketEventId && a.ticketEventId !== event?.id ? " · its current ticket moves here" : ""}` })),
+  ];
+
   const submit = handleSubmit(
     async (values) => {
       setSaving(true);
       setProblem("");
       try {
-        await onSave(fromTicketForm(values));
+        await onSave(fromTicketForm(values), eventTicketLink ? articleId : undefined);
       } catch (e) {
         setProblem(e?.message || "That did not save. Try again.");
         setSaving(false);
@@ -72,6 +86,14 @@ export default function TicketForm({ event, onSave, onCancel }) {
             <Field label="Organised by (optional)" input={register("organizer")} error={errors.organizer?.message} placeholder="The Artistry360" hint="A partner or campaign name for an event run with others. Empty shows The Artistry360." />
           </div>
           <Field label="About the event" as="textarea" rows={5} input={register("description")} error={errors.description?.message} hint="What people are paying to attend, what to expect and what each ticket includes." />
+          {eventTicketLink && articles.items.length > 0 && (
+            <Field
+              label="News event (optional)"
+              options={articleOptions}
+              input={{ value: articleId, onChange: (e) => setChosenArticle(e.target.value) }}
+              hint="Link this to an event in News & Events so its page shows a Get tickets button. Leave empty if it has no news post."
+            />
+          )}
           <Controller
             name="image"
             control={control}
