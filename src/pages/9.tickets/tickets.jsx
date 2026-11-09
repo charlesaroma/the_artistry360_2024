@@ -5,12 +5,12 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, MapPin, QrCode, Smartphone, Ticket } from "lucide-react";
 
-import DateBlock from "@/components/tickets/DateBlock";
+import Countdown from "@/components/tickets/Countdown";
+import PosterImage from "@/components/ui/PosterImage";
 import PageLoader from "@/components/ui/PageLoader";
 import { useTicketEvents } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
 import { priceLabel, ticketWhen } from "@/utils/tickets";
-import Countdown from "./sections/Countdown";
 import TicketCard from "./sections/TicketCard";
 
 const STEPS = [
@@ -19,16 +19,14 @@ const STEPS = [
   { Icon: QrCode, title: "Scan", text: "Show the QR at the door" },
 ];
 
-/** The next event, as a poster: the picture fills it, the facts sit on the fade. */
+/** The next event: its whole poster beside the facts (stacked on a phone). */
 function Featured({ event }) {
   const when = ticketWhen(event.startsAt);
   return (
-    <Link to={`/tickets/${event.id}`} className="rise-in group relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] ring-1 ring-white/10 transition-shadow duration-300 hover:shadow-[0_30px_80px_rgb(0_0_0/0.6)] lg:min-h-[32rem]">
-      <img src={event.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.04]" />
-      <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/55 to-black/5" aria-hidden="true" />
-      <DateBlock startsAt={event.startsAt} className="absolute left-5 top-5 scale-110 origin-top-left" />
-      <span className="absolute right-5 top-5 rounded-full bg-brand px-3 py-1 text-caption font-bold uppercase tracking-widest text-black">Next up</span>
-      <span className="flex flex-col gap-3 p-6 sm:p-8">
+    <Link to={`/tickets/${event.id}`} className="rise-in group relative isolate grid overflow-hidden rounded-[2rem] bg-surface-card ring-1 ring-white/10 transition-shadow duration-300 hover:ring-brand/40 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <PosterImage src={event.image} className="aspect-[4/3] sm:aspect-auto sm:min-h-[26rem]" imgClassName="transition-transform duration-1000 group-hover:scale-[1.03]" />
+      <span className="flex flex-col justify-end gap-3 p-6 sm:p-8">
+        <span className="w-fit rounded-full bg-brand px-3 py-1 text-caption font-bold uppercase tracking-widest text-black">Next up</span>
         <Countdown startsAt={event.startsAt} />
         <span className="text-title text-text-primary">{event.title}</span>
         <span className="flex flex-wrap gap-x-5 gap-y-1 text-small text-text-secondary">
