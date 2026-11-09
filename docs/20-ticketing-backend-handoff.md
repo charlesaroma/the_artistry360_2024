@@ -258,6 +258,11 @@ What the screens do, so the API can match without guessing:
 
 The client wants a News & Events post (an Event article) to be able to point at the ticket people buy for it. **Optional**: most articles are information only and never have a ticket, so nothing changes for them.
 
+**What you need to do (all of it):**
+1. Add a nullable `ticketEventId` column/field to the article, accepted on `POST` and `PATCH content/news` and returned by `GET content/news` (Studio).
+2. Return it from the public `GET content/events` and `GET content/events/:id`, as `null` unless the linked ticket exists and is not a Draft.
+3. Tell us when it is deployed so we add `VITE_EVENT_TICKET_LINK=true` to the Studio's `.env.production`. Not before: until then the Studio sends nothing new.
+
 **One new nullable field on the article, nothing else:**
 
 ```jsonc
