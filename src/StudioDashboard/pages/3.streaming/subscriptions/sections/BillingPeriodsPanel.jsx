@@ -18,6 +18,7 @@ export default function BillingPeriodsPanel({ periods, plans, readOnly = false }
 
   const open = (p) => { setEditing(p); setForm(p === "new" ? EMPTY : { name: p.name, days: String(p.days) }); setError(""); };
   const save = async () => {
+    if (periods.isSaving) return;
     const name = form.name.trim();
     const days = Number(form.days);
     if (!name) return setError("Name the period.");
@@ -69,8 +70,8 @@ export default function BillingPeriodsPanel({ periods, plans, readOnly = false }
             <Field label="Length (days)" type="number" inputMode="numeric" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} hint="How long one payment lasts." />
           </div>
           <div className="flex justify-end gap-3">
-            <Button variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button onClick={save}>Save period</Button>
+            <Button variant="ghost" onClick={() => setEditing(null)} disabled={periods.isSaving}>Cancel</Button>
+            <Button onClick={save} loading={periods.isSaving}>Save period</Button>
           </div>
         </div>
       )}
