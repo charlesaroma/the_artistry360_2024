@@ -72,19 +72,31 @@ const StudioNews = () => {
     setIsDeleteOpen(true);
   };
 
+  // One save at a time: a second click or Enter while one is running is ignored. A failed save keeps the form
+  // open with what was typed (the error toast comes from the query client).
   const handleAdd = async (e) => {
     e.preventDefault();
-    await news.create({
-      ...formData,
-      date: formData.date || new Date().toISOString().split("T")[0],
-    });
+    if (news.isSaving) return;
+    try {
+      await news.create({
+        ...formData,
+        date: formData.date || new Date().toISOString().split("T")[0],
+      });
+    } catch {
+      return;
+    }
     setIsAddOpen(false);
     resetForm();
   };
 
   const handleEdit = async (e) => {
     e.preventDefault();
-    await news.update(selectedArticle.id, formData);
+    if (news.isSaving) return;
+    try {
+      await news.update(selectedArticle.id, formData);
+    } catch {
+      return;
+    }
     closeEdit();
     resetForm();
   };
@@ -214,24 +226,28 @@ const StudioNews = () => {
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         title="Create New Article"
+        dismissable={!news.isSaving}
       >
         <ArticleForm
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleAdd}
           submitLabel="Publish Article"
+          saving={news.isSaving}
         />
       </Modal>
       <Modal
         isOpen={isEditOpen}
         onClose={closeEdit}
         title="Edit Article"
+        dismissable={!news.isSaving}
       >
         <ArticleForm
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
           submitLabel="Save Changes"
+          saving={news.isSaving}
         />
       </Modal>
       <ConfirmDialog
