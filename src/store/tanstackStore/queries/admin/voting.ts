@@ -90,15 +90,32 @@ export function useContestants(campaignId: Id | undefined) {
   const query = useQuery(campaignQueries.contestants(campaignId));
   const meta = { invalidates: [campaignQueries.all(), ...alsoInvalidates], handlesErrors: true };
   const create = useMutation({ mutationFn: campaigns.createContestant, meta: { ...meta, success: "Contestant added" } });
+  // Many at once, in order so their ballot numbers follow the list. If one fails, say how many went in so nobody adds them twice.
+  const createMany = useMutation({
+    mutationFn: async (rows: campaigns.ContestantInput[]) => {
+      let done = 0;
+      try {
+        for (const row of rows) {
+          await campaigns.createContestant(row);
+          done++;
+        }
+      } catch (err) {
+        throw new Error(`${done} of ${rows.length} added before it stopped: ${(err as Error).message}. Close this and check the list before trying again.`, { cause: err });
+      }
+      return rows.length;
+    },
+    meta: { ...meta, success: (n) => `${n as number} contestants added` },
+  });
   const update = useMutation({ mutationFn: ({ id, data }: { id: Id; data: Partial<campaigns.ContestantInput> }) => campaigns.updateContestant(id, data), meta: { ...meta, success: "Contestant updated" } });
   const remove = useMutation({ mutationFn: campaigns.deleteContestant, meta: { ...meta, success: "Contestant deleted" } });
   return {
     items: query.data ?? [],
     isLoading: query.isLoading,
     create: create.mutateAsync,
+    createMany: createMany.mutateAsync,
     update: (id: Id, data: Partial<campaigns.ContestantInput>) => update.mutateAsync({ id, data }),
     remove: remove.mutateAsync,
-    busy: create.isPending || update.isPending || remove.isPending,
+    busy: create.isPending || createMany.isPending || update.isPending || remove.isPending,
   };
 }
 
