@@ -116,7 +116,7 @@ const StudioNews = () => {
         {/* Control Center Table-System (News Archive) */}
         <div className="bg-surface-elevated/40 backdrop-blur-2xl border border-white/10 rounded-3xl overflow-hidden shadow-[0_32px_120px_rgba(0,0,0,0.4)] relative">
           {/* Header Stats / Deco */}
-          <div className="absolute top-0 right-0 p-8 opacity-5">
+          <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none" aria-hidden="true">
             <Icon icon={Newspaper} className="w-32 h-32" />
           </div>
 
