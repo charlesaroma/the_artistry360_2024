@@ -205,6 +205,8 @@ export interface PaymentOrderStatus {
   participantId: Id;
   /** A ticket order, once PesaPal confirms: the codes the buyer now holds. */
   tickets?: { code: string; typeId: Id; typeName: string }[];
+  /** Failed: why PesaPal turned it down, in its own words ("" when it gave no reason). */
+  failReason?: string;
 }
 
 /**

@@ -39,9 +39,9 @@ export default function PesapalStep({ titleId, checkout, onCompleted, onFailed, 
       onCompleted(payment.order);
     } else if (status === "failed" || status === "reversed") {
       settled.current = true;
-      onFailed(`PesaPal didn't confirm this payment, so nothing was added. If money left your account, contact us and quote ${checkout.reference}.`);
+      onFailed({ reference: checkout.reference, kind: checkout.kind, reason: payment.order.failReason ?? "" });
     }
-  }, [status, payment.order, checkout.reference, onCompleted, onFailed]);
+  }, [status, payment.order, checkout.reference, checkout.kind, onCompleted, onFailed]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

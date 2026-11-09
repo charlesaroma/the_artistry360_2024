@@ -14,6 +14,7 @@ import ParticipantCard from "@/pages/6.voting/sections/campaignDetail/Participan
 import VoteWindow from "@/pages/6.voting/sections/campaignDetail/VoteWindow";
 import ShareSection from "@/pages/6.voting/sections/campaignDetail/ShareSection";
 import { CONTESTANT_PARAM } from "@/pages/6.voting/sections/campaignDetail/shareLinks";
+import { failureHint } from "@/utils/paymentFailure";
 import { campaignEndsAt } from "@/utils/voting";
 
 // Always Kampala time: the campaign closes at the same moment for everyone.
@@ -290,7 +291,7 @@ function PaymentNotice({ reference, payment }) {
   const message = payment.notFound
     ? "We couldn't find that payment. If money left your account, contact us and quote the reference below."
     : failed
-      ? `PesaPal didn't confirm this payment, so ${what === "your votes" ? "no votes were added" : "your VIP pass isn't active"}. If money left your account, contact us and quote the reference below.`
+      ? `${payment.order.failReason ? `PesaPal says: ${payment.order.failReason}. ` : "PesaPal didn't confirm this payment. "}${what === "your votes" ? "No votes were added" : "Your VIP pass isn't active"}. ${failureHint(payment.order.failReason) || "You can try again."} If money left your account, contact us and quote the reference below.`
       : payment.gaveUp
         ? `PesaPal hasn't confirmed your payment yet. ${what === "your votes" ? "Your votes" : "Your VIP pass"} will be added as soon as it does; check back in a few minutes.`
         : "Confirming your payment with PesaPal…";

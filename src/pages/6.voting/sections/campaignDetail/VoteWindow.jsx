@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useAuth } from "@/store/context/AuthContext";
 import { useMyVote, useVoting } from "@/store/tanstackStore/queries/site";
 import BuyVotesStep from "./BuyVotesStep";
+import PaymentFailedStep from "./PaymentFailedStep";
 import PesapalStep from "./PesapalStep";
 import VipPackageStep from "./VipPackageStep";
 import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
@@ -15,6 +16,7 @@ import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
  *   choose → (sign in) → voted               daily standard / VIP vote
  *   choose → buy → pay → bought              votes bought through PesaPal
  *   choose → vip → (sign in) → pay → done    VIP upgrade (multi-votes + free event ticket)
+ *   pay → failed → (try again) buy | vip     PesaPal turned it down: why, then a new payment
  * "pay" is PesaPal's own page, inside this window. Opened from the campaign
  * page's VIP button there's no contestant yet: the VIP step asks who gets
  * the instant votes.
@@ -25,6 +27,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   const [step, setStep] = useState(initialStep ?? "choose");
   const [done, setDone] = useState(initialDone); // { kind: "free" | "bought" | "vip", votes, ticketCode, isVip }
   const [error, setError] = useState("");
+  const [failure, setFailure] = useState(null); // { reference, kind, reason }: PesaPal turned the payment down
   const [signingIn, setSigningIn] = useState(null); // the provider being opened
   // What signing in is for: the free vote, or paying for VIP (which is tied to the voter).
   const [signInFor, setSignInFor] = useState("vote");
@@ -140,11 +143,17 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     setDone(order.kind === "vip" ? { kind: "vip", votes: order.votes } : { kind: "bought", votes: order.votes });
     setStep("done");
   }, []);
-  const onPayFailed = useCallback((message) => {
-    setStep((s) => (s === "pay" ? (checkout?.kind === "vip" ? "vip" : "buy") : s));
+  // PesaPal turned it down: say why, in this window. Try again starts a new payment.
+  const onPayFailed = useCallback((failed) => {
     setCheckout(null);
-    setError(message);
-  }, [checkout?.kind]);
+    setFailure(failed);
+    setStep((s) => (s === "pay" ? "failed" : s));
+  }, []);
+  const retry = () => {
+    setStep(failure?.kind === "vip" ? "vip" : "buy");
+    setFailure(null);
+    setError("");
+  };
 
   // VIP belongs to a voter, so anyone signed out signs in first.
   const onUpgradeVip = () => {
@@ -231,6 +240,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
           />
         )}
         {paying && checkout && <PesapalStep titleId={titleId} checkout={checkout} onCompleted={onPaid} onFailed={onPayFailed} onBack={leavePay} />}
+        {step === "failed" && failure && <PaymentFailedStep titleId={titleId} failure={failure} onRetry={retry} onClose={onClose} />}
         {step === "done" && participant && (
           <DoneStep
             titleId={titleId}
