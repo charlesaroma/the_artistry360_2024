@@ -19,6 +19,7 @@ import {
   StudioGallery,
   StudioClassYears,
   StudioTicketCheckIn,
+  StudioTicketPreview,
   StudioTicketSales,
   StudioTickets,
   // StudioLiveClasses, (a later phase)
@@ -71,6 +72,7 @@ export default function studioRoutes() {
         <Route path="class-years" element={<StudioClassYears />} />
         <Route path="tickets" element={<StudioTickets />} />
         <Route path="tickets/check-in" element={<StudioTicketCheckIn />} />
+        <Route path="tickets/:id/preview" element={<StudioTicketPreview />} />
         <Route path="tickets/:id/sales" element={<StudioTicketSales />} />
         {/* Live classes are a later phase (with its menu item in StudioDashboard/lib/constants.jsx). */}
         {/* <Route path="live-classes" element={<StudioLiveClasses />} /> */}
