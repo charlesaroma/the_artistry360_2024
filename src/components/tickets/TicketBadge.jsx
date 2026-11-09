@@ -12,7 +12,7 @@ export default function TicketBadge({ ticketEventId }) {
   const ticket = tickets.find((t) => t.id === ticketEventId);
   if (!ticket || ticketState(ticket) !== "open") return null;
   return (
-    <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold uppercase tracking-widest text-surface-primary shadow-lg">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold uppercase tracking-widest text-surface-primary">
       <Ticket className="h-3.5 w-3.5" aria-hidden="true" /> Tickets available
     </span>
   );
