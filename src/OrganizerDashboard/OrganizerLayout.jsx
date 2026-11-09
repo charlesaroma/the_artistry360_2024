@@ -65,7 +65,8 @@ export default function OrganizerLayout() {
         </nav>
       </aside>
 
-      <main ref={mainRef} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
+      {/* `relative` makes this pane the containing block for anything positioned inside it (screen-reader labels, popovers). Without it they escape the pane and stretch the whole page, so scrolling past the end moved the entire shell. */}
+      <main ref={mainRef} className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
         {/* Header */}
         <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-white/5 bg-surface-secondary/90 px-4 backdrop-blur-xl sm:px-6">
           <span className="md:hidden"><BrandLogo label="The Artistry360" className="h-8 w-auto" /></span>
