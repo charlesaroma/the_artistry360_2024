@@ -2,6 +2,7 @@
 import { Link, NavLink } from "react-router-dom";
 
 import TicketBadge from "@/components/tickets/TicketBadge";
+import PosterImage from "@/components/ui/PosterImage";
 import { formatDateRange } from "@/utils/format";
 
 /** Up to three other published items under the story; each card is a link. */
@@ -29,16 +30,14 @@ export default function MoreEvents({ events }) {
             className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md"
           >
             {/* Cover with its category badge. */}
-            <div className="w-full h-48 overflow-hidden relative">
-              <img src={item.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              {item.ticketEventId && <TicketBadge ticketEventId={item.ticketEventId} />}
-              <div className="absolute top-4 left-4">
-                <span className="px-3 py-1 bg-surface-primary/80 backdrop-blur-sm text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-border-subtle">
+            <PosterImage src={item.image} className="w-full h-48" imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
+            <div className="p-6 flex flex-col grow">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 bg-brand/10 text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-brand/20">
                   {item.category || "Event"}
                 </span>
+                {item.ticketEventId && <TicketBadge ticketEventId={item.ticketEventId} />}
               </div>
-            </div>
-            <div className="p-6 flex flex-col grow">
               <h4 className="text-subheading text-text-primary mb-2 group-hover:text-brand transition-colors line-clamp-2">{item.title}</h4>
               <p className="text-brand/80 text-xs font-bold tracking-wider mb-3">{formatDateRange(item.date, item.endDate)}</p>
               <p className="text-text-secondary text-xs leading-relaxed line-clamp-2">{item.description}</p>
