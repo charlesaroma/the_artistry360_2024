@@ -14,6 +14,7 @@ import { useBuyTickets, useCharges } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
 import { maxPerOrderOf, priceLabel, ticketWhen } from "@/utils/tickets";
 import QuantityStepper from "./QuantityStepper";
+import UnlockRow from "./UnlockRow";
 
 const baseSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name.").max(80),
@@ -34,6 +35,7 @@ function Step({ n }) {
 export default function TicketPurchase({ event, onIssued, onCheckout }) {
   const limit = maxPerOrderOf(event);
   const [qty, setQty] = useState({});
+  const [unlocked, setUnlocked] = useState({}); // typeId -> { code, remaining } for locked types the buyer opened
   const [error, setError] = useState("");
   const buy = useBuyTickets();
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schemaFor(event.questions)), defaultValues: { name: "", email: "", phone: "", answers: {} } });
@@ -43,14 +45,17 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
   const charges = useCharges(subtotal);
   const closed = event.status === "Closed" || event.soldOut;
   const free = count > 0 && subtotal === 0;
-  const canBuy = (t) => t.window === "open" && !t.soldOut;
+  const isLocked = (t) => Boolean(t.locked) && !unlocked[t.id];
+  const canBuy = (t) => t.window === "open" && !t.soldOut && !isLocked(t);
+  // Seats, the order limit and, for a locked type, what its code still allows.
+  const codeRoom = (t) => (t.locked ? unlocked[t.id]?.remaining ?? 0 : Infinity);
 
   // One tap, applied to the latest counts: the type's seats left and the order's overall limit both hold.
   const step = (type, delta) =>
     setQty((q) => {
       const total = Object.values(q).reduce((n, v) => n + v, 0);
       const mine = q[type.id] ?? 0;
-      const room = canBuy(type) ? Math.min(type.seatsLeft, limit - (total - mine)) : 0;
+      const room = canBuy(type) ? Math.min(type.seatsLeft, codeRoom(type), limit - (total - mine)) : 0;
       return { ...q, [type.id]: Math.min(Math.max(0, mine + delta), Math.max(0, room)) };
     });
 
@@ -58,7 +63,9 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
     setError("");
     if (count < 1) return setError("Choose at least one ticket.");
     try {
-      const items = event.types.map((t) => ({ typeId: t.id, qty: qty[t.id] ?? 0 })).filter((i) => i.qty > 0);
+      const items = event.types
+        .map((t) => ({ typeId: t.id, qty: qty[t.id] ?? 0, ...(t.locked && unlocked[t.id] ? { accessCode: unlocked[t.id].code } : {}) }))
+        .filter((i) => i.qty > 0);
       const result = await buy.mutateAsync({ eventId: event.id, items, buyer, answers });
       // Live: the PesaPal window. Demo: the tickets, already issued.
       // A free order has nothing to pay: the tickets come straight back.
@@ -83,8 +90,12 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-1 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-text-secondary"><Step n={1} /> Choose tickets</legend>
         {event.types.map((t) => {
+          // A locked type (not sold out, on sale) waits for its code before it can be chosen.
+          if (isLocked(t) && t.window === "open" && !t.soldOut) {
+            return <UnlockRow key={t.id} eventId={event.id} type={t} onUnlocked={(u) => setUnlocked((c) => ({ ...c, [t.id]: u }))} />;
+          }
           const others = count - (qty[t.id] ?? 0);
-          const max = Math.max(0, Math.min(t.seatsLeft, limit - others));
+          const max = Math.max(0, Math.min(t.seatsLeft, codeRoom(t), limit - others));
           return (
             <div key={t.id} className={`flex items-center justify-between gap-3 ${canBuy(t) ? "" : "opacity-70"}`}>
               <div className="min-w-0">
@@ -97,6 +108,7 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
                   : <>
                       {t.onSaleUntil && <p className="text-caption text-warning">Until {ticketWhen(t.onSaleUntil)}</p>}
                       {t.seatsLeft <= 10 && <p className="text-caption text-warning">Only {t.seatsLeft} left</p>}
+                      {t.locked && unlocked[t.id] && <p className="text-caption font-semibold text-success">Unlocked: your code covers {unlocked[t.id].remaining} ticket{unlocked[t.id].remaining === 1 ? "" : "s"}</p>}
                     </>}
               </div>
               {canBuy(t) && <QuantityStepper label={t.name} value={qty[t.id] ?? 0} max={max} onStep={(d) => step(t, d)} />}
