@@ -21,7 +21,7 @@ export function previewTarget(t) {
 }
 
 // Column definitions for the library table. Callbacks come from LibraryPanel so the columns stay pure.
-export function libraryColumns({ typeName, onEdit, onPreview, onTogglePublish, onDelete }) {
+export function libraryColumns({ typeName, onEdit, onPreview, onTogglePublish, onDelete, busy = false }) {
   return [
     {
       accessorKey: "title",
@@ -114,7 +114,7 @@ export function libraryColumns({ typeName, onEdit, onPreview, onTogglePublish, o
             <button type="button" onClick={() => onEdit(t)} className={`${action} hover:bg-surface-card hover:text-text-primary`} aria-label={`Edit ${t.title}`} title="Edit">
               <Pencil className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => onTogglePublish(t)} className={`${action} hover:bg-brand/10 hover:text-brand`} aria-label={live ? `Unpublish ${t.title}` : `Publish ${t.title}`} title={live ? "Unpublish" : "Publish"}>
+            <button type="button" onClick={() => onTogglePublish(t)} disabled={busy} className={`${action} hover:bg-brand/10 hover:text-brand disabled:cursor-not-allowed disabled:opacity-40`} aria-label={live ? `Unpublish ${t.title}` : `Publish ${t.title}`} title={live ? "Unpublish" : "Publish"}>
               {live ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
             </button>
             <button type="button" onClick={() => onDelete(t)} className={`${action} hover:bg-danger-muted hover:text-danger`} aria-label={`Delete ${t.title}`} title="Delete">
