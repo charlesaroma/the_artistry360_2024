@@ -219,6 +219,22 @@ export const voidTicket = (code: string) =>
       }, 300);
 
 /**
+ * Email a ticket's whole order again (every ticket in it not void), with the
+ * PDF, to the address it was bought or issued with. Live:
+ * `POST tickets/sales/:code/resend` → `{ sent, to }`; `409 no_email` without
+ * an address, `409 mail_off` while the server has no mailbox set up.
+ */
+export const resendTickets = (code: string): Promise<{ sent: number; to: string }> =>
+  !useMockApi
+    ? http.post<{ sent: number; to: string }>(`${routes.ticketSales}/${encodeURIComponent(code)}/resend`, {}, admin)
+    : mockApi(() => {
+        const s = sales.get(code);
+        if (!s) throw new ApiError("We could not find that ticket.", 404);
+        if (!s.email) throw new ApiError("This ticket has no email address to send it to.", 409, { code: "no_email" });
+        return { sent: sales.list().filter((x) => x.orderRef === s.orderRef && x.status !== "void").length, to: s.email };
+      }, 400);
+
+/**
  * Check a ticket in at the door. Live: `POST tickets/check-in { code, eventId? }`
  * → `{ result: "valid" | "used" | "invalid" | "wrong_event", ticket?, eventTitle? }`.
  * "valid" marks it used, so the same code is "used" the second time. With an

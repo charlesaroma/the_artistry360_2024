@@ -6,12 +6,12 @@
 
 // Last six months, whole UGX, by revenue source (MOU 3B, 3D).
 export const revenueByMonth = [
-  { month: "2026-04", subscriptions: 1850000, payPerView: 420000, votes: 2150000 },
-  { month: "2026-05", subscriptions: 2100000, payPerView: 510000, votes: 3380000 },
-  { month: "2026-06", subscriptions: 2460000, payPerView: 890000, votes: 1920000 },
-  { month: "2026-07", subscriptions: 2720000, payPerView: 640000, votes: 2600000 },
-  { month: "2026-08", subscriptions: 3180000, payPerView: 1120000, votes: 4050000 },
-  { month: "2026-09", subscriptions: 3540000, payPerView: 980000, votes: 3710000 },
+  { month: "2026-04", subscriptions: 1850000, payPerView: 420000, votes: 2150000, tickets: 0 },
+  { month: "2026-05", subscriptions: 2100000, payPerView: 510000, votes: 3380000, tickets: 0 },
+  { month: "2026-06", subscriptions: 2460000, payPerView: 890000, votes: 1920000, tickets: 350000 },
+  { month: "2026-07", subscriptions: 2720000, payPerView: 640000, votes: 2600000, tickets: 180000 },
+  { month: "2026-08", subscriptions: 3180000, payPerView: 1120000, votes: 4050000, tickets: 620000 },
+  { month: "2026-09", subscriptions: 3540000, payPerView: 980000, votes: 3710000, tickets: 410000 },
 ];
 
 export const members = {

@@ -1,5 +1,5 @@
 /* Ticket Sales Table Columns */
-import { Ban } from "lucide-react";
+import { Ban, Mail } from "lucide-react";
 
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
@@ -11,8 +11,11 @@ export const SALE_STATUS = {
 };
 
 // First column is the card heading on phones (see DataCards).
-/** `onVoid(sale)` is given only to people who may void; the button shows for tickets not yet used. */
-export const makeSaleColumns = ({ onVoid } = {}) => [
+/**
+ * `onVoid(sale)` and `onResend(sale)` are given only to people who may use
+ * them. Void shows for tickets not yet used; Resend for any ticket with an email that isn't void.
+ */
+export const makeSaleColumns = ({ onVoid, onResend } = {}) => [
   { accessorKey: "code", header: "Ticket", cell: ({ getValue }) => <span className="font-mono text-sm font-bold tracking-wider text-text-primary">{getValue()}</span> },
   { accessorKey: "typeName", header: "Type", cell: ({ getValue }) => <span className="text-sm text-text-secondary">{getValue()}</span> },
   {
@@ -51,14 +54,23 @@ export const makeSaleColumns = ({ onVoid } = {}) => [
       );
     },
   },
-  ...(onVoid ? [{
+  ...(onVoid || onResend ? [{
     id: "actions",
     header: () => <span className="sr-only">Actions</span>,
     enableSorting: false,
-    cell: ({ row }) => row.original.status === "valid" && (
-      <button type="button" onClick={() => onVoid(row.original)} aria-label={`Void ticket ${row.original.code}`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-danger-muted hover:text-danger" title="Void this ticket">
-        <Ban className="h-4 w-4" aria-hidden="true" />
-      </button>
+    cell: ({ row }) => (
+      <div className="flex justify-end">
+        {onResend && row.original.email && row.original.status !== "void" && (
+          <button type="button" onClick={() => onResend(row.original)} aria-label={`Email ticket ${row.original.code} again`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-white/5 hover:text-text-primary" title="Email this order's tickets again">
+            <Mail className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+        {onVoid && row.original.status === "valid" && (
+          <button type="button" onClick={() => onVoid(row.original)} aria-label={`Void ticket ${row.original.code}`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-danger-muted hover:text-danger" title="Void this ticket">
+            <Ban className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
     ),
   }] : []),
 ];

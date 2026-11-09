@@ -1,7 +1,7 @@
 /* Studio Ticket Queries */
 import { queryOptions, useMutation } from "@tanstack/react-query";
 
-import { checkInTicket, createTicketEvent, deleteTicketEvent, issueTickets, getGuestList, listStudioTicketEvents, listTicketSales, syncCheckIns, updateTicketEvent, voidTicket } from "../../services/tickets/ticketsApi";
+import { checkInTicket, createTicketEvent, deleteTicketEvent, issueTickets, getGuestList, listStudioTicketEvents, listTicketSales, resendTickets, syncCheckIns, updateTicketEvent, voidTicket } from "../../services/tickets/ticketsApi";
 import type { IssueTicketsInput, TicketEvent } from "../../services/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import type { Id } from "../../services/api/types";
@@ -44,6 +44,16 @@ export const useIssueTickets = (eventId: Id) =>
 /** Void a ticket: it fails check-in and the seat is free again. */
 export const useVoidTicket = () =>
   useMutation({ mutationFn: voidTicket, meta: { handlesErrors: true, invalidates: [[...adminRoot, "tickets"], [...ticketQueries.all()]] } });
+
+/** Email a ticket's order again; the toast says where it went (errors show as usual). */
+export const useResendTickets = () =>
+  useMutation({
+    mutationFn: resendTickets,
+    meta: { success: (r) => {
+        const { sent, to } = r as { sent: number; to: string };
+        return `Sent ${sent} ticket${sent === 1 ? "" : "s"} to ${to}.`;
+      } },
+  });
 
 /** The offline guest list for one event (the door downloads it before the doors open). */
 export const useDownloadGuestList = () => useMutation({ mutationFn: getGuestList, meta: { handlesErrors: true } });

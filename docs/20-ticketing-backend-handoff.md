@@ -15,9 +15,10 @@ Built to this page and checked against the local database (13 checks, matching s
 | **Phone** | **Checked (7 to 20 characters) but not kept**: the client keeps no payer phone numbers. `phone` is always `""` in the sales list. |
 | 9. Holds | Live. Seats are taken when the order is made and held 10 minutes; a job every minute lets expired holds go. A payment confirmed after its hold expired takes the seats again if they're free, else the order fails (`statusNote: seats_gone`) and Finance gets a "refund it" notification (bell, and email if chosen). |
 | 5. Door | Live: check-in, guest list (no email, phone or answers), offline sync (times clamped between the event's creation and now). Rate-limited per Studio user; answers are `Cache-Control: no-store`. |
-| 6, 10. Email | Live once Zoho is set: codes, types, order reference and total, escaped. **No PDF yet**, and no resend endpoint. |
+| 6, 10. Email | Live once Zoho is set: codes, types, order reference and total, escaped, with **a PDF attached** (one phone-sized page per ticket: event, date, venue, type and perk, the QR holding only the code, the code in large type; then a receipt page). If the PDF fails the email still goes. |
+| 10. Resend | Live: **`POST tickets/sales/:code/resend`** (Content Manager, Super Admin) emails that ticket's whole order again (every ticket not void) to its address → `{ sent, to }`; `409 no_email`, `409 mail_off`, `502 send_failed`. Rate-limited, audit-logged. The Studio's sales list has the button (the envelope beside Void). |
 | 7. Audit | Event edits (status, prices, seats), deletions, complimentary tickets, voids, every check-in and every guest list download. |
-| Revenue | Ticket payments carry the usual charges: they count towards the maintenance balance and show as "Tickets" in System maintenance's monthly chart. They don't show in the Studio overview's revenue yet. |
+| Revenue | Ticket payments carry the usual charges: they count towards the maintenance balance and show as "Tickets" in System maintenance's monthly chart. The Studio overview's revenue chart has a "Tickets" series (the price, not the charges), and paid or free orders show as "Tickets sold" in its activity. |
 
 ---
 

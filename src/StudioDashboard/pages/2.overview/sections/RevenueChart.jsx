@@ -9,6 +9,7 @@ const SERIES = [
   { key: "subscriptions", label: "Subscriptions", color: "var(--color-viz-1)" },
   { key: "payPerView", label: "Pay-per-view", color: "var(--color-viz-2)" },
   { key: "votes", label: "Votes", color: "var(--color-viz-3)" },
+  { key: "tickets", label: "Tickets", color: "var(--color-viz-5)" },
 ];
 
 const W = 640;
@@ -17,7 +18,7 @@ const PAD = { top: 12, right: 8, bottom: 28, left: 56 };
 const GAP = 2; // surface gap between stacked segments
 
 const monthLabel = (ym) => new Intl.DateTimeFormat("en-UG", { month: "short" }).format(new Date(`${ym}-01T00:00:00`));
-const total = (m) => SERIES.reduce((s, x) => s + m[x.key], 0);
+const total = (m) => SERIES.reduce((s, x) => s + (m[x.key] ?? 0), 0);
 
 // No money yet still draws an axis, up to UGX 100K.
 function niceMax(v) {
@@ -69,7 +70,7 @@ export default function RevenueChart({ months }) {
             let acc = 0;
             const segs = SERIES.map((s) => {
               const y0 = y(acc);
-              acc += m[s.key];
+              acc += m[s.key] ?? 0;
               const y1 = y(acc);
               return { ...s, top: y1, height: Math.max(0, y0 - y1 - GAP) };
             });
@@ -143,7 +144,7 @@ export default function RevenueChart({ months }) {
               {months.map((m) => (
                 <tr key={m.month} className="border-t border-border-default">
                   <td className="py-1.5 pr-3">{monthLabel(m.month)}</td>
-                  {SERIES.map((s) => <td key={s.key} className="py-1.5 pr-3">{formatUGX(m[s.key])}</td>)}
+                  {SERIES.map((s) => <td key={s.key} className="py-1.5 pr-3">{formatUGX(m[s.key] ?? 0)}</td>)}
                   <td className="py-1.5 font-semibold text-text-primary">{formatUGX(total(m))}</td>
                 </tr>
               ))}

@@ -22,7 +22,7 @@ interface OverviewFigures {
   recentActivity: { id: string; action: string; detail: string; tone: string; at: string }[];
 }
 
-const sum = (m: RevenueMonth | undefined) => (m ? m.subscriptions + m.payPerView + m.votes : 0);
+const sum = (m: RevenueMonth | undefined) => (m ? m.subscriptions + m.payPerView + m.votes + (m.tickets ?? 0) : 0);
 
 // Mocks: the seeds, as the server would send them.
 const seededFigures = (): OverviewFigures => ({

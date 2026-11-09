@@ -13,7 +13,7 @@ import Modal from "@/components/ui/Modal";
 import PageLoader from "@/components/ui/PageLoader";
 import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
-import { ticketEventsResource, ticketSalesQuery, useCollection, useIssueTickets, useVoidTicket } from "@/store/tanstackStore/queries/admin";
+import { ticketEventsResource, ticketSalesQuery, useCollection, useIssueTickets, useResendTickets, useVoidTicket } from "@/store/tanstackStore/queries/admin";
 import { downloadCsv } from "@/utils/csv";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
@@ -38,11 +38,12 @@ export default function StudioTicketSales() {
   const canManage = TICKET_MANAGERS.includes(admin.role);
   const issue = useIssueTickets(id);
   const voidIt = useVoidTicket();
+  const resend = useResendTickets();
   const [issuing, setIssuing] = useState(false);
   const [issued, setIssued] = useState(null); // the tickets just given out
   const [voiding, setVoiding] = useState(null);
   const [error, setError] = useState("");
-  const columns = makeSaleColumns(canManage ? { onVoid: setVoiding } : {});
+  const columns = makeSaleColumns(canManage ? { onVoid: setVoiding, onResend: (sale) => !resend.isPending && resend.mutate(sale.code) } : {});
 
   if (!TICKET_SALES_VIEWERS.includes(admin.role)) {
     return <p className="mx-auto max-w-xl rounded-2xl border border-border-default bg-surface-card/60 p-6 text-sm text-text-secondary">Ticket sales are for Content Managers, Finance and Super Admins.</p>;
