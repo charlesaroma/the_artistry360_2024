@@ -29,7 +29,11 @@ export default function EventDetailPage() {
     return <Navigate to="/#news-section" replace />;
   }
 
-  const otherEvents = allEvents.filter((item) => item.id !== event.id).slice(0, 3);
+  // More to read: the same kind of post first, then the newest.
+  const otherEvents = allEvents
+    .filter((item) => item.id !== event.id)
+    .sort((a, b) => Number(b.category === event.category) - Number(a.category === event.category))
+    .slice(0, 3);
   // Opened from a link or in a new tab there is no page to go back to.
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/#news-section"));
 
@@ -52,12 +56,14 @@ export default function EventDetailPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
+    // The bottom padding on phones keeps the last lines clear of the pinned Get tickets bar.
+    <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden max-lg:pb-24">
       {/* Ambient Backdrop Glow */}
       <div className="absolute inset-0 w-full h-[650px] z-[-1] overflow-hidden pointer-events-none">
         <img
           src={event.image}
-          alt={event.title}
+          alt=""
+          aria-hidden="true"
           className="w-full h-full object-cover opacity-20 blur-3xl transform scale-125"
         />
         <div className="absolute inset-0 bg-linear-to-b from-surface-primary/40 via-surface-primary/80 to-surface-primary"></div>
@@ -91,7 +97,7 @@ export default function EventDetailPage() {
           </div>
         </div>
 
-        <EventArticle event={event} />
+        <EventArticle event={event} stickyCta />
         <MoreEvents events={otherEvents} />
       </div>
     </div>

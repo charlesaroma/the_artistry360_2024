@@ -7,10 +7,10 @@ export const newsEventsData = [
     title: "The Artistry360 Hosts Annual Talent Showcase 2026",
     excerpt: "Over 60 emerging actors performed on-camera monologues and improv scenes for top casting directors from the region.",
     category: "Event",
-    date: "2026-02-20",
+    date: "2026-12-20",
     image: "https://images.unsplash.com/photo-1460518451285-97b6aa326961?auto=format&fit=crop&q=80&w=800",
     status: "Published",
-    // Demo: this one has a ticket; the other articles are information only.
+    // Demo: this one has a ticket (on the same day); the other articles are information only.
     ticketEventId: "tkt_evt_showcase",
   },
   {

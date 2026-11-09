@@ -77,5 +77,31 @@ export function downloadCalendar(event) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Downloads an all-day calendar file (.ics) for a news event that has days but no clock time
+ * (`date`, and `endDate` for several days). Does nothing without a date.
+ */
+export function downloadEventDays(event) {
+  if (!event.date) return;
+  const compact = (s) => s.replace(/-/g, "");
+  // An all-day event ends the day AFTER its last day.
+  const after = new Date(`${event.endDate || event.date}T12:00:00Z`);
+  after.setUTCDate(after.getUTCDate() + 1);
+  const esc = (t) => String(t ?? "").replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Artistry360//Events//EN", "BEGIN:VEVENT",
+    `UID:${event.id}@theartistry360.com`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${compact(event.date)}`, `DTEND;VALUE=DATE:${compact(after.toISOString().slice(0, 10))}`,
+    `SUMMARY:${esc(event.title)}`, event.location ? `LOCATION:${esc(event.location)}` : null, "END:VEVENT", "END:VCALENDAR",
+  ].filter(Boolean);
+  const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** A ticket code inside any text (a scanned QR, a pasted message). */
 export const TICKET_CODE = /TKT-[A-Z0-9]{8}/;
