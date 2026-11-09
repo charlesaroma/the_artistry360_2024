@@ -98,7 +98,7 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
             name="image"
             control={control}
             render={({ field }) => (
-              <PhotoField label="Poster image" value={field.value} onChange={field.onChange} error={errors.image?.message} aspect="aspect-4/3" maxWidth={1600} hint="JPG, PNG or WebP up to 10 MB. Landscape (4:3) fits best." />
+              <PhotoField label="Poster image" value={field.value} onChange={field.onChange} error={errors.image?.message} aspect="aspect-square" fit="contain" maxWidth={1600} hint="JPG, PNG or WebP up to 10 MB. Any shape works: portrait, square or wide posters are shown whole." />
             )}
           />
         </FormSection>
