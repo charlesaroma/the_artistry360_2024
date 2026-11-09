@@ -7,7 +7,7 @@ import Icon from "@/components/ui/Icon";
 const STEPS = [
   { icon: LogIn, title: "Sign in with Google", text: "One account per person keeps every count fair." },
   { icon: Gift, title: "One free vote a day", text: "In every campaign, every 24 hours." },
-  { icon: Zap, title: "Boost if you like", text: "Add votes with MTN MoMo, Airtel Money or a card." },
+  { icon: Zap, title: "Boost Now", text: "Add votes with MTN MoMo, Airtel Money or a card." },
 ];
 
 /** The rules in three short steps, with the full page one tap away. */
