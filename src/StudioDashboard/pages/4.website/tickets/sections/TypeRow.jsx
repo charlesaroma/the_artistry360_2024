@@ -5,12 +5,15 @@ import { ChevronDown, Trash2 } from "lucide-react";
 import { useWatch } from "react-hook-form";
 
 import Field from "@/components/ui/Field";
+import { eventTicketCodes } from "@/store/tanstackStore/queries/admin";
+import AccessCodes from "./AccessCodes";
 
 export default function TypeRow({ i, field, register, control, errors, onRemove, canRemove }) {
   const price = useWatch({ control, name: `types.${i}.priceUGX` });
   const from = useWatch({ control, name: `types.${i}.onSaleFrom` });
   const until = useWatch({ control, name: `types.${i}.onSaleUntil` });
   const hasWindow = Boolean(from || until);
+  const restricted = useWatch({ control, name: `types.${i}.restricted` });
   const e = errors.types?.[i];
 
   return (
@@ -20,6 +23,15 @@ export default function TypeRow({ i, field, register, control, errors, onRemove,
         <Field label="Price (UGX)" type="number" inputMode="numeric" step={500} input={register(`types.${i}.priceUGX`)} error={e?.priceUGX?.message} hint={Number(price) === 0 ? "Free: no payment is taken." : undefined} />
         <Field label="Seats" type="number" inputMode="numeric" input={register(`types.${i}.seats`)} error={e?.seats?.message} hint={field.sold ? `${field.sold} sold` : undefined} />
       </div>
+
+      {eventTicketCodes && (
+        <div className="flex flex-col gap-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-small text-text-secondary">
+            <input type="checkbox" className="h-4 w-4 cursor-pointer accent-brand" {...register(`types.${i}.restricted`)} /> Restricted: only people with a code can buy this
+          </label>
+          {restricted && <AccessCodes i={i} register={register} control={control} errors={errors} />}
+        </div>
+      )}
 
       <details className="group" open={Boolean(field.perk || hasWindow)}>
         <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-secondary hover:text-brand">
