@@ -36,6 +36,12 @@ export const useMockApi = (import.meta.env?.VITE_API_MOCKS ?? "true") !== "false
  */
 export const pricingV2 = useMockApi || import.meta.env?.VITE_PRICING_V2 === "true";
 
+/**
+ * Linking a ticket to a News & Events article (`Article.ticketEventId`). On in demo mode; against the live
+ * API only once the server has the field (set VITE_EVENT_TICKET_LINK=true). Until then nothing new is sent.
+ */
+export const eventTicketLink = useMockApi || import.meta.env?.VITE_EVENT_TICKET_LINK === "true";
+
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
   const query = toQuery(params);
