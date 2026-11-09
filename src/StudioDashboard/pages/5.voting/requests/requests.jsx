@@ -16,6 +16,17 @@ export default function VotingRequests() {
   const { approve: approveAsOrganizer } = useOrganizerAdmin();
   const [error, setError] = useState("");
   const [approved, setApproved] = useState(null); // { organizer, token, campaign }
+  // The request being worked on. While one runs, every request button is off, so nothing is sent twice.
+  const [workingId, setWorkingId] = useState(null);
+  const work = async (id, action) => {
+    if (workingId) return;
+    setWorkingId(id);
+    try {
+      await action();
+    } finally {
+      setWorkingId(null);
+    }
+  };
 
   // The organiser's timing is a phrase ("In 1–3 months"), so the draft waits
   // for real dates; publishing asks for them.
@@ -52,9 +63,10 @@ export default function VotingRequests() {
       {/* Declined requests can be reopened back to pending. */}
       <OrganiserRequests
         requests={requests.items}
-        onApprove={approve}
-        onDecline={(r) => requests.update(r.id, { status: "declined" })}
-        onReopen={(r) => requests.update(r.id, { status: "pending" })}
+        workingId={workingId}
+        onApprove={(r) => work(r.id, () => approve(r))}
+        onDecline={(r) => work(r.id, () => requests.update(r.id, { status: "declined" }).catch(() => {}))}
+        onReopen={(r) => work(r.id, () => requests.update(r.id, { status: "pending" }).catch(() => {}))}
       />
       {approved?.token && (
         <InvitePanel invite={approved} onClose={() => setApproved(null)}>
