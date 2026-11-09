@@ -4,6 +4,7 @@ import { useState } from "react";
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import PhotoField from "@/components/dashboard/PhotoField";
 import Select from "@/components/dashboard/Select";
+import Button from "@/components/ui/Button";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import { ALUMNI } from "@/utils/gallery";
 
@@ -20,7 +21,7 @@ function CategoryField({ value, onChange }) {
   return <CreatableSelect label="Category" noun="category" value={value} onChange={onChange} options={options} onCreate={add} />;
 }
 
-const GalleryForm = ({ formData, setFormData, onSubmit, submitLabel }) => {
+const GalleryForm = ({ formData, setFormData, onSubmit, submitLabel, saving = false }) => {
   const [missing, setMissing] = useState(false);
   // A photo is the point of the item: ask for one before saving.
   const submit = (e) => {
@@ -67,12 +68,9 @@ const GalleryForm = ({ formData, setFormData, onSubmit, submitLabel }) => {
         maxWidth={1600}
         hint="JPG, PNG or WebP up to 10 MB. Portrait photos fill the grid best."
       />
-      <button
-        type="submit"
-        className="w-full bg-brand text-surface-primary py-3 rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-brand-light transition-colors cursor-pointer mt-2"
-      >
-        {submitLabel}
-      </button>
+      <Button type="submit" loading={saving} className="w-full mt-2">
+        {saving ? "Saving…" : submitLabel}
+      </Button>
     </form>
   );
 };
