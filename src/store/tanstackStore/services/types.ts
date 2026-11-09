@@ -231,6 +231,11 @@ export interface Article {
   endDate?: string; // a multi-day event's last day
   image: string;
   status: "Published" | "Draft";
+  /**
+   * The ticket (TicketEvent id) people buy for this event. Optional: most articles are information only.
+   * Sent and shown only when `eventTicketLink` is on (docs/20, "Linking a ticket to an event").
+   */
+  ticketEventId?: Id | null;
 }
 /** A class year photo on /classes. Visible ones show, oldest class first. */
 export interface ClassYear {
