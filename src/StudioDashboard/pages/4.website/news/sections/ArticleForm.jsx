@@ -1,6 +1,7 @@
 /* Article Form */
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import Select from "@/components/dashboard/Select";
+import Button from "@/components/ui/Button";
 import PhotoField from "@/components/dashboard/PhotoField";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 
@@ -18,7 +19,7 @@ function CategoryField({ value, onChange }) {
 }
 
 // The article or event editor. The parent owns formData, so the same form serves New and Edit.
-const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
+const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = false }) => (
   <form onSubmit={onSubmit} className="flex flex-col gap-5">
     <div className="flex flex-col">
       <label className={labelClass}>Title</label>
@@ -117,12 +118,9 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel }) => (
       hint="16:9 recommended. Upload from device or paste an https link."
     />
 
-    <button
-      type="submit"
-      className="w-full bg-brand text-surface-primary py-3 rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-brand-light transition-colors cursor-pointer mt-2"
-    >
-      {submitLabel}
-    </button>
+    <Button type="submit" loading={saving} className="w-full mt-2">
+      {saving ? "Saving…" : submitLabel}
+    </Button>
   </form>
 );
 
