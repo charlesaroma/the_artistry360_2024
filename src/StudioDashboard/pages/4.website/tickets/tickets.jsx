@@ -11,7 +11,7 @@ import PageHeader from "@/components/dashboard/PageHeader";
 import DateBlock from "@/components/tickets/DateBlock";
 import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
-import { ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import { eventTicketLink, newsResource, ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
 import { priceLabel, ticketUrl, ticketWhen, typeWindow } from "@/utils/tickets";
@@ -43,6 +43,7 @@ export default function StudioTickets() {
   const canManage = TICKET_MANAGERS.includes(admin.role);
   const canSales = TICKET_SALES_VIEWERS.includes(admin.role);
   const tickets = useCollection(ticketEventsResource);
+  const news = useCollection(newsResource);
   const all = tickets.items.reduce((n, e) => { const t = soldTotals(e); return { sold: n.sold + t.sold, seats: n.seats + t.seats, revenue: n.revenue + t.revenue }; }, { sold: 0, seats: 0, revenue: 0 });
   const [editing, setEditing] = useState(null); // null | "new" | event
   const [deleting, setDeleting] = useState(null);
@@ -56,6 +57,18 @@ export default function StudioTickets() {
       setTimeout(() => setCopied(null), 1800);
     } catch {
       setError("Could not copy. Select the address from the ticket page instead.");
+    }
+  };
+
+  // Keep the news link in step with the ticket form's "News event" choice (one ticket per article).
+  const syncArticle = async (ticketId, articleId) => {
+    if (!eventTicketLink || articleId === undefined) return;
+    const current = news.items.find((a) => a.ticketEventId === ticketId);
+    if (current?.id === (articleId || undefined)) return;
+    if (current) await news.update(current.id, { ticketEventId: null });
+    if (articleId) {
+      // The article's old ticket, if any, is replaced by this one.
+      await news.update(articleId, { ticketEventId: ticketId });
     }
   };
 
@@ -168,8 +181,9 @@ export default function StudioTickets() {
         <TicketForm
           event={editing === "new" ? null : editing}
           onCancel={() => setEditing(null)}
-          onSave={async (data) => {
-            await (editing === "new" ? tickets.create(data) : tickets.update(editing.id, data));
+          onSave={async (data, articleId) => {
+            const saved = await (editing === "new" ? tickets.create(data) : tickets.update(editing.id, data));
+            await syncArticle(editing === "new" ? saved.id : editing.id, articleId);
             setEditing(null);
           }}
         />
@@ -180,7 +194,10 @@ export default function StudioTickets() {
         onConfirm={confirmDelete}
         loading={tickets.isRemoving}
         itemName={deleting?.title}
-        itemDetail={deleting && soldTotals(deleting).sold ? `${soldTotals(deleting).sold} tickets were sold: close it instead of deleting` : ""}
+        itemDetail={[
+          deleting && soldTotals(deleting).sold ? `${soldTotals(deleting).sold} tickets were sold: close it instead of deleting` : "",
+          deleting && eventTicketLink && news.items.find((a) => a.ticketEventId === deleting.id) ? `It is linked to the news post "${news.items.find((a) => a.ticketEventId === deleting.id).title}", which will lose its Get tickets button.` : "",
+        ].filter(Boolean).join(". ")}
       />
     </div>
   );
