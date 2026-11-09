@@ -130,8 +130,8 @@ export default function VotingCampaigns() {
           <CampaignForm
             key={creating ? "new" : open.id}
             initial={creating ? undefined : open}
-            // Once voting has opened, prices and VIP terms are fixed.
-            locked={!creating && open.status !== "upcoming"}
+            // Once voting has opened, a price change only reaches new purchases; the form says so.
+            live={!creating && open.status !== "upcoming"}
             submitLabel={creating ? "Create as draft" : "Save changes"}
             onSubmit={save}
           />

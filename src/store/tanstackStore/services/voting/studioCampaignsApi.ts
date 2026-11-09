@@ -8,7 +8,7 @@ import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Campaign, Contestant, StudioCampaign, VotingStats } from "../types";
 import { campaignEndsAt } from "@/utils/voting";
-import { campaignStore, contestantStore, orderStore, phaseOf, platformVotes, standings, toStudio } from "./votingStore";
+import { campaignStore, contestantStore, orderStore, platformVotes, standings, toStudio } from "./votingStore";
 
 export type CampaignInput = Omit<Campaign, "id" | "importedVotes" | "importedRevenueUGX" | "closedAt" | "winner"> & { winner?: string };
 export type ContestantInput = Omit<Contestant, "id" | "votes" | "number"> & { number?: number };
@@ -33,10 +33,6 @@ export function checkCampaign(data: Partial<Campaign>, current?: Campaign) {
     if (data[k] !== undefined && (!Number.isInteger(Number(data[k])) || Number(data[k]) < 1)) throw new ApiError("Prices and VIP votes must be whole numbers above 0.", 422);
   }
   if (data.image !== undefined && !isImage(data.image)) throw new ApiError("The cover must be an upload or an https:// link.", 422);
-  // Fairness: once voting has opened, the price of a vote and what VIP gives can't change.
-  if (current && phaseOf(current) !== "upcoming" && RULE_FIELDS.some((k) => data[k] !== undefined && Number(data[k]) !== current[k])) {
-    throw new ApiError("Prices and VIP votes are locked once voting has opened.", 409, { code: "rules_locked" });
-  }
   if (next.publishStatus === "published" && (!current || current.publishStatus !== "published")) {
     const count = current ? standings(current.id).length : 0;
     if (count < MIN_CONTESTANTS) throw new ApiError(`Add at least ${MIN_CONTESTANTS} contestants before publishing.`, 409, { code: "too_few_contestants" });
