@@ -1,7 +1,7 @@
 /* Organiser Requests */
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ChevronDown, Mail, MessageCircle, Phone, RotateCcw, X } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, Mail, MessageCircle, Phone, RotateCcw, X } from "lucide-react";
 
 const when = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const waLink = (phone) => `https://wa.me/${phone.replace(/[^\d]/g, "")}`;
@@ -16,7 +16,7 @@ const STATUS = {
  * accounts: the team calls them, then "Approve & set up" opens Create
  * a draft campaign pre-filled. Live, the server emails the organiser either way.
  */
-export default function OrganiserRequests({ requests, onApprove, onDecline, onReopen }) {
+export default function OrganiserRequests({ requests, onApprove, onDecline, onReopen, workingId = null }) {
   const [showReviewed, setShowReviewed] = useState(true);
   const pending = requests.filter((r) => r.status === "pending");
   const reviewed = requests.filter((r) => r.status !== "pending");
@@ -56,10 +56,10 @@ export default function OrganiserRequests({ requests, onApprove, onDecline, onRe
               </div>
 
               <div className="flex gap-2">
-                <button type="button" onClick={() => onApprove(r)} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-bold text-surface-primary transition-all hover:brightness-110">
-                  <Check className="h-4 w-4" aria-hidden="true" /> Approve &amp; set up
+                <button type="button" onClick={() => onApprove(r)} disabled={workingId !== null} aria-busy={workingId === r.id || undefined} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-bold text-surface-primary transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
+                  {workingId === r.id ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />} {workingId === r.id ? "Setting up…" : "Approve & set up"}
                 </button>
-                <button type="button" onClick={() => onDecline(r)} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-subtle px-4 py-2.5 text-sm font-bold text-text-secondary transition-colors hover:border-danger/40 hover:text-danger">
+                <button type="button" onClick={() => onDecline(r)} disabled={workingId !== null} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-subtle px-4 py-2.5 text-sm font-bold text-text-secondary transition-colors hover:border-danger/40 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40">
                   <X className="h-4 w-4" aria-hidden="true" /> Decline
                 </button>
               </div>
@@ -86,7 +86,7 @@ export default function OrganiserRequests({ requests, onApprove, onDecline, onRe
                     </Link>
                   )}
                   {r.status === "declined" && (
-                    <button type="button" onClick={() => onReopen(r)} aria-label={`Reopen ${r.orgName}`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary">
+                    <button type="button" onClick={() => onReopen(r)} disabled={workingId !== null} aria-label={`Reopen ${r.orgName}`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40">
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
