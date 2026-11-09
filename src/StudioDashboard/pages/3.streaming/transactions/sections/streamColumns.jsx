@@ -56,11 +56,14 @@ export const streamColumns = [
   {
     accessorKey: "status",
     header: "Status",
-    // Not paid yet, or closed unpaid, through PesaPal: Check asks PesaPal now, and starts the plan or rental if it went through.
+    // Not paid yet, failed or abandoned, through PesaPal: Check asks PesaPal now, and starts the plan or rental if it went through. The reason shows under it.
     cell: ({ row, getValue }) => (
-      <span className="flex items-center gap-2">
-        <PaymentStatus status={getValue()} />
-        {(getValue() === "pending" || getValue() === "failed") && !isAppStore(row.original.method) && <CheckPaymentButton reference={row.original.reference} />}
+      <span className="flex flex-col gap-1">
+        <span className="flex items-center gap-2">
+          <PaymentStatus status={getValue()} />
+          {["pending", "failed", "abandoned"].includes(getValue()) && !isAppStore(row.original.method) && <CheckPaymentButton reference={row.original.reference} />}
+        </span>
+        {row.original.reason && <span className="max-w-64 text-xs leading-snug text-text-muted">{row.original.reason}</span>}
       </span>
     ),
   },

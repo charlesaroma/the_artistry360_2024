@@ -3,7 +3,7 @@ import { PAYMENT_STATUS } from "./paymentFields";
 
 const TABS = [{ id: "all", label: "All" }, ...Object.entries(PAYMENT_STATUS).map(([id, s]) => ({ id, label: s.label }))];
 
-/** All / Completed / Pending / Failed, each with how many it would show. */
+/** All / Completed / Pending / Failed / Abandoned / Reversed, each with how many it would show. */
 export default function StatusTabs({ value, counts, onChange }) {
   return (
     <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-2">
