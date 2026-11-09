@@ -1,6 +1,7 @@
 /* News And Events */
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import TicketBadge from "@/components/tickets/TicketBadge";
 import { useEvents } from "@/store/tanstackStore/queries/site";
 import { formatDateRange } from "@/utils/format";
 import backgroundImage from "@/assets/images/background.jpg"; // Keep the background image
@@ -72,6 +73,7 @@ const NewAndEvents = () => {
                     alt={event.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
+                  {event.ticketEventId && <TicketBadge ticketEventId={event.ticketEventId} />}
                   <div className="absolute top-4 left-4">
                     <span className="px-3 py-1 bg-surface-primary/80 backdrop-blur-sm text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-border-subtle">
                       {event.category || "Event"}
