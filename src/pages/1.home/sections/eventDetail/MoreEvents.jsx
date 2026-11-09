@@ -1,6 +1,7 @@
 /* More Events */
 import { Link, NavLink } from "react-router-dom";
 
+import TicketBadge from "@/components/tickets/TicketBadge";
 import { formatDateRange } from "@/utils/format";
 
 /** Up to three other published items under the story; each card is a link. */
@@ -30,6 +31,7 @@ export default function MoreEvents({ events }) {
             {/* Cover with its category badge. */}
             <div className="w-full h-48 overflow-hidden relative">
               <img src={item.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              {item.ticketEventId && <TicketBadge ticketEventId={item.ticketEventId} />}
               <div className="absolute top-4 left-4">
                 <span className="px-3 py-1 bg-surface-primary/80 backdrop-blur-sm text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-border-subtle">
                   {item.category || "Event"}
