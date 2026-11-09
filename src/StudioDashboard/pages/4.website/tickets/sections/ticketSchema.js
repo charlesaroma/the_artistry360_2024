@@ -1,7 +1,17 @@
 /* Ticket Form Schema */
 import { z } from "zod";
 
-import { MAX_TICKETS_CEILING, MAX_TICKETS_PER_ORDER, TICKET_CATEGORIES } from "@/utils/tickets";
+import { eventTicketCodes } from "@/store/tanstackStore/queries/admin";
+import { MAX_TICKETS_CEILING, MAX_TICKETS_PER_ORDER, normalizeAccessCode, TICKET_CATEGORIES } from "@/utils/tickets";
+
+const accessCode = z.object({
+  id: z.string().optional(),
+  code: z.string().trim().min(4, "At least 4 characters.").max(40, "Keep it under 40 characters."),
+  label: z.string().trim().min(1, "Say who it is for.").max(60, "Keep it under 60 characters."),
+  maxUses: z.coerce.number().int("Whole tickets only.").min(1, "At least 1.").max(1000, "Up to 1,000."),
+  // Counted by the server; only read here so a limit cannot drop below what is used.
+  used: z.number().optional(),
+});
 
 const type = z.object({
   id: z.string().optional(),
@@ -12,6 +22,8 @@ const type = z.object({
   onSaleFrom: z.string(),
   onSaleUntil: z.string(),
   sold: z.number().optional(),
+  restricted: z.boolean().optional(),
+  accessCodes: z.array(accessCode).optional(),
 });
 
 const question = z.object({
@@ -43,11 +55,21 @@ export const ticketSchema = z
   })
   .superRefine((v, ctx) => {
     const seen = new Set();
+    const seenCodes = new Set();
     v.types.forEach((t, i) => {
       const key = t.name.trim().toLowerCase();
       if (seen.has(key)) ctx.addIssue({ code: "custom", path: ["types", i, "name"], message: "Two types share this name." });
       seen.add(key);
       if (t.onSaleFrom && t.onSaleUntil && new Date(t.onSaleUntil) <= new Date(t.onSaleFrom)) ctx.addIssue({ code: "custom", path: ["types", i, "onSaleUntil"], message: "Must be after it opens." });
+      // Codes: each one different across the whole event, and a limit never below what is already used.
+      if (t.restricted) {
+        (t.accessCodes ?? []).forEach((c, k) => {
+          const norm = normalizeAccessCode(c.code);
+          if (seenCodes.has(norm)) ctx.addIssue({ code: "custom", path: ["types", i, "accessCodes", k, "code"], message: "Another code is the same." });
+          seenCodes.add(norm);
+          if (c.used && c.maxUses < c.used) ctx.addIssue({ code: "custom", path: ["types", i, "accessCodes", k, "maxUses"], message: `${c.used} already used: not below that.` });
+        });
+      }
       // Seats already sold cannot be taken back.
       if (t.sold && t.seats < t.sold) ctx.addIssue({ code: "custom", path: ["types", i, "seats"], message: `${t.sold} already sold: seats cannot go below that.` });
     });
@@ -77,7 +99,7 @@ export const emptyTicket = () => ({
   questions: [],
   maxPerOrder: MAX_TICKETS_PER_ORDER,
   terms: "",
-  types: [{ name: "Regular", priceUGX: 20000, seats: 100, perk: "", onSaleFrom: "", onSaleUntil: "" }],
+  types: [{ name: "Regular", priceUGX: 20000, seats: 100, perk: "", onSaleFrom: "", onSaleUntil: "", restricted: false, accessCodes: [] }],
 });
 
 export const toTicketForm = (e) => (e ? {
@@ -92,7 +114,7 @@ export const toTicketForm = (e) => (e ? {
   questions: (e.questions ?? []).map((q) => ({ id: q.id, label: q.label, kind: q.kind ?? "text", optionsText: (q.options ?? []).join("\n"), required: q.required })),
   maxPerOrder: e.maxPerOrder || MAX_TICKETS_PER_ORDER,
   terms: e.terms ?? "",
-  types: e.types.map((t) => ({ id: t.id, name: t.name, priceUGX: t.priceUGX, seats: t.seats, perk: t.perk ?? "", onSaleFrom: t.onSaleFrom ? toLocalInput(t.onSaleFrom) : "", onSaleUntil: t.onSaleUntil ? toLocalInput(t.onSaleUntil) : "", sold: t.sold ?? 0 })),
+  types: e.types.map((t) => ({ id: t.id, name: t.name, priceUGX: t.priceUGX, seats: t.seats, perk: t.perk ?? "", onSaleFrom: t.onSaleFrom ? toLocalInput(t.onSaleFrom) : "", onSaleUntil: t.onSaleUntil ? toLocalInput(t.onSaleUntil) : "", sold: t.sold ?? 0, restricted: Boolean(t.restricted), accessCodes: (t.accessCodes ?? []).map((c) => ({ id: c.id, code: c.code, label: c.label, maxUses: c.maxUses, used: c.used ?? 0 })) })),
 } : emptyTicket());
 
 const newId = (prefix) => `${prefix}_${Math.random().toString(36).slice(2, 8)}`;
@@ -117,6 +139,12 @@ export const fromTicketForm = (v) => ({
     id: t.id || newId("tt"), name: t.name, priceUGX: t.priceUGX, seats: t.seats, perk: t.perk,
     onSaleFrom: t.onSaleFrom ? new Date(t.onSaleFrom).toISOString() : null,
     onSaleUntil: t.onSaleUntil ? new Date(t.onSaleUntil).toISOString() : null,
+    // Only when the server has restricted types; `used` is the server's count and is never sent back.
+    ...(eventTicketCodes
+      ? t.restricted
+        ? { restricted: true, accessCodes: (t.accessCodes ?? []).map((c) => ({ id: c.id || newId("ac"), code: c.code.trim().toUpperCase(), label: c.label, maxUses: c.maxUses })) }
+        : { restricted: false }
+      : {}),
   })),
 });
 
