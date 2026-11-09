@@ -2,6 +2,7 @@
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import Select from "@/components/dashboard/Select";
 import Button from "@/components/ui/Button";
+import TicketLinkField from "./TicketLinkField";
 import PhotoField from "@/components/dashboard/PhotoField";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 
@@ -19,7 +20,7 @@ function CategoryField({ value, onChange }) {
 }
 
 // The article or event editor. The parent owns formData, so the same form serves New and Edit.
-const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = false }) => (
+const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = false, onCreateTicket }) => (
   <form onSubmit={onSubmit} className="flex flex-col gap-5">
     <div className="flex flex-col">
       <label className={labelClass}>Title</label>
@@ -107,6 +108,8 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = fa
         placeholder="e.g. The Artistry360 Studios, Kampala or Online"
       />
     </div>
+
+    <TicketLinkField formData={formData} setFormData={setFormData} onCreateTicket={onCreateTicket} />
 
     {/* Cover Image */}
     <PhotoField
