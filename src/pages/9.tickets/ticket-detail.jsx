@@ -12,7 +12,7 @@ import { formatUGX } from "@/utils/formatCurrency";
 import PageLoader from "@/components/ui/PageLoader";
 import { ticketSeo } from "@/seo/seo";
 import { useSeo } from "@/seo/useSeo";
-import { usePaymentReturn, useTicketEvent } from "@/store/tanstackStore/queries/site";
+import { useEvents, usePaymentReturn, useTicketEvent } from "@/store/tanstackStore/queries/site";
 import { DEFAULT_TERMS, ticketWhen } from "@/utils/tickets";
 import Countdown from "./sections/Countdown";
 import IssuedTickets from "./sections/IssuedTickets";
@@ -35,6 +35,9 @@ export default function TicketDetailPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const { data: event, isLoading } = useTicketEvent(id);
+  // The news post this ticket is for, when it has one (the post holds the link).
+  const { data: posts = [] } = useEvents();
+  const post = posts.find((p) => p.ticketEventId === id);
   useSeo(event && ticketSeo(event));
 
   const [issued, setIssued] = useState(null); // { tickets, receipt }
@@ -56,9 +59,16 @@ export default function TicketDetailPage() {
   return (
     <div className="page-top section-b relative w-full">
       <div className="shell flex flex-col gap-8">
-        <Link to="/tickets" className="inline-flex min-h-11 w-fit items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-secondary hover:text-brand">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All tickets
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-x-6">
+          <Link to="/tickets" className="inline-flex min-h-11 w-fit items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-secondary hover:text-brand">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All tickets
+          </Link>
+          {post && (
+            <Link to={`/events/${post.id}`} className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand hover:text-brand-light">
+              About this event <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </div>
 
         {payment.checking && !tickets && (
           <p role="status" className="flex items-center gap-3 rounded-2xl border border-white/10 bg-surface-card p-4 text-small text-text-secondary">
