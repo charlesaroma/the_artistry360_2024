@@ -5,7 +5,7 @@ import PhotoField from "@/components/dashboard/PhotoField";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import Modal from "@/components/ui/Modal";
-import { nameFromFile } from "@/OrganizerDashboard/lib/csv";
+import { nameFromFile } from "@/utils/contestantList";
 
 const blank = { fullName: "", photo: "", bio: "" };
 
