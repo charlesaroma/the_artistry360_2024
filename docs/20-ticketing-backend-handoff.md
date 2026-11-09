@@ -254,6 +254,29 @@ What the screens do, so the API can match without guessing:
 
 ---
 
+## 12. Linking a ticket to a news event (new, optional)
+
+The client wants a News & Events post (an Event article) to be able to point at the ticket people buy for it. **Optional**: most articles are information only and never have a ticket, so nothing changes for them.
+
+**One new nullable field on the article, nothing else:**
+
+```jsonc
+Article { ..., "ticketEventId": "tkt_evt_showcase" | null }   // content/news (Studio) and content/events (public)
+```
+
+- `POST` / `PATCH content/news` accept `ticketEventId` (optional, `null` clears it). Validate that the ticket exists. Ignore it, or store `null`, when the article's category is not `Event`.
+- One ticket belongs to **one article**. The Studio moves a link itself (it clears the other article's `ticketEventId` before setting the new one), so you may also enforce uniqueness and answer `409` if a second article claims the same ticket.
+- `GET content/events` and `GET content/events/:id` (public) return `ticketEventId` **only when that ticket is not a Draft**; otherwise `null`. A ticket that no longer exists is `null` too. Do not leak drafts.
+- Deleting a ticket does not need to touch articles: the pages treat a link to a missing ticket as no link.
+- **Why the link sits on the article, not the ticket:** the news post is about the event and the ticket is what is sold for it. One side holds the link, so the two can never disagree; the ticket page finds its article by looking up which public event has that `ticketEventId`.
+
+**Frontend, so you know what to expect.** Built in demo mode. Against the live API the Studio shows the "Tickets (optional)" section and sends the field **only when it is built with `VITE_EVENT_TICKET_LINK=true`**; until then the Studio sends exactly what it sends today. Public pages just read `ticketEventId` when it is present:
+- The event's page shows **Get tickets** (with "From UGX …" and seats left) while the ticket is on sale; "Tickets on sale from {date}", "Sold out" or "Ticket sales are closed" otherwise; nothing when there is no link.
+- Event cards (home, "More News & Events") get a **Tickets available** badge while the ticket can be bought. The ticket page links back with **About this event**.
+- The Studio article form lets staff choose an existing ticket, **create a ticket from the article** (prefilled), or leave it on "No tickets"; the ticket form has the matching optional "News event" choice.
+
+---
+
 ## What stays with us (frontends)
 
 The ticket pages and QR codes, the Studio screens, the Copy link and the title form's ticket picker, SEO for ticket pages, and switching the services from mocks to these endpoints one at a time as you confirm each. Questions: ask here and we will answer in this file.
