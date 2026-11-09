@@ -148,9 +148,9 @@ export function buyTickets({ eventId, items, buyer, answers }: BuyTicketsInput):
 const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.ticketEvents}/${encodeURIComponent(id)}`;
 
-/** Every ticket, drafts included, with how many are sold. Live: `GET tickets/events` (admin token). */
+/** Every ticket, drafts included, with how many are sold. Live: `GET tickets/studio/events`. */
 export const listStudioTicketEvents = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<TicketEvent[]>(routes.ticketEvents, { ...admin, signal }) : mockApi(() => events.list().map(withSold), 250, signal);
+  !useMockApi ? http.get<TicketEvent[]>(routes.ticketStudioEvents, { ...admin, signal }) : mockApi(() => events.list().map(withSold), 250, signal);
 
 export const createTicketEvent = (data: NewRow<TicketEvent>) =>
   !useMockApi ? http.post<TicketEvent>(routes.ticketEvents, data, admin) : mockApi(() => events.create({ ...data, createdAt: new Date().toISOString() }));

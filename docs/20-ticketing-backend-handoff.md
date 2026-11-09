@@ -4,6 +4,23 @@ For Josh. The Studio and the main website screens for tickets are built and run 
 
 ---
 
+## Server status (Josh, 9 November 2026)
+
+Built to this page and checked against the local database (13 checks, matching section 8); **not on the live server until it is deployed** (pull, `npx prisma db push`, build, restart).
+
+| Section | Status |
+|---|---|
+| 2, 3. Events, public reads | Live. The Studio list is **`GET tickets/studio/events`** (one constant, `routes.ticketStudioEvents`, already switched); everything else is at the paths above. |
+| 3, 4. Buying | Live through `POST payments/orders` `{ kind: "ticket", … }`, priced from the stored types. Free orders skip PesaPal and answer `{ reference, amountUGX: 0, tickets }`; one email gets at most an order's worth of free tickets per event (`409 free_limit`). `GET payments/orders/:reference` returns `tickets` once paid. |
+| **Phone** | **Checked (7 to 20 characters) but not kept**: the client keeps no payer phone numbers. `phone` is always `""` in the sales list. |
+| 9. Holds | Live. Seats are taken when the order is made and held 10 minutes; a job every minute lets expired holds go. A payment confirmed after its hold expired takes the seats again if they're free, else the order fails (`statusNote: seats_gone`) and Finance gets a "refund it" notification (bell, and email if chosen). |
+| 5. Door | Live: check-in, guest list (no email, phone or answers), offline sync (times clamped between the event's creation and now). Rate-limited per Studio user; answers are `Cache-Control: no-store`. |
+| 6, 10. Email | Live once Zoho is set: codes, types, order reference and total, escaped. **No PDF yet**, and no resend endpoint. |
+| 7. Audit | Event edits (status, prices, seats), deletions, complimentary tickets, voids, every check-in and every guest list download. |
+| Revenue | Ticket payments carry the usual charges: they count towards the maintenance balance and show as "Tickets" in System maintenance's monthly chart. They don't show in the Studio overview's revenue yet. |
+
+---
+
 ## 1. What it is
 
 The client posts **a ticket** in the Studio (Website > Tickets): an image, what it is for, an optional date and venue, and one or more **ticket types** (Regular, VIP…) each with a price and a number of seats. People buy on the main website (`/tickets`, `/tickets/:id`) **without an account**, paying through PesaPal. Each ticket gets a **code** (`TKT-XXXXXXXX`) shown with a QR code and emailed to the buyer. Staff see who bought (and export it) and **check people in at the door** by scanning the code.

@@ -35,7 +35,7 @@ export interface MaintenanceSummary {
   due: boolean;
   earned: { thisMonthUGX: number; lastMonthUGX: number; allTimeUGX: number };
   paidOutUGX: number;
-  months: { month: string; votes: number; vip: number; plans: number; rentals: number }[];
+  months: { month: string; votes: number; vip: number; plans: number; rentals: number; tickets?: number }[];
   payouts: MaintenancePayout[];
 }
 
@@ -69,7 +69,7 @@ const emptySummary = (): MaintenanceSummary => ({
   due: false,
   earned: { thisMonthUGX: 0, lastMonthUGX: 0, allTimeUGX: 0 },
   paidOutUGX: 0,
-  months: [-5, -4, -3, -2, -1, 0].map((o) => ({ month: month(o), votes: 0, vip: 0, plans: 0, rentals: 0 })),
+  months: [-5, -4, -3, -2, -1, 0].map((o) => ({ month: month(o), votes: 0, vip: 0, plans: 0, rentals: 0, tickets: 0 })),
   payouts: [],
 });
 const needsApi = () => new ApiError("Recording payouts needs the live API.", 409);

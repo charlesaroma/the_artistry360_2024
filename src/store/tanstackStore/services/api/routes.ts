@@ -51,6 +51,7 @@ export const routes = {
   studioPayouts: "voting/studio/payouts",
   paymentOrders: "payments/orders",
   ticketEvents: "tickets/events",
+  ticketStudioEvents: "tickets/studio/events",
   ticketCheckIn: "tickets/check-in",
   ticketSales: "tickets/sales",
   paymentCharges: "payments/charges",

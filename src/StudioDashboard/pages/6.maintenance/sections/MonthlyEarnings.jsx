@@ -8,9 +8,10 @@ const SERIES = [
   { key: "vip", label: "VIP passes", color: "var(--color-viz-4)" },
   { key: "plans", label: "Plans", color: "var(--color-viz-1)" },
   { key: "rentals", label: "Rentals", color: "var(--color-viz-2)" },
+  { key: "tickets", label: "Tickets", color: "var(--color-viz-5)" },
 ];
 const monthLabel = (ym) => new Intl.DateTimeFormat("en-UG", { month: "long", year: "numeric" }).format(new Date(`${ym}-01T00:00:00`));
-const total = (m) => SERIES.reduce((s, x) => s + m[x.key], 0);
+const total = (m) => SERIES.reduce((s, x) => s + (m[x.key] ?? 0), 0);
 
 /** Maintenance earned each month, by where the payment came from. Newest first. */
 export default function MonthlyEarnings({ months }) {
