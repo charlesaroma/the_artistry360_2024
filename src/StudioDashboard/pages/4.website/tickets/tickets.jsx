@@ -2,13 +2,13 @@
 // Website > Tickets: post a ticket (image, what it is for, types and prices,
 // seats), see how many are sold, and open its sales. Door check-in has its own page.
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { CalendarClock, Check, Copy, MapPin, Pencil, Plus, ScanLine, Ticket, Trash2, Users } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CalendarClock, Check, Copy, Eye, MapPin, Pencil, Plus, ScanLine, Ticket, Trash2, Users } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageHeader from "@/components/dashboard/PageHeader";
-import DateBlock from "@/components/tickets/DateBlock";
+import PosterImage from "@/components/ui/PosterImage";
 import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
 import { eventTicketLink, newsResource, ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
@@ -49,6 +49,20 @@ export default function StudioTickets() {
   const [deleting, setDeleting] = useState(null);
   const [copied, setCopied] = useState(null);
   const [error, setError] = useState("");
+
+  // ?edit=<id> (the preview's Edit button) opens that ticket's form once.
+  const [params, setParams] = useSearchParams();
+  const editId = params.get("edit");
+  const [linkedEdit, setLinkedEdit] = useState(null);
+  if (editId && editId !== linkedEdit && tickets.items.length) {
+    setLinkedEdit(editId);
+    const linked = tickets.items.find((t) => t.id === editId);
+    if (linked && canManage) setEditing(linked);
+  }
+  const closeEditor = () => {
+    setEditing(null);
+    if (editId) setParams((p) => { p.delete("edit"); return p; }, { replace: true });
+  };
 
   const copy = async (e) => {
     try {
@@ -120,14 +134,12 @@ export default function StudioTickets() {
             const pct = t.seats ? Math.min(100, (t.sold / t.seats) * 100) : 0;
             return (
               <article key={e.id} style={{ "--i": i }} className={cn("rise-in group flex flex-col overflow-hidden rounded-3xl border border-border-default bg-surface-card/60 transition-colors hover:border-white/20", e.status === "Closed" && "opacity-85")}>
-                <div className="relative aspect-[16/9] overflow-hidden">
-                  <img src={e.image} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden="true" />
-                  <DateBlock startsAt={e.startsAt} className="absolute left-4 top-4" />
-                  <span className={cn("absolute right-4 top-4 rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-widest backdrop-blur-sm", CHIP[e.status])}>{e.status}</span>
-                  <h3 className="absolute inset-x-4 bottom-3 text-heading text-text-primary drop-shadow">{e.title}</h3>
-                </div>
+                <PosterImage src={e.image} loading="lazy" className="aspect-[16/9]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
                 <div className="flex flex-1 flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="min-w-0 text-heading text-text-primary">{e.title}</h3>
+                    <span className={cn("shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-widest", CHIP[e.status])}>{e.status}</span>
+                  </div>
                   <div className="flex flex-col gap-1 text-xs text-text-muted">
                     {when && <p className="flex items-center gap-2"><CalendarClock className="h-4 w-4 shrink-0" aria-hidden="true" /> {when}</p>}
                     {e.venue && <p className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> <span className="truncate">{e.venue}</span></p>}
@@ -155,6 +167,9 @@ export default function StudioTickets() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-1 border-t border-white/5 pt-3">
+                    <Link to={`/studio/tickets/${e.id}/preview`} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-text-secondary hover:bg-white/5 hover:text-text-primary">
+                      <Eye className="h-4 w-4" aria-hidden="true" /> Preview
+                    </Link>
                     {canSales && (
                       <Link to={`/studio/tickets/${e.id}/sales`} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-brand hover:bg-brand/10">
                         <Users className="h-4 w-4" aria-hidden="true" /> Sales
@@ -180,11 +195,11 @@ export default function StudioTickets() {
       {editing && (
         <TicketForm
           event={editing === "new" ? null : editing}
-          onCancel={() => setEditing(null)}
+          onCancel={closeEditor}
           onSave={async (data, articleId) => {
             const saved = await (editing === "new" ? tickets.create(data) : tickets.update(editing.id, data));
             await syncArticle(editing === "new" ? saved.id : editing.id, articleId);
-            setEditing(null);
+            closeEditor();
           }}
         />
       )}
