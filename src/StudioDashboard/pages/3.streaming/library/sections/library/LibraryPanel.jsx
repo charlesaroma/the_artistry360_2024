@@ -40,6 +40,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
         onEdit: (t) => onEdit({ title: t, tab: "details" }),
         onPreview: setPreviewing,
         onDelete: setDeleting,
+        busy: titles.isSaving,
         onTogglePublish: (t) =>
           // Publishing stamps a release date if there isn't one; unpublishing keeps the date.
           update(t.id, {
@@ -47,7 +48,7 @@ export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
             releaseAt: t.publishStatus === "published" ? t.releaseAt : t.releaseAt ?? new Date().toISOString(),
           }),
       }),
-    [update, types, onEdit],
+    [update, types, onEdit, titles.isSaving],
   );
 
   const handleDelete = async () => {
