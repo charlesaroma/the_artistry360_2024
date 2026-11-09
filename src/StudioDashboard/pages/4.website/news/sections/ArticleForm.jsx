@@ -116,9 +116,10 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = fa
       label="Cover image"
       value={formData.image}
       onChange={(image) => setFormData((p) => ({ ...p, image }))}
-      aspect="aspect-video"
+      aspect="aspect-square"
+      fit="contain"
       maxWidth={1200}
-      hint="16:9 recommended. Upload from device or paste an https link."
+      hint="Any shape works: a portrait or square poster is shown whole. Upload from device or paste an https link."
     />
 
     <Button type="submit" loading={saving} className="w-full mt-2">
