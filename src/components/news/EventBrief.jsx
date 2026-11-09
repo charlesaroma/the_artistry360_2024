@@ -1,11 +1,10 @@
 /* Event Brief */
 import { NavLink } from "react-router-dom";
-import { Calendar, CalendarPlus, ExternalLink, MapPin, Tag } from "lucide-react";
+import { Calendar, ExternalLink, MapPin, Tag } from "lucide-react";
 
 import TicketCta from "@/components/tickets/TicketCta";
 import Icon from "@/components/ui/Icon";
 import { formatDateRange } from "@/utils/format";
-import { downloadEventDays } from "@/utils/tickets";
 
 function Fact({ icon, label, children }) {
   return (
@@ -53,9 +52,6 @@ export default function EventBrief({ event }) {
                 <Icon icon={ExternalLink} className="h-3.5 w-3.5" />
               </NavLink>
             )}
-            <button type="button" onClick={() => downloadEventDays(event)} className="btn btn-ghost w-full cursor-pointer">
-              <Icon icon={CalendarPlus} className="h-4 w-4" /> Add to calendar
-            </button>
           </div>
         )}
       </section>
