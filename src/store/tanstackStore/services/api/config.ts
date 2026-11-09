@@ -42,6 +42,12 @@ export const pricingV2 = useMockApi || import.meta.env?.VITE_PRICING_V2 === "tru
  */
 export const eventTicketLink = useMockApi || import.meta.env?.VITE_EVENT_TICKET_LINK === "true";
 
+/**
+ * Restricted ticket types with access codes (docs/20 §13). On in demo mode; against the live API only once
+ * the server enforces them (set VITE_TICKET_ACCESS_CODES=true). Until then nothing new is shown or sent.
+ */
+export const eventTicketCodes = useMockApi || import.meta.env?.VITE_TICKET_ACCESS_CODES === "true";
+
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
   const query = toQuery(params);
