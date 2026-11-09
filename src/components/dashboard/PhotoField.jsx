@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
 
 import Field from "@/components/ui/Field";
+import PosterImage from "@/components/ui/PosterImage";
 import { imageToDataUrl } from "@/utils/image";
 import { cn } from "@/utils/cn";
 
@@ -10,9 +11,11 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
  * A photo: upload one (downscaled in the browser before it is kept) or paste
- * an https link. Shows a preview at the shape it will be shown in.
+ * an https link. Shows a preview at the shape it will be shown in. With
+ * `fit="contain"` (posters) the preview shows the whole picture instead of
+ * cropping it to the tile.
  */
-export default function PhotoField({ label, value, onChange, aspect = "aspect-square", maxWidth = 960, hint, error }) {
+export default function PhotoField({ label, value, onChange, aspect = "aspect-square", fit = "cover", maxWidth = 960, hint, error }) {
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -40,7 +43,7 @@ export default function PhotoField({ label, value, onChange, aspect = "aspect-sq
         <div className="flex gap-4">
           {/* Preview at the shape the photo will be shown in. */}
           <div className={cn("w-28 shrink-0 overflow-hidden rounded-xl border border-border-default bg-surface-primary", aspect)}>
-            {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-xs text-text-muted">No photo</span>}
+            {value ? (fit === "contain" ? <PosterImage src={value} className="h-full w-full" /> : <img src={value} alt="" className="h-full w-full object-cover" />) : <span className="grid h-full place-items-center text-xs text-text-muted">No photo</span>}
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             {/* The label is the button; the real file input inside it is visually hidden. */}
