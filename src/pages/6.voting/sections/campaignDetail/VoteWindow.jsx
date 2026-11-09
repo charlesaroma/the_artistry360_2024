@@ -35,6 +35,18 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   const [checkout, setCheckout] = useState(null);
   const titleId = useId();
   const panelRef = useRef(null);
+  // One vote or payment request at a time. The buttons also disable, but only after the next render; this
+  // blocks a second click in the same instant, so an order can never be sent twice.
+  const busyRef = useRef(false);
+  const once = (action) => async (...args) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      return await action(...args);
+    } finally {
+      busyRef.current = false;
+    }
+  };
 
   // Escape closes; the page behind stops scrolling; focus moves inside.
   useEffect(() => {
@@ -51,7 +63,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
 
   const { freeVoteOpensAt, vipStatus } = useMyVote(member?.id, campaign.id);
 
-  const vote = async (voter) => {
+  const vote = once(async (voter) => {
     setError("");
     try {
       const res = await castFreeVote({ voterId: voter.id, campaignId: campaign.id, participantId: participant.id });
@@ -61,7 +73,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
       setError(err.message);
       setStep("choose");
     }
-  };
+  });
 
   // A signed-in member votes at once; anyone else signs in first.
   const onFreeVote = () => {
@@ -96,7 +108,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     return false;
   };
 
-  const onBuy = async (votes) => {
+  const onBuy = once(async (votes) => {
     setError("");
     try {
       const res = await buyVotes({ campaignId: campaign.id, participantId: participant.id, votes });
@@ -107,9 +119,9 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     } catch (err) {
       setError(err.message);
     }
-  };
+  });
 
-  const upgrade = async (voter) => {
+  const upgrade = once(async (voter) => {
     setError("");
     try {
       const res = await becomeVipVoter({ voterId: voter.id, campaignId: campaign.id, participantId: participant.id });
@@ -120,7 +132,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
       setError(err.message);
       setStep("vip");
     }
-  };
+  });
 
   // PesaPal settled the checkout (the server asked it).
   const onPaid = useCallback((order) => {
