@@ -37,7 +37,7 @@ export default function StudioClassYears() {
                   <p className="truncate text-xs text-text-muted">{c.linkText}{c.status === "Hidden" && " · Hidden"}</p>
                 </div>
                 <div className="flex shrink-0 gap-1">
-                  <button type="button" onClick={() => classes.update(c.id, { status: c.status === "Visible" ? "Hidden" : "Visible" })} aria-label={c.status === "Visible" ? `Hide ${c.year}` : `Show ${c.year}`} className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-white/5 hover:text-text-primary">
+                  <button type="button" disabled={classes.isSaving} onClick={() => classes.update(c.id, { status: c.status === "Visible" ? "Hidden" : "Visible" })} aria-label={c.status === "Visible" ? `Hide ${c.year}` : `Show ${c.year}`} className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-white/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40">
                     {c.status === "Visible" ? <Eye className="h-4 w-4" aria-hidden="true" /> : <EyeOff className="h-4 w-4" aria-hidden="true" />}
                   </button>
                   <button type="button" onClick={() => setEditing(c)} aria-label={`Edit ${c.year}`} className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-white/5 hover:text-text-primary"><Pencil className="h-4 w-4" aria-hidden="true" /></button>
