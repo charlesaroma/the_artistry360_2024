@@ -31,6 +31,8 @@ export interface PaymentCheck {
   status: "pending" | "completed" | "failed" | "reversed";
   changed: boolean;
   message: string;
+  /** PesaPal's own answer: INVALID, COMPLETED, FAILED, REVERSED or ERROR, and its reason. */
+  pesapal?: { status: string; note: string };
 }
 
 export const checkPayment = (reference: string) =>
