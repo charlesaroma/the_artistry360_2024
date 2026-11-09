@@ -2,7 +2,7 @@
 import Icon from "@/components/ui/Icon";
 import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 
-const GalleryCard = ({ item, onEdit, onToggleVisibility, onDelete }) => (
+const GalleryCard = ({ item, onEdit, onToggleVisibility, onDelete, busy = false }) => (
   <div className="relative group bg-surface-card border border-border-subtle rounded-xl overflow-hidden shadow-lg hover:border-brand/40 transition-all duration-300">
     <img
       src={item.image}
@@ -28,7 +28,8 @@ const GalleryCard = ({ item, onEdit, onToggleVisibility, onDelete }) => (
         </button>
         <button
           onClick={() => onToggleVisibility(item.id)}
-          className={`p-2 border rounded-lg transition-colors cursor-pointer ${item.status === "Visible" ? "bg-success-muted text-success border-success/20 hover:bg-success hover:text-surface-primary" : "bg-danger-muted text-danger border-danger/20 hover:bg-danger hover:text-surface-primary"}`}
+          disabled={busy}
+          className={`p-2 border rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${item.status === "Visible" ? "bg-success-muted text-success border-success/20 hover:bg-success hover:text-surface-primary" : "bg-danger-muted text-danger border-danger/20 hover:bg-danger hover:text-surface-primary"}`}
           title={item.status === "Visible" ? "Hide" : "Show"}
         >
           <Icon
@@ -76,7 +77,8 @@ const GalleryCard = ({ item, onEdit, onToggleVisibility, onDelete }) => (
         </button>
         <button
           onClick={() => onToggleVisibility(item.id)}
-          className={`p-1.5 border rounded-md transition-colors cursor-pointer ${item.status === "Visible" ? "text-success border-success/20" : "text-danger border-danger/20"}`}
+          disabled={busy}
+          className={`p-1.5 border rounded-md transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${item.status === "Visible" ? "text-success border-success/20" : "text-danger border-danger/20"}`}
         >
           <Icon
             icon={
