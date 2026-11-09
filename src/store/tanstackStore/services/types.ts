@@ -585,6 +585,19 @@ export interface Monologue {
 /* Tickets: an event's tickets sold on the main site (docs/20-ticketing-backend-handoff.md) */
 export type TicketEventStatus = "Draft" | "On sale" | "Closed";
 
+/**
+ * A code that unlocks a restricted ticket type (docs/20 §13): given to a school or club, good for `maxUses`
+ * tickets. Studio shape only: the public ticket data never carries codes. `used` is filled by the server.
+ */
+export interface TicketAccessCode {
+  id: Id;
+  code: string;
+  /** Who it was given to ("Namirembe High School"), for the Studio's list. */
+  label: string;
+  maxUses: number;
+  used?: number;
+}
+
 /** One kind of ticket for an event ("Regular", "VIP"). `sold` is filled by the server. */
 export interface TicketType {
   id: Id;
@@ -598,6 +611,9 @@ export interface TicketType {
   onSaleFrom?: string | null;
   onSaleUntil?: string | null;
   sold?: number;
+  /** Only people with an access code can buy it (winners, club members). Sent only when `eventTicketCodes` is on. */
+  restricted?: boolean;
+  accessCodes?: TicketAccessCode[];
 }
 
 /**
@@ -647,6 +663,8 @@ export interface PublicTicketType {
   soldOut: boolean;
   /** `upcoming` before `onSaleFrom`, `ended` after `onSaleUntil`; only `open` can be bought. */
   window: "open" | "upcoming" | "ended";
+  /** Needs an access code: shown locked until the buyer enters one. The codes themselves are never sent. */
+  locked?: boolean;
   onSaleFrom?: string | null;
   onSaleUntil?: string | null;
 }
@@ -704,6 +722,8 @@ export interface TicketSale {
   issuedBy?: string;
   /** The buyer's answers to the event's questions, keyed by question id. */
   answers?: Record<string, string>;
+  /** The access code the order used, for a restricted type. */
+  accessCode?: string | null;
 }
 
 /** One line of the door's offline guest list: just what is needed to let someone in. */
