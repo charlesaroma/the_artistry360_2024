@@ -43,6 +43,17 @@ export function ticketState(ticket) {
   return "closed";
 }
 
+/** What a code is compared as: capitals, no spaces or dashes, so "kq-win 26" and "KQWIN26" match. */
+export const normalizeAccessCode = (code) => String(code ?? "").toUpperCase().replace(/[\s-]/g, "");
+
+/** A readable code for the Studio to hand out: 8 characters, no look-alikes (no 0/O or 1/I), shown as ABCD-EFGH. */
+export function newAccessCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const chars = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return `${chars.slice(0, 4)}-${chars.slice(4)}`;
+}
+
 /** "Free" for 0, else "UGX 30,000" (pass the formatter in so this stays a plain helper). */
 export const priceLabel = (ugx, format) => (ugx === 0 ? "Free" : format(ugx));
 
