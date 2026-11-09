@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { ImageOff, ListPlus, Plus } from "lucide-react";
 
+import BulkAdd from "@/components/dashboard/BulkAddContestants";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Button from "@/components/ui/Button";
 import PageLoader from "@/components/ui/PageLoader";
 import { useMyContestants } from "@/store/tanstackStore/queries/organizer";
-import BulkAdd from "./BulkAdd";
 import ContestantCard from "./ContestantCard";
 import ContestantForm from "./ContestantForm";
 
