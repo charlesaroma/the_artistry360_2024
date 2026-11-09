@@ -282,6 +282,26 @@ Article { ..., "ticketEventId": "tkt_evt_showcase" | null }   // content/news (S
 
 ---
 
+## 13. Restricted ticket types: access codes (new, optional)
+
+Some tickets are only for certain people. Example, **The Holiday Camp Break**: *Kings & Queens School Winners* (UGX 150,000), *School Club Members* (250,000) and *Non Club Members* (300,000). The cheapest tiers are the restricted ones, so without a check anyone could buy them. Checkout is guest-only (no accounts), so eligibility is proven with an **access code** that staff give to each winning school or club.
+
+**What you need to do (all of it, and it must be enforced on the server: a lock that only exists in the browser can be bypassed by anyone):**
+1. **Store codes on a ticket type.** `TicketType` gets `restricted: boolean` (default `false`) and `accessCodes: [{ id, code, label, maxUses, used }]`. `label` is who it was given to ("Namirembe High School"); `maxUses` is how many tickets the code covers; `used` is yours to count and return, and the Studio never sends it back. Accept both on `POST tickets/events` and `PATCH tickets/events/:id` (the Studio sends `accessCodes` without `used`). Compare codes **ignoring case, spaces and dashes** (the Studio shows `ABCD-EFGH`; buyers will type `abcd efgh`). A code is unique within the event.
+2. **Never return codes publicly.** The public ticket type (`GET tickets/events`, `GET tickets/events/:id`) gets only `locked: true` for a restricted type. No `accessCodes`, no counts. The Studio list (`GET tickets/studio/events`) returns them with `used`.
+3. **Unlock check (for the buyer's screen only):** `POST tickets/events/:id/unlock { typeId, code }` → `200 { remaining }`, where `remaining = maxUses - used` for that code on that type. It uses nothing up. Any failure (unknown code, a code for a different type, used up, event not on sale) is the **same** `422` with one message: *"That code isn't valid for this ticket, or it has been used up."* so codes cannot be guessed from the answers. **Rate-limit it per IP** (a handful of tries a minute) and log failures.
+4. **Check again on the order.** `POST payments/orders { kind: "ticket", items: [{ ticketTypeId, qty, accessCode? }] }`: for a restricted type, `accessCode` is required and must belong to that type, with `used + qty <= maxUses`; otherwise the same `422`. Never trust that the buyer unlocked it first. All or nothing: a refused item refuses the whole order and uses nothing.
+5. **Count uses like seats.** Take the uses **when the seats are held** (section 9) and give them back when a hold expires or a ticket is voided, so two people cannot both spend a code's last use, and an abandoned checkout does not burn it.
+6. **Record the code on each sale** (`TicketSale.accessCode`, the label is enough in the CSV) so staff can see which school bought what. Add code creation, edits, removal and every use to the audit log. A code with uses cannot be deleted (`409`), and `maxUses` cannot go below `used`.
+7. Tell us when it is deployed so we add **`VITE_TICKET_ACCESS_CODES=true`** to the Studio's `.env.production` (and `.env.development` if you test locally). Not before: until then the Studio hides the "Restricted" option and sends nothing new, and the website shows no locks.
+
+**Frontend, so you know what to expect.** Built in demo mode with the same rules in the mock store.
+- **Studio, ticket form:** each type has a "Restricted: only people with a code can buy this" tick. When on, a list of codes (given to, code, tickets allowed, used, copy, remove) and "Add a code" (a readable `ABCD-EFGH` is made for you; you can edit it). A restricted type with no codes shows "nobody can buy this ticket type until you add one".
+- **Website checkout:** a locked type shows its name and price with "Needs an access code", a code box and **Unlock**. A good code opens the type for that order ("your code covers N tickets") and the quantity is capped by what the code still allows as well as seats and the order limit. Each locked item sends its `accessCode` with the order.
+- Nothing about this changes tickets that are not restricted.
+
+---
+
 ## What stays with us (frontends)
 
 The ticket pages and QR codes, the Studio screens, the Copy link and the title form's ticket picker, SEO for ticket pages, and switching the services from mocks to these endpoints one at a time as you confirm each. Questions: ask here and we will answer in this file.
