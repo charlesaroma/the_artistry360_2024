@@ -32,6 +32,9 @@ export const talentResource: CollectionResource<Talent, TalentInput, Partial<Tal
   handlesErrors: true,
 };
 
+/** Articles can be linked to a ticket (demo mode, or the API has `ticketEventId`). */
+export { eventTicketLink } from "../../services/api/config";
+
 export const newsQueries = collectionQueries<Article>("news", news.listArticles, { label: "news" });
 export const newsResource: CollectionResource<Article, NewRow<Article>, Partial<Article>> = {
   noun: "Article",
