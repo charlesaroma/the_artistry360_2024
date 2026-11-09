@@ -1,22 +1,42 @@
 /* Studio News And Events */
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useCollection, newsResource, useOptionLists } from "@/store/tanstackStore/queries/admin";
+import { eventTicketLink, newsResource, ticketEventsResource, useCollection, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import NewsHeader from "@/StudioDashboard/pages/4.website/news/sections/NewsHeader";
 import NewsToolbar from "@/StudioDashboard/pages/4.website/news/sections/NewsToolbar";
 import ArticleCard from "@/StudioDashboard/pages/4.website/news/sections/ArticleCard";
 import ArticleForm from "@/StudioDashboard/pages/4.website/news/sections/ArticleForm";
+import TicketForm from "@/StudioDashboard/pages/4.website/tickets/sections/TicketForm";
 import Icon from "@/components/ui/Icon";
 import { List, Newspaper, Search } from "lucide-react";
 
 const EMPTY_ARTICLE = { title: "", excerpt: "", content: "", location: "", category: "Blog", date: "", image: "", status: "Draft" };
 
+// What a new ticket starts with when it is made from an article. The time is a starting guess to check.
+const ticketPrefill = (a) => ({
+  title: a.title,
+  description: a.excerpt,
+  image: a.image,
+  venue: a.location ?? "",
+  ...(a.date ? { startsAt: `${a.date}T18:00` } : {}),
+});
+
+// The ticket link goes to the server only when it has the field; a link on a non-Event article is dropped.
+const forServer = (data) => {
+  const { ticketEventId, ...rest } = data;
+  if (!eventTicketLink) return rest;
+  if (ticketEventId && data.category === "Event") return { ...rest, ticketEventId };
+  return ticketEventId === undefined ? rest : { ...rest, ticketEventId: null };
+};
+
 const StudioNews = () => {
   {/* State */}
   const news = useCollection(newsResource);
   const articles = news.items;
+  const tickets = useCollection(ticketEventsResource);
+  const [creatingTicket, setCreatingTicket] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -74,14 +94,25 @@ const StudioNews = () => {
 
   // One save at a time: a second click or Enter while one is running is ignored. A failed save keeps the form
   // open with what was typed (the error toast comes from the query client).
+  // A ticket belongs to one article: linking it here takes it off any other.
+  const moveTicketHere = async (ticketEventId, keepId) => {
+    if (!eventTicketLink || !ticketEventId) return;
+    for (const other of articles.filter((a) => a.ticketEventId === ticketEventId && a.id !== keepId)) {
+      await news.update(other.id, { ticketEventId: null });
+    }
+  };
+
   const handleAdd = async (e) => {
     e.preventDefault();
     if (news.isSaving) return;
     try {
-      await news.create({
-        ...formData,
-        date: formData.date || new Date().toISOString().split("T")[0],
-      });
+      const created = await news.create(
+        forServer({
+          ...formData,
+          date: formData.date || new Date().toISOString().split("T")[0],
+        }),
+      );
+      await moveTicketHere(formData.ticketEventId, created?.id);
     } catch {
       return;
     }
@@ -93,7 +124,8 @@ const StudioNews = () => {
     e.preventDefault();
     if (news.isSaving) return;
     try {
-      await news.update(selectedArticle.id, formData);
+      await news.update(selectedArticle.id, forServer(formData));
+      await moveTicketHere(formData.ticketEventId, selectedArticle.id);
     } catch {
       return;
     }
@@ -226,7 +258,7 @@ const StudioNews = () => {
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         title="Create New Article"
-        dismissable={!news.isSaving}
+        dismissable={!news.isSaving && !creatingTicket}
       >
         <ArticleForm
           formData={formData}
@@ -234,13 +266,14 @@ const StudioNews = () => {
           onSubmit={handleAdd}
           submitLabel="Publish Article"
           saving={news.isSaving}
+          onCreateTicket={() => setCreatingTicket(true)}
         />
       </Modal>
       <Modal
         isOpen={isEditOpen}
         onClose={closeEdit}
         title="Edit Article"
-        dismissable={!news.isSaving}
+        dismissable={!news.isSaving && !creatingTicket}
       >
         <ArticleForm
           formData={formData}
@@ -248,8 +281,22 @@ const StudioNews = () => {
           onSubmit={handleEdit}
           submitLabel="Save Changes"
           saving={news.isSaving}
+          onCreateTicket={() => setCreatingTicket(true)}
         />
       </Modal>
+      {/* Made from an article's form, so it sits beside the modals (not inside the article's <form>). */}
+      {creatingTicket && (
+        <TicketForm
+          event={null}
+          prefill={ticketPrefill(formData)}
+          onCancel={() => setCreatingTicket(false)}
+          onSave={async (data) => {
+            const created = await tickets.create(data);
+            setFormData((p) => ({ ...p, ticketEventId: created.id }));
+            setCreatingTicket(false);
+          }}
+        />
+      )}
       <ConfirmDialog
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
