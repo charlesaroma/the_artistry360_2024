@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import { cn } from "@/utils/cn";
 import { imageToDataUrl } from "@/utils/image";
-import { matchPhotos, parseContestants, rowsFromPhotos } from "@/OrganizerDashboard/lib/csv";
+import { matchPhotos, parseContestants, rowsFromPhotos } from "@/utils/contestantList";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES = /^image\/(jpeg|png|webp)$/;
@@ -18,7 +18,7 @@ const TYPES = /^image\/(jpeg|png|webp)$/;
  * "Name, short bio") or upload a CSV, and the photos pair up by file name or
  * line number ("3.jpg"). Nothing is added until the preview is confirmed.
  */
-export default function BulkAdd({ isOpen, onClose, onAdd }) {
+export default function BulkAddContestants({ isOpen, onClose, onAdd }) {
   const [text, setText] = useState("");
   const [entries, setEntries] = useState([]); // [{ id, file, url }]
   const [names, setNames] = useState({}); // id -> corrected name
