@@ -13,7 +13,7 @@ import { createCollection, type NewRow } from "../store/collectionStore";
 import type { CheckInResult, GuestListEntry, IssuedTicket, IssueTicketsInput, OfflineCheckIn, PublicTicketEvent, PublicTicketType, SyncResult, TicketBuyer, TicketEvent, TicketSale } from "../types";
 import type { Checkout } from "../voting/campaignsApi";
 import { ticketEventsSeed } from "@/data/tickets";
-import { maxPerOrderOf, typeWindow } from "@/utils/tickets";
+import { maxPerOrderOf, normalizeAccessCode, typeWindow } from "@/utils/tickets";
 
 const events = createCollection<TicketEvent>("ticket-events", ticketEventsSeed as TicketEvent[], { idPrefix: "tkt_evt" });
 const sales = createCollection<TicketSale>("ticket-sales", [], { idPrefix: "sale" });
@@ -29,13 +29,38 @@ function newCode() {
   return `TKT-${Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("")}`;
 }
 
-const withSold = (e: TicketEvent): TicketEvent => ({ ...e, types: e.types.map((t) => ({ ...t, sold: soldOf(e.id, t.id) })) });
+/** Tickets bought with one access code (a voided ticket gives its use back). */
+const usedOfCode = (eventId: Id, typeId: Id, code: string) =>
+  sales.list().filter((s) => s.eventId === eventId && s.typeId === typeId && s.status !== "void" && normalizeAccessCode(s.accessCode) === normalizeAccessCode(code)).length;
+
+const withSold = (e: TicketEvent): TicketEvent => ({
+  ...e,
+  types: e.types.map((t) => ({
+    ...t,
+    sold: soldOf(e.id, t.id),
+    ...(t.accessCodes ? { accessCodes: t.accessCodes.map((c) => ({ ...c, used: usedOfCode(e.id, t.id, c.code) })) } : {}),
+  })),
+});
+
+/** The one error for every code failure (wrong, wrong tier, used up), so codes cannot be guessed from the answers. */
+const badCode = () => new ApiError("That code isn't valid for this ticket, or it has been used up.", 422, { code: "bad_code" });
+
+/** How many more tickets this code allows for the type, or throws. */
+function codeRoom(e: TicketEvent, typeId: Id, code: string | undefined): number {
+  const t = e.types.find((x) => x.id === typeId);
+  const match = t?.accessCodes?.find((c) => code && normalizeAccessCode(c.code) === normalizeAccessCode(code));
+  if (!t || !match) throw badCode();
+  const room = match.maxUses - usedOfCode(e.id, typeId, match.code);
+  if (room < 1) throw badCode();
+  return room;
+}
 
 function toPublic(e: TicketEvent): PublicTicketEvent {
   const types = e.types.map((t) => {
     const seatsLeft = Math.max(0, t.seats - soldOf(e.id, t.id));
     return {
       id: t.id, name: t.name, priceUGX: t.priceUGX, perk: t.perk, seatsLeft, soldOut: seatsLeft === 0,
+      ...(t.restricted ? { locked: true } : {}),
       window: typeWindow(t) as PublicTicketType["window"], onSaleFrom: t.onSaleFrom ?? null, onSaleUntil: t.onSaleUntil ?? null,
     };
   });
@@ -80,7 +105,8 @@ export const getTicketEvent = (id: Id, { signal }: RequestOptions = {}) =>
 
 export interface BuyTicketsInput {
   eventId: Id;
-  items: { typeId: Id; qty: number }[];
+  /** `accessCode` only for a restricted type (docs/20 §13). */
+  items: { typeId: Id; qty: number; accessCode?: string }[];
   buyer: TicketBuyer;
   /** Answers to the event's questions, keyed by question id. */
   answers?: Record<string, string>;
@@ -97,7 +123,7 @@ export type BuyTicketsResult = Checkout | { reference: string; amountUGX: number
  */
 export function buyTickets({ eventId, items, buyer, answers }: BuyTicketsInput): Promise<BuyTicketsResult> {
   if (!useMockApi) {
-    const body = { kind: "ticket", eventId, items: items.map((i) => ({ ticketTypeId: i.typeId, qty: i.qty })), buyer, ...(answers ? { answers } : {}) };
+    const body = { kind: "ticket", eventId, items: items.map((i) => ({ ticketTypeId: i.typeId, qty: i.qty, ...(i.accessCode ? { accessCode: i.accessCode } : {}) })), buyer, ...(answers ? { answers } : {}) };
     return http.post<Checkout>(routes.paymentOrders, body);
   }
   return mockApi(() => {
@@ -121,6 +147,8 @@ export function buyTickets({ eventId, items, buyer, answers }: BuyTicketsInput):
       if (!t) throw new ApiError("That ticket type is not available.", 422);
       if (typeWindow(t) !== "open") throw new ApiError(`${t.name} tickets are not on sale right now.`, 409, { code: "not_open" });
       if (t.seats - soldOf(e.id, t.id) < i.qty) throw new ApiError(`${t.name} tickets are sold out or have too few left.`, 409, { code: "sold_out" });
+      // A restricted type needs a code that is for this type and has uses left.
+      if (t.restricted && codeRoom(e, t.id, i.accessCode) < i.qty) throw badCode();
     }
     const reference = `TKT-ORD-${Date.now().toString(36).toUpperCase()}`;
     const paidAt = new Date().toISOString();
@@ -136,11 +164,26 @@ export function buyTickets({ eventId, items, buyer, answers }: BuyTicketsInput):
           id: code, code, eventId: e.id, typeId: t.id, typeName: t.name,
           buyerName: buyer.name.trim(), email: buyer.email.trim(), phone: buyer.phone.trim(),
           amountUGX: t.priceUGX, paidAt, orderRef: reference, status: "valid", usedAt: null, source: "purchase", answers,
+          accessCode: t.restricted ? (t.accessCodes?.find((c) => normalizeAccessCode(c.code) === normalizeAccessCode(i.accessCode))?.code ?? null) : null,
         });
       }
     }
     return { reference, amountUGX, tickets };
   }, 1400);
+}
+
+/**
+ * Check an access code before paying, so the buyer can see the tier unlock. It uses nothing up: the order checks
+ * the code again. Live: `POST tickets/events/:id/unlock { typeId, code }` → `{ remaining }`, one generic 422 for
+ * every failure (docs/20 §13). Demo: the same rules in the browser.
+ */
+export function unlockTicketType(eventId: Id, typeId: Id, code: string): Promise<{ remaining: number }> {
+  if (!useMockApi) return http.post<{ remaining: number }>(`${routes.ticketEvents}/${encodeURIComponent(eventId)}/unlock`, { typeId, code });
+  return mockApi(() => {
+    const e = events.get(eventId);
+    if (!e || e.status !== "On sale") throw badCode();
+    return { remaining: codeRoom(e, typeId, code) };
+  }, 500);
 }
 
 /* Studio (realm: admin) */
