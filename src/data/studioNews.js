@@ -10,6 +10,8 @@ export const newsEventsData = [
     date: "2026-02-20",
     image: "https://images.unsplash.com/photo-1460518451285-97b6aa326961?auto=format&fit=crop&q=80&w=800",
     status: "Published",
+    // Demo: this one has a ticket; the other articles are information only.
+    ticketEventId: "tkt_evt_showcase",
   },
   {
     id: "ART-26-002",
