@@ -9,6 +9,9 @@ import { adminRoot } from "../keys";
 import { ticketQueries } from "../site/tickets";
 import { collectionQueries, type CollectionResource } from "./collection";
 
+/** Ticket types can be restricted with access codes (demo mode, or the API enforces them). */
+export { eventTicketCodes } from "../../services/api/config";
+
 export const ticketEventQueries = collectionQueries<TicketEvent>("tickets", listStudioTicketEvents, { label: "tickets" });
 export const ticketEventsResource: CollectionResource<TicketEvent, NewRow<TicketEvent>, Partial<TicketEvent>> = {
   noun: "Ticket",
