@@ -27,6 +27,11 @@ export default function PaymentFailedStep({ titleId, failure, onRetry, onClose }
       <div role="alert" className="w-full rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-left text-sm">
         <p className="font-semibold text-danger">{failure.reason ? `PesaPal says: ${failure.reason}` : "PesaPal didn't confirm this payment."}</p>
         {hint && <p className="mt-1 text-text-secondary">{hint}</p>}
+        {!failure.reason && (
+          <p className="mt-1 text-text-secondary">
+            Usually that's a balance that wasn't enough, a prompt that timed out or was declined, or a wrong PIN. Check your balance, then try again, or pay with another number or a card.
+          </p>
+        )}
       </div>
 
       <div className="flex w-full flex-col gap-3">
