@@ -10,11 +10,9 @@ import { campaignQueries, useCampaignClosing } from "@/store/tanstackStore/queri
 import VoteBreakdown from "../../votes/sections/VoteBreakdown";
 import { formatUGX } from "@/utils/formatCurrency";
 import CampaignStatus from "../../shared/CampaignStatus";
-import { statusOf } from "../../shared/campaignFields";
+import { dayAndTime, statusOf } from "../../shared/campaignFields";
 import ContestantsPanel from "./ContestantsPanel";
 import OwnerPanel from "./OwnerPanel";
-
-const day = (d) => new Date(`${d}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 function Figure({ label, value, tone = "text-text-primary" }) {
   return (
@@ -47,7 +45,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
       <div className="flex flex-wrap items-center gap-3">
         <CampaignStatus campaign={campaign} />
         <span className="text-sm text-text-secondary">
-          {campaign.startDate && campaign.endDate ? `${day(campaign.startDate)} – ${day(campaign.endDate)}` : "Dates not set"}
+          {campaign.startDate && campaign.endDate ? `${dayAndTime(campaign.startDate, campaign.startTime)} – ${dayAndTime(campaign.endDate, campaign.endTime)}` : "Dates not set"}
           {campaign.closedAt && " · ended early"}
         </span>
       </div>

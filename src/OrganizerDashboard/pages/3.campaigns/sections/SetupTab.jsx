@@ -8,8 +8,9 @@ import Field from "@/components/ui/Field";
 import { useUpdateMyCampaign } from "@/store/tanstackStore/queries/organizer";
 import { formatUGX } from "@/utils/formatCurrency";
 import BannerPreview from "./BannerPreview";
+import { closesAtLabel, opensAtLabel } from "@/utils/voting";
 
-const FIELDS = ["title", "description", "category", "image", "logo", "startDate", "endDate", "prize", "rules"];
+const FIELDS = ["title", "description", "category", "image", "logo", "startDate", "endDate", "startTime", "endTime", "prize", "rules"];
 const CATEGORIES = ["Acting", "Beauty", "Pageant", "Dance", "Music", "Film", "Fashion", "Sports", "School", "Awards", "Talent show"];
 const pick = (c) => Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? ""]));
 
@@ -51,8 +52,10 @@ export default function SetupTab({ campaign: c }) {
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-secondary">Voting dates {datesLocked && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Opens" type="date" input={{ value: values.startDate, onChange: set("startDate"), disabled: datesLocked }} hint="From 00:00, Kampala time." />
-            <Field label="Closes" type="date" input={{ value: values.endDate, onChange: set("endDate"), disabled: datesLocked }} hint="At 23:59, Kampala time." />
+            <Field label="Opens" type="date" input={{ value: values.startDate, onChange: set("startDate"), disabled: datesLocked }} hint={`${opensAtLabel(values.startTime)}, Kampala time.`} />
+            <Field label="Closes" type="date" input={{ value: values.endDate, onChange: set("endDate"), disabled: datesLocked }} hint={`${closesAtLabel(values.endTime)}, Kampala time.`} />
+            <Field label="Opening time (optional)" type="time" input={{ value: values.startTime ?? "", onChange: set("startTime"), disabled: datesLocked }} hint="Empty: 00:00." />
+            <Field label="Closing time (optional)" type="time" input={{ value: values.endTime ?? "", onChange: set("endTime"), disabled: datesLocked }} hint="Empty: 23:59." />
           </div>
           {datesLocked && <p className="text-xs text-text-muted">Voting has opened, so the dates are fixed. Contact the team if they must change.</p>}
         </fieldset>

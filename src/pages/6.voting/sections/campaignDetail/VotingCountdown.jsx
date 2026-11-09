@@ -19,7 +19,7 @@ const TimeBlock = ({ value, label }) => (
   </div>
 );
 
-const VotingCountdown = ({ endDate }) => {
+const VotingCountdown = ({ endDate, endTime }) => {
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -29,8 +29,8 @@ const VotingCountdown = ({ endDate }) => {
   });
 
   useEffect(() => {
-    // The campaign closes at 23:59:59 Kampala time on its last day (see campaignEndsAt).
-    const end = campaignEndsAt(endDate).getTime();
+    // The campaign closes at its closing time, else 23:59:59, Kampala time, on its last day (see campaignEndsAt).
+    const end = campaignEndsAt(endDate, endTime).getTime();
 
     const updateTimer = () => {
       const now = new Date().getTime();
@@ -63,7 +63,7 @@ const VotingCountdown = ({ endDate }) => {
     const intervalId = setInterval(updateTimer, 1000);
 
     return () => clearInterval(intervalId);
-  }, [endDate]);
+  }, [endDate, endTime]);
 
   // Past the end: say so instead of a frozen 00:00:00:00.
   if (timeLeft.isClosed) {

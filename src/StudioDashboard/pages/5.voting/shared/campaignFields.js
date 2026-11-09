@@ -12,12 +12,19 @@ export const emptyCampaign = () => ({
   image: "",
   startDate: today(),
   endDate: "",
+  // Optional, Kampala: empty opens at 00:00 and closes at 23:59.
+  startTime: "",
+  endTime: "",
   votePriceUGX: 500,
   vipPriceUGX: 90000,
   vipDailyVotes: 10,
   vipTicketPerk: "",
   featured: false,
 });
+
+/** "12 Nov 2026, 18:00": a campaign date, with its time when it has one. */
+export const dayAndTime = (date, time) =>
+  `${new Date(`${date}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}${time ? `, ${time}` : ""}`;
 
 /** Draft is the Studio's choice; upcoming, live and ended follow from the dates. */
 export const statusOf = (campaign) => (campaign.publishStatus === "draft" ? "draft" : campaign.status);

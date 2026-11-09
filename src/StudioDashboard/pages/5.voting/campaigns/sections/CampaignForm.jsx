@@ -7,6 +7,7 @@ import PhotoField from "@/components/dashboard/PhotoField";
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import { emptyCampaign } from "../../shared/campaignFields";
+import { closesAtLabel, opensAtLabel } from "@/utils/voting";
 
 /**
  * `live`: voting has opened. Prices and VIP votes can still change; the form
@@ -54,8 +55,10 @@ export default function CampaignForm({ initial, live = false, submitLabel, onSub
       <PhotoField label="Cover image" value={values.image} onChange={set("image")} aspect="aspect-video" maxWidth={1200} hint="16:9. The campaign card and the top of its page." />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Voting opens" type="date" input={{ value: values.startDate, onChange: set("startDate") }} hint="From 00:00, Kampala time." />
-        <Field label="Voting closes" type="date" input={{ value: values.endDate, onChange: set("endDate") }} hint="At 23:59, Kampala time." />
+        <Field label="Voting opens" type="date" input={{ value: values.startDate, onChange: set("startDate") }} hint={`${opensAtLabel(values.startTime)}, Kampala time.`} />
+        <Field label="Voting closes" type="date" input={{ value: values.endDate, onChange: set("endDate") }} hint={`${closesAtLabel(values.endTime)}, Kampala time.`} />
+        <Field label="Opening time (optional)" type="time" input={{ value: values.startTime ?? "", onChange: set("startTime") }} hint="Empty: 00:00." />
+        <Field label="Closing time (optional)" type="time" input={{ value: values.endTime ?? "", onChange: set("endTime") }} hint="Empty: 23:59." />
       </div>
 
       <fieldset className="rounded-2xl border border-border-subtle p-4">

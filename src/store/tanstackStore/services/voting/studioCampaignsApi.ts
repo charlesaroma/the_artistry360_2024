@@ -7,7 +7,7 @@ import { useMockApi } from "../api/config";
 import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Campaign, Contestant, StudioCampaign, VotingStats } from "../types";
-import { campaignEndsAt } from "@/utils/voting";
+import { campaignEndsAt, campaignStartsAt } from "@/utils/voting";
 import { campaignStore, contestantStore, orderStore, platformVotes, standings, toStudio } from "./votingStore";
 
 export type CampaignInput = Omit<Campaign, "id" | "importedVotes" | "importedRevenueUGX" | "closedAt" | "winner"> & { winner?: string };
@@ -29,6 +29,7 @@ export function checkCampaign(data: Partial<Campaign>, current?: Campaign) {
     if ((publishing || d) && !isDay(d)) throw new ApiError("Set when voting opens and closes before publishing.", 422);
   }
   if (next.startDate && next.endDate && next.endDate < next.startDate) throw new ApiError("Voting must close on or after the day it opens.", 422);
+  if (next.startDate && next.endDate && campaignEndsAt(next.endDate, next.endTime) <= campaignStartsAt(next.startDate, next.startTime)) throw new ApiError("Voting must close after it opens.", 422);
   for (const k of RULE_FIELDS) {
     if (data[k] !== undefined && (!Number.isInteger(Number(data[k])) || Number(data[k]) < 1)) throw new ApiError("Prices and VIP votes must be whole numbers above 0.", 422);
   }
@@ -79,7 +80,7 @@ export const getVotingStats = ({ signal }: RequestOptions = {}) =>
       ended: published.filter((c) => c.status === "finished").length,
       drafts: all.length - published.length,
       pendingPayments: orderStore.list().filter((o) => o.status === "pending").length,
-      endingSoon: published.filter((c) => c.status === "ongoing" && campaignEndsAt(c.endDate).getTime() - Date.now() < 48 * 3600_000).length,
+      endingSoon: published.filter((c) => c.status === "ongoing" && campaignEndsAt(c.endDate, c.endTime).getTime() - Date.now() < 48 * 3600_000).length,
     };
   }, 250, signal);
 

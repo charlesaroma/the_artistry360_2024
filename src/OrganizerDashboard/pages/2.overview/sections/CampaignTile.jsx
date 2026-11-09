@@ -39,7 +39,7 @@ export default function CampaignTile({ campaign: c }) {
           <p className="mt-1 flex items-center gap-2 text-sm text-text-muted">
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             {day(c.startDate)} – {day(c.endDate)}
-            {state === "live" && <span className="font-semibold text-success">· {daysLeft(c.endDate)} days left</span>}
+            {state === "live" && <span className="font-semibold text-success">· {daysLeft(c.endDate, c.endTime)} days left</span>}
           </p>
         </div>
 

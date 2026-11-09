@@ -17,8 +17,8 @@ import { CONTESTANT_PARAM } from "@/pages/6.voting/sections/campaignDetail/share
 import { campaignEndsAt } from "@/utils/voting";
 
 // Always Kampala time: the campaign closes at the same moment for everyone.
-const formatEndDate = (date) =>
-  campaignEndsAt(date).toLocaleString("en-GB", {
+const formatEndDate = (date, time) =>
+  campaignEndsAt(date, time).toLocaleString("en-GB", {
     timeZone: "Africa/Kampala",
     weekday: "short",
     day: "numeric",
@@ -192,9 +192,9 @@ export default function VotingCampaignDetail() {
               <div className="relative">
                 <p className="mb-1 text-xs font-bold uppercase tracking-widest text-brand">Voting Countdown</p>
                 <p className="mb-6 text-xs text-text-muted">
-                  Voting ends {formatEndDate(campaign.endDate)}
+                  Voting ends {formatEndDate(campaign.endDate, campaign.endTime)}
                 </p>
-                <VotingCountdown endDate={campaign.endDate} />
+                <VotingCountdown endDate={campaign.endDate} endTime={campaign.endTime} />
                 <p className="mt-6 text-center text-sm text-text-muted">
                   Tap a contestant's photo to vote ·{" "}
                   <span className="font-semibold text-text-secondary">one free vote per day</span>

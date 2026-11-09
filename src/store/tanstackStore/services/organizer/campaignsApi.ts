@@ -16,7 +16,7 @@ import { requireOrganizer } from "./organizerStore";
 import { myCampaigns, ownedCampaign } from "./ownership";
 
 /** What an organiser may change. Never prices, VIP, featured, badge or totals. */
-const EDITABLE = ["title", "description", "category", "image", "logo", "prize", "rules", "startDate", "endDate"] as const;
+const EDITABLE = ["title", "description", "category", "image", "logo", "prize", "rules", "startDate", "endDate", "startTime", "endTime"] as const;
 export type OrganizerCampaignInput = Partial<Pick<Campaign, (typeof EDITABLE)[number]>>;
 
 const isDay = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -56,7 +56,7 @@ export const updateMyCampaign = (id: Id, data: OrganizerCampaignInput) =>
   !useMockApi ? http.patch<OrganizerCampaign>(portal(`campaigns/${id}`), data, org) : mockApi(() => {
     const { me, campaign } = ownedCampaign(id);
     const patch = Object.fromEntries(EDITABLE.filter((k) => data[k] !== undefined).map((k) => [k, typeof data[k] === "string" ? String(data[k]).trim() : data[k]])) as OrganizerCampaignInput;
-    const datesChange = (patch.startDate !== undefined && patch.startDate !== campaign.startDate) || (patch.endDate !== undefined && patch.endDate !== campaign.endDate);
+    const datesChange = (["startDate", "endDate", "startTime", "endTime"] as const).some((k) => patch[k] !== undefined && (patch[k] || null) !== (campaign[k] || null));
     if (datesChange && campaign.publishStatus === "published" && phaseOf(campaign) !== "upcoming") {
       throw new ApiError("Voting has opened, so the dates are fixed. Ask The Artistry360 team if they must change.", 409, { code: "dates_locked" });
     }

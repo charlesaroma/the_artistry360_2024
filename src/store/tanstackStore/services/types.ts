@@ -263,6 +263,9 @@ export interface Campaign {
   description: string;
   startDate: string; // YYYY-MM-DD, Kampala time
   endDate: string;
+  /** "18:30", Kampala; empty or null: opens at 00:00, closes at 23:59:59. */
+  startTime?: string | null;
+  endTime?: string | null;
   image: string;
   category: string;
   organizer: string;

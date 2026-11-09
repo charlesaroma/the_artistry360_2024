@@ -80,7 +80,7 @@ export default function CampaignCard({ campaign }) {
           {isLive && campaign.endDate && (
             <span className="inline-flex items-center gap-1">
               <Icon icon={Clock} className="h-3 w-3 shrink-0" />
-              {timeLeftLabel(campaign.endDate)}
+              {timeLeftLabel(campaign.endDate, campaign.endTime)}
             </span>
           )}
           {upcoming && campaign.startDate && (

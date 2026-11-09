@@ -52,7 +52,7 @@ export default function VotingOverview() {
                       <div className="mb-1.5 flex items-baseline justify-between gap-3">
                         <span className="truncate text-sm font-semibold text-text-primary group-hover:text-brand">{c.title}</span>
                         <span className="shrink-0 text-xs tabular-nums text-text-muted">
-                          {c.totalVotes.toLocaleString()} votes · {formatUGX(c.revenueUGX)} · {timeLeftLabel(c.endDate)}
+                          {c.totalVotes.toLocaleString()} votes · {formatUGX(c.revenueUGX)} · {timeLeftLabel(c.endDate, c.endTime)}
                         </span>
                       </div>
                       {/* A single-series magnitude bar; the numbers beside it carry the value */}

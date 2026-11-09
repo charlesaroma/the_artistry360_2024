@@ -12,7 +12,7 @@ export default function VotingSnapshot({ voting }) {
             <li key={c.id}>
               <div className="mb-1.5 flex items-baseline justify-between gap-3">
                 <span className="truncate text-sm font-semibold text-text-primary">{c.title}</span>
-                <span className="shrink-0 text-xs tabular-nums text-text-muted">{c.totalVotes.toLocaleString()} votes · {daysLeft(c.endDate)}d left</span>
+                <span className="shrink-0 text-xs tabular-nums text-text-muted">{c.totalVotes.toLocaleString()} votes · {daysLeft(c.endDate, c.endTime)}d left</span>
               </div>
               {/* A single-series magnitude bar; the number beside it carries the value */}
               <div className="h-1.5 overflow-hidden rounded-full bg-border-default" aria-hidden="true">

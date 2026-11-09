@@ -20,33 +20,40 @@ export const BADGE_CONFIG = {
 // Category Filters
 
 // Campaign time
-// A campaign runs from 00:00 on its start date to 23:59:59 on its end date,
-// Kampala time. The services decide upcoming / live / ended with these, and
-// every countdown counts to the same instant.
+// A campaign runs from its start date and time to its end date and time,
+// Kampala time; without a time, from 00:00 on its start date to 23:59:59 on
+// its end date. The services decide upcoming / live / ended with these, and
+// every countdown counts to the same instant. Same rules as the server's
+// services/voting/phase.mjs.
 const KAMPALA = "+03:00";
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s ?? "");
-export const campaignStartsAt = (date) => new Date(isDay(date) ? `${date}T00:00:00${KAMPALA}` : date);
-export const campaignEndsAt = (date) => new Date(isDay(date) ? `${date}T23:59:59${KAMPALA}` : date);
+const isTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s ?? "");
+export const campaignStartsAt = (date, time) => new Date(isDay(date) ? `${date}T${isTime(time) ? time : "00:00"}:00${KAMPALA}` : date);
+export const campaignEndsAt = (date, time) => new Date(isDay(date) ? `${date}T${isTime(time) ? `${time}:00` : "23:59:59"}${KAMPALA}` : date);
 
 /**
- * "upcoming", "ongoing" or "finished", from the dates (and an early close from the Studio).
- * @param {{ startDate: string, endDate: string, closedAt?: string | null }} campaign
+ * "upcoming", "ongoing" or "finished", from the dates and times (and an early close from the Studio).
+ * @param {{ startDate: string, endDate: string, startTime?: string | null, endTime?: string | null, closedAt?: string | null }} campaign
  */
-export const campaignPhase = ({ startDate, endDate, closedAt }, now = new Date()) => {
+export const campaignPhase = ({ startDate, endDate, startTime, endTime, closedAt }, now = new Date()) => {
   if (closedAt && now >= new Date(closedAt)) return "finished";
   if (!startDate || !endDate) return "upcoming"; // a draft still waiting for its dates
-  if (now < campaignStartsAt(startDate)) return "upcoming";
-  return now > campaignEndsAt(endDate) ? "finished" : "ongoing";
+  if (now < campaignStartsAt(startDate, startTime)) return "upcoming";
+  return now >= campaignEndsAt(endDate, endTime) ? "finished" : "ongoing";
 };
 
-// Helpers
-export const daysLeft = (dateStr) => {
-  const diff = campaignEndsAt(dateStr) - new Date();
+/** "From 00:00" / "At 23:59": the hint under a date field, from its time (or the default). */
+export const opensAtLabel = (time) => (isTime(time) ? `At ${time}` : "From 00:00");
+export const closesAtLabel = (time) => (isTime(time) ? `At ${time}` : "At 23:59");
+
+// Helpers: each takes the end date and, if the campaign has one, its end time.
+export const daysLeft = (dateStr, time) => {
+  const diff = campaignEndsAt(dateStr, time) - new Date();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 };
 
-export const getTimeLeft = (dateStr) => {
-  const diff = campaignEndsAt(dateStr) - new Date();
+export const getTimeLeft = (dateStr, time) => {
+  const diff = campaignEndsAt(dateStr, time) - new Date();
   if (diff <= 0) return "Ended";
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -58,8 +65,8 @@ export const getTimeLeft = (dateStr) => {
 export const compactCount = (n) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n ?? 0);
 
 /** "12 days left", "1 day left", "Ends today", or "Ended". */
-export const timeLeftLabel = (dateStr) => {
-  const diff = campaignEndsAt(dateStr) - new Date();
+export const timeLeftLabel = (dateStr, time) => {
+  const diff = campaignEndsAt(dateStr, time) - new Date();
   if (diff <= 0) return "Ended";
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   if (days === 0) return "Ends today";

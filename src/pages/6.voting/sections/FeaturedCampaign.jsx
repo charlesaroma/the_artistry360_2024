@@ -28,7 +28,7 @@ export default function FeaturedCampaign({ campaign }) {
           <p className="mt-4 line-clamp-2 text-lead text-text-secondary">{campaign.description}</p>
           <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-text-secondary">
             <span className="inline-flex items-center gap-1.5 font-semibold text-text-primary">
-              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" /> {timeLeftLabel(campaign.endDate)}
+              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" /> {timeLeftLabel(campaign.endDate, campaign.endTime)}
             </span>
             <span aria-hidden="true">·</span> {campaign.participants} contestants
           </p>
