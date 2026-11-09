@@ -3,6 +3,7 @@ import { Calendar, MapPin } from "lucide-react";
 
 import TicketBar from "@/components/tickets/TicketBar";
 import Icon from "@/components/ui/Icon";
+import PosterImage from "@/components/ui/PosterImage";
 import { eventTiming, formatDateRange } from "@/utils/format";
 import EventBrief from "./EventBrief";
 
@@ -52,9 +53,8 @@ export default function EventArticle({ event, stickyCta = false }) {
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
         {/* Main column (8 cols) */}
         <div className="flex flex-col gap-8 lg:col-span-8">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-border-default bg-surface-card shadow-2xl">
-            <img src={event.image} alt={event.title} className="h-full w-full object-cover" />
-          </div>
+          {/* The whole poster, any shape: portrait and square posters are not cropped. */}
+          <PosterImage src={event.image} alt={event.title} natural className="w-full rounded-3xl border border-border-default shadow-2xl" />
 
           {/* The story: the summary as a lead, then the full text when there is one. */}
           <article className="flex max-w-3xl flex-col gap-6">
