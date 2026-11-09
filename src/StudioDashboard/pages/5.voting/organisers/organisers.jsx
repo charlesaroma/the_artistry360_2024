@@ -29,6 +29,7 @@ export default function VotingOrganisers() {
   const [error, setError] = useState("");
 
   const run = async (action) => {
+    if (admin.busy) return;
     setError("");
     try {
       return await action();
@@ -78,10 +79,10 @@ export default function VotingOrganisers() {
         enableSorting: false,
         cell: ({ row: { original: o } }) => (
           <span className="flex justify-end gap-1">
-            <button type="button" onClick={async () => { const r = await run(() => admin.resendInvite(o.id)); if (r) setInvite({ organizer: r.organizer, token: r.inviteToken }); }} className="flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-text-secondary hover:bg-white/5 hover:text-text-primary" title={o.status === "active" ? "Also resets their password" : undefined}>
+            <button type="button" onClick={async () => { const r = await run(() => admin.resendInvite(o.id)); if (r) setInvite({ organizer: r.organizer, token: r.inviteToken }); }} disabled={admin.busy} className="flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-text-secondary hover:bg-white/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40" title={o.status === "active" ? "Also resets their password" : undefined}>
               <Link2 className="h-4 w-4" aria-hidden="true" /> {o.status === "active" ? "Reset link" : "Invite link"}
             </button>
-            <button type="button" onClick={() => run(() => admin.setAccess(o.id, o.status === "disabled"))} className={`flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-bold hover:bg-white/5 ${o.status === "disabled" ? "text-success" : "text-danger"}`}>
+            <button type="button" onClick={() => run(() => admin.setAccess(o.id, o.status === "disabled"))} disabled={admin.busy} className={`flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-bold hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40 ${o.status === "disabled" ? "text-success" : "text-danger"}`}>
               <Power className="h-4 w-4" aria-hidden="true" /> {o.status === "disabled" ? "Turn on" : "Turn off"}
             </button>
           </span>
