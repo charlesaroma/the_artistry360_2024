@@ -29,6 +29,8 @@ export const routes = {
   studioPassword: "auth/studio/password",
   studioSessions: "auth/studio/sessions",
   studioNotifications: "auth/studio/notifications",
+  studioInbox: "auth/studio/inbox",
+  studioInboxRead: "auth/studio/inbox/read",
   studioInvite: "auth/studio/invite",
   studioTeam: "studio/team",
   memberGoogle: "auth/google",
