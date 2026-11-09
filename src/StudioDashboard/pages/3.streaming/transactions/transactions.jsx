@@ -50,8 +50,8 @@ export default function StreamingTransactions() {
     downloadCsv(
       // Today's date in Kampala, as YYYY-MM-DD, names the file.
       `streaming-transactions-${new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" })}.csv`,
-      ["Date (Kampala)", "Reference", "Viewer", "Email", "Type", "For", "Paid with", "Amount (UGX)", "Status"],
-      rows.map((p) => [paidAt(p.createdAt), p.reference, p.payerName, p.payerEmail, STREAM_KIND[p.kind], p.itemName, p.method, p.amountUGX, PAYMENT_STATUS[p.status].label]),
+      ["Date (Kampala)", "Reference", "Viewer", "Email", "Type", "For", "Paid with", "Amount (UGX)", "Status", "Reason"],
+      rows.map((p) => [paidAt(p.createdAt), p.reference, p.payerName, p.payerEmail, STREAM_KIND[p.kind], p.itemName, p.method, p.amountUGX, PAYMENT_STATUS[p.status]?.label ?? p.status, p.reason ?? ""]),
     );
 
   return (

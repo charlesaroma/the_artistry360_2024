@@ -1,7 +1,7 @@
 /* Voting › Transactions */
 // Every payment for votes and VIP packages, to watch money come in: what
 // completed, what PesaPal is still confirming, and what failed. Deep links:
-// ?status=pending|completed|failed and ?campaign=<id>.
+// ?status=pending|completed|failed|abandoned and ?campaign=<id>.
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -55,8 +55,8 @@ export default function VotingTransactions() {
   const exportCsv = () =>
     downloadCsv(
       `voting-transactions-${new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" })}.csv`,
-      ["Date (Kampala)", "Reference", "Campaign", "Contestant", "Type", "Votes", "Paid with", "Amount (UGX)", "Status"],
-      rows.map((o) => [paidAt(o.createdAt), o.reference, o.campaignTitle, o.contestantName, PAYMENT_KIND[o.kind], o.votes, o.method, o.amountUGX, PAYMENT_STATUS[o.status].label]),
+      ["Date (Kampala)", "Reference", "Campaign", "Contestant", "Type", "Votes", "Paid with", "Amount (UGX)", "Status", "Reason"],
+      rows.map((o) => [paidAt(o.createdAt), o.reference, o.campaignTitle, o.contestantName, PAYMENT_KIND[o.kind], o.votes, o.method, o.amountUGX, PAYMENT_STATUS[o.status]?.label ?? o.status, o.reason ?? ""]),
     );
 
   return (

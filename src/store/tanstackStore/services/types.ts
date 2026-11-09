@@ -329,7 +329,10 @@ export interface VoteOrder {
   /** As PesaPal reports it: MTN MoMo, Airtel Money, Visa card… */
   method: string;
   /** Set by PesaPal's word (its IPN, or the server's check when the payer returns): votes are added only once completed, and taken back if reversed. */
-  status: "completed" | "pending" | "failed" | "reversed";
+  /** "abandoned": closed unpaid after 3 hours, the payer never finished (the Studio's lists only). */
+  status: "completed" | "pending" | "failed" | "reversed" | "abandoned";
+  /** Why it's in that state, for the Studio's lists (PesaPal's words where it gave them). */
+  reason?: string;
   createdAt: string;
 }
 
@@ -351,7 +354,9 @@ export interface StreamPayment {
   totalUGX?: number;
   /** MTN MoMo, Airtel Money, Visa card, App Store, Google Play… */
   method: string;
-  status: "completed" | "pending" | "failed";
+  status: "completed" | "pending" | "failed" | "abandoned";
+  /** Why it's in that state (PesaPal's words where it gave them). */
+  reason?: string;
   createdAt: string;
 }
 
