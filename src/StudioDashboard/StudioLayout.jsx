@@ -53,7 +53,8 @@ export default function StudioLayout() {
     <div className="flex h-dvh overflow-hidden bg-surface-secondary text-text-primary">
       <StudioSidebar mobileOpen={menuOpen} collapsed={collapsed} onClose={() => setMenuOpen(false)} />
 
-      <main ref={mainRef} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
+      {/* `relative` makes this pane the containing block for anything positioned inside it (screen-reader labels, popovers). Without it they escape the pane and stretch the whole page, so scrolling past the end moved the entire shell. */}
+      <main ref={mainRef} className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
         <StudioHeader onToggleMenu={toggleMenu} navCollapsed={collapsed} onLogout={handleLogout} />
         <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">
           {/* Each module is its own chunk; the shell stays put while one loads */}
