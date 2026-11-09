@@ -34,6 +34,15 @@ export function typeWindow(type, now = Date.now()) {
   return "open";
 }
 
+/** "open" | "upcoming" | "soldout" | "closed": what a public ticket can be right now (for an event page's button). */
+export function ticketState(ticket) {
+  if (ticket.status === "Closed") return "closed";
+  if (ticket.soldOut) return "soldout";
+  if (ticket.types.some((t) => t.window === "open" && !t.soldOut)) return "open";
+  if (ticket.types.some((t) => t.window === "upcoming")) return "upcoming";
+  return "closed";
+}
+
 /** "Free" for 0, else "UGX 30,000" (pass the formatter in so this stays a plain helper). */
 export const priceLabel = (ugx, format) => (ugx === 0 ? "Free" : format(ugx));
 
