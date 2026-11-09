@@ -41,6 +41,10 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 | Studio voting (Overview, Campaigns, Requests, Revenue) | `StudioDashboard/pages/5.voting/`; one set of records in `services/voting/votingStore.ts` shared with /voting |
 | Terms | `pages/8.legal/voting-terms.jsx`, `user-agreement.jsx` |
 
+## Adding contestants (Studio and organiser)
+
+Both dashboards have **Add many**: drop in photos named after each person (`Aisha Nakamura.jpg`) and the contestant's `fullName` is read from the file name in the browser (extension and `_`/`-` stripped, "(1)" copy markers dropped, all-lower or all-upper names title-cased). The admin sees and can correct every name in a preview before anything is sent, and the photo is resized in the browser to a 600 px-wide JPEG. A pasted list or CSV (`Name, short bio`) still works and pairs photos by file name or line number. **Nothing changes for the server**: it still receives ordinary `fullName`, `bio` and `photo` fields. The organiser's `POST organizer/campaigns/:id/contestants` already takes `{ rows }`; the Studio sends one `POST` per contestant (see `12-backend-integration.md`).
+
 ## Still to build
 
 - Server-emailed organiser reports (votes and revenue per campaign, payouts). The organiser dashboard and invite-based login are already built.
