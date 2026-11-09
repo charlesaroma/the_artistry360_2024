@@ -9,7 +9,7 @@ import { chargesFor } from "@/utils/charges";
 import { academyQueries } from "./academy";
 import { contentQueries } from "./content";
 import { profileQueries } from "./talent";
-import { ticketQueries, useBuyTickets } from "./tickets";
+import { ticketQueries, useBuyTickets, useUnlockTicketType } from "./tickets";
 import { campaignQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting } from "./voting";
 
 export const useClasses = () => useQuery(contentQueries.classes());
@@ -35,7 +35,7 @@ export function useCharges(priceUGX: number) {
   return chargesFor(priceUGX, rates);
 }
 
-export { useBuyTickets };
+export { useBuyTickets, useUnlockTicketType };
 export { academyQueries, campaignQueries, contentQueries, profileQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting };
 export { useRequestCampaign, useRequestBooking, useSendMessage } from "./forms";
 export { prefetchSitePath } from "./prefetch";
