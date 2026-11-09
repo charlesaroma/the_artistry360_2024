@@ -6,20 +6,14 @@
 import { Link } from "react-router-dom";
 import { Ticket } from "lucide-react";
 
-import { useTicketEvent } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel, ticketState } from "@/utils/tickets";
+import { priceLabel } from "@/utils/tickets";
+import { offerNote, useTicketOffer } from "./useTicketOffer";
 
 export default function TicketCta({ ticketEventId }) {
-  const { data: ticket } = useTicketEvent(ticketEventId || undefined);
-  if (!ticketEventId || !ticket) return null;
-
-  const state = ticketState(ticket);
-  const left = ticket.types.filter((t) => t.window === "open").reduce((n, t) => n + t.seatsLeft, 0);
-  const opens = ticket.types
-    .filter((t) => t.window === "upcoming" && t.onSaleFrom)
-    .map((t) => new Date(t.onSaleFrom))
-    .sort((a, b) => a - b)[0];
+  const offer = useTicketOffer(ticketEventId);
+  if (!offer) return null;
+  const { ticket, state, left } = offer;
 
   if (state === "open") {
     return (
@@ -34,15 +28,9 @@ export default function TicketCta({ ticketEventId }) {
     );
   }
 
-  const note = {
-    upcoming: opens ? `Tickets on sale from ${opens.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "Tickets on sale soon",
-    soldout: "Sold out",
-    closed: "Ticket sales are closed",
-  }[state];
-
   return (
     <p className="flex items-center justify-center gap-2 rounded-xl border border-border-default bg-white/5 px-4 py-3 text-center text-sm font-semibold text-text-secondary">
-      <Ticket className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" /> {note}
+      <Ticket className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" /> {offerNote(offer)}
     </p>
   );
 }
