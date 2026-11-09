@@ -63,16 +63,28 @@ const StudioGallery = () => {
     setIsDeleteOpen(true);
   };
 
+  // One save at a time: a second click or Enter while one is running is ignored. A failed save keeps the form
+  // open with what was typed (the error toast comes from the query client).
   const handleUpload = async (e) => {
     e.preventDefault();
-    await gallery.create(formData);
+    if (gallery.isSaving) return;
+    try {
+      await gallery.create(formData);
+    } catch {
+      return;
+    }
     setIsUploadOpen(false);
     resetForm();
   };
 
   const handleEdit = async (e) => {
     e.preventDefault();
-    await gallery.update(selectedItem.id, formData);
+    if (gallery.isSaving) return;
+    try {
+      await gallery.update(selectedItem.id, formData);
+    } catch {
+      return;
+    }
     setIsEditOpen(false);
     resetForm();
   };
@@ -85,7 +97,7 @@ const StudioGallery = () => {
 
   const toggleVisibility = (id) => {
     const item = items.find((i) => i.id === id);
-    if (!item) return;
+    if (!item || gallery.isSaving) return;
     gallery.update(id, { status: item.status === "Visible" ? "Hidden" : "Visible" });
   };
 
@@ -115,6 +127,7 @@ const StudioGallery = () => {
               item={item}
               onEdit={openEdit}
               onToggleVisibility={toggleVisibility}
+              busy={gallery.isSaving}
               onDelete={openDelete}
             />
           ))}
@@ -131,24 +144,28 @@ const StudioGallery = () => {
         isOpen={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}
         title="Upload New Photo"
+        dismissable={!gallery.isSaving}
       >
         <GalleryForm
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleUpload}
           submitLabel="Upload Photo"
+          saving={gallery.isSaving}
         />
       </Modal>
       <Modal
         isOpen={isEditOpen}
         onClose={() => setIsEditOpen(false)}
         title="Edit Photo"
+        dismissable={!gallery.isSaving}
       >
         <GalleryForm
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
           submitLabel="Save Changes"
+          saving={gallery.isSaving}
         />
       </Modal>
       <ConfirmDialog
