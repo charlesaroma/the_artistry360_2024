@@ -1,7 +1,7 @@
 /* Site Ticket Queries */
 import { queryOptions, skipToken, useMutation } from "@tanstack/react-query";
 
-import { buyTickets, getTicketEvent, listTicketEvents } from "../../services/tickets/ticketsApi";
+import { buyTickets, getTicketEvent, listTicketEvents, unlockTicketType } from "../../services/tickets/ticketsApi";
 import { siteRoot } from "../keys";
 
 export const ticketQueries = {
@@ -27,3 +27,7 @@ export const ticketQueries = {
 /** Buying refreshes the seats left. The page shows its own error (sold out, a missing field). */
 export const useBuyTickets = () =>
   useMutation({ mutationFn: buyTickets, meta: { invalidates: [ticketQueries.all()], handlesErrors: true } });
+
+/** Check an access code for a locked ticket type. The checkout shows the answer under the code box. */
+export const useUnlockTicketType = () =>
+  useMutation({ mutationFn: ({ eventId, typeId, code }: { eventId: string; typeId: string; code: string }) => unlockTicketType(eventId, typeId, code), meta: { handlesErrors: true } });
