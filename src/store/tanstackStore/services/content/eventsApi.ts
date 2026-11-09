@@ -20,6 +20,8 @@ export interface SiteEvent {
   date: string;
   endDate?: string;
   image: string;
+  /** The ticket on sale for this event, when it has one. */
+  ticketEventId?: string | null;
 }
 
 export function listEvents({ signal }: RequestOptions = {}): Promise<SiteEvent[]> {
@@ -30,7 +32,7 @@ export function listEvents({ signal }: RequestOptions = {}): Promise<SiteEvent[]
         .list()
         .filter((a) => a.status === "Published")
         .sort((a, b) => b.date.localeCompare(a.date))
-        .map(({ id, title, excerpt, content, location, category, date, endDate, image }) => ({
+        .map(({ id, title, excerpt, content, location, category, date, endDate, image, ticketEventId }) => ({
           id,
           title,
           description: excerpt,
@@ -40,6 +42,7 @@ export function listEvents({ signal }: RequestOptions = {}): Promise<SiteEvent[]
           date,
           endDate,
           image,
+          ticketEventId: ticketEventId ?? null,
         })),
     250,
     signal,
@@ -68,6 +71,7 @@ export function getEvent(id: string, { signal }: RequestOptions = {}): Promise<S
         date: a.date,
         endDate: a.endDate,
         image: a.image,
+        ticketEventId: a.ticketEventId ?? null,
       };
     },
     250,
