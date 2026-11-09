@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { Calendar, ExternalLink, MapPin, Tag } from "lucide-react";
 
 import Icon from "@/components/ui/Icon";
+import TicketCta from "@/components/tickets/TicketCta";
 import { formatDateRange } from "@/utils/format";
 
 /** The sticky side column: date, place, category, the call to action and other openings. */
@@ -54,8 +55,9 @@ export default function EventBrief({ event }) {
           </div>
         </div>
 
-        {/* Call to Action Button */}
-        <div className="pt-2">
+        {/* Call to Action Button: tickets first when this event has them */}
+        <div className="flex flex-col gap-3 pt-2">
+          <TicketCta ticketEventId={event.ticketEventId} />
           <NavLink
             to="/contact"
             className="btn btn-primary w-full"
