@@ -17,6 +17,7 @@ import { ticketEventsResource, ticketSalesQuery, useCollection, useIssueTickets,
 import { downloadCsv } from "@/utils/csv";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
+import { isUnlimited } from "@/utils/tickets";
 import IssueForm from "./sections/IssueForm";
 import { makeSaleColumns, SALE_STATUS } from "./sections/saleColumns";
 
@@ -52,7 +53,9 @@ export default function StudioTicketSales() {
 
   const live = sales.filter((s) => s.status !== "void");
   const revenue = live.reduce((n, s) => n + s.amountUGX, 0);
-  const seats = event?.types.reduce((n, t) => n + t.seats, 0) ?? 0;
+  // The total on offer; 0 (shown as "—") when there is no event, and no total when any type has no limit.
+  const noLimit = event?.types.some((t) => isUnlimited(t.seats)) ?? false;
+  const seats = noLimit ? 0 : event?.types.reduce((n, t) => n + t.seats, 0) ?? 0;
   const checkedIn = live.filter((s) => s.status === "used").length;
 
   const gifted = live.filter((s) => s.source === "complimentary").length;
@@ -90,7 +93,7 @@ export default function StudioTicketSales() {
 
       <div className="-mt-2 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Tile label="Tickets sold" value={seats ? `${live.length} / ${seats}` : live.length} />
-        <Tile label="Seats left" value={seats ? Math.max(0, seats - live.length) : "—"} />
+        <Tile label="Tickets left" value={noLimit ? "No limit" : seats ? Math.max(0, seats - live.length) : "—"} />
         <Tile label="Checked in" value={`${checkedIn} / ${live.length}`} />
         <Tile label="Revenue" value={formatUGX(revenue)} />
       </div>
@@ -99,8 +102,8 @@ export default function StudioTicketSales() {
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Sales by ticket type">
           {perType.map((t) => (
             <li key={t.id} className="rounded-2xl border border-border-default bg-surface-card/60 p-4">
-              <p className="flex items-baseline justify-between gap-2 text-sm"><span className="truncate font-semibold text-text-primary">{t.name}</span><span className="shrink-0 font-mono text-xs text-text-secondary">{t.n} / {t.seats}</span></p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (t.n / t.seats) * 100)}%` }} /></div>
+              <p className="flex items-baseline justify-between gap-2 text-sm"><span className="truncate font-semibold text-text-primary">{t.name}</span><span className="shrink-0 font-mono text-xs text-text-secondary">{isUnlimited(t.seats) ? `${t.n} sold` : `${t.n} / ${t.seats}`}</span></p>
+              {!isUnlimited(t.seats) && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (t.n / t.seats) * 100)}%` }} /></div>}
             </li>
           ))}
         </ul>
@@ -146,7 +149,7 @@ export default function StudioTicketSales() {
         title="Void this ticket?"
         confirmLabel="Void ticket"
         itemName={voiding?.code}
-        itemDetail="It will fail check-in and the seat is freed. This cannot be undone."
+        itemDetail="It will fail check-in and the ticket is given back. This cannot be undone."
       />
     </div>
   );
