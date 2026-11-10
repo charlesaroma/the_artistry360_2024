@@ -12,7 +12,7 @@ import { TICKET_MANAGERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
 import { eventTicketCodes, ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel, ticketWhen, typeWindow } from "@/utils/tickets";
+import { isUnlimited, priceLabel, ticketWhen, typeWindow } from "@/utils/tickets";
 
 const STATE = {
   "On sale": { live: true, text: "Live on the website" },
@@ -77,7 +77,7 @@ export default function StudioTicketPreview() {
                     </div>
                     {t.perk && <p className="text-small text-text-secondary">{t.perk}</p>}
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-text-muted">
-                      <span>{t.sold ?? 0} of {t.seats} sold</span>
+                      <span>{isUnlimited(t.seats) ? `${t.sold ?? 0} sold · no limit` : `${t.sold ?? 0} of ${t.seats} sold`}</span>
                       {window === "upcoming" && <span className="font-bold uppercase tracking-widest text-info">Opens {ticketWhen(t.onSaleFrom)}</span>}
                       {window === "ended" && <span className="font-bold uppercase tracking-widest">Sales ended</span>}
                       {eventTicketCodes && t.restricted && (
