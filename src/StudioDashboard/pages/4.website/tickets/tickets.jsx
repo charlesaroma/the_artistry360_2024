@@ -3,11 +3,12 @@
 // seats), see how many are sold, and open its sales. Door check-in has its own page.
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarClock, Check, Copy, Eye, Lock, MapPin, Pencil, Plus, ScanLine, Ticket, Trash2, Users } from "lucide-react";
+import { CalendarClock, Check, Copy, Eye, EyeOff, Lock, MapPin, Pencil, Plus, ScanLine, Ticket, Trash2, Users } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import PageHeader from "@/components/dashboard/PageHeader";
+import Modal from "@/components/ui/Modal";
 import PosterImage from "@/components/ui/PosterImage";
 import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
@@ -48,6 +49,7 @@ export default function StudioTickets() {
   const all = tickets.items.reduce((n, e) => { const t = soldTotals(e); return { sold: n.sold + t.sold, seats: n.seats === null || t.seats === null ? null : n.seats + t.seats, revenue: n.revenue + t.revenue }; }, { sold: 0, seats: 0, revenue: 0 });
   const [editing, setEditing] = useState(null); // null | "new" | event
   const [deleting, setDeleting] = useState(null);
+  const [visibility, setVisibility] = useState(null); // a ticket waiting for "are you sure" before it is shown or hidden
   const [copied, setCopied] = useState(null);
   const [error, setError] = useState("");
 
@@ -85,6 +87,24 @@ export default function StudioTickets() {
       // The article's old ticket, if any, is replaced by this one.
       await news.update(articleId, { ticketEventId: ticketId });
     }
+  };
+
+  // Show on / hide from the website. It is the ticket's status underneath: Draft is hidden (only the Studio sees
+  // it), On sale is shown and open. A ticket with sales asks first, because hiding takes its page down for buyers
+  // and showing puts it back on sale.
+  const setShown = async (event, shown) => {
+    setError("");
+    setVisibility(null);
+    try {
+      await tickets.update(event.id, { status: shown ? "On sale" : "Draft" });
+    } catch (e) {
+      setError(e?.message || "That could not be changed. Try again.");
+    }
+  };
+  const toggleShown = (event) => {
+    const shown = event.status === "Draft"; // what it is about to become
+    if (soldTotals(event).sold > 0) setVisibility({ event, shown });
+    else setShown(event, shown);
   };
 
   const confirmDelete = async () => {
@@ -174,6 +194,18 @@ export default function StudioTickets() {
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1 border-t border-white/5 pt-3">
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => toggleShown(e)}
+                        disabled={tickets.isSaving}
+                        title={e.status === "Draft" ? "Show it on the website and open sales" : "Take it off the website (the Studio still has it)"}
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-text-secondary hover:bg-white/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {e.status === "Draft" ? <Eye className="h-4 w-4" aria-hidden="true" /> : <EyeOff className="h-4 w-4" aria-hidden="true" />}
+                        {e.status === "Draft" ? "Show" : "Hide"}
+                      </button>
+                    )}
                     <Link to={`/studio/tickets/${e.id}/preview`} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-text-secondary hover:bg-white/5 hover:text-text-primary">
                       <Eye className="h-4 w-4" aria-hidden="true" /> Preview
                     </Link>
@@ -210,6 +242,21 @@ export default function StudioTickets() {
           }}
         />
       )}
+      <Modal isOpen={Boolean(visibility)} onClose={() => setVisibility(null)} title={visibility?.shown ? "Show on the website?" : "Hide from the website?"} size="sm">
+        {visibility && (
+          <>
+            <p className="mb-6 text-sm leading-relaxed text-text-secondary">
+              {visibility.shown
+                ? `"${visibility.event.title}" will appear on the Tickets page and people can buy it again.`
+                : `"${visibility.event.title}" has ${soldTotals(visibility.event).sold} ticket${soldTotals(visibility.event).sold === 1 ? "" : "s"} sold. Hiding it takes its page off the website, so nobody can buy it or open its page until you show it again. Tickets already sold still work at the door.`}
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button onClick={() => setShown(visibility.event, visibility.shown)} className="flex-1">{visibility.shown ? "Show it" : "Hide it"}</Button>
+              <Button variant="ghost" onClick={() => setVisibility(null)} className="flex-1">Cancel</Button>
+            </div>
+          </>
+        )}
+      </Modal>
       <ConfirmDialog
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
