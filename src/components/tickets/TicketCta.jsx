@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { Ticket } from "lucide-react";
 
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel } from "@/utils/tickets";
+import { priceLabel, startingPrice } from "@/utils/tickets";
 import { offerNote, useTicketOffer } from "./useTicketOffer";
 
 export default function TicketCta({ ticketEventId }) {
@@ -22,7 +22,7 @@ export default function TicketCta({ ticketEventId }) {
           <Ticket className="h-4 w-4" aria-hidden="true" /> Get tickets
         </Link>
         <p className="text-center text-xs text-text-muted">
-          From {priceLabel(ticket.fromUGX, formatUGX)}{left > 0 && ` · ${left} ticket${left === 1 ? "" : "s"} left`}
+          From {priceLabel(startingPrice(ticket), formatUGX)}{left > 0 && ` · ${left} ticket${left === 1 ? "" : "s"} left`}
         </p>
       </div>
     );
