@@ -41,6 +41,7 @@ export const ticketEventsSeed = [
       "An immersive camp experience for high school film enthusiasts: acting masterclasses, campfire sessions and team building. Attendees also receive continued training for the rest of the holiday at no extra cost. The ticket includes basic meals, round-trip transport and accommodation. Every attendee must have a parent or guardian's consent.",
     image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&q=80&w=1200&h=800",
     startsAt: "2026-12-06T05:00:00.000Z",
+    endsAt: "2026-12-09T11:00:00.000Z",
     venue: "Sese Island",
     organizer: "Film Kings and Queens",
     category: "Workshop and class",
