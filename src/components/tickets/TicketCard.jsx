@@ -5,13 +5,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, MapPin } from "lucide-react";
 
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel, ticketWhenRange } from "@/utils/tickets";
+import { priceLabel, startingPrice, ticketWhenRange } from "@/utils/tickets";
 import PosterImage from "@/components/ui/PosterImage";
 
 export default function TicketCard({ event, index = 0 }) {
   const closed = event.status === "Closed";
   const unavailable = closed || event.soldOut;
   const when = ticketWhenRange(event.startsAt, event.endsAt);
+  const from = startingPrice(event);
 
   return (
     <Link
@@ -45,8 +46,9 @@ export default function TicketCard({ event, index = 0 }) {
           <span aria-hidden="true" className="absolute -left-[calc(1.25rem+10px)] -top-[10px] h-5 w-5 rounded-full bg-surface-primary sm:hidden" />
           <span aria-hidden="true" className="absolute -right-[calc(1.25rem+10px)] -top-[10px] h-5 w-5 rounded-full bg-surface-primary sm:hidden" />
           <span className="flex flex-col">
-            <span className="text-caption font-bold uppercase tracking-widest text-text-muted">{event.fromUGX === 0 ? "Entry" : "From"}</span>
-            <strong className="font-mono text-lg text-text-primary">{event.fromUGX === 0 ? "Free" : priceLabel(event.fromUGX, formatUGX)}</strong>
+            <span className="text-caption font-bold uppercase tracking-widest text-text-muted">{from === 0 ? "Entry" : "From"}</span>
+            <strong className="font-mono text-lg text-text-primary">{from === 0 ? "Free" : priceLabel(from, formatUGX)}</strong>
+            {event.types.length > 1 && <span className="text-caption text-text-muted">{event.types.length} ticket options</span>}
           </span>
           <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand/10 px-4 text-xs font-bold uppercase tracking-widest text-brand transition-colors group-hover:bg-brand group-hover:text-black">
             {unavailable ? "Details" : "Get tickets"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
