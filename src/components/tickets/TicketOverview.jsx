@@ -8,7 +8,7 @@ import { CalendarClock, MapPin, Ticket } from "lucide-react";
 import Countdown from "@/components/tickets/Countdown";
 import PosterImage from "@/components/ui/PosterImage";
 import { formatUGX } from "@/utils/formatCurrency";
-import { DEFAULT_TERMS, ticketWhen } from "@/utils/tickets";
+import { DEFAULT_TERMS, ticketWhenRange } from "@/utils/tickets";
 
 function Fact({ Icon, label, children }) {
   return (
@@ -23,7 +23,7 @@ function Fact({ Icon, label, children }) {
 }
 
 export default function TicketOverview({ event }) {
-  const when = ticketWhen(event.startsAt);
+  const when = ticketWhenRange(event.startsAt, event.endsAt);
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-6">
