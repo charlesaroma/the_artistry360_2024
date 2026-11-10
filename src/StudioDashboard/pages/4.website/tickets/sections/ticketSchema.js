@@ -1,8 +1,8 @@
 /* Ticket Form Schema */
 import { z } from "zod";
 
-import { eventTicketCodes } from "@/store/tanstackStore/queries/admin";
-import { MAX_TICKETS_CEILING, MAX_TICKETS_PER_ORDER, normalizeAccessCode, TICKET_CATEGORIES } from "@/utils/tickets";
+import { eventTicketCodes, ticketEndsAt } from "@/store/tanstackStore/queries/admin";
+import { MAX_TICKETS_CEILING, MAX_TICKETS_PER_ORDER, NO_LIMIT, normalizeAccessCode, TICKET_CATEGORIES } from "@/utils/tickets";
 
 const accessCode = z.object({
   id: z.string().optional(),
@@ -17,7 +17,7 @@ const type = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(1, "Name the ticket type.").max(80),
   priceUGX: z.coerce.number().int("Whole shillings only.").min(0, "Not below 0.").max(10_000_000, "That is too high."),
-  seats: z.coerce.number().int("Whole seats only.").min(1, "At least 1 seat.").max(100_000),
+  seats: z.coerce.number().int("Whole numbers only.").min(1, "At least 1 ticket.").max(NO_LIMIT, "That is too many."),
   perk: z.string().trim().max(160, "Keep it under 160 characters."),
   onSaleFrom: z.string(),
   onSaleUntil: z.string(),
@@ -46,6 +46,7 @@ export const ticketSchema = z
     description: z.string().trim().min(1, "Say what the ticket is for.").max(3000, "Keep it under 3,000 characters."),
     image: z.string().min(1, "Add an image."),
     startsAt: z.string(),
+    endsAt: z.string().optional(),
     venue: z.string().trim().max(200),
     status: z.enum(["Draft", "On sale", "Closed"]),
     types: z.array(type).min(1, "Add at least one ticket type."),
@@ -54,6 +55,9 @@ export const ticketSchema = z
     terms: z.string().trim().max(1000, "Keep it under 1,000 characters."),
   })
   .superRefine((v, ctx) => {
+    // An end only makes sense after a start.
+    if (v.endsAt && !v.startsAt) ctx.addIssue({ code: "custom", path: ["endsAt"], message: "Add the start first." });
+    else if (v.endsAt && new Date(v.endsAt) <= new Date(v.startsAt)) ctx.addIssue({ code: "custom", path: ["endsAt"], message: "Must be after it starts." });
     const seen = new Set();
     const seenCodes = new Set();
     v.types.forEach((t, i) => {
@@ -71,7 +75,7 @@ export const ticketSchema = z
         });
       }
       // Seats already sold cannot be taken back.
-      if (t.sold && t.seats < t.sold) ctx.addIssue({ code: "custom", path: ["types", i, "seats"], message: `${t.sold} already sold: seats cannot go below that.` });
+      if (t.sold && t.seats < t.sold) ctx.addIssue({ code: "custom", path: ["types", i, "seats"], message: `${t.sold} already sold: not below that.` });
     });
     v.questions.forEach((q, i) => {
       if (q.kind !== "choice") return;
@@ -94,6 +98,7 @@ export const emptyTicket = () => ({
   description: "",
   image: "",
   startsAt: "",
+  endsAt: "",
   venue: "",
   status: "Draft",
   questions: [],
@@ -109,6 +114,7 @@ export const toTicketForm = (e) => (e ? {
   description: e.description,
   image: e.image,
   startsAt: e.startsAt ? toLocalInput(e.startsAt) : "",
+  endsAt: e.endsAt ? toLocalInput(e.endsAt) : "",
   venue: e.venue ?? "",
   status: e.status,
   questions: (e.questions ?? []).map((q) => ({ id: q.id, label: q.label, kind: q.kind ?? "text", optionsText: (q.options ?? []).join("\n"), required: q.required })),
@@ -127,6 +133,8 @@ export const fromTicketForm = (v) => ({
   description: v.description,
   image: v.image,
   startsAt: v.startsAt ? new Date(v.startsAt).toISOString() : null,
+  // Only when the server has an end date; otherwise nothing new is sent.
+  ...(ticketEndsAt ? { endsAt: v.endsAt ? new Date(v.endsAt).toISOString() : null } : {}),
   venue: v.venue,
   status: v.status,
   maxPerOrder: v.maxPerOrder,
