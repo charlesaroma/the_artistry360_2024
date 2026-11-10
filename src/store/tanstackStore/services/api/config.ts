@@ -40,19 +40,19 @@ export const pricingV2 = useMockApi || import.meta.env?.VITE_PRICING_V2 === "tru
  * Linking a ticket to a News & Events article (`Article.ticketEventId`). On in demo mode; against the live
  * API only once the server has the field (set VITE_EVENT_TICKET_LINK=true). Until then nothing new is sent.
  */
-export const eventTicketLink = false; // TEMPORARY flag-off check
+export const eventTicketLink = useMockApi || import.meta.env?.VITE_EVENT_TICKET_LINK === "true";
 
 /**
  * Restricted ticket types with access codes (docs/20 §13). On in demo mode; against the live API only once
  * the server enforces them (set VITE_TICKET_ACCESS_CODES=true). Until then nothing new is shown or sent.
  */
-export const eventTicketCodes = false; // TEMPORARY flag-off check
+export const eventTicketCodes = useMockApi || import.meta.env?.VITE_TICKET_ACCESS_CODES === "true";
 
 /**
  * An optional end date and time on a ticket, for events over several days (docs/20 §14). On in demo mode;
  * against the live API only once the server has `endsAt` (set VITE_TICKET_ENDS_AT=true).
  */
-export const ticketEndsAt = false; // TEMPORARY flag-off check
+export const ticketEndsAt = useMockApi || import.meta.env?.VITE_TICKET_ENDS_AT === "true";
 
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
