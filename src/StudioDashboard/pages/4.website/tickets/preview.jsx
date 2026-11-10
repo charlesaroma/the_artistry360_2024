@@ -4,15 +4,15 @@
 // only serves tickets that are on sale. Buying is off here: the panel lists the
 // ticket types instead.
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink, Lock, Pencil } from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
 
 import PageLoader from "@/components/ui/PageLoader";
+import TicketOptionsList from "@/components/tickets/TicketOptionsList";
 import TicketOverview from "@/components/tickets/TicketOverview";
 import { TICKET_MANAGERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
 import { eventTicketCodes, ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
-import { formatUGX } from "@/utils/formatCurrency";
-import { isUnlimited, priceLabel, ticketWhen, typeWindow } from "@/utils/tickets";
+import { isUnlimited, ticketWhen, typeWindow } from "@/utils/tickets";
 
 const STATE = {
   "On sale": { live: true, text: "Live on the website" },
@@ -20,8 +20,11 @@ const STATE = {
   Draft: { live: false, text: "Draft: not on the website yet" },
 };
 
-/** What the public page reads: the Studio's ticket plus the cheapest price. */
-const asPublic = (e) => ({ ...e, fromUGX: e.types.length ? Math.min(...e.types.map((t) => t.priceUGX)) : 0 });
+/** What the public page reads: the Studio's options as buyers see them (on sale, sold out, behind a code). */
+const asPublic = (e) => ({
+  ...e,
+  types: e.types.map((t) => ({ ...t, window: typeWindow(t), soldOut: !isUnlimited(t.seats) && (t.sold ?? 0) >= t.seats, locked: eventTicketCodes && Boolean(t.restricted) })),
+});
 
 export default function StudioTicketPreview() {
   const { id } = useParams();
@@ -30,6 +33,18 @@ export default function StudioTicketPreview() {
   if (tickets.isLoading) return <PageLoader className="min-h-[60vh]" />;
   const event = tickets.items.find((t) => t.id === id);
   const state = event ? STATE[event.status] : null;
+  const options = (event?.types ?? []).map((t) => {
+    const window = typeWindow(t);
+    return {
+      id: t.id,
+      name: t.name,
+      priceUGX: t.priceUGX,
+      perk: t.perk,
+      locked: eventTicketCodes && Boolean(t.restricted),
+      extra: isUnlimited(t.seats) ? `${t.sold ?? 0} sold · no limit` : `${t.sold ?? 0} of ${t.seats} sold`,
+      note: window === "upcoming" ? `Opens ${ticketWhen(t.onSaleFrom)}` : window === "ended" ? "Sales ended" : null,
+    };
+  });
 
   return (
     <div className="mx-auto w-full max-w-7xl">
@@ -66,28 +81,7 @@ export default function StudioTicketPreview() {
           {/* Where the buying panel sits on the website: here, what it will offer. */}
           <section aria-labelledby="types-title" className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-surface-card p-5 sm:p-6 lg:sticky lg:top-40">
             <h2 id="types-title" className="text-xs font-bold uppercase tracking-widest text-text-secondary">Ticket types buyers will see</h2>
-            <ul className="flex flex-col divide-y divide-white/5">
-              {event.types.map((t) => {
-                const window = typeWindow(t);
-                return (
-                  <li key={t.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-body font-semibold text-text-primary">{t.name}</span>
-                      <span className="font-mono text-small text-text-secondary">{priceLabel(t.priceUGX, formatUGX)}</span>
-                    </div>
-                    {t.perk && <p className="text-small text-text-secondary">{t.perk}</p>}
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-text-muted">
-                      <span>{isUnlimited(t.seats) ? `${t.sold ?? 0} sold · no limit` : `${t.sold ?? 0} of ${t.seats} sold`}</span>
-                      {window === "upcoming" && <span className="font-bold uppercase tracking-widest text-info">Opens {ticketWhen(t.onSaleFrom)}</span>}
-                      {window === "ended" && <span className="font-bold uppercase tracking-widest">Sales ended</span>}
-                      {eventTicketCodes && t.restricted && (
-                        <span className="inline-flex items-center gap-1 font-bold uppercase tracking-widest"><Lock className="h-3 w-3" aria-hidden="true" /> Needs an access code</span>
-                      )}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
+            <TicketOptionsList options={options} />
             <p role="note" className="rounded-xl border border-dashed border-white/15 p-3 text-center text-caption text-text-muted">
               Preview: buying is off here. On the website this is where people choose tickets, enter their details and pay.
             </p>
