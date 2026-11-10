@@ -25,7 +25,7 @@ function Featured({ event }) {
   const from = startingPrice(event);
   return (
     <Link to={`/tickets/${event.id}`} className="rise-in group relative isolate grid overflow-hidden rounded-[2rem] bg-surface-card ring-1 ring-white/10 transition-shadow duration-300 hover:ring-brand/40 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <PosterImage src={event.image} className="aspect-[4/3] sm:aspect-auto sm:min-h-[26rem]" imgClassName="transition-transform duration-1000 group-hover:scale-[1.03]" />
+      <PosterImage fill src={event.image} className="aspect-[4/3] sm:aspect-auto sm:min-h-[26rem]" imgClassName="transition-transform duration-1000 group-hover:scale-[1.03]" />
       <span className="flex flex-col justify-end gap-3 p-6 sm:p-8">
         <span className="w-fit rounded-full bg-brand px-3 py-1 text-caption font-bold uppercase tracking-widest text-black">Next up</span>
         <Countdown startsAt={event.startsAt} />
