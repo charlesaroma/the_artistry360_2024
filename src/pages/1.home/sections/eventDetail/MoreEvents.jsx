@@ -30,7 +30,7 @@ export default function MoreEvents({ events }) {
             className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md"
           >
             {/* Cover with its category badge. */}
-            <PosterImage src={item.image} className="w-full h-48" imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
+            <PosterImage fill src={item.image} className="w-full h-48" imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
             <div className="p-6 flex flex-col grow">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 bg-brand/10 text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-brand/20">
