@@ -11,6 +11,7 @@ import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { useBuyTickets, useCharges } from "@/store/tanstackStore/queries/site";
+import { FEE_LABEL } from "@/utils/charges";
 import { formatUGX } from "@/utils/formatCurrency";
 import { maxPerOrderOf, priceLabel, ticketWhen } from "@/utils/tickets";
 import QuantityStepper from "./QuantityStepper";
@@ -115,7 +116,7 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
             </div>
           );
         })}
-        <p className="text-caption text-text-muted">Up to {limit} tickets at a time.</p>
+        <p className="text-caption text-text-muted">Up to {limit} tickets at a time.{event.types.some((t) => t.priceUGX > 0) && ` A ${FEE_LABEL.toLowerCase()} is added at checkout.`}</p>
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">
