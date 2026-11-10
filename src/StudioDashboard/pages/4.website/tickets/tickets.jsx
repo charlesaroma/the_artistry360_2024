@@ -155,7 +155,7 @@ export default function StudioTickets() {
             const pct = t.seats ? Math.min(100, (t.sold / t.seats) * 100) : 0; // no bar to fill without a cap
             return (
               <article key={e.id} style={{ "--i": i }} className={cn("rise-in group flex flex-col overflow-hidden rounded-3xl border border-border-default bg-surface-card/60 transition-colors hover:border-white/20", e.status === "Closed" && "opacity-85")}>
-                <PosterImage src={e.image} loading="lazy" className="aspect-[16/9]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
+                <PosterImage fill src={e.image} loading="lazy" className="aspect-[16/9]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
                 <div className="flex flex-1 flex-col gap-4 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="min-w-0 text-heading text-text-primary">{e.title}</h3>
