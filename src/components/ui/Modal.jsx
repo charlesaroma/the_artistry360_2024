@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 
 import { cn } from "@/utils/cn";
 
-const SIZES = { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl" };
+const SIZES = { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl", xl: "max-w-6xl" };
 
 /**
  * Portal dialog. `dismissable={false}` blocks Escape, the backdrop and the
