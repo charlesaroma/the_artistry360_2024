@@ -3,7 +3,7 @@
 // seats), see how many are sold, and open its sales. Door check-in has its own page.
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CalendarClock, Check, Copy, Eye, MapPin, Pencil, Plus, ScanLine, Ticket, Trash2, Users } from "lucide-react";
+import { CalendarClock, Check, Copy, Eye, Lock, MapPin, Pencil, Plus, ScanLine, Ticket, Trash2, Users } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -11,7 +11,7 @@ import PageHeader from "@/components/dashboard/PageHeader";
 import PosterImage from "@/components/ui/PosterImage";
 import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
-import { eventTicketLink, newsResource, ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import { eventTicketCodes, eventTicketLink, newsResource, ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
 import { isUnlimited, priceLabel, ticketUrl, ticketWhenRange, typeWindow } from "@/utils/tickets";
@@ -151,7 +151,10 @@ export default function StudioTickets() {
                       const full = !open && (ty.sold ?? 0) >= ty.seats;
                       return (
                         <li key={ty.id} className="flex items-baseline gap-2 py-1.5">
-                          <span className="min-w-0 flex-1 truncate text-text-secondary" title={ty.name}>{ty.name}</span>
+                          <span className="flex min-w-0 flex-1 items-center gap-1.5 text-text-secondary" title={eventTicketCodes && ty.restricted ? `${ty.name} (needs an access code)` : ty.name}>
+                            {eventTicketCodes && ty.restricted && <Lock className="h-3 w-3 shrink-0 text-brand" aria-label="Needs an access code" />}
+                            <span className="break-words">{ty.name}</span>
+                          </span>
                           {typeWindow(ty) !== "open" && <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-text-muted">{typeWindow(ty) === "upcoming" ? "Opens soon" : "Ended"}</span>}
                           <span className="shrink-0 font-mono text-xs text-text-secondary">{priceLabel(ty.priceUGX, formatUGX)}</span>
                           <span className={cn("w-24 shrink-0 text-right font-mono text-xs tabular-nums", full ? "font-bold text-danger" : "text-text-muted")}>{open ? `${ty.sold ?? 0} · no limit` : `${ty.sold ?? 0}/${ty.seats}`}</span>
