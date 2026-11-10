@@ -16,12 +16,35 @@ export const TICKET_CATEGORIES = [
 /** Shown when an event writes no terms of its own. */
 export const DEFAULT_TERMS = "One QR code admits one person, once. Keep your codes private: whoever scans a code first gets in. Tickets are non-refundable unless the event is cancelled or rescheduled.";
 
+/**
+ * A ticket type with no cap uses the biggest capacity the server accepts today (docs/20 §14), so nothing new is
+ * sent. The Studio shows "No limit"; the website shows no counts and the type never sells out.
+ */
+export const NO_LIMIT = 100_000;
+export const isUnlimited = (seats) => Number(seats) >= NO_LIMIT;
+/** The public shape has what is left, not the cap: anything this large can only be a no-limit type. */
+export const isUnlimitedLeft = (seatsLeft) => Number(seatsLeft) >= NO_LIMIT / 2;
+
 /** "Sat 12 Dec 2026, 8:00 pm" in the viewer's time zone; empty when there is no date. */
 export function ticketWhen(startsAt) {
   if (!startsAt) return "";
   const d = new Date(startsAt);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+/**
+ * When it happens, with an end when there is one: "Sun, 6 Dec 2026, 8:00 am – 5:00 pm" on one day, or
+ * "Sun, 6 Dec 2026, 8:00 am – Wed, 9 Dec 2026, 2:00 pm" over several. Just the start without an end.
+ */
+export function ticketWhenRange(startsAt, endsAt) {
+  const start = ticketWhen(startsAt);
+  if (!start || !endsAt) return start;
+  const a = new Date(startsAt);
+  const b = new Date(endsAt);
+  if (Number.isNaN(b.getTime()) || b <= a) return start;
+  const sameDay = a.toDateString() === b.toDateString();
+  return `${start} – ${sameDay ? b.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) : ticketWhen(endsAt)}`;
 }
 
 /** The public address of a ticket page, for the Studio's Copy link and the stream site's ticket link. */
@@ -57,6 +80,12 @@ export function newAccessCode() {
 /** "Free" for 0, else "UGX 30,000" (pass the formatter in so this stays a plain helper). */
 export const priceLabel = (ugx, format) => (ugx === 0 ? "Free" : format(ugx));
 
+/** The event's end: its own `endsAt` when it has one after the start, else three hours on. */
+function endOf(event, start) {
+  const end = event.endsAt ? new Date(event.endsAt) : null;
+  return end && !Number.isNaN(end.getTime()) && end > start ? end : new Date(start.getTime() + 3 * 3600_000);
+}
+
 /** Downloads a calendar file (.ics) for an event; does nothing when it has no date. */
 export function downloadCalendar(event) {
   if (!event.startsAt) return;
@@ -66,7 +95,7 @@ export function downloadCalendar(event) {
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Artistry360//Tickets//EN", "BEGIN:VEVENT",
     `UID:${event.id}@theartistry360.com`, `DTSTAMP:${stamp(new Date())}`,
-    `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(start.getTime() + 3 * 3600_000))}`,
+    `DTSTART:${stamp(start)}`, `DTEND:${stamp(endOf(event, start))}`,
     `SUMMARY:${esc(event.title)}`, event.venue ? `LOCATION:${esc(event.venue)}` : null, "END:VEVENT", "END:VCALENDAR",
   ].filter(Boolean);
   const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
