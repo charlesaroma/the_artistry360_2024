@@ -6,6 +6,7 @@ import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
+import { STEP_BODY, STEP_FOOTER, STEP_HEADER } from "./payStepLayout";
 
 // UGX with thousands separators, e.g. UGX 90,000.
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
@@ -90,10 +91,18 @@ export default function VipPackageStep({
   const dailyVotes = campaign.vipDailyVotes || 10;
   const ticketPerk = campaign.vipTicketPerk || "Free Movie Premiere & Event Ticket";
 
+  const payButton = (
+    <button type="button" onClick={onUpgrade} disabled={upgradingVip || !participant} className="btn btn-primary btn-lg w-full">
+      {upgradingVip ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
+      {upgradingVip ? "Opening PesaPal…" : participant ? `Pay ${ugx(charges.totalUGX)} with PesaPal` : "Choose a contestant to continue"}
+    </button>
+  );
+  const finalNote = <p className="text-center text-xs text-text-muted">This package is final and non-refundable once payment is confirmed.</p>;
+
   return (
     <>
-      {/* Header: back, the contestant, and what this step is. */}
-      <div className="flex items-center gap-3 border-b border-white/5 p-5 pr-16">
+      {/* Header: back, the contestant, and what this step is. Stays put while the rest scrolls. */}
+      <div className={STEP_HEADER}>
         <button
           type="button"
           onClick={onBack}
@@ -121,7 +130,8 @@ export default function VipPackageStep({
         </div>
       </div>
 
-      {/* One column on a phone; on a laptop the package on the left, paying on the right. */}
+      {/* One column on a phone; on a laptop what you get on the left, who, what it costs and Pay on the right. */}
+      <div className={STEP_BODY}>
       <div className="grid gap-5 p-6 lg:grid-cols-2 lg:gap-6">
       <div className="flex min-w-0 flex-col gap-5">
         {/* VIP Value Banner */}
@@ -170,8 +180,6 @@ export default function VipPackageStep({
           </div>
         </div>
 
-        <ContestantPicker participants={participants} chosen={participant} dailyVotes={dailyVotes} disabled={upgradingVip} onChoose={onChoose} />
-
         <p className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-amber-100">
           <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
           <span>
@@ -181,6 +189,8 @@ export default function VipPackageStep({
       </div>
 
       <div className="flex min-w-0 flex-col gap-5">
+        <ContestantPicker participants={participants} chosen={participant} dailyVotes={dailyVotes} disabled={upgradingVip} onChoose={onChoose} />
+
         <PriceBreakdown label="VIP package" charges={charges} />
 
         {participant && <BeforeYouPay totalUGX={charges.totalUGX} />}
@@ -191,29 +201,30 @@ export default function VipPackageStep({
           </p>
         )}
 
-        <p className="text-center text-xs text-text-muted">
-          This package is final and non-refundable once payment is confirmed.
-        </p>
-
-        <button
-          type="button"
-          onClick={onUpgrade}
-          disabled={upgradingVip || !participant}
-          className="btn btn-primary btn-lg"
-        >
-          {upgradingVip ? (
-            <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
-          ) : (
-            <Lock className="h-4 w-4" aria-hidden="true" />
-          )}
-          {upgradingVip ? "Opening PesaPal…" : participant ? `Pay ${ugx(charges.totalUGX)} with PesaPal` : "Choose a contestant to continue"}
-        </button>
+        {/* On a laptop Pay is here; on a phone it's pinned at the bottom. */}
+        <div className="hidden flex-col gap-5 lg:flex">
+          {finalNote}
+          {payButton}
+        </div>
 
         <PaymentLogos className="justify-center" />
         <p className="text-center text-xs leading-relaxed text-text-muted">
           Secure payment via PesaPal with MTN MoMo, Airtel Money, or bank card.
         </p>
       </div>
+      </div>
+      </div>
+
+      {/* Phone: the total and Pay, always in view. */}
+      <div className={STEP_FOOTER}>
+        {participant && (
+          <p className="flex items-baseline justify-between text-sm">
+            <span className="text-text-secondary">Total</span>
+            <span className="font-mono text-lg font-bold text-text-primary">{ugx(charges.totalUGX)}</span>
+          </p>
+        )}
+        {payButton}
+        {finalNote}
       </div>
     </>
   );

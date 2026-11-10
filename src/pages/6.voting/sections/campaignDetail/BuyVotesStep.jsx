@@ -6,6 +6,7 @@ import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
+import { STEP_BODY, STEP_FOOTER, STEP_HEADER } from "./payStepLayout";
 
 const MAX = 10000; // the API caps one order here
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
@@ -27,9 +28,18 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
 
   const step = (by) => setText(String(Math.min(MAX, Math.max(1, (valid ? votes : 0) + by))));
 
+  const payButton = (
+    <button type="button" onClick={() => onBuy(votes)} disabled={buying || !valid} className="btn btn-primary btn-lg w-full aria-busy:cursor-wait" aria-busy={buying || undefined}>
+      {buying ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
+      {buying ? "Confirming payment…" : valid ? `Pay ${ugx(charges.totalUGX)} with PesaPal` : "Pay with PesaPal"}
+    </button>
+  );
+  const finalNote = <p className="text-center text-xs text-text-muted">All vote purchases are final and non-refundable.</p>;
+
   return (
     <>
-      <div className="flex items-center gap-3 border-b border-white/5 p-5 pr-16">
+      {/* Stays put while the rest scrolls. */}
+      <div className={STEP_HEADER}>
         <button type="button" onClick={onBack} disabled={buying} aria-label="Back" className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40">
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -41,6 +51,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
       </div>
 
       {/* One column on a phone; on a laptop choosing on the left, paying on the right. */}
+      <div className={STEP_BODY}>
       <div className="grid gap-5 p-6 lg:grid-cols-2 lg:gap-6">
         <div className="min-w-0">
           <label htmlFor="vote-count" className="mb-3 block text-xs font-bold uppercase tracking-widest text-text-muted">How many votes?</label>
@@ -101,20 +112,11 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
 
         {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
-        <p className="text-center text-xs text-text-muted">
-          All vote purchases are final and non-refundable.
-        </p>
-
-        <button
-          type="button"
-          onClick={() => onBuy(votes)}
-          disabled={buying || !valid}
-          className="btn btn-primary btn-lg aria-busy:cursor-wait"
-          aria-busy={buying || undefined}
-        >
-          {buying ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
-          {buying ? "Confirming payment…" : valid ? `Pay ${ugx(charges.totalUGX)} with PesaPal` : "Pay with PesaPal"}
-        </button>
+        {/* On a laptop Pay is here; on a phone it's pinned at the bottom. */}
+        <div className="hidden flex-col gap-5 lg:flex">
+          {finalNote}
+          {payButton}
+        </div>
         {buying ? (
           <p className="text-center text-xs leading-relaxed text-text-muted">
             A payment request was sent to your phone. Approve it with your MoMo PIN to add your votes.
@@ -128,6 +130,19 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
           </>
         )}
         </div>
+      </div>
+      </div>
+
+      {/* Phone: the total and Pay, always in view. */}
+      <div className={STEP_FOOTER}>
+        {valid && (
+          <p className="flex items-baseline justify-between text-sm">
+            <span className="text-text-secondary">Total</span>
+            <span className="font-mono text-lg font-bold text-text-primary">{ugx(charges.totalUGX)}</span>
+          </p>
+        )}
+        {payButton}
+        {finalNote}
       </div>
     </>
   );
