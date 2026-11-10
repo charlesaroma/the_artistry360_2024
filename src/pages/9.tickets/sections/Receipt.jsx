@@ -3,6 +3,7 @@
 // buyer can print it or show it. Lines come from the event's ticket types;
 // the order's reference and totals come from the payment.
 import { formatUGX } from "@/utils/formatCurrency";
+import { FEE_LABEL } from "@/utils/charges";
 import { DEFAULT_TERMS, priceLabel } from "@/utils/tickets";
 import { formatDateTime } from "@/utils/format";
 
@@ -38,7 +39,7 @@ export default function Receipt({ tickets, event, receipt }) {
         {receipt.buyerName && <Row label="Bought by">{receipt.buyerName}</Row>}
         <Row label="Date">{formatDateTime(receipt.paidAt ?? new Date().toISOString())}</Row>
         {lines.map((l) => <Row key={l.name} label={`${l.qty} × ${l.name}`}>{l.price === 0 ? "Free" : priceLabel(l.qty * l.price, formatUGX)}</Row>)}
-        {receipt.chargesUGX > 0 && <Row label="Charges (PesaPal fee and maintenance)">{formatUGX(receipt.chargesUGX)}</Row>}
+        {receipt.chargesUGX > 0 && <Row label={FEE_LABEL}>{formatUGX(receipt.chargesUGX)}</Row>}
         <Row label="Total paid" strong>{subtotal + (receipt.chargesUGX ?? 0) === 0 ? "Free" : formatUGX(subtotal + (receipt.chargesUGX ?? 0))}</Row>
       </dl>
       <p className="mt-4 whitespace-pre-line text-xs leading-relaxed text-text-muted">{event.terms || DEFAULT_TERMS}</p>
