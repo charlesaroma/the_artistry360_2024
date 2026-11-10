@@ -4,6 +4,7 @@ import { ArrowLeft, Lock, LoaderCircle, Minus, Plus } from "lucide-react";
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 import { useCharges } from "@/store/tanstackStore/queries/site";
+import { FEE_NOTE } from "@/utils/charges";
 
 const MAX = 10000; // the API caps one order here
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
@@ -80,7 +81,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
             </button>
           </div>
           <p id="vote-count-hint" className={`mt-2 text-center text-xs ${valid ? "text-text-muted" : "text-danger"}`}>
-            {valid ? `${ugx(price)} a vote` : `Enter a number from 1 to ${MAX.toLocaleString()}`}
+            {valid ? `${ugx(price)} a vote, ${FEE_NOTE}` : `Enter a number from 1 to ${MAX.toLocaleString()}`}
           </p>
         </div>
 
