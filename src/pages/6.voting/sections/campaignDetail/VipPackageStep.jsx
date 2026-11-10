@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Search, Sparkles, Ticket }
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import { useCharges } from "@/store/tanstackStore/queries/site";
+import { FEE_NOTE } from "@/utils/charges";
 
 // UGX with thousands separators, e.g. UGX 90,000.
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
@@ -128,7 +129,7 @@ export default function VipPackageStep({
                 <Sparkles className="h-3 w-3" /> VIP Package
               </span>
               <p className="mt-2 text-2xl font-black text-white tabular-nums">
-                {ugx(price)}
+                {ugx(price)} <span className="text-xs font-semibold text-text-muted">{FEE_NOTE}</span>
               </p>
               <p className="text-xs text-text-muted">One-time payment · Active for entire campaign</p>
             </div>
