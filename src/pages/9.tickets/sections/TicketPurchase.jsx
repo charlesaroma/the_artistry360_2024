@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
+import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { useBuyTickets, useCharges } from "@/store/tanstackStore/queries/site";
@@ -132,6 +133,7 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
       </fieldset>
 
       {count > 0 && !free && <PriceBreakdown label={`${count} ticket${count > 1 ? "s" : ""}`} charges={charges} />}
+      {count > 0 && !free && <BeforeYouPay totalUGX={charges.totalUGX} />}
       {error && <p role="alert" className="text-small font-semibold text-danger">{error}</p>}
       <Button type="submit" loading={buy.isPending} disabled={count < 1} className="w-full">
         {count < 1 ? "Choose a ticket" : free ? `Get ${count} free ticket${count > 1 ? "s" : ""}` : `Pay ${formatUGX(charges.totalUGX)}`}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowLeft, Lock, LoaderCircle, Minus, Plus } from "lucide-react";
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
+import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
@@ -93,6 +94,8 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
             <span className="font-mono text-lg font-bold text-text-primary">–</span>
           </div>
         )}
+
+        {valid && <BeforeYouPay totalUGX={charges.totalUGX} />}
 
         {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 

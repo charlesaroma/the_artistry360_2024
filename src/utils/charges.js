@@ -19,3 +19,14 @@ export function chargesFor(priceUGX, { pesapalPercent, maintenancePercent } = DE
   const totalUGX = Math.ceil((priceUGX + maintenanceUGX) / (1 - pesapalPercent / 100));
   return { priceUGX, chargesUGX: totalUGX - priceUGX, totalUGX };
 }
+
+/**
+ * About what MTN or Airtel may take from the payer's wallet on top of the
+ * total, as their own transaction fee: neither PesaPal nor we can cover it or
+ * look it up, so the pay screens ask payers to keep this much extra. An
+ * estimate, not a tariff: about 1% (MTN took UGX 1,050 on a UGX 152,000
+ * payment), rounded up to the next UGX 100, and at least UGX 500.
+ */
+export const NETWORK_FEE_PERCENT = 1;
+export const NETWORK_FEE_MIN_UGX = 500;
+export const networkFeeAllowance = (totalUGX) => Math.max(NETWORK_FEE_MIN_UGX, Math.ceil((totalUGX * NETWORK_FEE_PERCENT) / 100 / 100) * 100);

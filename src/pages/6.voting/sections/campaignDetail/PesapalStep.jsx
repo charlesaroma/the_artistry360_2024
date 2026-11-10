@@ -1,6 +1,8 @@
 /* PesaPal Step */
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ExternalLink, LoaderCircle, Lock } from "lucide-react";
+import { ArrowLeft, ExternalLink, LoaderCircle, Lock, Smartphone } from "lucide-react";
+
+import { networkFeeAllowance } from "@/utils/charges";
 
 import { useCheckoutWindow } from "@/store/tanstackStore/queries/site";
 
@@ -59,6 +61,16 @@ export default function PesapalStep({ titleId, checkout, onCompleted, onFailed, 
         </div>
       </div>
 
+      {/* What happens after the form: the step people miss. */}
+      {!payment.gaveUp && (
+        <p className="flex items-start gap-2 border-b border-white/5 bg-brand/10 px-5 py-2.5 text-xs leading-relaxed text-text-secondary">
+          <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+          <span>
+            <strong className="text-text-primary">After you enter your number, check your phone:</strong> a prompt arrives from MTN or Airtel. Approve it with your PIN and this window updates by itself. Have at least {ugx(checkout.amountUGX + networkFeeAllowance(checkout.amountUGX))} on your phone.
+          </span>
+        </p>
+      )}
+
       <div className="relative min-h-0 flex-1 bg-white">
         {!loaded && (
           <p role="status" className="absolute inset-0 grid place-items-center bg-surface-card text-sm text-text-secondary">
@@ -80,7 +92,7 @@ export default function PesapalStep({ titleId, checkout, onCompleted, onFailed, 
         <span>
           {payment.gaveUp
             ? "PesaPal hasn't confirmed yet. If you paid, it will count as soon as it does."
-            : "Approving on your phone? Keep this open; it updates by itself."}
+            : "Waiting for you to approve on your phone. Keep this open; it updates by itself."}
         </span>
         <a href={checkout.redirectUrl} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 font-semibold text-text-secondary underline underline-offset-2 hover:text-brand">
           Open in a new tab <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Repeat, Search, Sparkles, Ticket } from "lucide-react";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
+import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
 
@@ -171,6 +172,8 @@ export default function VipPackageStep({
         <ContestantPicker participants={participants} chosen={participant} dailyVotes={dailyVotes} disabled={upgradingVip} onChoose={onChoose} />
 
         <PriceBreakdown label="VIP package" charges={charges} />
+
+        {participant && <BeforeYouPay totalUGX={charges.totalUGX} />}
 
         {error && (
           <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
