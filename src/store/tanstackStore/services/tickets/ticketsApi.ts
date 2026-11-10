@@ -71,6 +71,7 @@ function toPublic(e: TicketEvent): PublicTicketEvent {
     description: e.description,
     image: e.image,
     startsAt: e.startsAt,
+    endsAt: e.endsAt ?? null,
     venue: e.venue,
     organizer: e.organizer ?? "",
     category: e.category ?? "",
