@@ -14,7 +14,7 @@ import { useAuth } from "@/store/context/AuthContext";
 import { eventTicketLink, newsResource, ticketEventsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel, ticketUrl, ticketWhen, typeWindow } from "@/utils/tickets";
+import { isUnlimited, priceLabel, ticketUrl, ticketWhenRange, typeWindow } from "@/utils/tickets";
 import TicketForm from "./sections/TicketForm";
 
 const CHIP = {
@@ -23,9 +23,10 @@ const CHIP = {
   Closed: "bg-warning-muted text-warning border-warning/20",
 };
 
+// `seats` is the total on offer, or null when any type has no limit (there is no total then).
 const soldTotals = (e) => ({
   sold: e.types.reduce((n, t) => n + (t.sold ?? 0), 0),
-  seats: e.types.reduce((n, t) => n + t.seats, 0),
+  seats: e.types.some((t) => isUnlimited(t.seats)) ? null : e.types.reduce((n, t) => n + t.seats, 0),
   revenue: e.types.reduce((n, t) => n + (t.sold ?? 0) * t.priceUGX, 0),
 });
 
@@ -44,7 +45,7 @@ export default function StudioTickets() {
   const canSales = TICKET_SALES_VIEWERS.includes(admin.role);
   const tickets = useCollection(ticketEventsResource);
   const news = useCollection(newsResource);
-  const all = tickets.items.reduce((n, e) => { const t = soldTotals(e); return { sold: n.sold + t.sold, seats: n.seats + t.seats, revenue: n.revenue + t.revenue }; }, { sold: 0, seats: 0, revenue: 0 });
+  const all = tickets.items.reduce((n, e) => { const t = soldTotals(e); return { sold: n.sold + t.sold, seats: n.seats === null || t.seats === null ? null : n.seats + t.seats, revenue: n.revenue + t.revenue }; }, { sold: 0, seats: 0, revenue: 0 });
   const [editing, setEditing] = useState(null); // null | "new" | event
   const [deleting, setDeleting] = useState(null);
   const [copied, setCopied] = useState(null);
@@ -109,9 +110,9 @@ export default function StudioTickets() {
       {!tickets.isLoading && tickets.items.length > 0 && (
         <dl className="grid grid-cols-2 divide-x divide-white/10 border-y border-white/10 py-4 lg:grid-cols-4">
           <Stat label="On sale" value={`${tickets.items.filter((e) => e.status === "On sale").length} of ${tickets.items.length}`} />
-          <Stat label="Tickets sold" value={`${all.sold} / ${all.seats}`} />
+          <Stat label="Tickets sold" value={all.seats === null ? all.sold : `${all.sold} / ${all.seats}`} />
           <Stat label="Ticket revenue" value={formatUGX(all.revenue)} mono />
-          <Stat label="Seats left" value={Math.max(0, all.seats - all.sold)} />
+          <Stat label="Tickets left" value={all.seats === null ? "No limit" : Math.max(0, all.seats - all.sold)} />
         </dl>
       )}
 
@@ -130,8 +131,8 @@ export default function StudioTickets() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {tickets.items.map((e, i) => {
             const t = soldTotals(e);
-            const when = ticketWhen(e.startsAt);
-            const pct = t.seats ? Math.min(100, (t.sold / t.seats) * 100) : 0;
+            const when = ticketWhenRange(e.startsAt, e.endsAt);
+            const pct = t.seats ? Math.min(100, (t.sold / t.seats) * 100) : 0; // no bar to fill without a cap
             return (
               <article key={e.id} style={{ "--i": i }} className={cn("rise-in group flex flex-col overflow-hidden rounded-3xl border border-border-default bg-surface-card/60 transition-colors hover:border-white/20", e.status === "Closed" && "opacity-85")}>
                 <PosterImage src={e.image} loading="lazy" className="aspect-[16/9]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
@@ -146,25 +147,28 @@ export default function StudioTickets() {
                   </div>
                   <ul className="flex flex-col divide-y divide-white/5 text-sm">
                     {e.types.map((ty) => {
-                      const full = (ty.sold ?? 0) >= ty.seats;
+                      const open = isUnlimited(ty.seats);
+                      const full = !open && (ty.sold ?? 0) >= ty.seats;
                       return (
                         <li key={ty.id} className="flex items-baseline gap-2 py-1.5">
                           <span className="min-w-0 flex-1 truncate text-text-secondary" title={ty.name}>{ty.name}</span>
                           {typeWindow(ty) !== "open" && <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-text-muted">{typeWindow(ty) === "upcoming" ? "Opens soon" : "Ended"}</span>}
                           <span className="shrink-0 font-mono text-xs text-text-secondary">{priceLabel(ty.priceUGX, formatUGX)}</span>
-                          <span className={cn("w-16 shrink-0 text-right font-mono text-xs tabular-nums", full ? "font-bold text-danger" : "text-text-muted")}>{ty.sold ?? 0}/{ty.seats}</span>
+                          <span className={cn("w-24 shrink-0 text-right font-mono text-xs tabular-nums", full ? "font-bold text-danger" : "text-text-muted")}>{open ? `${ty.sold ?? 0} · no limit` : `${ty.sold ?? 0}/${ty.seats}`}</span>
                         </li>
                       );
                     })}
                   </ul>
                   <div className="mt-auto">
                     <div className="mb-2 flex items-baseline justify-between text-sm">
-                      <span className="text-text-secondary"><strong className="text-text-primary">{t.sold}</strong> of {t.seats} sold</span>
+                      <span className="text-text-secondary"><strong className="text-text-primary">{t.sold}</strong>{t.seats === null ? " sold" : ` of ${t.seats} sold`}</span>
                       <strong className="font-mono text-text-primary">{formatUGX(t.revenue)}</strong>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${t.sold} of ${t.seats} seats sold`}>
-                      <div className="h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${pct}%` }} />
-                    </div>
+                    {t.seats !== null && (
+                      <div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${t.sold} of ${t.seats} tickets sold`}>
+                        <div className="h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${pct}%` }} />
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1 border-t border-white/5 pt-3">
                     <Link to={`/studio/tickets/${e.id}/preview`} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-bold uppercase tracking-widest text-text-secondary hover:bg-white/5 hover:text-text-primary">
