@@ -3,14 +3,17 @@ import { Check } from "lucide-react";
 
 import { cn } from "@/utils/cn";
 
-export default function WizardStepper({ steps, current, onJump, canJump }) {
+/**
+ * The numbered steps at the top of a step-by-step pop-up (the film upload, the ticket editor). `canJump` is
+ * true/false for every step, or a function of the step's index when only some can be reopened.
+ */
+export default function WizardStepper({ steps, current, onJump, canJump, label = "Steps" }) {
   return (
-    <ol className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-1 sm:mb-8 sm:gap-2" aria-label="Upload steps">
+    <ol className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-1 sm:mb-8 sm:gap-2" aria-label={label}>
       {steps.map((label, i) => {
         const done = i < current;
         const active = i === current;
-        // Once the upload has a title to attach to, any later step can be reopened. The Video step can't: the file is already sent.
-        const clickable = canJump && i > 0 && i !== current;
+        const clickable = (typeof canJump === "function" ? canJump(i) : Boolean(canJump)) && i !== current;
         return (
           <li key={label} className="flex shrink-0 items-center gap-2">
             <button
