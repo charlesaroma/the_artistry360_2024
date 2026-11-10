@@ -642,6 +642,8 @@ export interface TicketEvent {
   description: string;
   image: string;
   startsAt: string | null;
+  /** When it ends, for something over several days (a camp). Optional; sent only when `ticketEndsAt` is on (docs/20 §14). */
+  endsAt?: string | null;
   venue: string;
   /** Who runs the event, shown on the ticket page, the tickets and the receipt. Empty means The Artistry360. */
   organizer?: string;
@@ -679,6 +681,7 @@ export interface PublicTicketEvent {
   description: string;
   image: string;
   startsAt: string | null;
+  endsAt?: string | null;
   venue: string;
   organizer?: string;
   category?: string;
