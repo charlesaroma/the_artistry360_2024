@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { Ticket } from "lucide-react";
 
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel } from "@/utils/tickets";
+import { priceLabel, startingPrice } from "@/utils/tickets";
 import { useTicketOffer } from "./useTicketOffer";
 
 export default function TicketBar({ ticketEventId }) {
@@ -20,7 +20,7 @@ export default function TicketBar({ ticketEventId }) {
       <div className="mx-auto flex max-w-xl items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-text-primary">{ticket.title}</p>
-          <p className="text-xs text-text-muted">From {priceLabel(ticket.fromUGX, formatUGX)}</p>
+          <p className="text-xs text-text-muted">From {priceLabel(startingPrice(ticket), formatUGX)}</p>
         </div>
         <Link to={`/tickets/${ticket.id}`} className="btn btn-primary shrink-0">
           <Ticket className="h-4 w-4" aria-hidden="true" /> Get tickets
