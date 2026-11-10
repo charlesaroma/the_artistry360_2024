@@ -10,8 +10,8 @@ import PosterImage from "@/components/ui/PosterImage";
 import PageLoader from "@/components/ui/PageLoader";
 import { useTicketEvents } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel, ticketWhenRange } from "@/utils/tickets";
-import TicketCard from "./sections/TicketCard";
+import { priceLabel, startingPrice, ticketWhenRange } from "@/utils/tickets";
+import TicketCard from "@/components/tickets/TicketCard";
 
 const STEPS = [
   { Icon: Ticket, title: "Choose", text: "Pick your tickets" },
@@ -22,6 +22,7 @@ const STEPS = [
 /** The next event: its whole poster beside the facts (stacked on a phone). */
 function Featured({ event }) {
   const when = ticketWhenRange(event.startsAt, event.endsAt);
+  const from = startingPrice(event);
   return (
     <Link to={`/tickets/${event.id}`} className="rise-in group relative isolate grid overflow-hidden rounded-[2rem] bg-surface-card ring-1 ring-white/10 transition-shadow duration-300 hover:ring-brand/40 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <PosterImage src={event.image} className="aspect-[4/3] sm:aspect-auto sm:min-h-[26rem]" imgClassName="transition-transform duration-1000 group-hover:scale-[1.03]" />
@@ -34,7 +35,10 @@ function Featured({ event }) {
           {event.venue && <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-brand" aria-hidden="true" /> {event.venue}</span>}
         </span>
         <span className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
-          <span className="font-mono text-lg font-bold text-text-primary">{event.fromUGX === 0 ? "Free entry" : `From ${priceLabel(event.fromUGX, formatUGX)}`}</span>
+          <span className="flex flex-col">
+            <span className="font-mono text-lg font-bold text-text-primary">{from === 0 ? "Free entry" : `From ${priceLabel(from, formatUGX)}`}</span>
+            {event.types.length > 1 && <span className="text-caption text-text-muted">{event.types.length} ticket options</span>}
+          </span>
           <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-xs font-bold uppercase tracking-widest text-black transition-transform group-hover:translate-x-0.5">
             Get tickets <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </span>
