@@ -3,10 +3,10 @@ import { useState } from "react";
 import { ArrowLeft, Lock, LoaderCircle, Minus, Plus } from "lucide-react";
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import BeforeYouPay from "@/components/payments/BeforeYouPay";
-import { PaymentLogos } from "@/components/ui/PaymentLogo";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
 import { STEP_BODY, STEP_FOOTER, STEP_HEADER } from "./payStepLayout";
+import PayTrust from "./PayTrust";
 
 const MAX = 10000; // the API caps one order here
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
@@ -116,18 +116,12 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
         <div className="hidden flex-col gap-5 lg:flex">
           {finalNote}
           {payButton}
+          {!buying && <PayTrust />}
         </div>
-        {buying ? (
+        {buying && (
           <p className="text-center text-xs leading-relaxed text-text-muted">
             A payment request was sent to your phone. Approve it with your MoMo PIN to add your votes.
           </p>
-        ) : (
-          <>
-            <PaymentLogos className="justify-center" />
-            <p className="text-center text-xs leading-relaxed text-text-muted">
-              You pay on PesaPal's secure page with MTN MoMo, Airtel Money or card. We never see your card or PIN.
-            </p>
-          </>
         )}
         </div>
       </div>
@@ -142,6 +136,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
           </p>
         )}
         {payButton}
+        <PayTrust compact />
         {finalNote}
       </div>
     </>

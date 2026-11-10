@@ -27,11 +27,11 @@ export default function PaymentLogo({ name, decorative = false, className }) {
 }
 
 /** Every way to pay, in a row: footers and checkout notes. */
-export function PaymentLogos({ className }) {
+export function PaymentLogos({ className, tileClassName }) {
   return (
     <span className={cn("inline-flex flex-wrap items-center gap-1.5", className)} role="list" aria-label="Pay with MTN MoMo, Airtel Money, Visa or Mastercard">
       {Object.keys(LOGOS).map((name) => (
-        <span key={name} role="listitem"><PaymentLogo name={name} /></span>
+        <span key={name} role="listitem"><PaymentLogo name={name} className={tileClassName} /></span>
       ))}
     </span>
   );

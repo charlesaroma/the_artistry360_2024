@@ -1,12 +1,12 @@
 /* VIP Package Step */
-import { useState } from "react";
-import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Repeat, Search, Sparkles, Ticket } from "lucide-react";
-import { PaymentLogos } from "@/components/ui/PaymentLogo";
+import { useId, useState } from "react";
+import { ArrowLeft, ChevronDown, Crown, LoaderCircle, Lock, Repeat, Search, Sparkles, Ticket, Zap } from "lucide-react";
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
 import { STEP_BODY, STEP_FOOTER, STEP_HEADER } from "./payStepLayout";
+import PayTrust from "./PayTrust";
 
 // UGX with thousands separators, e.g. UGX 90,000.
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
@@ -71,6 +71,63 @@ function ContestantPicker({ participants, chosen, dailyVotes, disabled, onChoose
         {!shown.length && <p className="text-sm text-text-muted">No contestant matches “{query}”.</p>}
       </div>
     </fieldset>
+  );
+}
+
+/**
+ * What the package gives, at a glance: three highlights, with the details
+ * (how the daily votes work, the ticket, the free vote, final sale) behind
+ * Read more.
+ */
+function VipHighlights({ dailyVotes, ticketPerk, contestantName }) {
+  const [open, setOpen] = useState(false);
+  const moreId = useId();
+  const who = contestantName ?? "your contestant";
+  const highlights = [
+    { Icon: Zap, text: `${dailyVotes} votes now` },
+    { Icon: Repeat, text: `${dailyVotes} votes every day, automatically` },
+    { Icon: Ticket, text: "1 free event ticket" },
+  ];
+  const details = [
+    ["Daily votes", `${dailyVotes} votes go to ${who} automatically every 24 hours until voting closes. You don't need to come back and vote, and you can switch contestants at any time.`],
+    ["Now", `Your first ${dailyVotes} votes go to ${who} as soon as PesaPal confirms your payment.`],
+    ["Ticket", `${ticketPerk} when the movie or showcase premieres. Your ticket code is kept with your account.`],
+    ["Your free vote", "It still counts 1 each day, like everyone's."],
+    ["Final", "The package is final and non-refundable once payment is confirmed."],
+  ];
+  return (
+    <div className="mt-4 border-t border-white/10 pt-4 text-sm">
+      <ul className="flex flex-col gap-2.5">
+        {highlights.map(({ Icon, text }) => (
+          <li key={text} className="flex items-center gap-3 font-semibold text-white">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400/20 text-amber-300">
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            {text}
+          </li>
+        ))}
+      </ul>
+      {open && (
+        <dl id={moreId} className="mt-4 flex flex-col gap-2.5 rounded-2xl bg-black/20 p-4 text-xs leading-relaxed">
+          {details.map(([term, text]) => (
+            <div key={term}>
+              <dt className="font-bold text-amber-300">{term}</dt>
+              <dd className="text-text-secondary">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={moreId}
+        onClick={() => setOpen((o) => !o)}
+        className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200"
+      >
+        {open ? "Show less" : "Read more"}
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 
@@ -143,49 +200,15 @@ export default function VipPackageStep({
               </span>
               <p className="mt-2 text-2xl font-black text-white tabular-nums">{ugx(price)}</p>
               <p className="text-xs font-semibold text-text-muted">{FEE_NOTE}</p>
-              <p className="text-xs text-text-muted">One-time payment · Active for entire campaign</p>
+              <p className="text-xs text-text-muted">One-time payment · Whole campaign</p>
             </div>
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/30">
               <Crown className="h-7 w-7" />
             </div>
           </div>
 
-          <div className="mt-5 flex flex-col gap-3 pt-3 border-t border-white/10 text-sm">
-            <div className="flex items-start gap-3">
-              <div className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-400/20 text-amber-300 mt-0.5">
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
-              </div>
-              <p className="text-text-primary font-medium">
-                <strong className="text-white font-bold">{dailyVotes} votes every day, given automatically</strong> to the contestant you choose, until voting closes. No need to come back and vote. You can switch contestants at any time.
-              </p>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-400/20 text-amber-300 mt-0.5">
-                <Ticket className="h-3.5 w-3.5" />
-              </div>
-              <p className="text-text-primary font-medium">
-                <strong className="text-amber-300 font-bold">1 Free Event Ticket:</strong> {ticketPerk} when premiering the movie / showcase.
-              </p>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-400/20 text-amber-300 mt-0.5">
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
-              </div>
-              <p className="text-text-primary font-medium">
-                Instant boost: your first <strong className="text-white">{dailyVotes} votes</strong> go to them as soon as you've paid.
-              </p>
-            </div>
-          </div>
+          <VipHighlights dailyVotes={dailyVotes} ticketPerk={ticketPerk} contestantName={participant?.fullName} />
         </div>
-
-        <p className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-amber-100">
-          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
-          <span>
-            <strong className="text-amber-300">Automatic daily votes:</strong> after payment, {dailyVotes} votes go to {participant ? participant.fullName : "your contestant"} now, then {dailyVotes} more every 24 hours until voting closes.
-          </span>
-        </p>
       </div>
 
       <div className="flex min-w-0 flex-col gap-5">
@@ -205,12 +228,8 @@ export default function VipPackageStep({
         <div className="hidden flex-col gap-5 lg:flex">
           {finalNote}
           {payButton}
+          <PayTrust />
         </div>
-
-        <PaymentLogos className="justify-center" />
-        <p className="text-center text-xs leading-relaxed text-text-muted">
-          Secure payment via PesaPal with MTN MoMo, Airtel Money, or bank card.
-        </p>
       </div>
       </div>
       </div>
@@ -224,6 +243,7 @@ export default function VipPackageStep({
           </p>
         )}
         {payButton}
+        <PayTrust compact />
         {finalNote}
       </div>
     </>

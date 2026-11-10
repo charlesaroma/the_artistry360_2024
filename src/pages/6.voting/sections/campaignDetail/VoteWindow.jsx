@@ -191,7 +191,8 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   const wide = step === "vip" || step === "buy";
 
   return createPortal(
-    <div className={`fixed inset-0 z-1000 flex items-center justify-center ${paying ? "sm:p-4" : "p-4"}`}>
+    // Full screen on a phone, every step; a window over the page from 640px up.
+    <div className="fixed inset-0 z-1000 flex items-center justify-center sm:p-4">
       {/* Backdrop: a click closes. Out of the tab order; the X below is the keyboard way out. */}
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-pointer bg-surface-primary/85 backdrop-blur-md" />
 
@@ -203,7 +204,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
         aria-labelledby={titleId}
         className={`relative flex w-full flex-col border-white/10 bg-surface-card shadow-[0_24px_60px_rgba(0,0,0,0.6)] outline-none ${
           // PesaPal's form needs the room: the whole screen on a phone, a wider window otherwise.
-          paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : `max-h-[92dvh] max-w-md rounded-3xl border ${wide ? "overflow-hidden lg:max-w-[860px]" : "overflow-y-auto"}`
+          paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : `h-dvh sm:h-auto sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl sm:border ${wide ? "overflow-hidden lg:max-w-[860px]" : "overflow-y-auto"}`
         }`}
       >
         <button
