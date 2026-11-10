@@ -5,13 +5,13 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, MapPin } from "lucide-react";
 
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel, ticketWhen } from "@/utils/tickets";
+import { priceLabel, ticketWhenRange } from "@/utils/tickets";
 import PosterImage from "@/components/ui/PosterImage";
 
 export default function TicketCard({ event, index = 0 }) {
   const closed = event.status === "Closed";
   const unavailable = closed || event.soldOut;
-  const when = ticketWhen(event.startsAt);
+  const when = ticketWhenRange(event.startsAt, event.endsAt);
 
   return (
     <Link
