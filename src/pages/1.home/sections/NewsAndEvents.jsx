@@ -68,7 +68,7 @@ const NewAndEvents = () => {
                 className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md"
               >
                 {/* Event Image */}
-                <PosterImage src={event.image} alt={event.title} className="w-full h-52" imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
+                <PosterImage fill src={event.image} alt={event.title} className="w-full h-52" imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
 
                 {/* Event Content */}
                 <div className="p-6 flex flex-col grow">
