@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
+import WizardStepper from "@/components/dashboard/WizardStepper";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import { titleQueries, titlesResource, typeQueries, typesResource, useCollection } from "@/store/tanstackStore/queries/admin";
@@ -18,7 +19,6 @@ import MediaFields from "../titleForm/MediaFields";
 import { fromFormValues, titleSchema, toFormValues } from "../titleForm/titleSchema";
 import FileDropzone from "./FileDropzone";
 import TypesNotice from "./TypesNotice";
-import WizardStepper from "./WizardStepper";
 
 const STEPS = ["Video", "Details", "Media", "Credits", "Access"];
 
@@ -132,7 +132,8 @@ export default function UploadWizard({ isOpen, onClose }) {
 
   return (
     <Modal isOpen={isOpen} onClose={close} title="Upload to Streaming" size="lg" dismissable={!reading} footer={footer}>
-      <WizardStepper steps={STEPS} current={step} canJump={Boolean(titleId)} onJump={setStep} />
+      {/* Once the upload has a title to attach to, any later step can be reopened. The Video step can't: the file is already sent. */}
+      <WizardStepper steps={STEPS} current={step} canJump={(i) => Boolean(titleId) && i > 0} onJump={setStep} label="Upload steps" />
 
       {/* Step 0: choose the file. The upload starts as soon as it is accepted. */}
       {step === 0 && (noTypes ? (
