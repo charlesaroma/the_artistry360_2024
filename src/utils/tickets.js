@@ -77,6 +77,20 @@ export function newAccessCode() {
   return `${chars.slice(0, 4)}-${chars.slice(4)}`;
 }
 
+/**
+ * The "From" price: the cheapest ticket option a visitor can buy right now (on sale, not sold out, not behind
+ * an access code). Falls back to the cheapest on sale, then the cheapest there is, so it never goes blank.
+ * Works on the public shape (`window`, `soldOut`, `locked`): a members' or winners' price is not advertised to everyone.
+ */
+export function startingPrice(event) {
+  const types = event?.types ?? [];
+  if (!types.length) return event?.fromUGX ?? 0;
+  const buyable = types.filter((t) => t.window === "open" && !t.soldOut);
+  const pool = buyable.filter((t) => !t.locked);
+  const use = pool.length ? pool : buyable.length ? buyable : types;
+  return Math.min(...use.map((t) => t.priceUGX));
+}
+
 /** "Free" for 0, else "UGX 30,000" (pass the formatter in so this stays a plain helper). */
 export const priceLabel = (ugx, format) => (ugx === 0 ? "Free" : format(ugx));
 
