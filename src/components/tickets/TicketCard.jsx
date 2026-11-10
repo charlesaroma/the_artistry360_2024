@@ -20,8 +20,8 @@ export default function TicketCard({ event, index = 0 }) {
       style={{ "--i": index }}
       className="rise-in group relative flex flex-col overflow-hidden rounded-3xl bg-surface-card ring-1 ring-white/8 transition-[box-shadow,transform,--tw-ring-color] duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_60px_rgb(0_0_0/0.55)] hover:ring-brand/40 active:translate-y-0 sm:flex-row"
     >
-      {/* The whole poster, any shape, with nothing drawn over it. */}
-      <PosterImage src={event.image} loading="lazy" className="aspect-[16/10] shrink-0 sm:aspect-auto sm:w-[44%]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
+      {/* The poster fills its frame (the upper part shows); the ticket's page shows it whole. */}
+      <PosterImage fill src={event.image} loading="lazy" className="aspect-[16/10] shrink-0 sm:aspect-auto sm:w-[44%]" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
 
       <span className="relative flex min-w-0 flex-1 flex-col gap-3 p-5 sm:border-l sm:border-dashed sm:border-white/20 sm:p-6">
         {/* Side by side, the tear line runs down between picture and details. */}
