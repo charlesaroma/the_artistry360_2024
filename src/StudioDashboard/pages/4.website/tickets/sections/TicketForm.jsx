@@ -11,10 +11,10 @@ import PhotoField from "@/components/dashboard/PhotoField";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import Modal from "@/components/ui/Modal";
-import { eventTicketLink, newsResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import { eventTicketLink, newsResource, ticketEndsAt, useCollection } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
 import { formatUGX } from "@/utils/formatCurrency";
-import { MAX_TICKETS_CEILING, TICKET_CATEGORIES } from "@/utils/tickets";
+import { isUnlimited, MAX_TICKETS_CEILING, TICKET_CATEGORIES } from "@/utils/tickets";
 import FormSection from "./FormSection";
 import QuestionRow from "./QuestionRow";
 import TypeRow from "./TypeRow";
@@ -37,6 +37,8 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
   const questions = useFieldArray({ control, name: "questions" });
   const status = useWatch({ control, name: "status" });
   const watched = useWatch({ control, name: "types" });
+  // A type with no limit has no total and no "if everything sells".
+  const noLimit = (watched ?? []).some((t) => isUnlimited(t.seats));
   const seatsTotal = (watched ?? []).reduce((n, t) => n + (Number(t.seats) || 0), 0);
   const potential = (watched ?? []).reduce((n, t) => n + (Number(t.seats) || 0) * (Number(t.priceUGX) || 0), 0);
 
@@ -106,11 +108,12 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
         <FormSection n={2} title="Date and place" description="Optional: leave them empty for something with no fixed time.">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Field label="Starts" type="datetime-local" input={register("startsAt")} error={errors.startsAt?.message} />
+            {ticketEndsAt && <Field label="Ends (optional)" type="datetime-local" input={register("endsAt")} error={errors.endsAt?.message} hint="For something over several days, like a camp." />}
             <Field label="Venue" input={register("venue")} error={errors.venue?.message} placeholder="e.g. National Theatre, Kampala" />
           </div>
         </FormSection>
 
-        <FormSection n={3} title="Tickets" description="Add as many kinds as you need: tiers, concessions, groups or free entry. Each has its own price and seats.">
+        <FormSection n={3} title="Tickets" description="Add as many kinds as you need: tiers, concessions, groups or free entry. Each has its own price and how many are available.">
           <div className="flex flex-col gap-4">
             {types.fields.map((f, i) => (
               <TypeRow key={f.id} i={i} field={f} register={register} control={control} errors={errors} onRemove={() => types.remove(i)} canRemove={types.fields.length > 1} />
@@ -125,10 +128,10 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
             <Button variant="ghost" onClick={() => types.append({ name: "", priceUGX: 20000, seats: 50, perk: "", onSaleFrom: "", onSaleUntil: "" })}><Plus className="h-4 w-4" aria-hidden="true" /> Custom</Button>
           </div>
           <dl className="grid grid-cols-2 divide-x divide-white/10 border-y border-white/10 py-3">
-            <div className="pr-4"><dt className="text-xs font-bold uppercase tracking-widest text-text-muted">Total seats</dt><dd className="font-mono text-lg font-bold text-text-primary">{seatsTotal.toLocaleString("en-UG")}</dd></div>
-            <div className="pl-4"><dt className="text-xs font-bold uppercase tracking-widest text-text-muted">If everything sells</dt><dd className="font-mono text-lg font-bold text-text-primary">{formatUGX(potential)}</dd></div>
+            <div className="pr-4"><dt className="text-xs font-bold uppercase tracking-widest text-text-muted">Total tickets</dt><dd className="font-mono text-lg font-bold text-text-primary">{noLimit ? "No limit" : seatsTotal.toLocaleString("en-UG")}</dd></div>
+            <div className="pl-4"><dt className="text-xs font-bold uppercase tracking-widest text-text-muted">If everything sells</dt><dd className="font-mono text-lg font-bold text-text-primary">{noLimit ? "—" : formatUGX(potential)}</dd></div>
           </dl>
-          <p className="text-xs text-text-muted">An early-bird tier: give it a small number of seats and a later-opening tier below it. When the early bird sells out or its window closes, only the next tier can be bought. Totals are before PesaPal charges.</p>
+          <p className="text-xs text-text-muted">An early-bird tier: give it a small number of tickets and a later-opening tier below it. When the early bird sells out or its window closes, only the next tier can be bought. Totals are before PesaPal charges.</p>
           <Field label="Most tickets in one order" type="number" inputMode="numeric" className="max-w-48" input={register("maxPerOrder")} error={errors.maxPerOrder?.message} hint={`1 to ${MAX_TICKETS_CEILING}.`} />
         </FormSection>
 
