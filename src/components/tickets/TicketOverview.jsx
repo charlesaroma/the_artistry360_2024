@@ -8,11 +8,11 @@ import { CalendarClock, MapPin, Ticket } from "lucide-react";
 import Countdown from "@/components/tickets/Countdown";
 import PosterImage from "@/components/ui/PosterImage";
 import { formatUGX } from "@/utils/formatCurrency";
-import { DEFAULT_TERMS, ticketWhenRange } from "@/utils/tickets";
+import { DEFAULT_TERMS, startingPrice, ticketWhenRange } from "@/utils/tickets";
 
-function Fact({ Icon, label, children }) {
+function Fact({ Icon, label, children, compact }) {
   return (
-    <div className="flex items-start gap-3 sm:px-5 sm:first:pl-0">
+    <div className={compact ? "flex items-start gap-3" : "flex items-start gap-3 sm:px-5 sm:first:pl-0"}>
       <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
       <div className="min-w-0">
         <dt className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">{label}</dt>
@@ -22,25 +22,30 @@ function Fact({ Icon, label, children }) {
   );
 }
 
-export default function TicketOverview({ event }) {
+/** `compact` stacks the facts, for a narrow column (the editor's live preview). */
+export default function TicketOverview({ event, compact = false }) {
   const when = ticketWhenRange(event.startsAt, event.endsAt);
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-6">
         {/* The whole poster, any shape, with nothing drawn over it. The date is in the facts below. */}
-        <PosterImage src={event.image} alt={event.title} natural className="w-full rounded-[2rem] ring-1 ring-white/10" />
+        {event.image ? (
+          <PosterImage src={event.image} alt={event.title} natural className="w-full rounded-[2rem] ring-1 ring-white/10" />
+        ) : (
+          <div className="grid min-h-64 w-full place-items-center rounded-[2rem] border border-dashed border-white/15 text-small text-text-muted">The poster shows here</div>
+        )}
         <header className="flex flex-col gap-3">
           <Countdown startsAt={event.startsAt} />
           {event.category && <p className="eyebrow">{event.category}</p>}
-          <h1 className="text-title text-text-primary">{event.title}</h1>
+          <h1 className={compact ? "text-heading text-text-primary" : "text-title text-text-primary"}>{event.title}</h1>
           <p className="text-small text-text-secondary">Organised by <span className="font-semibold text-text-primary">{event.organizer || "The Artistry360"}</span></p>
         </header>
       </div>
 
-      <dl className="grid grid-cols-1 gap-5 border-y border-white/10 py-5 sm:grid-cols-3 sm:divide-x sm:divide-white/10">
-        <Fact Icon={CalendarClock} label="When">{when || "To be announced"}</Fact>
-        <Fact Icon={MapPin} label="Where">{event.venue || "To be announced"}</Fact>
-        <Fact Icon={Ticket} label="Entry">{event.fromUGX === 0 ? "Free" : `From ${formatUGX(event.fromUGX)}`}</Fact>
+      <dl className={compact ? "grid grid-cols-1 gap-4 border-y border-white/10 py-5" : "grid grid-cols-1 gap-5 border-y border-white/10 py-5 sm:grid-cols-3 sm:divide-x sm:divide-white/10"}>
+        <Fact compact={compact} Icon={CalendarClock} label="When">{when || "To be announced"}</Fact>
+        <Fact compact={compact} Icon={MapPin} label="Where">{event.venue || "To be announced"}</Fact>
+        <Fact compact={compact} Icon={Ticket} label="Entry">{startingPrice(event) === 0 ? "Free" : `From ${formatUGX(startingPrice(event))}`}</Fact>
       </dl>
 
       <div className="max-w-[65ch]">
