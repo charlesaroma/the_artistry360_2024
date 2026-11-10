@@ -10,7 +10,7 @@ import PosterImage from "@/components/ui/PosterImage";
 import PageLoader from "@/components/ui/PageLoader";
 import { useTicketEvents } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
-import { priceLabel, ticketWhen } from "@/utils/tickets";
+import { priceLabel, ticketWhenRange } from "@/utils/tickets";
 import TicketCard from "./sections/TicketCard";
 
 const STEPS = [
@@ -21,7 +21,7 @@ const STEPS = [
 
 /** The next event: its whole poster beside the facts (stacked on a phone). */
 function Featured({ event }) {
-  const when = ticketWhen(event.startsAt);
+  const when = ticketWhenRange(event.startsAt, event.endsAt);
   return (
     <Link to={`/tickets/${event.id}`} className="rise-in group relative isolate grid overflow-hidden rounded-[2rem] bg-surface-card ring-1 ring-white/10 transition-shadow duration-300 hover:ring-brand/40 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <PosterImage src={event.image} className="aspect-[4/3] sm:aspect-auto sm:min-h-[26rem]" imgClassName="transition-transform duration-1000 group-hover:scale-[1.03]" />
@@ -56,7 +56,7 @@ export default function TicketsPage() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-end">
           <header className="flex flex-col gap-6">
             <p className="eyebrow">Tickets</p>
-            <h1 className="text-title text-text-primary">Get your seat</h1>
+            <h1 className="text-title text-text-primary">Get your ticket</h1>
             <p className="max-w-md text-lead text-text-secondary">Premieres, showcases and live nights from The Artistry360. Your ticket arrives by email, with a QR code that gets you in.</p>
             <ol className="grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
               {STEPS.map(({ Icon, title, text }, i) => (
