@@ -48,6 +48,12 @@ export const eventTicketLink = useMockApi || import.meta.env?.VITE_EVENT_TICKET_
  */
 export const eventTicketCodes = useMockApi || import.meta.env?.VITE_TICKET_ACCESS_CODES === "true";
 
+/**
+ * An optional end date and time on a ticket, for events over several days (docs/20 §14). On in demo mode;
+ * against the live API only once the server has `endsAt` (set VITE_TICKET_ENDS_AT=true).
+ */
+export const ticketEndsAt = useMockApi || import.meta.env?.VITE_TICKET_ENDS_AT === "true";
+
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
   const query = toQuery(params);
