@@ -2,10 +2,11 @@
 // One kind of ticket: name, price and seats up front; the perk and the sales
 // window one click away. Any event can use it: tiers, groups, concessions, free.
 import { ChevronDown, Trash2 } from "lucide-react";
-import { useWatch } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 
 import Field from "@/components/ui/Field";
 import { eventTicketCodes } from "@/store/tanstackStore/queries/admin";
+import { isUnlimited, NO_LIMIT } from "@/utils/tickets";
 import AccessCodes from "./AccessCodes";
 
 export default function TypeRow({ i, field, register, control, errors, onRemove, canRemove }) {
@@ -21,7 +22,29 @@ export default function TypeRow({ i, field, register, control, errors, onRemove,
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
         <Field label="Name" input={register(`types.${i}.name`)} error={e?.name?.message} placeholder="e.g. General admission" />
         <Field label="Price (UGX)" type="number" inputMode="numeric" step={500} input={register(`types.${i}.priceUGX`)} error={e?.priceUGX?.message} hint={Number(price) === 0 ? "Free: no payment is taken." : undefined} />
-        <Field label="Seats" type="number" inputMode="numeric" input={register(`types.${i}.seats`)} error={e?.seats?.message} hint={field.sold ? `${field.sold} sold` : undefined} />
+        {/* How many can be sold. "No limit" for an event with no cap (an open day, a fundraiser): it never sells out. */}
+        <Controller
+          name={`types.${i}.seats`}
+          control={control}
+          render={({ field: f }) => {
+            const open = isUnlimited(f.value);
+            return (
+              <div className="flex flex-col gap-1">
+                <Field
+                  label="Tickets available"
+                  type="number"
+                  inputMode="numeric"
+                  input={{ name: f.name, ref: f.ref, onBlur: f.onBlur, value: open ? "" : f.value, onChange: f.onChange, disabled: open, placeholder: open ? "No limit" : undefined }}
+                  error={e?.seats?.message}
+                  hint={field.sold ? `${field.sold} sold` : undefined}
+                />
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-small text-text-secondary">
+                  <input type="checkbox" className="h-4 w-4 cursor-pointer accent-brand" checked={open} onChange={(ev) => f.onChange(ev.target.checked ? NO_LIMIT : 50)} /> No limit
+                </label>
+              </div>
+            );
+          }}
+        />
       </div>
 
       {eventTicketCodes && (
