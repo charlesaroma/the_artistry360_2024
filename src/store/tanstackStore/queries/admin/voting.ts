@@ -4,7 +4,7 @@ import { infiniteQueryOptions, queryOptions, skipToken, useMutation, useQuery } 
 import * as campaigns from "../../services/voting/studioCampaignsApi";
 import * as organisers from "../../services/voting/organisersApi";
 import { checkPayment, listVoteOrders } from "../../services/voting/ordersApi";
-import { getVoteSummary, listVotes, type VoteLedgerFilters } from "../../services/voting/voteAuditApi";
+import { getVipPasses, getVoteSummary, listVotes, type VoteLedgerFilters } from "../../services/voting/voteAuditApi";
 import type { OrganiserRequest, StudioCampaign } from "../../services/types";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
@@ -12,7 +12,7 @@ import { campaignQueries as publicCampaignQueries } from "../site/voting";
 import { collectionQueries, type CollectionResource } from "./collection";
 
 export type { CampaignInput, ContestantInput } from "../../services/voting/studioCampaignsApi";
-export type { VoteLedgerFilters, VoteRecord, VoteSource, VoteSummary } from "../../services/voting/voteAuditApi";
+export type { VipPassRow, VoteLedgerFilters, VoteRecord, VoteSource, VoteSummary } from "../../services/voting/voteAuditApi";
 
 export const campaignQueries = {
   ...collectionQueries<StudioCampaign>("campaigns", campaigns.listStudioCampaigns, { label: "campaigns" }),
@@ -45,6 +45,13 @@ export const campaignQueries = {
       initialPageParam: null as string | null,
       getNextPageParam: (page) => page.next,
       meta: { label: "votes" },
+    }),
+  /** Every VIP pass in a campaign and how far its automatic daily votes have got. */
+  vipPasses: (campaignId: Id | undefined) =>
+    queryOptions({
+      queryKey: [...adminRoot, "campaigns", "votes", campaignId, "vip-passes"] as const,
+      queryFn: campaignId ? ({ signal }) => getVipPasses(campaignId, { signal }) : skipToken,
+      meta: { label: "VIP passes" },
     }),
   contestants: (campaignId: Id | undefined) =>
     queryOptions({

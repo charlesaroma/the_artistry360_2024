@@ -1,7 +1,7 @@
 /* Voting › Campaign Votes */
 // Where every vote in one campaign came from: totals by source, the check
-// that each contestant's total matches its records, and every vote, newest
-// first. Voter names and emails show for Super Admin and Moderator only;
+// that each contestant's total matches its records, every VIP pass and how
+// far its automatic daily votes have got, and every vote, newest first. Voter names and emails show for Super Admin and Moderator only;
 // other roles see a short voter id. No payment details exist to show: a paid
 // vote is known by PesaPal's reference and transaction id.
 import { useState } from "react";
@@ -18,16 +18,26 @@ import { formatUGX } from "@/utils/formatCurrency";
 import { paidAt } from "@/components/dashboard/payments/paymentFields";
 import { VOTE_SOURCE } from "../shared/voteFields";
 import VoteBreakdown from "./sections/VoteBreakdown";
+import VipPasses from "./sections/VipPasses";
 
 const select = "min-h-11 cursor-pointer rounded-xl border border-border-subtle bg-surface-card px-3 text-sm text-text-primary";
 
 const voterText = (v) => (v ? [v.name, v.email].filter(Boolean).join(" · ") || `Voter ${v.voterRef}` : "Not signed in");
+// "VIP daily · automatic, day 4" for the votes a VIP pass gave by itself.
+const typeText = (v) => (v.auto ? `${VOTE_SOURCE[v.type].label} · automatic, day ${v.day}` : VOTE_SOURCE[v.type].label);
 
 export default function CampaignVotes() {
   const { id } = useParams();
   const [filters, setFilters] = useState({ type: "", participantId: "" });
+  // One voter's votes, from a VIP pass's History: { memberId, label }.
+  const [voter, setVoter] = useState(null);
   const [exporting, setExporting] = useState(false);
-  const active = { ...(filters.type && { type: filters.type }), ...(filters.participantId && { participantId: filters.participantId }) };
+  const active = { ...(filters.type && { type: filters.type }), ...(filters.participantId && { participantId: filters.participantId }), ...(voter && { memberId: voter.memberId }) };
+  const showHistory = (pass) => {
+    setVoter({ memberId: pass.memberId, label: [pass.voter.name, pass.voter.email].filter(Boolean).join(" · ") || `Voter ${pass.voter.voterRef}` });
+    setFilters({ type: "", participantId: "" });
+    document.getElementById("every-vote")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const { data: campaigns = [] } = useQuery(campaignQueries.list());
   const summary = useQuery(campaignQueries.voteSummary(id));
@@ -46,7 +56,7 @@ export default function CampaignVotes() {
       downloadCsv(
         `votes-${(campaign?.title ?? id).replace(/[^\w-]+/g, "-").toLowerCase()}-${new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" })}.csv`,
         ["Date (Kampala)", "Contestant", "No.", "Type", "Votes", "Counted", "From", "Voter id", "PesaPal reference", "Transaction id", "Paid with", "Amount (UGX)"],
-        all.map((v) => [paidAt(v.at), v.contestantName, v.contestantNumber ?? "", VOTE_SOURCE[v.type].label, v.votes, v.status === "counted" ? "Yes" : "No (reversed)", voterText(v.voter), v.voter?.voterRef ?? "", v.reference ?? "", v.transactionId ?? "", v.method ?? "", v.amountUGX ?? ""]),
+        all.map((v) => [paidAt(v.at), v.contestantName, v.contestantNumber ?? "", typeText(v), v.votes, v.status === "counted" ? "Yes" : "No (reversed)", voterText(v.voter), v.voter?.voterRef ?? "", v.reference ?? "", v.transactionId ?? "", v.method ?? "", v.amountUGX ?? ""]),
       );
     } finally {
       setExporting(false);
@@ -110,9 +120,21 @@ export default function CampaignVotes() {
         </>
       ) : null}
 
+      <VipPasses campaignId={id} onHistory={showHistory} />
+
       {/* Every vote */}
-      <div className="mb-3 mt-8 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-sm font-bold uppercase tracking-widest text-text-primary">Every vote</h2>
+      <div id="every-vote" className="mb-3 mt-8 flex scroll-mt-24 flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-sm font-bold uppercase tracking-widest text-text-primary">Every vote</h2>
+          {voter && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
+              {voter.label}
+              <button type="button" onClick={() => setVoter(null)} className="cursor-pointer text-text-secondary underline underline-offset-2 hover:text-text-primary">
+                Show everyone
+              </button>
+            </span>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="vote-type">Type</label>
           <select id="vote-type" className={select} value={filters.type} onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))}>
@@ -159,7 +181,7 @@ export default function CampaignVotes() {
                       {v.contestantNumber !== null && <span className="mr-2 text-text-muted">No. {v.contestantNumber}</span>}
                       {v.contestantName}
                     </td>
-                    <td className={`px-4 py-3 ${VOTE_SOURCE[v.type].tone}`}>{VOTE_SOURCE[v.type].label}</td>
+                    <td className={`px-4 py-3 ${VOTE_SOURCE[v.type].tone}`}>{typeText(v)}</td>
                     <td className={`px-4 py-3 text-right font-mono font-bold tabular-nums ${v.status === "reversed" ? "text-text-muted line-through" : "text-text-primary"}`}>{v.votes.toLocaleString()}</td>
                     <td className="px-4 py-3">
                       <span className="block text-text-primary">{voterText(v.voter)}</span>

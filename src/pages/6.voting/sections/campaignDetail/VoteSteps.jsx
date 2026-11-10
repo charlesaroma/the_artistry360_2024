@@ -1,6 +1,6 @@
 /* Vote Window Steps */
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, CircleCheck, Clock, Crown, LoaderCircle, ShieldCheck, Ticket, Zap } from "lucide-react";
+import { ArrowLeft, CircleCheck, Clock, Crown, LoaderCircle, Repeat, ShieldCheck, Ticket, Zap } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 import { Apple } from "@/components/ui/BrandIcons";
@@ -10,6 +10,67 @@ import { contestantLink } from "./shareLinks";
 
 const nextVoteLabel = (date) =>
   date.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+// "18:20": the time of day a VIP pass's daily votes arrive.
+const timeOfDay = (date) => date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * A VIP voter's pass: who their automatic daily votes go to, how far
+ * they've got, when the next arrive, and a switch to the contestant this
+ * window is for.
+ */
+function VipPassPanel({ participant, vipStatus, dailyVotes, switching, onSwitch }) {
+  const pass = vipStatus.pass;
+  const next = pass?.nextCreditAt ? new Date(pass.nextCreditAt) : null;
+  const elsewhere = pass?.running && pass.contestantId !== participant.id;
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 font-bold text-amber-300">
+          <Crown className="h-4 w-4 text-amber-400" aria-hidden="true" /> VIP voter · {dailyVotes} votes a day, automatically
+        </span>
+        {vipStatus.ticketCode && (
+          <span className="shrink-0 rounded-full bg-amber-400/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-200">
+            Ticket: {vipStatus.ticketCode}
+          </span>
+        )}
+      </div>
+      {pass && (
+        <p className="leading-relaxed text-text-secondary">
+          {pass.running ? (
+            <>
+              {pass.contestantName ? (
+                <>
+                  {dailyVotes} votes go to <strong className="text-text-primary">{pass.contestantName}</strong> every day.
+                </>
+              ) : (
+                "Choose who gets your daily votes."
+              )}{" "}
+              Day {pass.day} · {pass.votesGiven.toLocaleString()} votes so far{next && ` · next ${nextVoteLabel(next)}`}
+            </>
+          ) : (
+            <>
+              Voting has closed: your daily votes are done. Day {pass.day} · {pass.votesGiven.toLocaleString()} votes given
+              {pass.contestantName && <> to <strong className="text-text-primary">{pass.contestantName}</strong></>}.
+            </>
+          )}
+        </p>
+      )}
+      {elsewhere && (
+        <button
+          type="button"
+          onClick={onSwitch}
+          disabled={switching}
+          className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-amber-400/40 px-3 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-400/15 disabled:cursor-wait disabled:opacity-60"
+        >
+          {switching ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Repeat className="h-4 w-4" aria-hidden="true" />}
+          Send my daily votes to {participant.fullName}
+        </button>
+      )}
+      <p className="text-text-muted">Your free vote counts 1, like everyone's.</p>
+    </div>
+  );
+}
 
 /* Photo */
 // The whole portrait, never cropped: the sharp photo sits centred over a
@@ -50,7 +111,7 @@ function ErrorLine({ error }) {
 }
 
 /* 1. Choose */
-export function ChooseStep({ titleId, campaign, participant, member, vipStatus, freeVoteOpensAt, voting, error, onFreeVote, onBuy, onVip, onSignOut }) {
+export function ChooseStep({ titleId, campaign, participant, member, vipStatus, freeVoteOpensAt, voting, switchingVip, error, onFreeVote, onBuy, onVip, onSwitchVip, onSignOut }) {
   const ProviderLogo = member?.provider === "apple" ? Apple : Google;
   const isVip = Boolean(vipStatus?.isVip);
   const dailyVotes = vipStatus?.dailyVotes || campaign.vipDailyVotes || 10;
@@ -76,23 +137,17 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
           {freeVoteOpensAt ? (
             <p className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm text-text-secondary">
               <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
-              {isVip ? "VIP vote used today" : "Vote used today"}. Next vote {nextVoteLabel(freeVoteOpensAt)}
+              Vote used today. Next vote {nextVoteLabel(freeVoteOpensAt)}
             </p>
           ) : (
             <button
               type="button"
               onClick={onFreeVote}
               disabled={voting}
-              className={`btn btn-lg disabled:cursor-wait ${isVip ? "btn-vip" : "btn-soft"}`}
+              className="btn btn-lg btn-soft disabled:cursor-wait"
             >
-              {voting ? (
-                <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
-              ) : isVip ? (
-                <Crown className="h-5 w-5 text-amber-400" aria-hidden="true" />
-              ) : (
-                <CircleCheck className="h-5 w-5" aria-hidden="true" />
-              )}
-              {voting ? "Counting your vote…" : isVip ? `Cast VIP Vote (+${dailyVotes} votes)` : "Vote"}
+              {voting ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CircleCheck className="h-5 w-5" aria-hidden="true" />}
+              {voting ? "Counting your vote…" : "Vote"}
             </button>
           )}
 
@@ -107,14 +162,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
 
           {/* 3. Become a VIP Voter */}
           {isVip ? (
-            <div className="flex items-center justify-between rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs font-semibold text-amber-300">
-              <span className="flex items-center gap-1.5 font-bold">
-                <Crown className="h-4 w-4 text-amber-400" /> Active VIP Voter ({dailyVotes} votes/day)
-              </span>
-              <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-amber-200">
-                Ticket: {vipStatus.ticketCode}
-              </span>
-            </div>
+            <VipPassPanel participant={participant} vipStatus={vipStatus} dailyVotes={dailyVotes} switching={switchingVip} onSwitch={onSwitchVip} />
           ) : (
             <button
               type="button"
@@ -127,7 +175,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
           )}
 
           <p className="text-center text-xs text-text-muted">
-            VIP voters get {campaign.vipDailyVotes || 10} votes a day{campaign.vipTicketPerk ? ` and a ${campaign.vipTicketPerk}` : ""}.
+            VIP voters get {campaign.vipDailyVotes || 10} votes a day, given automatically{campaign.vipTicketPerk ? `, and a ${campaign.vipTicketPerk}` : ""}.
           </p>
         </div>
 
@@ -216,7 +264,7 @@ export function SignInStep({ titleId, participant, purpose = "vote", voterSignIn
       <div className="flex flex-col gap-5 p-6">
         <p className="text-sm leading-relaxed text-text-secondary">
           {purpose === "vip"
-            ? "Your VIP pass and event ticket are kept with your account, so they work every day of the campaign. Then it's on to PesaPal to pay."
+            ? "Your VIP pass and event ticket are kept with your account, and your daily votes are given automatically every day of the campaign. Then it's on to PesaPal to pay."
             : "Signing in makes sure everyone gets one free vote a day."}{" "}
           We only see your name and email, never your password.
         </p>
@@ -259,9 +307,11 @@ export function SignInStep({ titleId, participant, purpose = "vote", voterSignIn
 }
 
 /* 3. Done */
-export function DoneStep({ titleId, campaign, participant, done, freeVoteOpensAt, onBuyMore, onClose }) {
+export function DoneStep({ titleId, campaign, participant, done, freeVoteOpensAt, vipNextAt, onBuyMore, onClose }) {
   const isVip = done?.kind === "vip";
   const isFree = done?.kind === "free";
+  // Until the pass loads, the daily votes arrive 24 hours from now (about when it was paid).
+  const [aDayOn] = useState(() => new Date(Date.now() + DAY));
 
   return (
     <div className="flex flex-col items-center gap-5 p-6 pt-10 text-center">
@@ -287,9 +337,7 @@ export function DoneStep({ titleId, campaign, participant, done, freeVoteOpensAt
           {isVip
             ? "VIP Package Activated!"
             : isFree
-              ? done?.isVip
-                ? `${done?.votes} VIP votes counted!`
-                : "Vote counted"
+              ? "Vote counted"
               : `${done?.votes.toLocaleString()} votes added`}
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
@@ -301,7 +349,13 @@ export function DoneStep({ titleId, campaign, participant, done, freeVoteOpensAt
         </p>
         {isFree && freeVoteOpensAt && (
           <p className="mt-2 text-xs text-text-muted">
-            Your next {done?.isVip ? "VIP " : ""}vote opens {nextVoteLabel(freeVoteOpensAt)}.
+            Your next vote opens {nextVoteLabel(freeVoteOpensAt)}.
+          </p>
+        )}
+        {isVip && done?.votes > 0 && (
+          <p className="mt-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm leading-relaxed text-amber-100">
+            You're a VIP voter. {done.votes} votes went to {participant.fullName} today, and {done.votes} more will go to {participant.fullName}{" "}
+            <strong className="text-amber-300">automatically every day at about {timeOfDay(vipNextAt ?? aDayOn)}</strong> until voting closes. You don't need to come back to vote.
           </p>
         )}
       </div>

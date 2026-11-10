@@ -94,15 +94,61 @@ interface VipRecord {
   dailyVotes: number;
   ticketCode: string;
   purchasedAt: string;
+  contestantId?: Id;
+}
+
+/** A VIP pass's automatic daily votes: who they go to, how far they've got, and when the next come. */
+export interface VipPassStatus {
+  contestantId: Id | null;
+  contestantName: string | null;
+  /** Days of votes given; the payment day is day 1. */
+  day: number;
+  votesGiven: number;
+  /** Null once voting has closed. */
+  nextCreditAt: string | null;
+  running: boolean;
 }
 
 /** Check if this voter holds active VIP voter status for this campaign. */
-export function getVipStatus(voterId: Id | undefined, campaignId: Id): { isVip: boolean; dailyVotes: number; ticketCode?: string } {
+export function getVipStatus(voterId: Id | undefined, campaignId: Id): { isVip: boolean; dailyVotes: number; ticketCode?: string; vip?: VipPassStatus } {
   if (!voterId) return { isVip: false, dailyVotes: 1 };
   const records = read<Record<string, VipRecord>>(VIP(voterId), {});
   const record = records[campaignId];
   if (!record) return { isVip: false, dailyVotes: 1 };
-  return { isVip: true, dailyVotes: record.dailyVotes || 10, ticketCode: record.ticketCode };
+  const dailyVotes = record.dailyVotes || 10;
+  // Demo: days are counted from the purchase, not given (nothing runs in the background here).
+  const since = Date.now() - new Date(record.purchasedAt).getTime();
+  const day = Math.floor(since / DAY) + 1;
+  const contestant = record.contestantId ? contestantStore.get(record.contestantId) : undefined;
+  return {
+    isVip: true,
+    dailyVotes,
+    ticketCode: record.ticketCode,
+    vip: {
+      contestantId: record.contestantId ?? null,
+      contestantName: contestant?.fullName ?? null,
+      day,
+      votesGiven: day * dailyVotes,
+      nextCreditAt: new Date(new Date(record.purchasedAt).getTime() + day * DAY).toISOString(),
+      running: true,
+    },
+  };
+}
+
+/** Send the voter's automatic VIP votes to another contestant, from the next day's on. */
+export function setVipContestant({ voterId, campaignId, participantId }: { voterId?: Id; campaignId: Id; participantId: Id }) {
+  if (!useMockApi) {
+    return http.put<{ contestantId: Id; contestantName: string }>(`${routes.votingCampaigns}/${campaignId}/vip/contestant`, { participantId }, { realm: "member" });
+  }
+  return mockApi(() => {
+    if (!voterId) throw new ApiError("Sign in first.", 401);
+    openCampaign(campaignId, participantId);
+    const records = read<Record<string, VipRecord>>(VIP(voterId), {});
+    if (!records[campaignId]) throw new ApiError("You're not a VIP voter in this campaign.", 404, { code: "not_vip" });
+    records[campaignId] = { ...records[campaignId], contestantId: participantId };
+    write(VIP(voterId), records);
+    return { contestantId: participantId, contestantName: contestantStore.get(participantId)?.fullName ?? "" };
+  }, 400);
 }
 
 /** When this voter's next free/daily vote in the campaign opens, or null if it's open now. */
@@ -120,6 +166,7 @@ export interface MyVote {
   isVip: boolean;
   dailyVotes: number;
   ticketCode?: string;
+  vip?: VipPassStatus;
 }
 
 /** Live: `GET voting/campaigns/:id/me`. Demo: read from this browser. */
@@ -143,11 +190,10 @@ export function castFreeVote({ voterId, campaignId, participantId }: { voterId?:
     if (next) {
       throw new ApiError("You've used today's vote in this campaign.", 429, { code: "free_vote_used", details: { nextAt: next.toISOString() } });
     }
-    const vip = getVipStatus(voterId, campaignId);
-    const votesToAdd = vip.isVip ? vip.dailyVotes : 1;
+    // One vote, VIP or not: a VIP pass's daily votes are given automatically.
     write(FREE(voterId), { ...read<Record<string, string>>(FREE(voterId), {}), [campaignId]: new Date().toISOString() });
-    addVotes(participantId, votesToAdd);
-    return { participantId, added: votesToAdd, isVip: vip.isVip };
+    addVotes(participantId, 1);
+    return { participantId, added: 1, isVip: false };
   }, 700);
 }
 
@@ -162,8 +208,9 @@ export type BuyVotesResult = Checkout | { participantId: Id; added: number };
 export type VipResult = Checkout | { success: boolean; ticketCode: string; dailyVotes: number; participantId?: Id; added: number };
 
 /**
- * Become a VIP voter: each free vote then counts the campaign's VIP votes a
- * day, plus a free event ticket. Live: `POST payments/orders` `{ kind: "vip" }`
+ * Become a VIP voter: the campaign's VIP votes go to the chosen contestant
+ * then, and automatically every 24 hours until voting closes, plus a free
+ * event ticket. Live: `POST payments/orders` `{ kind: "vip" }`
  * with the voter's token → a checkout for the PesaPal window, like bought
  * votes; the pass and today's votes arrive only when PesaPal confirms.
  * Demo: activated at once.
@@ -178,14 +225,11 @@ export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId
 
     if (voterId) {
       const records = read<Record<string, VipRecord>>(VIP(voterId), {});
-      records[campaignId] = { campaignId, dailyVotes, ticketCode, purchasedAt: new Date().toISOString() };
+      records[campaignId] = { campaignId, dailyVotes, ticketCode, purchasedAt: new Date().toISOString(), contestantId: participantId };
       write(VIP(voterId), records);
 
-      // If a participant was passed, also cast today's votes immediately
-      if (participantId) {
-        write(FREE(voterId), { ...read<Record<string, string>>(FREE(voterId), {}), [campaignId]: new Date().toISOString() });
-        addVotes(participantId, dailyVotes);
-      }
+      // Day 1's votes go to the chosen contestant at once; the free vote stays the voter's.
+      if (participantId) addVotes(participantId, dailyVotes);
     } else if (participantId) {
       addVotes(participantId, dailyVotes);
     }

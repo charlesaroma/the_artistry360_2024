@@ -1,6 +1,6 @@
 /* VIP Package Step */
 import { useState } from "react";
-import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Search, Sparkles, Ticket } from "lucide-react";
+import { ArrowLeft, Check, Crown, LoaderCircle, Lock, Repeat, Search, Sparkles, Ticket } from "lucide-react";
 import { PaymentLogos } from "@/components/ui/PaymentLogo";
 import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import { useCharges } from "@/store/tanstackStore/queries/site";
@@ -10,8 +10,8 @@ import { FEE_NOTE } from "@/utils/charges";
 const ugx = (n) => `UGX ${(n || 0).toLocaleString("en-UG")}`;
 
 /**
- * Who gets the VIP package's instant votes: the voter's own pick, never
- * assumed. From a contestant's window they're chosen already (and can be
+ * Who gets the VIP package's votes, today's and every day's after: the
+ * voter's own pick, never assumed. From a contestant's window they're chosen already (and can be
  * changed); from the campaign page nobody is, and Pay waits for a choice.
  */
 function ContestantPicker({ participants, chosen, dailyVotes, disabled, onChoose }) {
@@ -25,7 +25,7 @@ function ContestantPicker({ participants, chosen, dailyVotes, disabled, onChoose
       <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
         <img src={chosen.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover object-[center_25%]" />
         <p className="min-w-0 flex-1 text-sm text-text-secondary">
-          Your first {dailyVotes} votes go to <strong className="block truncate text-text-primary">{chosen.fullName}</strong>
+          Your {dailyVotes} votes a day go to <strong className="block truncate text-text-primary">{chosen.fullName}</strong>
         </p>
         <button type="button" disabled={disabled} onClick={() => setOpen(true)} className="shrink-0 cursor-pointer text-xs font-bold uppercase tracking-wider text-brand hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-40">
           Change
@@ -36,7 +36,7 @@ function ContestantPicker({ participants, chosen, dailyVotes, disabled, onChoose
 
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
-      <legend className="mb-3 text-sm font-bold text-text-primary">Who gets your first {dailyVotes} votes?</legend>
+      <legend className="mb-3 text-sm font-bold text-text-primary">Who gets your {dailyVotes} votes a day?</legend>
       {participants.length > 8 && (
         <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-surface-primary px-3">
           <Search className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
@@ -144,7 +144,7 @@ export default function VipPackageStep({
                 <Check className="h-3.5 w-3.5 stroke-[3]" />
               </div>
               <p className="text-text-primary font-medium">
-                <strong className="text-white font-bold">{dailyVotes} votes every day</strong> instead of just 1, until the campaign ends.
+                <strong className="text-white font-bold">{dailyVotes} votes every day, given automatically</strong> to the contestant you choose, until voting closes. No need to come back and vote. You can switch contestants at any time.
               </p>
             </div>
 
@@ -162,7 +162,7 @@ export default function VipPackageStep({
                 <Check className="h-3.5 w-3.5 stroke-[3]" />
               </div>
               <p className="text-text-primary font-medium">
-                Instant boost: your first <strong className="text-white">{dailyVotes} votes</strong> go to the contestant you choose, today.
+                Instant boost: your first <strong className="text-white">{dailyVotes} votes</strong> go to them as soon as you've paid.
               </p>
             </div>
           </div>
@@ -177,6 +177,13 @@ export default function VipPackageStep({
             {error}
           </p>
         )}
+
+        <p className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-amber-100">
+          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <span>
+            <strong className="text-amber-300">Automatic daily votes:</strong> after payment, {dailyVotes} votes go to {participant ? participant.fullName : "your contestant"} now, then {dailyVotes} more every 24 hours until voting closes.
+          </span>
+        </p>
 
         <p className="text-center text-xs text-text-muted">
           This package is final and non-refundable once payment is confirmed.

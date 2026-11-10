@@ -13,7 +13,7 @@ import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
 
 /**
  * One window for the whole vote, in steps:
- *   choose → (sign in) → voted               daily standard / VIP vote
+ *   choose → (sign in) → voted               the free daily vote (1, VIP or not)
  *   choose → buy → pay → bought              votes bought through PesaPal
  *   choose → vip → (sign in) → pay → done    VIP upgrade (multi-votes + free event ticket)
  *   pay → failed → (try again) buy | vip     PesaPal turned it down: why, then a new payment
@@ -23,7 +23,7 @@ import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
  */
 export default function VoteWindow({ campaign, participants, participantId, onClose, initialStep, initialDone = null }) {
   const { member, signInVoter, voterSignIn, signOut } = useAuth();
-  const { castFreeVote, buyVotes, becomeVipVoter, voting, buying, upgradingVip } = useVoting();
+  const { castFreeVote, buyVotes, becomeVipVoter, setVipContestant, voting, buying, upgradingVip, switchingVip } = useVoting();
   const [step, setStep] = useState(initialStep ?? "choose");
   const [done, setDone] = useState(initialDone); // { kind: "free" | "bought" | "vip", votes, ticketCode, isVip }
   const [error, setError] = useState("");
@@ -75,6 +75,16 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     } catch (err) {
       setError(err.message);
       setStep("choose");
+    }
+  });
+
+  // A VIP voter's automatic daily votes go to this window's contestant from the next day on.
+  const switchVip = once(async () => {
+    setError("");
+    try {
+      await setVipContestant({ voterId: member?.id, campaignId: campaign.id, participantId: participant.id });
+    } catch (err) {
+      setError(err.message);
     }
   });
 
@@ -213,10 +223,12 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
             vipStatus={vipStatus}
             freeVoteOpensAt={freeVoteOpensAt}
             voting={voting}
+            switchingVip={switchingVip}
             error={error}
             onFreeVote={onFreeVote}
             onBuy={() => setStep("buy")}
             onVip={() => setStep("vip")}
+            onSwitchVip={switchVip}
             onSignOut={() => signOut("member")}
           />
         )}
@@ -248,6 +260,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
             participant={participant}
             done={shownDone}
             freeVoteOpensAt={freeVoteOpensAt}
+            vipNextAt={vipStatus.pass?.nextCreditAt ? new Date(vipStatus.pass.nextCreditAt) : null}
             onBuyMore={() => setStep("buy")}
             onClose={onClose}
           />

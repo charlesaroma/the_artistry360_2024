@@ -39,7 +39,7 @@ export default function VoteBreakdown({ summary, compact = false }) {
         ))}
       </div>
       <p className="text-xs text-text-muted">
-        {people.freeVoters.toLocaleString()} signed-in voter{people.freeVoters === 1 ? "" : "s"} · {records.freeVotes.toLocaleString()} free votes cast · {records.orders.toLocaleString()} completed payment{records.orders === 1 ? "" : "s"}
+        {people.freeVoters.toLocaleString()} signed-in voter{people.freeVoters === 1 ? "" : "s"} · {records.freeVotes.toLocaleString()} free votes cast · {(records.vipCredits ?? 0).toLocaleString()} days of automatic VIP votes · {records.orders.toLocaleString()} completed payment{records.orders === 1 ? "" : "s"}
         {records.reversedOrders > 0 && ` · ${records.reversedOrders} reversed (their votes taken back)`}
       </p>
       <RecordsCheck summary={summary} />

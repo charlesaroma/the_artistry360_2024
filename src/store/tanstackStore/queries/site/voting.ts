@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getMyVote, getPaymentOrder, listCampaigns } from "../../services/voting/campaignsApi";
+import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getMyVote, getPaymentOrder, listCampaigns, setVipContestant } from "../../services/voting/campaignsApi";
 import { useMockApi } from "../../services/api/config";
 import { memberRoot, siteRoot } from "../keys";
 
@@ -80,7 +80,7 @@ export function useMyVote(voterId: string | undefined, campaignId: string) {
   return {
     // The time passing while the window is open reopens the vote.
     freeVoteOpensAt: next && next > new Date() ? next : null,
-    vipStatus: { isVip: Boolean(query.data?.isVip), dailyVotes: query.data?.dailyVotes ?? 1, ticketCode: query.data?.ticketCode },
+    vipStatus: { isVip: Boolean(query.data?.isVip), dailyVotes: query.data?.dailyVotes ?? 1, ticketCode: query.data?.ticketCode, pass: query.data?.vip ?? null },
     loading: Boolean(voterId) && query.isPending,
   };
 }
@@ -105,18 +105,25 @@ export function useCheckoutWindow(reference: string | null | undefined) {
   return payment;
 }
 
-/** The free/daily vote, bought votes, and VIP upgrades. Each refreshes the leaderboard, the totals and the voter's own standing. */
+/**
+ * The free/daily vote, bought votes, VIP upgrades, and where a VIP pass's
+ * automatic votes go. Each refreshes the leaderboard, the totals and the
+ * voter's own standing.
+ */
 export function useVoting() {
   const meta = { invalidates: [campaignQueries.all(), ["member"]], handlesErrors: true };
   const free = useMutation({ mutationFn: castFreeVote, meta });
   const buy = useMutation({ mutationFn: buyVotes, meta });
   const vip = useMutation({ mutationFn: becomeVipVoter, meta });
+  const recipient = useMutation({ mutationFn: setVipContestant, meta: { invalidates: [["member"]], handlesErrors: true } });
   return {
     castFreeVote: free.mutateAsync,
     buyVotes: buy.mutateAsync,
     becomeVipVoter: vip.mutateAsync,
+    setVipContestant: recipient.mutateAsync,
     voting: free.isPending,
     buying: buy.isPending,
     upgradingVip: vip.isPending,
+    switchingVip: recipient.isPending,
   };
 }

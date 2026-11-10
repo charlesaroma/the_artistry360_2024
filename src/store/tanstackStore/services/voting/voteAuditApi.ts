@@ -1,7 +1,7 @@
 /* Vote Audit Service (Studio, realm: admin) */
 // Where every vote in a campaign came from: votes by source, the check that
 // each contestant's total matches its records, and the list of every vote.
-// Live: `GET voting/studio/campaigns/:id/votes/summary` and `…/votes`.
+// Live: `GET voting/studio/campaigns/:id/votes/summary`, `…/votes` and `…/vip-passes`.
 // No payment details exist anywhere: a paid vote is known by PesaPal's
 // reference and transaction id, and by the buyer's account if signed in.
 import { mockApi } from "../api/mock";
@@ -38,7 +38,7 @@ export interface VoteSummary {
   contestants: ContestantVotes[];
   check: { matches: boolean; mismatched: number };
   people: { freeVoters: number; signedInBuyers: number };
-  records: { freeVotes: number; orders: number; reversedOrders: number };
+  records: { freeVotes: number; vipCredits?: number; orders: number; reversedOrders: number };
 }
 
 export interface VoteRecord {
@@ -57,11 +57,33 @@ export interface VoteRecord {
   transactionId?: string;
   method?: string;
   amountUGX?: number;
+  /** Given automatically by a VIP pass, on its `day`. */
+  auto?: boolean;
+  day?: number;
 }
 
 export interface VoteLedgerFilters {
   type?: VoteSource;
   participantId?: Id;
+  /** One voter's votes (a VIP pass's history). */
+  memberId?: Id;
+}
+
+/** A VIP pass and how far its automatic daily votes have got. */
+export interface VipPassRow {
+  id: Id;
+  memberId: Id;
+  voter: { voterRef: string; name?: string; email?: string };
+  contestantName: string | null;
+  contestantNumber: number | null;
+  dailyVotes: number;
+  /** Days of votes given (the payment day is day 1); null until it's set up. */
+  day: number | null;
+  votesGiven: number | null;
+  nextCreditAt: string | null;
+  /** active: votes still coming · finished: voting closed · revoked: payment reversed · waiting: set up on the next run */
+  state: "active" | "finished" | "revoked" | "waiting";
+  since: string;
 }
 
 export interface VoteLedgerPage {
@@ -130,4 +152,12 @@ export function listVotes(campaignId: Id, filters: VoteLedgerFilters & { before?
       }));
     return { items, next: null, identities: true };
   }, 250, signal);
+}
+
+/** Every VIP pass in a campaign, newest first. Demo: none (passes live in each voter's browser). */
+export function getVipPasses(campaignId: Id, { signal }: RequestOptions = {}): Promise<{ items: VipPassRow[]; identities: boolean }> {
+  if (!useMockApi) {
+    return http.list<VipPassRow>(`${routes.studioCampaigns}/${campaignId}/vip-passes`, { ...admin, signal }).then(({ items, meta }) => ({ items, identities: Boolean(meta?.identities) }));
+  }
+  return mockApi(() => ({ items: [], identities: true }), 250, signal);
 }
