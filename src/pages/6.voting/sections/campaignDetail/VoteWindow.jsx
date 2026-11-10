@@ -187,6 +187,8 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     setCheckout(null);
   };
   const paying = step === "pay";
+  // Choosing what to pay for takes two columns on a laptop; the other steps stay narrow.
+  const wide = step === "vip" || step === "buy";
 
   return createPortal(
     <div className={`fixed inset-0 z-1000 flex items-center justify-center ${paying ? "sm:p-4" : "p-4"}`}>
@@ -201,7 +203,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
         aria-labelledby={titleId}
         className={`relative flex w-full flex-col border-white/10 bg-surface-card shadow-[0_24px_60px_rgba(0,0,0,0.6)] outline-none ${
           // PesaPal's form needs the room: the whole screen on a phone, a wider window otherwise.
-          paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : "max-h-[92dvh] max-w-md overflow-y-auto rounded-3xl border"
+          paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : `max-h-[92dvh] max-w-md overflow-y-auto rounded-3xl border ${wide ? "lg:max-w-[860px]" : ""}`
         }`}
       >
         <button

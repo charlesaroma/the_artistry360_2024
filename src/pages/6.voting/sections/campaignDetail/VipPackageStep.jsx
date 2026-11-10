@@ -121,7 +121,9 @@ export default function VipPackageStep({
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 p-6">
+      {/* One column on a phone; on a laptop the package on the left, paying on the right. */}
+      <div className="grid gap-5 p-6 lg:grid-cols-2 lg:gap-6">
+      <div className="flex min-w-0 flex-col gap-5">
         {/* VIP Value Banner */}
         <div className="relative overflow-hidden rounded-3xl border border-amber-400/30 bg-linear-to-b from-amber-500/15 via-amber-500/5 to-transparent p-5">
           <div className="flex items-center justify-between gap-4">
@@ -129,9 +131,8 @@ export default function VipPackageStep({
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-300">
                 <Sparkles className="h-3 w-3" /> VIP Package
               </span>
-              <p className="mt-2 text-2xl font-black text-white tabular-nums">
-                {ugx(price)} <span className="text-xs font-semibold text-text-muted">{FEE_NOTE}</span>
-              </p>
+              <p className="mt-2 text-2xl font-black text-white tabular-nums">{ugx(price)}</p>
+              <p className="text-xs font-semibold text-text-muted">{FEE_NOTE}</p>
               <p className="text-xs text-text-muted">One-time payment · Active for entire campaign</p>
             </div>
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/30">
@@ -171,6 +172,15 @@ export default function VipPackageStep({
 
         <ContestantPicker participants={participants} chosen={participant} dailyVotes={dailyVotes} disabled={upgradingVip} onChoose={onChoose} />
 
+        <p className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-amber-100">
+          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <span>
+            <strong className="text-amber-300">Automatic daily votes:</strong> after payment, {dailyVotes} votes go to {participant ? participant.fullName : "your contestant"} now, then {dailyVotes} more every 24 hours until voting closes.
+          </span>
+        </p>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-5">
         <PriceBreakdown label="VIP package" charges={charges} />
 
         {participant && <BeforeYouPay totalUGX={charges.totalUGX} />}
@@ -180,13 +190,6 @@ export default function VipPackageStep({
             {error}
           </p>
         )}
-
-        <p className="flex items-start gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed text-amber-100">
-          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
-          <span>
-            <strong className="text-amber-300">Automatic daily votes:</strong> after payment, {dailyVotes} votes go to {participant ? participant.fullName : "your contestant"} now, then {dailyVotes} more every 24 hours until voting closes.
-          </span>
-        </p>
 
         <p className="text-center text-xs text-text-muted">
           This package is final and non-refundable once payment is confirmed.
@@ -210,6 +213,7 @@ export default function VipPackageStep({
         <p className="text-center text-xs leading-relaxed text-text-muted">
           Secure payment via PesaPal with MTN MoMo, Airtel Money, or bank card.
         </p>
+      </div>
       </div>
     </>
   );

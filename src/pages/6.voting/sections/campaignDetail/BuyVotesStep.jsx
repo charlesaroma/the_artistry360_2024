@@ -40,8 +40,9 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 p-6">
-        <div>
+      {/* One column on a phone; on a laptop choosing on the left, paying on the right. */}
+      <div className="grid gap-5 p-6 lg:grid-cols-2 lg:gap-6">
+        <div className="min-w-0">
           <label htmlFor="vote-count" className="mb-3 block text-xs font-bold uppercase tracking-widest text-text-muted">How many votes?</label>
           {/* Quick picks */}
           <div className="mb-3 flex gap-2">
@@ -86,6 +87,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
           </p>
         </div>
 
+        <div className="flex min-w-0 flex-col gap-5">
         {valid ? (
           <PriceBreakdown label={`${votes.toLocaleString()} vote${votes === 1 ? "" : "s"}`} charges={charges} />
         ) : (
@@ -125,6 +127,7 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
             </p>
           </>
         )}
+        </div>
       </div>
     </>
   );
