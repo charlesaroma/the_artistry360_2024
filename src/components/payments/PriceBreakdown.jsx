@@ -1,5 +1,7 @@
 /* Price Breakdown */
-// What the payer will be asked for: the price, the charges on top, the total.
+// What the payer will be asked for: the price, the fee on top, the total.
+import { FEE_LABEL } from "@/utils/charges";
+
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
 
 export default function PriceBreakdown({ label = "Price", charges, className = "" }) {
@@ -11,7 +13,7 @@ export default function PriceBreakdown({ label = "Price", charges, className = "
         <dd className="font-mono text-text-primary">{ugx(priceUGX)}</dd>
       </div>
       <div className="flex items-baseline justify-between">
-        <dt className="text-text-secondary" title="PesaPal's payment fee and system maintenance">Charges</dt>
+        <dt className="text-text-secondary" title="PesaPal's payment fee and platform maintenance">{FEE_LABEL}</dt>
         <dd className="font-mono text-text-primary">{ugx(chargesUGX)}</dd>
       </div>
       <div className="mt-1 flex items-baseline justify-between border-t border-white/10 pt-2">
