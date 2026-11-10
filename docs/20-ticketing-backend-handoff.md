@@ -302,6 +302,22 @@ Some tickets are only for certain people. Example, **The Holiday Camp Break**: *
 
 ---
 
+## 14. Events with no seats and events over several days (new)
+
+Two things the client's **Holiday Camp Break** (6 to 9 December, Sese Island, places not seats, three tiers) showed up. Neither needs anything from you to keep working today; the second needs one optional field to switch on.
+
+**A. "Seats" is now "tickets available", and a type can have no limit.** Not every event has seats (a camp has places, a fundraiser or an open day may have no cap at all).
+- The Studio and the website now say **tickets** instead of seats ("Tickets available", "N tickets left", "Get your ticket").
+- A ticket type has a **No limit** tick. **Nothing new is sent**: a no-limit type is saved as **`seats: 100000`**, the largest value your validation accepts (section 2: `seats` 1 to 100,000). The Studio treats `seats >= 100000` as "no limit" (no total, no progress bar, "No limit" where a count would be) and the website treats a public `seatsLeft >= 50000` as no limit (it shows no "N left" and the type never reads "sold out" in practice).
+- **Nothing for you to build.** If you want it done properly later, the clean version is `seats: null` (or `unlimited: true` on the type) meaning no cap: skip the capacity check and the seat hold for that type, and send `unlimited: true` on the public type instead of a huge `seatsLeft`. Tell us and we will switch the frontend over; until then the sentinel works with the API exactly as it is.
+
+**B. An optional end date and time for events over several days.** A ticket has `startsAt` only, so a camp shows "Sun 6 Dec" with no return day.
+- Add an optional, nullable **`endsAt`** (ISO) to the ticket event, accepted on `POST tickets/events` and `PATCH tickets/events/:id`, returned by `GET tickets/studio/events`, `GET tickets/events` and `GET tickets/events/:id`. Validate: if present, `startsAt` must be set and `endsAt` must be **after** `startsAt`. Ignore it, or store `null`, when empty.
+- Where it shows: the ticket page, the ticket list and the Studio cards show the range ("Sun, 6 Dec 2026, 8:00 – Wed, 9 Dec 2026, 14:00", or just the end time on the same day), and the **Add to calendar** file ends at `endsAt` instead of three hours after the start. Check-in and sales are unchanged.
+- **Switch:** the Studio shows the "Ends (optional)" field and sends `endsAt` **only when built with `VITE_TICKET_ENDS_AT=true`** (in demo mode it is on). Until you ship it, add nothing: the Studio sends exactly what it sends today. Add the variable to the Studio's `.env.production` when it is deployed.
+
+---
+
 ## What stays with us (frontends)
 
 The ticket pages and QR codes, the Studio screens, the Copy link and the title form's ticket picker, SEO for ticket pages, and switching the services from mocks to these endpoints one at a time as you confirm each. Questions: ask here and we will answer in this file.
