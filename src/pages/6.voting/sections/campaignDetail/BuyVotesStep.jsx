@@ -5,7 +5,7 @@ import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
-import { STEP_BODY, STEP_FOOTER, STEP_HEADER } from "./payStepLayout";
+import { STEP_BODY, STEP_HEADER } from "./payStepLayout";
 import PayTrust from "./PayTrust";
 
 const MAX = 10000; // the API caps one order here
@@ -112,8 +112,8 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
 
         {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
-        {/* On a laptop Pay is here; on a phone it's pinned at the bottom. */}
-        <div className="hidden flex-col gap-5 lg:flex">
+        {/* Pay, with what it is and who takes it, right under the price. */}
+        <div className="flex flex-col gap-5">
           {finalNote}
           {payButton}
           {!buying && <PayTrust />}
@@ -125,19 +125,6 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
         )}
         </div>
       </div>
-      </div>
-
-      {/* Phone: the total and Pay, always in view. */}
-      <div className={STEP_FOOTER}>
-        {valid && (
-          <p className="flex items-baseline justify-between text-sm">
-            <span className="text-text-secondary">Total</span>
-            <span className="font-mono text-lg font-bold text-text-primary">{ugx(charges.totalUGX)}</span>
-          </p>
-        )}
-        {payButton}
-        <PayTrust compact />
-        {finalNote}
       </div>
     </>
   );

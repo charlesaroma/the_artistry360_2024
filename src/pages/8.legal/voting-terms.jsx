@@ -45,7 +45,7 @@ const VotingTerms = () => {
       title: "4. Paid Votes & Financial Terms",
       content: [
         "Boost votes and VIP voter packages may be purchased through the platform via PesaPal (Mobile Money, Card, or Bank Transfer).",
-        "A VIP voter package gives the campaign's VIP votes to the contestant the voter chooses when payment is confirmed, then automatically every 24 hours until voting closes, without the voter having to vote. The voter can change the contestant at any time, from the next day's votes on. The VIP voter's own free daily vote counts 1, like everyone's.",
+        "A VIP voter package gives the campaign's VIP votes to the contestant the voter chooses when payment is confirmed, then automatically every 24 hours until voting closes, without the voter having to vote. The voter can change the contestant at any time, from the next day's votes on. These automatic votes replace the VIP voter's free daily vote.",
         "Vote pricing is set by the Campaign Organizer and clearly displayed before purchase. The Artistry360 charges a 40% platform commission on all paid votes.",
         "All payments are final and non-refundable once votes have been applied to a participant's total, unless the campaign is cancelled or found to be fraudulent.",
         "Campaign Organizers receive their revenue share (60% of paid vote income) at the conclusion of the campaign, processed within 14 business days.",

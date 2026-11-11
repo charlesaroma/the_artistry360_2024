@@ -5,7 +5,7 @@ import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
-import { STEP_BODY, STEP_FOOTER, STEP_HEADER } from "./payStepLayout";
+import { STEP_BODY, STEP_HEADER } from "./payStepLayout";
 import PayTrust from "./PayTrust";
 
 // UGX with thousands separators, e.g. UGX 90,000.
@@ -92,7 +92,7 @@ function VipHighlights({ dailyVotes, ticketPerk, contestantName }) {
     ["Daily votes", `${dailyVotes} votes go to ${who} automatically every 24 hours until voting closes. You don't need to come back and vote, and you can switch contestants at any time.`],
     ["Now", `Your first ${dailyVotes} votes go to ${who} as soon as PesaPal confirms your payment.`],
     ["Ticket", `${ticketPerk} when the movie or showcase premieres. Your ticket code is kept with your account.`],
-    ["Your free vote", "It still counts 1 each day, like everyone's."],
+    ["Instead of the free vote", `Your ${dailyVotes} automatic votes a day replace the daily free vote of 1, so there's nothing to press.`],
     ["Final", "The package is final and non-refundable once payment is confirmed."],
   ];
   return (
@@ -224,27 +224,14 @@ export default function VipPackageStep({
           </p>
         )}
 
-        {/* On a laptop Pay is here; on a phone it's pinned at the bottom. */}
-        <div className="hidden flex-col gap-5 lg:flex">
+        {/* Pay, with what it is and who takes it, right under the price. */}
+        <div className="flex flex-col gap-5">
           {finalNote}
           {payButton}
           <PayTrust />
         </div>
       </div>
       </div>
-      </div>
-
-      {/* Phone: the total and Pay, always in view. */}
-      <div className={STEP_FOOTER}>
-        {participant && (
-          <p className="flex items-baseline justify-between text-sm">
-            <span className="text-text-secondary">Total</span>
-            <span className="font-mono text-lg font-bold text-text-primary">{ugx(charges.totalUGX)}</span>
-          </p>
-        )}
-        {payButton}
-        <PayTrust compact />
-        {finalNote}
       </div>
     </>
   );

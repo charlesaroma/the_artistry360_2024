@@ -64,6 +64,35 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     };
   }, [onClose]);
 
+  // The phone's Back button closes the window rather than leaving the page: the window adds a
+  // history entry of its own, and Back takes it away. Closed any other way, it takes its entry back
+  // off, unless the page has replaced it meanwhile (then it's left, harmlessly). The push waits a tick
+  // so React's development double-mount can't leave a stray entry behind.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+  useEffect(() => {
+    const mark = `vote-window-${Math.random().toString(36).slice(2)}`;
+    let pushed = false;
+    let wentBack = false;
+    const timer = setTimeout(() => {
+      window.history.pushState({ ...window.history.state, a360Window: mark }, "");
+      pushed = true;
+    }, 0);
+    const onPop = () => {
+      if (!pushed || window.history.state?.a360Window === mark) return;
+      wentBack = true;
+      onCloseRef.current();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("popstate", onPop);
+      if (pushed && !wentBack && window.history.state?.a360Window === mark) window.history.back();
+    };
+  }, []);
+
   const { freeVoteOpensAt, vipStatus } = useMyVote(member?.id, campaign.id);
 
   const vote = once(async (voter) => {
@@ -189,10 +218,12 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   const paying = step === "pay";
   // Choosing what to pay for takes two columns on a laptop, and scrolls inside its own header and Pay bar; the other steps stay narrow.
   const wide = step === "vip" || step === "buy";
+  // Short steps rise from the bottom of a phone's screen, only as tall as they need; the rest fill it.
+  const sheet = step === "signin" || step === "done" || step === "failed";
 
   return createPortal(
-    // Full screen on a phone, every step; a window over the page from 640px up.
-    <div className="fixed inset-0 z-1000 flex items-center justify-center sm:p-4">
+    // On a phone: full screen, or a sheet from the bottom for the short steps. From 640px up, a window over the page.
+    <div className={`fixed inset-0 z-1000 flex justify-center sm:items-center sm:p-4 ${sheet ? "items-end" : "items-center"}`}>
       {/* Backdrop: a click closes. Out of the tab order; the X below is the keyboard way out. */}
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-pointer bg-surface-primary/85 backdrop-blur-md" />
 
@@ -204,7 +235,9 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
         aria-labelledby={titleId}
         className={`relative flex w-full flex-col border-white/10 bg-surface-card shadow-[0_24px_60px_rgba(0,0,0,0.6)] outline-none ${
           // PesaPal's form needs the room: the whole screen on a phone, a wider window otherwise.
-          paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : `h-dvh sm:h-auto sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl sm:border ${wide ? "overflow-hidden lg:max-w-[860px]" : "overflow-y-auto"}`
+          paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : `sm:h-auto sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl sm:border ${
+                sheet ? "max-h-[92dvh] overflow-y-auto rounded-t-3xl border-t pb-[env(safe-area-inset-bottom)]" : `h-dvh ${wide ? "overflow-hidden lg:max-w-[860px]" : "overflow-y-auto"}`
+              }`
         }`}
       >
         <button

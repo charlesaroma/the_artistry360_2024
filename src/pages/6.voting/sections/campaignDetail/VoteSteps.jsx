@@ -67,7 +67,7 @@ function VipPassPanel({ participant, vipStatus, dailyVotes, switching, onSwitch 
           Send my daily votes to {participant.fullName}
         </button>
       )}
-      <p className="text-text-muted">Your free vote counts 1, like everyone's.</p>
+      <p className="text-text-muted">Nothing to press: your votes are given for you, in place of the daily free vote.</p>
     </div>
   );
 }
@@ -133,8 +133,10 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
 
         {/* Action Options */}
         <div className="flex flex-col gap-3">
-          {/* 1. Vote */}
-          {freeVoteOpensAt ? (
+          {/* 1. Vote: a VIP voter has no free vote, their daily votes are automatic */}
+          {isVip ? (
+            <VipPassPanel participant={participant} vipStatus={vipStatus} dailyVotes={dailyVotes} switching={switchingVip} onSwitch={onSwitchVip} />
+          ) : freeVoteOpensAt ? (
             <p className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm text-text-secondary">
               <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
               Vote used today. Next vote {nextVoteLabel(freeVoteOpensAt)}
@@ -161,9 +163,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
           </button>
 
           {/* 3. Become a VIP Voter */}
-          {isVip ? (
-            <VipPassPanel participant={participant} vipStatus={vipStatus} dailyVotes={dailyVotes} switching={switchingVip} onSwitch={onSwitchVip} />
-          ) : (
+          {!isVip && (
             <button
               type="button"
               onClick={onVip}

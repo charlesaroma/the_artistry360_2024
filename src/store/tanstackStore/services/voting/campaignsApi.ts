@@ -190,7 +190,9 @@ export function castFreeVote({ voterId, campaignId, participantId }: { voterId?:
     if (next) {
       throw new ApiError("You've used today's vote in this campaign.", 429, { code: "free_vote_used", details: { nextAt: next.toISOString() } });
     }
-    // One vote, VIP or not: a VIP pass's daily votes are given automatically.
+    // A VIP voter has no free vote: their daily votes are given automatically.
+    const vip = getVipStatus(voterId, campaignId);
+    if (vip.isVip) throw new ApiError(`You're a VIP voter: your ${vip.dailyVotes} votes are given automatically every day, so there's no free vote to cast.`, 409, { code: "vip_auto" });
     write(FREE(voterId), { ...read<Record<string, string>>(FREE(voterId), {}), [campaignId]: new Date().toISOString() });
     addVotes(participantId, 1);
     return { participantId, added: 1, isVip: false };
@@ -228,7 +230,7 @@ export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId
       records[campaignId] = { campaignId, dailyVotes, ticketCode, purchasedAt: new Date().toISOString(), contestantId: participantId };
       write(VIP(voterId), records);
 
-      // Day 1's votes go to the chosen contestant at once; the free vote stays the voter's.
+      // Day 1's votes go to the chosen contestant at once.
       if (participantId) addVotes(participantId, dailyVotes);
     } else if (participantId) {
       addVotes(participantId, dailyVotes);
