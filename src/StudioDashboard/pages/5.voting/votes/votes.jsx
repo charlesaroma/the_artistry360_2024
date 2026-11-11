@@ -120,7 +120,7 @@ export default function CampaignVotes() {
         </>
       ) : null}
 
-      <VipPasses campaignId={id} onHistory={showHistory} />
+      <VipPasses campaignId={id} campaign={campaign} onHistory={showHistory} />
 
       {/* Every vote */}
       <div id="every-vote" className="mb-3 mt-8 flex scroll-mt-24 flex-wrap items-end justify-between gap-3">

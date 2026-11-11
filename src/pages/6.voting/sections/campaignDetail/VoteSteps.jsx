@@ -96,10 +96,16 @@ function MiniHeader({ titleId, participant, title, onBack }) {
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
-      <img src={participant.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_25%]" />
+      {participant ? (
+        <img src={participant.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_25%]" />
+      ) : (
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-300">
+          <Crown className="h-6 w-6" aria-hidden="true" />
+        </span>
+      )}
       <div className="min-w-0">
         <h2 id={titleId} className="truncate text-base font-bold text-text-primary">{title}</h2>
-        <p className="truncate text-xs text-text-muted">for {participant.fullName}</p>
+        {participant && <p className="truncate text-xs text-text-muted">for {participant.fullName}</p>}
       </div>
     </div>
   );
@@ -247,6 +253,8 @@ function GoogleButton({ render, onCredential, busy, disabled, voting }) {
   );
 }
 
+const SIGN_IN_TITLE = { vote: "Sign in to vote free", vip: "Sign in to become a VIP voter", status: "Sign in to see your VIP pass" };
+
 export function SignInStep({ titleId, participant, purpose = "vote", voterSignIn, signingIn, voting, error, onSignIn, onBack }) {
   const busy = Boolean(signingIn) || voting;
   const { live, providers } = voterSignIn;
@@ -260,12 +268,14 @@ export function SignInStep({ titleId, participant, purpose = "vote", voterSignIn
 
   return (
     <>
-      <MiniHeader titleId={titleId} participant={participant} title={purpose === "vip" ? "Sign in to become a VIP voter" : "Sign in to vote free"} onBack={busy ? undefined : onBack} />
+      <MiniHeader titleId={titleId} participant={participant} title={SIGN_IN_TITLE[purpose] ?? SIGN_IN_TITLE.vote} onBack={busy ? undefined : onBack} />
       <div className="flex flex-col gap-5 p-6">
         <p className="text-sm leading-relaxed text-text-secondary">
-          {purpose === "vip"
-            ? "Your VIP pass and event ticket are kept with your account, and your daily votes are given automatically every day of the campaign. Then it's on to PesaPal to pay."
-            : "Signing in makes sure everyone gets one free vote a day."}{" "}
+          {purpose === "status"
+            ? "Sign in with the same Google or Apple account you paid with, and your VIP pass, daily votes and ticket code show here."
+            : purpose === "vip"
+              ? "Your VIP pass and event ticket are kept with your account, and your daily votes are given automatically every day of the campaign. Then it's on to PesaPal to pay."
+              : "Signing in makes sure everyone gets one free vote a day."}{" "}
           We only see your name and email, never your password.
         </p>
 

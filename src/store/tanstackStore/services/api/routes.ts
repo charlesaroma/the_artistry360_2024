@@ -41,6 +41,7 @@ export const routes = {
   studioCampaigns: "voting/studio/campaigns",
   studioContestants: "voting/studio/contestants",
   studioVotingStats: "voting/studio/stats",
+  studioVipPasses: "voting/studio/vip-passes",
   organiserRequests: "organisers/requests",
   organizerLogin: "auth/organizer/login",
   organizerRefresh: "auth/organizer/refresh",

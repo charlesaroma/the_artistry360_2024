@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, NavLink, Navigate, useSearchParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Crown, Lock, Trophy, Users } from "lucide-react";
 
-import { trustsPaymentReturnParams, useCampaign, usePaymentReturn } from "@/store/tanstackStore/queries/site";
+import { trustsPaymentReturnParams, useCampaign, useMyVote, usePaymentReturn } from "@/store/tanstackStore/queries/site";
+import { useAuth } from "@/store/context/AuthContext";
 import { campaignSeo } from "@/seo/seo";
 import { useSeo } from "@/seo/useSeo";
 import PageLoader from "@/components/ui/PageLoader";
@@ -13,6 +14,7 @@ import VotingInfoBanner from "@/pages/6.voting/sections/campaignDetail/VotingInf
 import ParticipantCard from "@/pages/6.voting/sections/campaignDetail/ParticipantCard";
 import VoteWindow from "@/pages/6.voting/sections/campaignDetail/VoteWindow";
 import ShareSection from "@/pages/6.voting/sections/campaignDetail/ShareSection";
+import VipStatusCard from "@/pages/6.voting/sections/campaignDetail/VipStatusCard";
 import { CONTESTANT_PARAM } from "@/pages/6.voting/sections/campaignDetail/shareLinks";
 import { failureHint } from "@/utils/paymentFailure";
 import { campaignEndsAt } from "@/utils/voting";
@@ -37,6 +39,11 @@ export default function VotingCampaignDetail() {
   const { data, isLoading } = useCampaign(campaignId);
   const campaign = data?.campaign;
   useSeo(campaign && campaignSeo(campaign));
+  // A signed-in VIP voter sees their pass here, in place of the VIP button.
+  const { member } = useAuth();
+  const { vipStatus } = useMyVote(member?.id, campaignId);
+  // What signing in from this page is for: "status" is "Already a VIP voter? Sign in".
+  const [signInFor, setSignInFor] = useState("vote");
 
   // The contestant whose vote window is open, kept as an id so the window
   // shows the fresh count after a vote refreshes the leaderboard.
@@ -105,6 +112,16 @@ export default function VotingCampaignDetail() {
     setSelectedId(null);
     setInitialStep("vip");
     setInitialDone(null);
+    setSignInFor("vote");
+    setWindowOpen(true);
+  };
+
+  // A VIP voter back on a new phone or browser: sign in with the account they paid with.
+  const openVipSignIn = () => {
+    setSelectedId(null);
+    setInitialStep("signin");
+    setInitialDone(null);
+    setSignInFor("status");
     setWindowOpen(true);
   };
 
@@ -112,6 +129,7 @@ export default function VotingCampaignDetail() {
     setSelectedId(null);
     setInitialStep(null);
     setInitialDone(null);
+    setSignInFor("vote");
     setWindowOpen(false);
   };
 
@@ -200,14 +218,28 @@ export default function VotingCampaignDetail() {
                   Tap a contestant's photo to vote ·{" "}
                   <span className="font-semibold text-text-secondary">one free vote per day</span>
                 </p>
-                <button
-                  type="button"
-                  onClick={openVip}
-                  className="btn btn-vip mt-4 w-full"
-                >
-                  <Crown className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                  Become a VIP Voter · UGX {(campaign.vipPriceUGX || 90000).toLocaleString()}
-                </button>
+                {vipStatus.isVip ? (
+                  <VipStatusCard vipStatus={vipStatus} />
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={openVip}
+                      className="btn btn-vip mt-4 w-full"
+                    >
+                      <Crown className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                      Become a VIP Voter · UGX {(campaign.vipPriceUGX || 90000).toLocaleString()}
+                    </button>
+                    {!member && (
+                      <p className="mt-3 text-center text-xs text-text-muted">
+                        Already a VIP voter?{" "}
+                        <button type="button" onClick={openVipSignIn} className="cursor-pointer font-semibold text-amber-300 underline underline-offset-2 hover:text-amber-200">
+                          Sign in
+                        </button>
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             </div>
 
@@ -276,6 +308,7 @@ export default function VotingCampaignDetail() {
           participantId={selectedParticipant?.id}
           initialStep={initialStep}
           initialDone={initialDone}
+          initialSignInFor={signInFor}
           onClose={closeWindow}
         />
       )}

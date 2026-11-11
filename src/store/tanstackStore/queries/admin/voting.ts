@@ -4,7 +4,7 @@ import { infiniteQueryOptions, queryOptions, skipToken, useMutation, useQuery } 
 import * as campaigns from "../../services/voting/studioCampaignsApi";
 import * as organisers from "../../services/voting/organisersApi";
 import { checkPayment, listVoteOrders } from "../../services/voting/ordersApi";
-import { getVipPasses, getVoteSummary, listVotes, type VoteLedgerFilters } from "../../services/voting/voteAuditApi";
+import { emailVipPass, getVipPasses, getVoteSummary, listVotes, type VoteLedgerFilters } from "../../services/voting/voteAuditApi";
 import type { OrganiserRequest, StudioCampaign } from "../../services/types";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
@@ -136,3 +136,10 @@ export const organiserRequestsResource: CollectionResource<OrganiserRequest, nev
 /** Transactions › Check, for voting and streaming payments (Finance). */
 export { checkPayment };
 export type { PaymentCheck } from "../../services/voting/ordersApi";
+
+/** Email a VIP voter their pass again, with a note from the team if one is written. */
+export const useEmailVipPass = () =>
+  useMutation({
+    mutationFn: emailVipPass,
+    meta: { success: (r) => `VIP pass sent to ${(r as { to: string }).to}.` },
+  });

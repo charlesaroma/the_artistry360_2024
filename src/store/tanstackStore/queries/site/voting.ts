@@ -69,13 +69,16 @@ const myVoteKey = (voterId: string | undefined, campaignId: string) => [...membe
  * opens (a Date, or null when it's open now), and VIP. Nothing to ask while
  * signed out.
  */
-export function useMyVote(voterId: string | undefined, campaignId: string) {
-  const query = useQuery({
+export const myVoteQuery = (voterId: string | undefined, campaignId: string) =>
+  queryOptions({
     queryKey: myVoteKey(voterId, campaignId),
     queryFn: voterId ? ({ signal }) => getMyVote(voterId, campaignId, { signal }) : skipToken,
     staleTime: 30_000,
     meta: { label: "your vote" },
   });
+
+export function useMyVote(voterId: string | undefined, campaignId: string) {
+  const query = useQuery(myVoteQuery(voterId, campaignId));
   const next = query.data?.nextFreeVoteAt ? new Date(query.data.nextFreeVoteAt) : null;
   return {
     // The time passing while the window is open reopens the vote.

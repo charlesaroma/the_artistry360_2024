@@ -73,7 +73,10 @@ export interface VoteLedgerFilters {
 export interface VipPassRow {
   id: Id;
   memberId: Id;
-  voter: { voterRef: string; name?: string; email?: string };
+  /** Name, email and how they sign in for Super Admin and Moderator only. */
+  voter: { voterRef: string; name?: string; email?: string; signsInWith?: "google" | "apple" | null };
+  /** Their event ticket code: Super Admin and Moderator only. */
+  ticketCode?: string;
   contestantName: string | null;
   contestantNumber: number | null;
   dailyVotes: number;
@@ -160,4 +163,10 @@ export function getVipPasses(campaignId: Id, { signal }: RequestOptions = {}): P
     return http.list<VipPassRow>(`${routes.studioCampaigns}/${campaignId}/vip-passes`, { ...admin, signal }).then(({ items, meta }) => ({ items, identities: Boolean(meta?.identities) }));
   }
   return mockApi(() => ({ items: [], identities: true }), 250, signal);
+}
+
+/** Email a VIP voter their pass (daily votes, ticket code, the account to sign in with), with an optional note. */
+export function emailVipPass({ passId, note }: { passId: Id; note?: string }): Promise<{ to: string }> {
+  if (!useMockApi) return http.post<{ to: string }>(`${routes.studioVipPasses}/${passId}/email`, { ...(note ? { note } : {}) }, admin);
+  return mockApi(() => ({ to: "voter@example.com" }), 400);
 }

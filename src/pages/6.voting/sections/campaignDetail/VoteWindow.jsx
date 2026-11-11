@@ -1,10 +1,11 @@
 /* Vote Window */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { useAuth } from "@/store/context/AuthContext";
-import { useMyVote, useVoting } from "@/store/tanstackStore/queries/site";
+import { myVoteQuery, useMyVote, useVoting } from "@/store/tanstackStore/queries/site";
 import BuyVotesStep from "./BuyVotesStep";
 import PaymentFailedStep from "./PaymentFailedStep";
 import PesapalStep from "./PesapalStep";
@@ -21,7 +22,8 @@ import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
  * page's VIP button there's no contestant yet: the VIP step asks who gets
  * the instant votes.
  */
-export default function VoteWindow({ campaign, participants, participantId, onClose, initialStep, initialDone = null }) {
+export default function VoteWindow({ campaign, participants, participantId, onClose, initialStep, initialDone = null, initialSignInFor = "vote" }) {
+  const queryClient = useQueryClient();
   const { member, signInVoter, voterSignIn, signOut } = useAuth();
   const { castFreeVote, buyVotes, becomeVipVoter, setVipContestant, voting, buying, upgradingVip, switchingVip } = useVoting();
   const [step, setStep] = useState(initialStep ?? "choose");
@@ -29,8 +31,8 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   const [error, setError] = useState("");
   const [failure, setFailure] = useState(null); // { reference, kind, reason }: PesaPal turned the payment down
   const [signingIn, setSigningIn] = useState(null); // the provider being opened
-  // What signing in is for: the free vote, or paying for VIP (which is tied to the voter).
-  const [signInFor, setSignInFor] = useState("vote");
+  // What signing in is for: the free vote, paying for VIP (which is tied to the voter), or seeing a VIP pass already bought.
+  const [signInFor, setSignInFor] = useState(initialSignInFor);
   // The contestant this window is for; the VIP step can choose or change it.
   const [chosenId, setChosenId] = useState(participantId ?? null);
   const participant = participants.find((p) => p.id === chosenId) ?? null;
@@ -102,7 +104,9 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
       setDone({ kind: "free", votes: res.added, isVip: res.isVip });
       setStep("done");
     } catch (err) {
-      setError(err.message);
+      // A VIP voter who just signed in: no free vote to cast, so show them their pass instead.
+      if (err.code === "vip_auto") await queryClient.invalidateQueries({ queryKey: ["member"] });
+      else setError(err.message);
       setStep("choose");
     }
   });
@@ -131,7 +135,8 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     try {
       // Sign in and carry on with what was pressed, so the press isn't lost.
       const voter = await signInVoter(provider, idToken);
-      if (signInFor === "vip") await upgrade(voter);
+      if (signInFor === "status") await showPass(voter);
+      else if (signInFor === "vip") await upgrade(voter);
       else await vote(voter);
     } catch (err) {
       setError(err.message);
@@ -171,10 +176,24 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
       setDone({ kind: "vip", votes: res.dailyVotes, ticketCode: res.ticketCode });
       setStep("done");
     } catch (err) {
+      // Already a VIP voter (they just signed in): their pass, not an error.
+      if (err.code === "already_vip") {
+        await queryClient.invalidateQueries({ queryKey: ["member"] });
+        if (participant) setStep("choose");
+        else onClose();
+        return;
+      }
       setError(err.message);
       setStep("vip");
     }
   });
+
+  // "Already a VIP voter? Sign in": their pass shows on the campaign page; another account says so here.
+  const showPass = async (voter) => {
+    const status = await queryClient.fetchQuery({ ...myVoteQuery(voter.id, campaign.id), staleTime: 0 });
+    if (status.isVip) return onClose();
+    setError("This account isn't a VIP voter in this campaign. If you paid with another Google or Apple account, sign in with that one below.");
+  };
 
   // PesaPal settled the checkout (the server asked it).
   const onPaid = useCallback((order) => {
