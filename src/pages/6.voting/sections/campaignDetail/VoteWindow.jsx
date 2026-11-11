@@ -218,12 +218,14 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   const paying = step === "pay";
   // Choosing what to pay for takes two columns on a laptop, and scrolls inside its own header and Pay bar; the other steps stay narrow.
   const wide = step === "vip" || step === "buy";
-  // Short steps rise from the bottom of a phone's screen, only as tall as they need; the rest fill it.
-  const sheet = step === "signin" || step === "done" || step === "failed";
+  // On a phone, signing in is a small window in the middle; done and failed rise from the bottom,
+  // only as tall as they need; the rest fill the screen.
+  const centred = step === "signin";
+  const sheet = step === "done" || step === "failed";
 
   return createPortal(
-    // On a phone: full screen, or a sheet from the bottom for the short steps. From 640px up, a window over the page.
-    <div className={`fixed inset-0 z-1000 flex justify-center sm:items-center sm:p-4 ${sheet ? "items-end" : "items-center"}`}>
+    // On a phone: full screen, a small window in the middle, or a sheet from the bottom. From 640px up, a window over the page.
+    <div className={`fixed inset-0 z-1000 flex justify-center sm:items-center sm:p-4 ${sheet ? "items-end" : centred ? "items-center p-4" : "items-center"}`}>
       {/* Backdrop: a click closes. Out of the tab order; the X below is the keyboard way out. */}
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="absolute inset-0 cursor-pointer bg-surface-primary/85 backdrop-blur-md" />
 
@@ -236,7 +238,11 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
         className={`relative flex w-full flex-col border-white/10 bg-surface-card shadow-[0_24px_60px_rgba(0,0,0,0.6)] outline-none ${
           // PesaPal's form needs the room: the whole screen on a phone, a wider window otherwise.
           paying ? "h-dvh overflow-hidden sm:h-[92dvh] sm:max-w-2xl sm:rounded-3xl sm:border" : `sm:h-auto sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl sm:border ${
-                sheet ? "max-h-[92dvh] overflow-y-auto rounded-t-3xl border-t pb-[env(safe-area-inset-bottom)]" : `h-dvh ${wide ? "overflow-hidden lg:max-w-[860px]" : "overflow-y-auto"}`
+                centred
+                  ? "max-h-[92dvh] overflow-y-auto rounded-3xl border"
+                  : sheet
+                    ? "max-h-[92dvh] overflow-y-auto rounded-t-3xl border-t pb-[env(safe-area-inset-bottom)]"
+                    : `h-dvh ${wide ? "overflow-hidden lg:max-w-[860px]" : "overflow-y-auto"}`
               }`
         }`}
       >
