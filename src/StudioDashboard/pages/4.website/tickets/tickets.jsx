@@ -25,6 +25,31 @@ const CHIP = {
 };
 
 // `seats` is the total on offer, or null when any type has no limit (there is no total then).
+const dayOf = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** A News & Events draft made from a ticket: same title and day, the poster, the venue and the description. */
+const eventPostFrom = (t, ticketEventId) => {
+  const date = dayOf(t.startsAt) || new Date().toISOString().split("T")[0];
+  const endDate = t.endsAt ? dayOf(t.endsAt) : "";
+  const text = String(t.description ?? "").trim() || t.title;
+  return {
+    title: t.title,
+    excerpt: text.length > 180 ? `${text.slice(0, 177).trimEnd()}...` : text,
+    content: text,
+    location: t.venue ?? "",
+    category: "Event",
+    date,
+    ...(endDate && endDate > date ? { endDate } : {}),
+    image: t.image ?? "",
+    status: "Draft",
+    ...(ticketEventId ? { ticketEventId } : {}),
+  };
+};
+
 const soldTotals = (e) => ({
   sold: e.types.reduce((n, t) => n + (t.sold ?? 0), 0),
   seats: e.types.some((t) => isUnlimited(t.seats)) ? null : e.types.reduce((n, t) => n + t.seats, 0),
@@ -235,9 +260,12 @@ export default function StudioTickets() {
         <TicketForm
           event={editing === "new" ? null : editing}
           onCancel={closeEditor}
-          onSave={async (data, articleId) => {
+          onSave={async (data, articleId, makePost) => {
             const saved = await (editing === "new" ? tickets.create(data) : tickets.update(editing.id, data));
-            await syncArticle(editing === "new" ? saved.id : editing.id, articleId);
+            const ticketId = editing === "new" ? saved.id : editing.id;
+            await syncArticle(ticketId, articleId);
+            // A draft Event post with the ticket's title and day, so the two match (or are linked, when the server holds links).
+            if (makePost) await news.create(eventPostFrom(data, eventTicketLink ? ticketId : undefined));
             closeEditor();
           }}
         />
