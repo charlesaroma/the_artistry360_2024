@@ -1,5 +1,6 @@
 /* Studio Constants */
 import {
+  Bell,
   HandCoins,
   MessageSquare,
   Handshake,
@@ -83,6 +84,6 @@ export const STUDIO_NAV = [
   },
   // Finance and Super Admins only (`roles`): the developers' share of every payment, and its payouts.
   { id: "maintenance", roles: ["super-admin", "finance"], items: [{ to: "/studio/maintenance", label: "System maintenance", icon: Wrench }] },
-  { id: "settings", items: [{ to: "/studio/settings", label: "Settings", icon: Settings }] },
+  { id: "settings", items: [{ to: "/studio/notifications", label: "Notifications", icon: Bell, badge: "notifications" }, { to: "/studio/settings", label: "Settings", icon: Settings }] },
 ];
 
