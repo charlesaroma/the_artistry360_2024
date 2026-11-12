@@ -3,7 +3,9 @@
 // is the shape the API uses. The editor shows them as ONE list across all options so
 // you can see who has a code at a glance; these helpers go between the two.
 // Pure functions: they return new arrays and never touch the form.
-import { newAccessCode, normalizeAccessCode } from "@/utils/tickets";
+import { formatUGX } from "@/utils/formatCurrency";
+import { WHATSAPP_DISPLAY } from "@/utils/siteContact";
+import { newAccessCode, normalizeAccessCode, ticketUrl, ticketWhenRange } from "@/utils/tickets";
 
 export const newCodeId = () => `ac_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -74,8 +76,54 @@ export function codesToText(types = []) {
     .join("\n\n");
 }
 
-/** Rows for the CSV download. */
-export const codesCsvRows = (types = []) => flattenCodes(types).map((c) => [c.label, String(c.code).trim().toUpperCase(), c.typeName, c.maxUses, c.used]);
+/**
+ * Who a sale's access code was given to ("Namirembe High School"), or "" when it has no label or no code. Codes are
+ * compared ignoring case, spaces and dashes, as the server does.
+ */
+export function codeLabelOf(event, accessCode) {
+  const wanted = normalizeAccessCode(accessCode);
+  if (!wanted) return "";
+  for (const t of event?.types ?? []) {
+    const hit = (t.accessCodes ?? []).find((c) => normalizeAccessCode(c.code) === wanted);
+    if (hit) return hit.label ?? "";
+  }
+  return "";
+}
+
+/**
+ * The link to give a school: the ticket page with its option and code already in the address, so one tap opens it
+ * unlocked. "" until the ticket and the option are saved (they need an id).
+ */
+export function inviteLink(event, typeId, code, origin) {
+  const c = String(code ?? "").trim().toUpperCase();
+  if (!event?.id || !typeId || !c) return "";
+  return `${ticketUrl(event.id, origin)}?type=${encodeURIComponent(typeId)}&code=${encodeURIComponent(c)}`;
+}
+
+/** The message to paste into WhatsApp for one code: what it buys, the link, the code, how to pay, how to ask. */
+export function inviteMessage({ event, type, code, link }) {
+  const n = Number(code.maxUses) || 0;
+  const when = ticketWhenRange(event.startsAt, event.endsAt);
+  return [
+    `Hello ${(code.label || "").trim() || "there"},`,
+    "",
+    `Your code covers ${n} ticket${n === 1 ? "" : "s"} for ${event.title}${event.venue ? ` at ${event.venue}` : ""}.`,
+    ...(when ? [when] : []),
+    `Option: ${(type.name ?? "").trim()} at ${formatUGX(type.priceUGX)} each.`,
+    "",
+    "Open this link and your code is already entered:",
+    link,
+    "",
+    `Or type the code yourself: ${String(code.code).trim().toUpperCase()}`,
+    "Pay securely with MTN MoMo, Airtel Money or a card.",
+    "",
+    `Questions? WhatsApp ${WHATSAPP_DISPLAY} (The Artistry360).`,
+  ].join("\n");
+}
+
+/** Rows for the CSV download (with each code's link once the ticket is saved). */
+export const codesCsvRows = (types = [], event = null, origin) =>
+  flattenCodes(types).map((c) => [c.label, String(c.code).trim().toUpperCase(), c.typeName, c.maxUses, c.used, inviteLink(event, types[c.typeIndex]?.id, c.code, origin)]);
 
 /** Names of code-only options that have no codes yet: nobody could buy them. */
 export const optionsWithoutCodes = (types = []) =>
