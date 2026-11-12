@@ -140,6 +140,7 @@ export function buyTickets({ eventId, items, buyer, answers }: BuyTicketsInput):
       const a = answers?.[q.id]?.trim() ?? "";
       if (q.required && !a) throw new ApiError(`Please answer: ${q.label}`, 422);
       if (a && q.kind === "choice" && !q.options?.includes(a)) throw new ApiError(`Choose one of the options for: ${q.label}`, 422);
+      if (a && q.kind === "agree" && a !== "Yes") throw new ApiError(`Please tick: ${q.label}`, 422);
       if (a.length > 120) throw new ApiError(`Keep the answer to ${q.label} under 120 characters.`, 422);
     }
     // Seats first, so a failed order sells nothing.
