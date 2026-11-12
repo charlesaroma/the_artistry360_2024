@@ -92,7 +92,7 @@ export default function DetailsFields() {
 
       <fieldset>
         <legend className="mb-1 text-xs font-bold uppercase tracking-widest text-text-secondary">Content warnings</legend>
-        <p className="mb-3 text-xs text-text-muted">Shown with the rating on the title page and when the film starts, so parents can decide.</p>
+        <p className="mb-3 text-xs text-text-muted">Shown when the film starts, next to the rating, so parents can decide.</p>
         <div className="flex flex-wrap gap-2">
           {/* Warnings are stored on the title by name; the stream site shows them as written. */}
           {advisoryList.map((a) => {
