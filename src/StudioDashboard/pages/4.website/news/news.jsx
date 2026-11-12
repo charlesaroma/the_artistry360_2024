@@ -1,7 +1,7 @@
 /* Studio News And Events */
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { eventTicketLink, newsResource, ticketEventsResource, useCollection, useOptionLists } from "@/store/tanstackStore/queries/admin";
+import { eventPaymentLink, eventTicketLink, newsResource, ticketEventsResource, useCollection, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import NewsHeader from "@/StudioDashboard/pages/4.website/news/sections/NewsHeader";
@@ -11,9 +11,10 @@ import ArticleForm from "@/StudioDashboard/pages/4.website/news/sections/Article
 import TicketForm from "@/StudioDashboard/pages/4.website/tickets/sections/TicketForm";
 import Icon from "@/components/ui/Icon";
 import { List, Newspaper, Search } from "lucide-react";
+import { isHttpsUrl } from "@/utils/links";
 import { matchTicketForEvent } from "@/utils/tickets";
 
-const EMPTY_ARTICLE = { title: "", excerpt: "", content: "", location: "", category: "Blog", date: "", image: "", status: "Draft" };
+const EMPTY_ARTICLE = { title: "", excerpt: "", content: "", location: "", category: "Blog", date: "", image: "", status: "Draft", paymentUrl: "" };
 
 // What a new ticket starts with when it is made from an article. The time is a starting guess to check.
 const ticketPrefill = (a) => ({
@@ -26,11 +27,16 @@ const ticketPrefill = (a) => ({
 
 // The ticket link goes to the server only when it has the field; a link on a non-Event article is dropped.
 const forServer = (data) => {
-  const { ticketEventId, ...rest } = data;
+  const { ticketEventId, paymentUrl, ...base } = data;
+  // The payment link likewise: only when the server has the field, only on Events, empty clears it.
+  const rest = eventPaymentLink ? { ...base, paymentUrl: data.category === "Event" && paymentUrl?.trim() ? paymentUrl.trim() : null } : base;
   if (!eventTicketLink) return rest;
   if (ticketEventId && data.category === "Event") return { ...rest, ticketEventId };
   return ticketEventId === undefined ? rest : { ...rest, ticketEventId: null };
 };
+
+/** A payment link that is typed but is not a full https:// address. */
+const badPaymentLink = (a) => eventPaymentLink && a.category === "Event" && Boolean(a.paymentUrl?.trim()) && !isHttpsUrl(a.paymentUrl.trim());
 
 const pad = (n) => String(n).padStart(2, "0");
 const localIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -131,7 +137,7 @@ const StudioNews = () => {
 
   const handleAdd = async (e) => {
     e.preventDefault();
-    if (news.isSaving) return;
+    if (news.isSaving || badPaymentLink(formData)) return;
     try {
       const created = await news.create(
         forServer({
@@ -149,7 +155,7 @@ const StudioNews = () => {
 
   const handleEdit = async (e) => {
     e.preventDefault();
-    if (news.isSaving) return;
+    if (news.isSaving || badPaymentLink(formData)) return;
     try {
       await news.update(selectedArticle.id, forServer(formData));
       await moveTicketHere(formData.ticketEventId, selectedArticle.id);
