@@ -10,7 +10,8 @@ import TicketOverview from "@/components/tickets/TicketOverview";
 import PageLoader from "@/components/ui/PageLoader";
 import { ticketSeo } from "@/seo/seo";
 import { useSeo } from "@/seo/useSeo";
-import { useEvents, usePaymentReturn, useTicketEvent } from "@/store/tanstackStore/queries/site";
+import { useTicketedEvents } from "@/components/tickets/useEventTickets";
+import { usePaymentReturn, useTicketEvent } from "@/store/tanstackStore/queries/site";
 import IssuedTickets from "./sections/IssuedTickets";
 import PayDialog from "./sections/PayDialog";
 import TicketPurchase from "./sections/TicketPurchase";
@@ -20,7 +21,7 @@ export default function TicketDetailPage() {
   const [params] = useSearchParams();
   const { data: event, isLoading } = useTicketEvent(id);
   // The news post this ticket is for, when it has one (the post holds the link).
-  const { data: posts = [] } = useEvents();
+  const { data: posts = [] } = useTicketedEvents();
   const post = posts.find((p) => p.ticketEventId === id);
   useSeo(event && ticketSeo(event));
 
