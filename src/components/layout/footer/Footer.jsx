@@ -4,7 +4,7 @@ import { Code, Users, Zap } from "lucide-react";
 import { Instagram, TikTok, WhatsApp, YouTube } from "@/components/ui/BrandIcons";
 import { NavLink } from "react-router-dom";
 import { useCommunity } from "@/store/tanstackStore/queries/site";
-import { communityLink, whatsappLink } from "@/utils/siteContact";
+import { SOCIAL_LINKS, communityLink, whatsappLink } from "@/utils/siteContact";
 
 const Footer = () => {
   // The WhatsApp Channel or Group the Studio set up; nothing shows while it is off.
@@ -105,7 +105,7 @@ const Footer = () => {
           </h3>
           <div className="flex gap-4 justify-center md:justify-start mt-2">
             <a
-              href="https://www.tiktok.com/@theartistry360"
+              href={SOCIAL_LINKS.tiktok}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TikTok"
@@ -114,7 +114,7 @@ const Footer = () => {
               <Icon icon={TikTok} className="w-5 h-5" />
             </a>
             <a
-              href="https://www.instagram.com/theartistry360/"
+              href={SOCIAL_LINKS.instagram}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
@@ -123,7 +123,7 @@ const Footer = () => {
               <Icon icon={Instagram} className="w-5 h-5" />
             </a>
             <a
-              href="https://www.youtube.com/@theartistry360"
+              href={SOCIAL_LINKS.youtube}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube"

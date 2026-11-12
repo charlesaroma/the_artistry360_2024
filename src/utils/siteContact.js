@@ -24,3 +24,10 @@ export function communityLink(community) {
   const url = [community.groupUrl, community.channelUrl].find((u) => u && isHttpsUrl(u));
   return url ? { url, label: "Join the community" } : null;
 }
+
+/** The Artistry360's social accounts (the footer and the empty gallery link to them). */
+export const SOCIAL_LINKS = {
+  tiktok: "https://www.tiktok.com/@theartistry360",
+  instagram: "https://www.instagram.com/theartistry360/",
+  youtube: "https://www.youtube.com/@theartistry360",
+};
