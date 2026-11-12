@@ -2,8 +2,9 @@
 // Pick how many of each type, give your details, pay. No account: PesaPal
 // knows the payer. The price is only shown here; the server prices the order
 // from the ticket types and checks the seats.
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
@@ -11,7 +12,7 @@ import PriceBreakdown from "@/components/payments/PriceBreakdown";
 import BeforeYouPay from "@/components/payments/BeforeYouPay";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { useBuyTickets, useCharges } from "@/store/tanstackStore/queries/site";
+import { useBuyTickets, useCharges, useUnlockTicketType } from "@/store/tanstackStore/queries/site";
 import { FEE_LABEL } from "@/utils/charges";
 import { formatUGX } from "@/utils/formatCurrency";
 import { maxPerOrderOf, priceLabel, ticketWhen } from "@/utils/tickets";
@@ -24,10 +25,16 @@ const baseSchema = z.object({
   phone: z.string().trim().min(7, "Enter a phone number we can reach you on.").max(20),
 });
 
+/** What a required question needs to be answered: a choice made, a tick given, or some text. */
+const requiredAnswer = (q) =>
+  q.kind === "agree"
+    ? z.string().refine((v) => v === "Yes", "Please tick this to continue.")
+    : z.string().trim().min(1, q.kind === "choice" ? "Please choose one." : "Please answer this.").max(120);
+
 /** The buyer's details plus an answer per question; a required one cannot be blank. */
 const schemaFor = (questions = []) =>
   baseSchema.extend({
-    answers: z.object(Object.fromEntries(questions.map((q) => [q.id, q.required ? z.string().trim().min(1, q.kind === "choice" ? "Please choose one." : "Please answer this.").max(120) : z.string().trim().max(120)]))),
+    answers: z.object(Object.fromEntries(questions.map((q) => [q.id, q.required ? requiredAnswer(q) : z.string().trim().max(120)]))),
   });
 
 function Step({ n }) {
@@ -40,7 +47,49 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
   const [unlocked, setUnlocked] = useState({}); // typeId -> { code, remaining } for locked types the buyer opened
   const [error, setError] = useState("");
   const buy = useBuyTickets();
-  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schemaFor(event.questions)), defaultValues: { name: "", email: "", phone: "", answers: {} } });
+
+  // A school's own link (/tickets/:id?type=…&code=…): the code is read once, taken off the address (so it is not
+  // left in history or a screenshot), and tried on the locked options. A wrong or used-up code leaves the box
+  // filled in with the usual message. Only one request per option; the server answers every failure the same way.
+  const [params, setParams] = useSearchParams();
+  const [fromLink] = useState(() => ({ code: (params.get("code") ?? "").trim(), type: params.get("type") ?? "" }));
+  const lockedOpen = event.types.filter((t) => t.locked && t.window === "open" && !t.soldOut);
+  const [linking, setLinking] = useState(Boolean(fromLink.code) && lockedOpen.length > 0);
+  const [linkFailed, setLinkFailed] = useState(null); // { typeId, code, message }
+  const unlock = useUnlockTicketType();
+  useEffect(() => {
+    if (params.has("code") || params.has("type")) setParams((p) => { p.delete("code"); p.delete("type"); return p; }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+  useEffect(() => {
+    if (!fromLink.code) return undefined;
+    if (lockedOpen.length === 0) return undefined;
+    // The option named in the link first, then any other locked one.
+    const order = [...lockedOpen.filter((t) => t.id === fromLink.type), ...lockedOpen.filter((t) => t.id !== fromLink.type)];
+    let cancelled = false;
+    (async () => {
+      let message = "";
+      for (const t of order) {
+        try {
+          const { remaining } = await unlock.mutateAsync({ eventId: event.id, typeId: t.id, code: fromLink.code });
+          if (cancelled) return;
+          setUnlocked((c) => ({ ...c, [t.id]: { code: fromLink.code, remaining } }));
+          setQty((q) => ({ ...q, [t.id]: Math.max(0, Math.min(1, remaining, t.seatsLeft)) }));
+          setLinking(false);
+          return;
+        } catch (e) {
+          message = e?.message || "We could not check that code. Check your connection and try again.";
+        }
+      }
+      if (cancelled) return;
+      setLinkFailed({ typeId: order[0].id, code: fromLink.code, message });
+      setLinking(false);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
+  const { register, control, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schemaFor(event.questions)), defaultValues: { name: "", email: "", phone: "", answers: {} } });
 
   const count = Object.values(qty).reduce((n, v) => n + v, 0);
   const subtotal = event.types.reduce((sum, t) => sum + (qty[t.id] ?? 0) * t.priceUGX, 0);
@@ -91,10 +140,12 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
     <form onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-surface-card p-5 sm:p-6">
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-1 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-text-secondary"><Step n={1} /> Choose tickets</legend>
+        {linking && <p role="status" className="text-caption font-semibold text-text-secondary">Checking your code…</p>}
         {event.types.map((t) => {
           // A locked type (not sold out, on sale) waits for its code before it can be chosen.
           if (isLocked(t) && t.window === "open" && !t.soldOut) {
-            return <UnlockRow key={t.id} eventId={event.id} type={t} onUnlocked={(u) => setUnlocked((c) => ({ ...c, [t.id]: u }))} />;
+            const failed = linkFailed?.typeId === t.id ? linkFailed : null;
+            return <UnlockRow key={`${t.id}${failed ? "-retry" : ""}`} eventId={event.id} type={t} initialCode={failed?.code} initialError={failed?.message} onUnlocked={(u) => setUnlocked((c) => ({ ...c, [t.id]: u }))} />;
           }
           const others = count - (qty[t.id] ?? 0);
           const max = Math.max(0, Math.min(t.seatsLeft, codeRoom(t), limit - others));
@@ -126,7 +177,24 @@ export default function TicketPurchase({ event, onIssued, onCheckout }) {
         <Field label="Email" type="email" autoComplete="email" input={register("email")} error={errors.email?.message} hint="Your tickets are sent here." />
         <Field label="Phone" type="tel" inputMode="tel" autoComplete="tel" input={register("phone")} error={errors.phone?.message} />
         {(event.questions ?? []).map((q) => (
-          q.kind === "choice"
+          q.kind === "agree"
+            ? (
+              <Controller
+                key={q.id}
+                name={`answers.${q.id}`}
+                control={control}
+                render={({ field }) => (
+                  <div className="flex flex-col gap-1.5">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5">
+                      <input type="checkbox" checked={field.value === "Yes"} onChange={(e) => field.onChange(e.target.checked ? "Yes" : "")} onBlur={field.onBlur} aria-invalid={Boolean(errors.answers?.[q.id]) || undefined} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-brand" />
+                      <span className="text-small text-text-primary">{q.label}{q.required ? "" : " (optional)"}</span>
+                    </label>
+                    {errors.answers?.[q.id]?.message && <p role="alert" className="text-caption font-semibold text-danger">{errors.answers[q.id].message}</p>}
+                  </div>
+                )}
+              />
+            )
+          : q.kind === "choice"
             ? <Field key={q.id} label={q.required ? q.label : `${q.label} (optional)`} options={[{ value: "", label: "Choose…" }, ...(q.options ?? []).map((o) => ({ value: o, label: o }))]} input={register(`answers.${q.id}`)} error={errors.answers?.[q.id]?.message} />
             : <Field key={q.id} label={q.required ? q.label : `${q.label} (optional)`} input={register(`answers.${q.id}`)} error={errors.answers?.[q.id]?.message} />
         ))}
