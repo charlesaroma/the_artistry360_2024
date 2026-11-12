@@ -14,10 +14,13 @@ export const SALE_STATUS = {
 /**
  * `onVoid(sale)` and `onResend(sale)` are given only to people who may use
  * them. Void shows for tickets not yet used; Resend for any ticket with an email that isn't void.
+ * `givenTo(sale)` adds a "Given to" column (the school or group whose access code was used); only passed for
+ * tickets that have code-only options.
  */
-export const makeSaleColumns = ({ onVoid, onResend } = {}) => [
+export const makeSaleColumns = ({ onVoid, onResend, givenTo } = {}) => [
   { accessorKey: "code", header: "Ticket", cell: ({ getValue }) => <span className="font-mono text-sm font-bold tracking-wider text-text-primary">{getValue()}</span> },
   { accessorKey: "typeName", header: "Type", cell: ({ getValue }) => <span className="text-sm text-text-secondary">{getValue()}</span> },
+  ...(givenTo ? [{ id: "givenTo", accessorFn: (s) => givenTo(s), header: "Given to", cell: ({ getValue }) => <span className="text-sm text-text-secondary">{getValue() || "—"}</span> }] : []),
   {
     id: "buyer",
     accessorFn: (s) => s.buyerName,
