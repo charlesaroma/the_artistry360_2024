@@ -306,6 +306,8 @@ Some tickets are only for certain people. Example, **The Holiday Camp Break**: *
 - **Studio, ticket form:** each type has a "Restricted: only people with a code can buy this" tick. When on, a list of codes (given to, code, tickets allowed, used, copy, remove) and "Add a code" (a readable `ABCD-EFGH` is made for you; you can edit it). A restricted type with no codes shows "nobody can buy this ticket type until you add one".
 - **Website checkout:** a locked type shows its name and price with "Needs an access code", a code box and **Unlock**. A good code opens the type for that order ("your code covers N tickets") and the quantity is capped by what the code still allows as well as seats and the order limit. Each locked item sends its `accessCode` with the order.
 - Nothing about this changes tickets that are not restricted.
+- **A school's own link:** `/tickets/:id?type=<optionId>&code=<CODE>` opens checkout with that option unlocked (one `unlock` request; with no `type`, each locked option is tried in turn). The code is removed from the address bar after it is read, and a wrong or used-up code leaves the box filled with the usual single message. The Studio's access-codes step has **Copy link** and **Copy message** per code (a WhatsApp-ready text with the option, price, link, code and number), and the codes CSV has a **Link** column; both need the ticket saved first.
+- **Who bought with which code:** sales are matched to the school by `TicketSale.accessCode` (ignoring case, spaces and dashes). The Studio sales list and CSV get a **Given to** column and the check-in result shows **Given to: <school>** under the option, so gate staff can ask for the student ID. This only needs `accessCode` on the sale (§13.6) and on the check-in result's ticket.
 
 ---
 
@@ -328,3 +330,23 @@ Two things the client's **Holiday Camp Break** (6 to 9 December, Sese Island, pl
 ## What stays with us (frontends)
 
 The ticket pages and QR codes, the Studio screens, the Copy link and the title form's ticket picker, SEO for ticket pages, and switching the services from mocks to these endpoints one at a time as you confirm each. Questions: ask here and we will answer in this file.
+
+---
+
+## 15. A "tick to agree" checkout question (new, optional)
+
+For events with young attendees (The Holiday Camp Break: "All attendants must provide parents' consent") the buyer ticks **"I have my parent or guardian's consent to attend"** before paying.
+
+**What you need to do:** accept a third checkout question kind, `agree`, next to `text` and `choice`:
+
+```jsonc
+TicketQuestion { id, label, kind: "text" | "choice" | "agree", options?, required }
+```
+
+- `agree` has no `options`. The buyer's answer in `answers[questionId]` is the string `"Yes"` (or empty when not ticked and the question is not required).
+- When `required`, refuse the order with the usual `422` unless the answer is exactly `"Yes"`; when not required, accept `""` or `"Yes"` and nothing else.
+- Return the answer with the sale like any other answer (it appears in the Studio's CSV and sales).
+- Tell us when it is deployed so we add **`VITE_TICKET_AGREE_QUESTIONS=true`** to the Studio's `.env.production`. Until then the Studio does not offer the option and sends nothing new; put the consent sentence in the ticket's **Terms**, which buyers already see before paying.
+
+**Frontend:** the Studio's Rules step offers a **Parent consent** preset and "A tick to agree" as an answer kind; checkout shows it as a checkbox with a clear message when it is missing.
+
