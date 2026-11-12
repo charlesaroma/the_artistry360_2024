@@ -1,1 +1,7 @@
-/* /index.html 200
+# The old Studio address (it also redirects inside the app, but crawlers want a real redirect).
+/admin /studio 301
+/admin/* /studio 301
+
+# Everything else is the single-page app. Addresses the site does not have are answered with a real 404 by
+# netlify/edge-functions/seo.js (this rule only supplies the page shell).
+/*  /index.html  200
