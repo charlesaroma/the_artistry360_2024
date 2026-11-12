@@ -13,6 +13,7 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import { eventTicketCodes, eventTicketLink, newsResource, useCollection } from "@/store/tanstackStore/queries/admin";
 import { cn } from "@/utils/cn";
+import { matchTicketForEvent } from "@/utils/tickets";
 import BasicsStep from "./editor/BasicsStep";
 import CodesStep from "./editor/CodesStep";
 import OptionsStep from "./editor/OptionsStep";
@@ -86,6 +87,12 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
   const linkedArticle = event ? articles.items.find((a) => a.ticketEventId === event.id) : null;
   const [chosenArticle, setChosenArticle] = useState(null); // null = untouched
   const articleId = chosenArticle ?? linkedArticle?.id ?? "";
+
+  // Optional: make the News & Events post for this ticket. Offered while the ticket has no post yet (a post
+  // already linked, picked above, or matched by title and day means there is nothing to create).
+  const [makePost, setMakePost] = useState(false);
+  const hasPost = Boolean(articleId) || (event && articles.items.some((a) => a.category === "Event" && matchTicketForEvent(a, [event], { drafts: true })));
+  const eventPost = hasPost ? null : { value: makePost, onChange: setMakePost };
   const newsLink = eventTicketLink && articles.items.length > 0
     ? {
         value: articleId,
@@ -116,7 +123,7 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
       setSaving(true);
       setProblem("");
       try {
-        await onSave(fromTicketForm(values), eventTicketLink ? articleId : undefined);
+        await onSave(fromTicketForm(values), eventTicketLink ? articleId : undefined, makePost && !hasPost);
       } catch (e) {
         setProblem(e?.message || "That did not save. Try again.");
         setSaving(false);
@@ -129,7 +136,7 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
     },
   );
 
-  const dirty = form.formState.isDirty || chosenArticle !== null;
+  const dirty = form.formState.isDirty || chosenArticle !== null || makePost;
   const requestClose = () => (dirty ? setConfirmClose(true) : onCancel());
 
   const footer = (
@@ -190,7 +197,7 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
                 <h3 className="text-subheading text-text-primary">{info.title}</h3>
                 <p className="mt-1 text-small text-text-muted">{info.text}</p>
               </header>
-              {current === "basics" && <BasicsStep newsLink={newsLink} />}
+              {current === "basics" && <BasicsStep newsLink={newsLink} eventPost={eventPost} />}
               {current === "when" && <WhenWhereStep />}
               {current === "options" && <OptionsStep />}
               {current === "codes" && <CodesStep />}
