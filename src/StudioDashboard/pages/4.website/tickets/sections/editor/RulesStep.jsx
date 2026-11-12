@@ -4,6 +4,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
+import { ticketAgreeQuestions } from "@/store/tanstackStore/queries/admin";
 import { MAX_TICKETS_CEILING } from "@/utils/tickets";
 import QuestionRow from "../QuestionRow";
 import { QUESTION_PRESETS } from "../ticketSchema";
@@ -25,7 +26,7 @@ export default function RulesStep() {
         {questions.fields.length < 8 && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-widest text-text-muted">Add</span>
-            {QUESTION_PRESETS.map((p) => <Button key={p.label} variant="ghost" onClick={() => questions.append({ ...p.question })}><Plus className="h-4 w-4" aria-hidden="true" /> {p.label}</Button>)}
+            {QUESTION_PRESETS.filter((p) => !p.agree || ticketAgreeQuestions).map((p) => <Button key={p.label} variant="ghost" onClick={() => questions.append({ ...p.question })}><Plus className="h-4 w-4" aria-hidden="true" /> {p.label}</Button>)}
             <Button variant="ghost" onClick={() => questions.append({ label: "", kind: "text", optionsText: "", required: false })}><Plus className="h-4 w-4" aria-hidden="true" /> Your own</Button>
           </div>
         )}
@@ -37,7 +38,7 @@ export default function RulesStep() {
           <p className="mt-1 text-small text-text-muted">What buyers agree to.</p>
         </div>
         <Field label="Most tickets in one order" type="number" inputMode="numeric" className="max-w-48" input={register("maxPerOrder")} error={errors.maxPerOrder?.message} hint={`1 to ${MAX_TICKETS_CEILING}.`} />
-        <Field label="Terms and house rules (optional)" as="textarea" rows={5} input={register("terms")} error={errors.terms?.message} hint="Refunds, age limits, what not to bring. Shown on the event page and the receipt. Empty uses the standard terms." />
+        <Field label="Terms and house rules (optional)" as="textarea" rows={5} input={register("terms")} error={errors.terms?.message} hint="Refunds, age limits, what not to bring. For young attendees add: All attendants must provide their parent or guardian's consent. Shown on the event page and the receipt. Empty uses the standard terms." />
       </section>
     </div>
   );
