@@ -3,7 +3,7 @@
 // (store/tanstackStore/services/studio/inboxApi.ts). Opening one marks it read
 // and goes to its page.
 import { useCallback, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Bell } from "lucide-react";
 
 import { cn } from "@/utils/cn";
@@ -85,6 +85,13 @@ export default function NotificationsMenu() {
               Mark all as read
             </button>
           )}
+          <Link
+            to="/studio/notifications"
+            onClick={close}
+            className="block border-t border-border-subtle px-4 py-3 text-center text-xs font-bold text-text-secondary hover:bg-white/5 hover:text-text-primary"
+          >
+            See all notifications
+          </Link>
         </div>
       )}
     </div>
