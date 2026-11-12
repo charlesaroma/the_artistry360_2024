@@ -43,6 +43,13 @@ export const pricingV2 = useMockApi || import.meta.env?.VITE_PRICING_V2 === "tru
 export const eventTicketLink = useMockApi || import.meta.env?.VITE_EVENT_TICKET_LINK === "true";
 
 /**
+ * A payment link on an Event article (`Article.paymentUrl`), for events paid outside the ticket system; it shows
+ * as "Pay for event". On in demo mode; against the live API only once the server has the field (set
+ * VITE_EVENT_PAYMENT_LINK=true). Until then nothing new is sent.
+ */
+export const eventPaymentLink = useMockApi || import.meta.env?.VITE_EVENT_PAYMENT_LINK === "true";
+
+/**
  * Restricted ticket types with access codes (docs/20 §13). On in demo mode; against the live API only once
  * the server enforces them (set VITE_TICKET_ACCESS_CODES=true). Until then nothing new is shown or sent.
  */
