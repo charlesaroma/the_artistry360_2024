@@ -4,12 +4,15 @@
 
 import Button from "@/components/ui/Button";
 import { formatDateTime } from "@/utils/format";
+import { codeLabelOf } from "./codesModel";
 import { LOOK } from "./checkInLook";
 
 
-export default function CheckInResult({ answer, onNext }) {
+export default function CheckInResult({ answer, onNext, event = null }) {
   const look = LOOK[answer.result];
   const t = answer.ticket;
+  // A code-only option: who the code was given to, so the door can ask for their school ID.
+  const givenTo = t?.accessCode ? codeLabelOf(event, t.accessCode) : "";
   return (
     <div role="status" aria-live="assertive" className={`flex flex-col items-center gap-4 rounded-3xl border p-8 text-center ${look.box}`}>
       <look.Icon className={`h-20 w-20 ${look.text}`} aria-hidden="true" />
@@ -20,6 +23,7 @@ export default function CheckInResult({ answer, onNext }) {
           <dd className="font-mono text-lg font-bold tracking-wider">{t.code}</dd>
           <dt className="sr-only">Type</dt>
           <dd className="text-xl font-semibold">{t.typeName}</dd>
+          {givenTo && (<><dt className="sr-only">Given to</dt><dd className="text-base font-semibold text-brand">Given to: {givenTo}</dd></>)}
           <dt className="sr-only">Buyer</dt>
           <dd className="text-text-secondary">{t.buyerName}{t.source === "complimentary" ? " · guest" : ""}</dd>
           {answer.result === "used" && t.usedAt && <dd className="mt-1 text-sm font-semibold text-warning">Checked in {formatDateTime(t.usedAt)}</dd>}
