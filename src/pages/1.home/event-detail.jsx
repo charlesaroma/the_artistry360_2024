@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { ArrowLeft, Check, Share2 } from "lucide-react";
 
-import { useEvent, useEvents } from "@/store/tanstackStore/queries/site";
+import { useTicketedEvent, useTicketedEvents } from "@/components/tickets/useEventTickets";
 import PageLoader from "@/components/ui/PageLoader";
 import Icon from "@/components/ui/Icon";
 import EventArticle from "@/components/news/EventArticle";
@@ -18,9 +18,9 @@ export default function EventDetailPage() {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
 
-  const { data: event, isLoading } = useEvent(id);
+  const { data: event, isLoading } = useTicketedEvent(id);
   useSeo(event && articleSeo(event));
-  const { data: allEvents = [] } = useEvents();
+  const { data: allEvents = [] } = useTicketedEvents();
 
   if (isLoading) return <PageLoader />;
 
