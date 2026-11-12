@@ -1,7 +1,8 @@
 /* Contact Info */
 import Icon from "@/components/ui/Icon";
 import { MapPin, PhoneCall, Send } from "lucide-react";
-import { Facebook, Instagram, XBrand, YouTube } from "@/components/ui/BrandIcons";
+import { Facebook, Instagram, WhatsApp, XBrand, YouTube } from "@/components/ui/BrandIcons";
+import { WHATSAPP_DISPLAY, whatsappLink } from "@/utils/siteContact";
 
 const ContactInfo = () => {
   const infoCards = [
@@ -48,6 +49,22 @@ const ContactInfo = () => {
           </div>
         </div>
       ))}
+
+      {/* WhatsApp: one tap opens the chat, nothing to save. */}
+      <a
+        href={whatsappLink("Hello The Artistry360, I have a question.")}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-4 rounded-xl border border-[#25D366]/30 bg-[#25D366]/10 p-4 transition-colors duration-300 hover:border-[#25D366]/60 hover:bg-[#25D366]/15"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#25D366]/15">
+          <Icon icon={WhatsApp} className="h-5 w-5 text-[#25D366]" />
+        </span>
+        <span className="flex flex-col">
+          <span className="text-sm font-bold tracking-wide text-text-primary">Chat on WhatsApp</span>
+          <span className="text-xs leading-relaxed text-text-secondary">{WHATSAPP_DISPLAY}: we reply in the chat</span>
+        </span>
+      </a>
 
       {/* Social Links */}
       <div className="flex items-center gap-3 mt-2 px-1">
