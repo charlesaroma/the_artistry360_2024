@@ -4,7 +4,8 @@ import Select from "@/components/dashboard/Select";
 import Button from "@/components/ui/Button";
 import TicketLinkField from "./TicketLinkField";
 import PhotoField from "@/components/dashboard/PhotoField";
-import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
+import { eventPaymentLink, useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
+import { isHttpsUrl } from "@/utils/links";
 
 const inputClass =
   "w-full bg-surface-primary border border-border-subtle text-text-primary text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand transition-colors";
@@ -110,6 +111,28 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = fa
     </div>
 
     <TicketLinkField formData={formData} setFormData={setFormData} onCreateTicket={onCreateTicket} onMatchTicket={onMatchTicket} />
+
+    {/* For events paid outside the ticket system. A ticket on sale takes this button's place. */}
+    {eventPaymentLink && formData.category === "Event" && (
+      <div className="flex flex-col">
+        <label className={labelClass} htmlFor="payment-link">Payment link (optional)</label>
+        <input
+          id="payment-link"
+          type="url"
+          inputMode="url"
+          className={inputClass}
+          value={formData.paymentUrl ?? ""}
+          onChange={(e) => setFormData((p) => ({ ...p, paymentUrl: e.target.value }))}
+          placeholder="https://"
+          aria-invalid={Boolean(formData.paymentUrl?.trim() && !isHttpsUrl(formData.paymentUrl.trim()))}
+        />
+        <p className={`mt-1 text-xs ${formData.paymentUrl?.trim() && !isHttpsUrl(formData.paymentUrl.trim()) ? "font-semibold text-danger" : "text-text-muted"}`}>
+          {formData.paymentUrl?.trim() && !isHttpsUrl(formData.paymentUrl.trim())
+            ? "Use the full link, starting with https://"
+            : "Shown as Pay for event on this event's page when it has no ticket on sale."}
+        </p>
+      </div>
+    )}
 
     {/* Cover Image */}
     <PhotoField
