@@ -8,6 +8,7 @@ The admin for everything on theartistry360.com and the streaming site (MOU 3C). 
 |---|---|
 | `StudioLayout.jsx` | Wraps everything in `UploadsProvider`; sidebar + header + a scrolling main pane with `Suspense`; `UploadDock` |
 | `components/sidebar/StudioSidebar.jsx`, `StudioNavList.jsx` | Desktop rail and mobile drawer, driven by `STUDIO_NAV` |
+| `pages/8.notifications/notifications.jsx` | **Notifications** (sidebar, above Settings, with the unread count): the bell's list as a page, grouped Today / Yesterday / Earlier, filters (All, Unread, by kind), Mark all as read, one-tap Mark read. Same data as the bell (`useInbox`); the server has no delete or archive, so it only reads and marks read. The bell has a "See all notifications" link to it |
 | `components/header/StudioHeader.jsx` | "View site", `NotificationsMenu`, `ProfileMenu` (shows the signed-in admin user; logs out for real) |
 | `components/StudioTable.jsx` | TanStack table: sorting (header buttons, `aria-sort`), optional search (`search={{ placeholder, text: (row) => [...] }}`), shared pager. `resetKey` = the page's own filters (a change goes back to page 1); `noun` names the rows; `emptyText`. Rows keyed by `id`, colour-only transitions |
 | `components/TablePager.jsx` + `lib/usePaging.js` | Every table's footer, hand-built ones too (Talent, Bookings): "Showing 11–20 of 57", rows per page 10/25/50/100 (remembered in this browser, `a360:studio:rows-per-page`), previous/next. A list that fits on one page shows its count only |
