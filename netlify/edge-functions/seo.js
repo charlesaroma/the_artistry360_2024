@@ -10,17 +10,24 @@
  * contestant's own link (?contestant=…) shows their photo and "Vote for …".
  * Everyone gets the same HTML, crawler or not; the app itself is unchanged.
  *
- * Data: the API when SEO_API_BASE is set (public GETs only), otherwise
- * /seo/catalog.json, written at build time from the seed
- * (scripts/seo-catalog.mjs). See docs/18-seo.md.
+ * Data: the public API (public GETs only): SEO_API_BASE, else the production
+ * API. SEO_API_BASE=catalog reads /seo/catalog.json (the demo seed, written by
+ * scripts/seo-catalog.mjs) for local demos. See docs/18-seo.md.
+ *
+ * Search engines also read the status: an address the site does not have, or
+ * an id the API says does not exist, answers 404 (with the app shell, so a
+ * visitor still sees the site's own Not-found page) instead of a 200 that
+ * Google files as a soft 404. A failed lookup never causes a 404.
  */
-import { articleSeo, campaignSeo, contestantSeo, headTags, pageSeo, profileSeo, SITE, STATIC_PAGES, ticketSeo } from "../../src/seo/seo.js";
+import { articleSeo, campaignSeo, contestantSeo, DEFAULT_API, headTags, isKnownPath, notFoundSeo, pageSeo, profileSeo, SITE, STATIC_PAGES, ticketSeo } from "../../src/seo/seo.js";
 
 const TTL = 5 * 60 * 1000;
 let cached = null; // { at, catalog }
 
 export default async function seo(request, context) {
   const url = new URL(request.url);
+  // /about/ and /about are one page.
+  if (url.pathname.length > 1 && url.pathname.endsWith("/")) return permanent(`${url.pathname.replace(/\/+$/, "") || "/"}${url.search}`, url);
   const response = await context.next();
   if (url.pathname.startsWith("/payment/return/")) return framableBySelf(response);
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
@@ -32,19 +39,21 @@ export default async function seo(request, context) {
     // No data: the page keeps the default card rather than failing.
   }
   if (!meta) return response;
+  if (meta.redirect) return permanent(meta.redirect, url);
 
   const html = await response.text();
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.set("cache-control", "public, max-age=0, must-revalidate");
   if (meta.noindex) headers.set("x-robots-tag", "noindex");
-  return new Response(withHead(html, meta, url.origin), { status: response.status, headers });
+  return new Response(withHead(html, meta, url.origin), { status: meta.status ?? response.status, headers });
 }
 
 // Every page; files skip it.
 export const config = {
   path: "/*",
-  excludedPath: ["/assets/*", "/share/*", "/seo/*", "/brand/*", "/*.png", "/*.jpg", "/*.ico", "/*.svg", "/*.webmanifest", "/*.xml", "/*.txt", "/*.json", "/*.js", "/*.css"],
+  // Files skip it, including Google's ownership file (/google….html) and any other real .html file.
+  excludedPath: ["/*.html", "/assets/*", "/share/*", "/seo/*", "/brand/*", "/*.png", "/*.jpg", "/*.ico", "/*.svg", "/*.webmanifest", "/*.xml", "/*.txt", "/*.json", "/*.js", "/*.css"],
 };
 
 /**
@@ -60,32 +69,50 @@ function framableBySelf(response) {
   return new Response(response.body, { status: response.status, headers });
 }
 
-/** The page's meta: a fixed page, a detail page from its data, or the default card. */
+/** A permanent redirect to a path on this site. */
+function permanent(path, url) {
+  return new Response(null, { status: 301, headers: { location: new URL(path, url.origin).toString(), "cache-control": "public, max-age=3600" } });
+}
+
+// An id that only differs in letter case is the same page: send it to the record's own id.
+const wrongCase = (record, id) => Boolean(record?.id) && record.id !== id && String(record.id).toLowerCase() === id.toLowerCase();
+
+/** The page's meta: a fixed page, a detail page from its data, a 404, or the default card. */
 export async function metaFor(url) {
-  const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : "/";
+  const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
   const fixed = pageSeo(path);
   if (fixed) return fixed;
+  // A page the site does not have: a real 404.
+  if (!isKnownPath(path)) return { ...notFoundSeo(path), status: 404 };
 
   const [, section, id, extra] = path.split("/");
   if (id && !extra) {
     if (section === "voting") {
       const c = await lookup(url, "campaigns", id);
-      const p = c && c.participants?.find((x) => x.id === url.searchParams.get("contestant"));
+      if (c === null) return { ...notFoundSeo(path), status: 404 };
+      if (wrongCase(c, id)) return { redirect: `/voting/${encodeURIComponent(c.id)}${url.search}` };
+      const p = c.participants?.find((x) => x.id === url.searchParams.get("contestant"));
       if (p) return contestantSeo(c, p);
-      if (c) return campaignSeo(c);
+      return campaignSeo(c);
     } else if (section === "profile") {
       const p = await lookup(url, "profiles", id);
-      if (p) return profileSeo(p);
+      if (p === null) return { ...notFoundSeo(path), status: 404 };
+      if (wrongCase(p, id)) return { redirect: `/profile/${encodeURIComponent(p.id)}` };
+      return profileSeo(p);
     } else if (section === "tickets") {
       const t = await lookup(url, "tickets", id);
-      if (t) return ticketSeo(t);
+      if (t === null) return { ...notFoundSeo(path), status: 404 };
+      if (wrongCase(t, id)) return { redirect: `/tickets/${encodeURIComponent(t.id)}${url.search}` };
+      return ticketSeo(t);
     } else if (section === "events" || section === "news") {
       const a = await lookup(url, "articles", id);
-      if (a) return articleSeo(a);
+      if (a === null) return { ...notFoundSeo(path), status: 404 };
+      // /news/:id is the same page as /events/:id; one address, in the record's own case.
+      if (section === "news" || wrongCase(a, id)) return { redirect: `/events/${encodeURIComponent(a.id)}` };
+      return articleSeo(a);
     }
   }
-  // Unknown id or address: the home card, pointing at this address. Not
-  // noindex here: the app decides (an unknown id redirects to its list).
+  // Known but with nothing of its own to say: the home card, pointing at this address.
   return { ...pageSeo("/"), title: STATIC_PAGES["/"].title || SITE, path, jsonLd: [] };
 }
 
@@ -97,14 +124,26 @@ const API = {
   tickets: (id) => `tickets/events/${id}`,
 };
 
+/** The API the edge reads: SEO_API_BASE, else production. "catalog" (local demos) means the seed catalogue instead. */
+const apiBase = () => {
+  const set = globalThis.Netlify?.env?.get?.("SEO_API_BASE");
+  return set === "catalog" ? "" : String(set || DEFAULT_API).replace(/\/+$/, "");
+};
+
+/**
+ * One public record. `null` means the API says there is no such page (a 404); anything else going wrong
+ * (a 5xx, no connection) throws, so the page is served as usual rather than wrongly turned into a 404.
+ */
 async function lookup(url, kind, id) {
-  const api = globalThis.Netlify?.env?.get?.("SEO_API_BASE");
+  const api = apiBase();
   if (api) {
-    const res = await fetch(`${api.replace(/\/+$/, "")}/api/v1/${API[kind](encodeURIComponent(id))}`, { headers: { accept: "application/json" } });
-    if (!res.ok) return null;
+    const res = await fetch(`${api}/api/v1/${API[kind](encodeURIComponent(id))}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(5000) });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`The API answered ${res.status}`);
     const { data } = await res.json();
+    if (!data) return null;
     // A campaign comes with its contestants, for contestant links.
-    return kind === "campaigns" ? (data?.campaign ? { ...data.campaign, participants: data.participants ?? [] } : null) : (data ?? null);
+    return kind === "campaigns" ? (data.campaign ? { ...data.campaign, participants: data.participants ?? [] } : null) : data;
   }
   if (!cached || Date.now() - cached.at > TTL) {
     const res = await fetch(new URL("/seo/catalog.json", url.origin));
