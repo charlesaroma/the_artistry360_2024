@@ -236,6 +236,11 @@ export interface Article {
    * Sent and shown only when `eventTicketLink` is on (docs/20, "Linking a ticket to an event").
    */
   ticketEventId?: Id | null;
+  /**
+   * An https payment link for an Event paid outside the ticket system; the public page shows it as "Pay for
+   * event" when the event has no ticket. Sent and shown only when `eventPaymentLink` is on (docs/20).
+   */
+  paymentUrl?: string | null;
 }
 /** A class year photo on /classes. Visible ones show, oldest class first. */
 export interface ClassYear {
