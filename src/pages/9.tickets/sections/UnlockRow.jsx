@@ -10,9 +10,9 @@ import { useUnlockTicketType } from "@/store/tanstackStore/queries/site";
 import { formatUGX } from "@/utils/formatCurrency";
 import { priceLabel } from "@/utils/tickets";
 
-export default function UnlockRow({ eventId, type, onUnlocked }) {
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+export default function UnlockRow({ eventId, type, onUnlocked, initialCode = "", initialError = "" }) {
+  const [code, setCode] = useState(initialCode);
+  const [error, setError] = useState(initialError);
   const unlock = useUnlockTicketType();
 
   const apply = async () => {
