@@ -1,10 +1,10 @@
 /* Event Brief */
 import { NavLink } from "react-router-dom";
-import { Calendar, ExternalLink, MapPin, Tag } from "lucide-react";
+import { Calendar, MapPin, Tag } from "lucide-react";
 
-import TicketCta from "@/components/tickets/TicketCta";
 import Icon from "@/components/ui/Icon";
 import { formatDateRange } from "@/utils/format";
+import EventActions from "./EventActions";
 
 function Fact({ icon, label, children }) {
   return (
@@ -22,12 +22,11 @@ function Fact({ icon, label, children }) {
 
 /**
  * The sticky side column: the facts that were entered (date, place, kind) and, for an
- * event, what to do next: Get tickets when it has one, else ask us. News and
- * information posts get no call to action: there is nothing to sign up for.
+ * event, what to do next (EventActions): pay, ask on WhatsApp, enquire, join the
+ * community. News and information posts get none: there is nothing to sign up for.
  */
 export default function EventBrief({ event }) {
   const isEvent = event.category === "Event";
-  const hasTicketLink = Boolean(event.ticketEventId);
 
   return (
     <div className="flex flex-col gap-6 lg:col-span-4 lg:sticky lg:top-24">
@@ -42,18 +41,7 @@ export default function EventBrief({ event }) {
           {event.category && <Fact icon={Tag} label="Category">{event.category}</Fact>}
         </div>
 
-        {isEvent && (
-          <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-            {/* Tickets first, when this event has them */}
-            <TicketCta ticketEventId={event.ticketEventId} />
-            {!hasTicketLink && (
-              <NavLink to="/contact" className="btn btn-primary w-full">
-                <span>Enquire about this event</span>
-                <Icon icon={ExternalLink} className="h-3.5 w-3.5" />
-              </NavLink>
-            )}
-          </div>
-        )}
+        {isEvent && <EventActions event={event} />}
       </section>
 
       {/* Ongoing Opportunities Card */}
