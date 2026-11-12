@@ -1,10 +1,15 @@
 /* Footer */
 import Icon from "@/components/ui/Icon";
-import { Code, Zap } from "lucide-react";
-import { Instagram, TikTok, YouTube } from "@/components/ui/BrandIcons";
+import { Code, Users, Zap } from "lucide-react";
+import { Instagram, TikTok, WhatsApp, YouTube } from "@/components/ui/BrandIcons";
 import { NavLink } from "react-router-dom";
+import { useCommunity } from "@/store/tanstackStore/queries/site";
+import { communityLink, whatsappLink } from "@/utils/siteContact";
 
 const Footer = () => {
+  // The WhatsApp Channel or Group the Studio set up; nothing shows while it is off.
+  const { data: communitySettings } = useCommunity();
+  const community = communityLink(communitySettings);
   return (
     <footer className="relative z-10 mt-auto w-full border-t border-border-default bg-surface-primary/80 pt-16 backdrop-blur-xl">
       <div className="shell grid grid-cols-1 gap-12 text-center sm:grid-cols-2 md:grid-cols-4 md:text-left">
@@ -126,7 +131,26 @@ const Footer = () => {
             >
               <Icon icon={YouTube} className="w-5 h-5" />
             </a>
+            <a
+              href={whatsappLink("Hello The Artistry360, I have a question.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="p-3 bg-surface-card border border-border-default rounded-full text-text-secondary hover:bg-[#25D366] hover:border-[#25D366] hover:text-surface-primary transition-all duration-300"
+            >
+              <Icon icon={WhatsApp} className="w-5 h-5" />
+            </a>
           </div>
+          {community && (
+            <a
+              href={community.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand hover:text-brand-light"
+            >
+              <Icon icon={Users} className="w-4 h-4" /> {community.label}
+            </a>
+          )}
         </div>
       </div>
 
