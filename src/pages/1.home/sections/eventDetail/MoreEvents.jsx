@@ -1,9 +1,7 @@
 /* More Events */
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
-import TicketBadge from "@/components/tickets/TicketBadge";
-import PosterImage from "@/components/ui/PosterImage";
-import { formatDateRange } from "@/utils/format";
+import EventCard from "@/components/news/EventCard";
 
 /** Up to three other published items under the story; each card is a link. */
 export default function MoreEvents({ events }) {
@@ -24,30 +22,7 @@ export default function MoreEvents({ events }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {events.map((item) => (
-          <Link
-            key={item.id}
-            to={`/events/${item.id}`}
-            className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md"
-          >
-            {/* Cover with its category badge. */}
-            <PosterImage fill src={item.image} className="w-full h-48" imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
-            <div className="p-6 flex flex-col grow">
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 bg-brand/10 text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-brand/20">
-                  {item.category || "Event"}
-                </span>
-                {item.ticketEventId && <TicketBadge ticketEventId={item.ticketEventId} />}
-              </div>
-              <h4 className="text-subheading text-text-primary mb-2 group-hover:text-brand transition-colors line-clamp-2">{item.title}</h4>
-              <p className="text-brand/80 text-xs font-bold tracking-wider mb-3">{formatDateRange(item.date, item.endDate)}</p>
-              <p className="text-text-secondary text-xs leading-relaxed line-clamp-2">{item.description}</p>
-              <div className="mt-auto pt-4">
-                <span className="text-brand text-xs font-bold uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 transition-all">
-                  Read Story <span className="text-sm" aria-hidden="true">→</span>
-                </span>
-              </div>
-            </div>
-          </Link>
+          <EventCard key={item.id} event={item} compact />
         ))}
       </div>
     </div>
