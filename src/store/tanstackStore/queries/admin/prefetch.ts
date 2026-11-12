@@ -1,6 +1,7 @@
 /* Studio Prefetch */
 import type { QueryClient } from "@tanstack/react-query";
 
+import { inboxQueries } from "./inbox";
 import { overviewQueries } from "./overview";
 import { adsQueries, categoryQueries, planQueries, streamSiteQueries, titleQueries, typeQueries } from "./streaming";
 import { campaignQueries, organiserRequestQueries } from "./voting";
@@ -9,6 +10,7 @@ import { bookingQueries, galleryQueries, newsQueries, talentQueries } from "./we
 /** What each sidebar address shows first, so hovering a link can warm it. */
 const BY_PATH: Record<string, () => { queryKey: readonly unknown[] }[]> = {
   "/studio": () => [overviewQueries.summary()],
+  "/studio/notifications": () => [inboxQueries.list()],
   "/studio/streaming": () => [titleQueries.list(), typeQueries.list()],
   "/studio/streaming/catalog": () => [titleQueries.list(), typeQueries.list(), categoryQueries.list()],
   "/studio/streaming/subscriptions": () => [planQueries.list(), planQueries.subscribers()],
