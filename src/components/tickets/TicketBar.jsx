@@ -1,6 +1,6 @@
 /* Ticket Bar */
 // Phones only: while an event's ticket is on sale, a bar pinned to the bottom of
-// the screen so "Get tickets" is always one tap away (the button in the brief is
+// the screen so "Pay for event" is always one tap away (the button in the brief is
 // far down the page on a phone). Portalled to the body so no page layout can
 // hide it, and it sits under dialogs and toasts.
 import { createPortal } from "react-dom";
@@ -23,7 +23,7 @@ export default function TicketBar({ ticketEventId }) {
           <p className="text-xs text-text-muted">From {priceLabel(startingPrice(ticket), formatUGX)}</p>
         </div>
         <Link to={`/tickets/${ticket.id}`} className="btn btn-primary shrink-0">
-          <Ticket className="h-4 w-4" aria-hidden="true" /> Get tickets
+          <Ticket className="h-4 w-4" aria-hidden="true" /> Pay for event
         </Link>
       </div>
     </div>,
