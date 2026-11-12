@@ -16,6 +16,8 @@ export const useClasses = () => useQuery(contentQueries.classes());
 export const useEvents = () => useQuery(contentQueries.events());
 export const useEvent = (id?: string) => useQuery(contentQueries.event(id));
 export const useGallery = () => useQuery(contentQueries.gallery());
+/** The Studio's community links, for the footer and event pages; empty data while off. */
+export const useCommunity = () => useQuery(contentQueries.community());
 export const useProfiles = (page = 1) => useQuery(profileQueries.list(page));
 export const useProfile = (id?: string) => useQuery(profileQueries.detail(id));
 export const useMonologues = (talentId?: string) => useQuery(profileQueries.monologues(talentId));
