@@ -200,7 +200,7 @@ export default function TicketForm({ event, prefill, onSave, onCancel }) {
               {current === "basics" && <BasicsStep newsLink={newsLink} eventPost={eventPost} />}
               {current === "when" && <WhenWhereStep />}
               {current === "options" && <OptionsStep />}
-              {current === "codes" && <CodesStep />}
+              {current === "codes" && <CodesStep event={event} />}
               {current === "rules" && <RulesStep />}
               {current === "review" && <ReviewStep onGo={go} />}
             </form>
