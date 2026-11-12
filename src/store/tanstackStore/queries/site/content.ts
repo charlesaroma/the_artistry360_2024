@@ -2,6 +2,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { getClasses } from "../../services/content/classesApi";
+import { getCommunity } from "../../services/content/communityApi";
 import { getEvent, listEvents } from "../../services/content/eventsApi";
 import { getGallery } from "../../services/content/galleryApi";
 import { siteRoot } from "../keys";
@@ -18,6 +19,8 @@ export const contentQueries = {
       enabled: Boolean(id),
       meta: { label: "event details" },
     }),
+  community: () =>
+    queryOptions({ queryKey: [...siteRoot, "community"] as const, queryFn: ({ signal }) => getCommunity({ signal }), staleTime: 5 * 60_000, retry: 1, throwOnError: false, meta: { label: "the community link" } }),
   gallery: () =>
     queryOptions({ queryKey: [...siteRoot, "gallery"] as const, queryFn: ({ signal }) => getGallery({ signal }), meta: { label: "the gallery" } }),
 };
