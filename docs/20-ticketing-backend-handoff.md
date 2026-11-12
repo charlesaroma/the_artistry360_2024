@@ -20,6 +20,17 @@ Built to this page and checked against the local database (13 checks, matching s
 | 7. Audit | Event edits (status, prices, seats), deletions, complimentary tickets, voids, every check-in and every guest list download. |
 | Revenue | Ticket payments carry the usual charges: they count towards the maintenance balance and show as "Tickets" in System maintenance's monthly chart. The Studio overview's revenue chart has a "Tickets" series (the price, not the charges), and paid or free orders show as "Tickets sold" in its activity. |
 
+**12 November 2026** (checked against the local database, 24 checks; **turn each switch on only once it is deployed**):
+
+| Section | Status |
+|---|---|
+| 12. `ticketEventId` | Built. Accepted on `POST`/`PATCH content/news` (`null` clears it), returned by `GET content/news`. The ticket must exist (`422`, field `ticketEventId`); one article per ticket (`409 ticket_linked` if another article has it, so keep clearing the old one first). Stored `null` for any category but `Event`. Public `content/events` returns it only while the ticket exists and is not a Draft. A link to a ticket deleted later is dropped the next time the post is saved. Switch: `VITE_EVENT_TICKET_LINK=true` |
+| 12. `paymentUrl` | Built, same rules: `https://` only (up to 500 characters), `""` or `null` clears it, `null` unless `Event`, returned by `content/news` and the public `content/events`. Switch: `VITE_EVENT_PAYMENT_LINK=true` |
+| 12. Images | Built. An uploaded news/event image goes to Spaces and the article keeps the CDN link; a replaced or deleted post's file is deleted. Existing posts (and any old ticket posters) are moved by `yarn images:move` after the deploy. |
+| 14B. `endsAt` | Built. Accepted on `POST`/`PATCH tickets/events` (`null` clears it), returned by the Studio and public reads; `422` (field `endsAt`) with no `startsAt` or when not after it, checked against the stored start on a `PATCH`. The ticket email and PDF show the range. Switch: `VITE_TICKET_ENDS_AT=true` |
+| 15. `agree` | Built. Questions may be `kind: "agree"` (`options` dropped). At checkout the answer must be `"Yes"` (`422 Please tick: …`); required ones must be ticked. Switch: `VITE_TICKET_AGREE_QUESTIONS=true` |
+| 13. Access codes | Not yet: next. |
+
 ---
 
 ## 1. What it is
