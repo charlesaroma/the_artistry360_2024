@@ -3,18 +3,19 @@
 // so you can see who has a code at a glance. Give each school or group its own code,
 // good for a number of tickets, and send it to them yourself: the website never lists them.
 import { useState } from "react";
-import { Check, Copy, Download, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, Download, Link2, MessageSquareText, Plus, Trash2 } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import { downloadCsv } from "@/utils/csv";
 import { newAccessCode } from "@/utils/tickets";
-import { allCodes, bulkCodes, codesCsvRows, codesToText, flattenCodes, moveCode, newCodeId, optionsWithoutCodes, parseLines } from "../codesModel";
+import { allCodes, bulkCodes, codesCsvRows, codesToText, flattenCodes, inviteLink, inviteMessage, moveCode, newCodeId, optionsWithoutCodes, parseLines } from "../codesModel";
 
 const optionName = (t, i) => (t?.name ?? "").trim() || `Option ${i + 1}`;
 
-export default function CodesStep() {
+/** `event`: the saved ticket (its address is what the school link needs); null while the ticket is new. */
+export default function CodesStep({ event = null }) {
   const { control, register, getValues, setValue, formState: { errors } } = useFormContext();
   const types = useWatch({ control, name: "types" }) ?? [];
   const restricted = types.map((t, i) => (t.restricted ? i : -1)).filter((i) => i >= 0);
@@ -96,6 +97,23 @@ export default function CodesStep() {
                     <button type="button" onClick={() => copy(String(getValues(`types.${c.typeIndex}.accessCodes.${c.codeIndex}.code`) ?? "").trim().toUpperCase(), c.id)} aria-label={`Copy the code for ${c.label || "this code"}`} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-white/5 hover:text-brand">
                       {copied === c.id ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                     </button>
+                    {(() => {
+                      // The link and the message need the ticket and this option saved (they carry their ids).
+                      const type = types[c.typeIndex];
+                      const row = getValues(`types.${c.typeIndex}.accessCodes.${c.codeIndex}`) ?? {};
+                      const link = inviteLink(event, type?.id, row.code);
+                      const why = link ? undefined : "Save the ticket first: the link needs its address";
+                      return (
+                        <>
+                          <button type="button" disabled={!link} title={why ?? "Copy the school's link: it opens with the code already entered"} aria-label={`Copy the link for ${c.label || "this code"}`} onClick={() => copy(link, `${c.id}-link`)} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-white/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40">
+                            {copied === `${c.id}-link` ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}
+                          </button>
+                          <button type="button" disabled={!link} title={why ?? "Copy a WhatsApp message with the link, the code and the price"} aria-label={`Copy the WhatsApp message for ${c.label || "this code"}`} onClick={() => copy(inviteMessage({ event, type, code: row, link }), `${c.id}-msg`)} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-text-muted hover:bg-white/5 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40">
+                            {copied === `${c.id}-msg` ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <MessageSquareText className="h-4 w-4" aria-hidden="true" />}
+                          </button>
+                        </>
+                      );
+                    })()}
                     <button
                       type="button"
                       onClick={() => remove(c.typeIndex, c.codeIndex)}
@@ -145,7 +163,7 @@ export default function CodesStep() {
           <Button variant="ghost" onClick={() => copy(codesToText(getValues("types")), "all")}>
             {copied === "all" ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />} {copied === "all" ? "Copied" : "Copy all to send"}
           </Button>
-          <Button variant="ghost" onClick={() => downloadCsv("access-codes.csv", ["Given to", "Code", "Unlocks", "Tickets allowed", "Used"], codesCsvRows(getValues("types")))}>
+          <Button variant="ghost" onClick={() => downloadCsv("access-codes.csv", ["Given to", "Code", "Unlocks", "Tickets allowed", "Used", "Link"], codesCsvRows(getValues("types"), event))}>
             <Download className="h-4 w-4" aria-hidden="true" /> Download CSV
           </Button>
         </div>
