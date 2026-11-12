@@ -1,14 +1,11 @@
 /* News And Events */
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import TicketBadge from "@/components/tickets/TicketBadge";
-import PosterImage from "@/components/ui/PosterImage";
-import { useEvents } from "@/store/tanstackStore/queries/site";
-import { formatDateRange } from "@/utils/format";
+import EventCard from "@/components/news/EventCard";
+import { useTicketedEvents } from "@/components/tickets/useEventTickets";
 import backgroundImage from "@/assets/images/background.jpg"; // Keep the background image
 
 const NewAndEvents = () => {
-  const { data: events = [] } = useEvents();
+  const { data: events = [] } = useTicketedEvents();
   {
     /* State & Data */
   }
@@ -62,39 +59,7 @@ const NewAndEvents = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {displayedEvents.map((event) => (
-              <Link
-                key={event.id}
-                to={`/events/${event.id}`}
-                className="group bg-surface-card border border-border-default rounded-2xl overflow-hidden shadow-xl hover:border-brand/50 transition-all duration-300 flex flex-col backdrop-blur-md"
-              >
-                {/* Event Image */}
-                <PosterImage fill src={event.image} alt={event.title} className="w-full h-52" imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
-
-                {/* Event Content */}
-                <div className="p-6 flex flex-col grow">
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className="px-3 py-1 bg-brand/10 text-brand rounded-full text-xs font-bold uppercase tracking-widest border border-brand/20">
-                      {event.category || "Event"}
-                    </span>
-                    {event.ticketEventId && <TicketBadge ticketEventId={event.ticketEventId} />}
-                  </div>
-                  <h3 className="text-subheading text-text-primary mb-2 group-hover:text-brand transition-colors">
-                    {event.title}
-                  </h3>
-                  <p className="text-brand/80 text-sm font-bold tracking-wider mb-4">
-                    {formatDateRange(event.date, event.endDate)}
-                  </p>
-                  <p className="text-text-secondary text-sm leading-relaxed line-clamp-3">
-                    {event.description}
-                  </p>
-
-                  <div className="mt-auto pt-6">
-                    <span className="text-brand text-xs font-bold uppercase tracking-widest flex items-center gap-2 group-hover:gap-3 transition-all">
-                      Read More <span className="text-lg">→</span>
-                    </span>
-                  </div>
-                </div>
-              </Link>
+              <EventCard key={event.id} event={event} />
             ))}
           </div>
 
