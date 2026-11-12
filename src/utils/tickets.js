@@ -66,6 +66,33 @@ export function ticketState(ticket) {
   return "closed";
 }
 
+const nameKey = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+const localDay = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const MATCH_ORDER = ["open", "upcoming", "soldout", "closed"];
+
+/**
+ * The ticket for a News & Events post when the server holds no explicit link: the same title (case, accents and
+ * punctuation ignored) on a day inside the post's dates. A draft ticket never matches (visitors cannot see it)
+ * unless `drafts` is set, which the Studio uses to say "this ticket is still a draft". If several match, the
+ * one on sale wins. Returns the ticket, or null.
+ */
+export function matchTicketForEvent(event, tickets = [], { drafts = false } = {}) {
+  if (!event?.title || !event?.date) return null;
+  const title = nameKey(event.title);
+  const to = event.endDate && event.endDate >= event.date ? event.endDate : event.date;
+  const rank = (t) => (t.types?.some((x) => x.window) ? MATCH_ORDER.indexOf(ticketState(t)) : t.status === "On sale" ? 0 : 2);
+  const hits = tickets.filter((t) => {
+    if (!drafts && t.status === "Draft") return false;
+    const day = localDay(t.startsAt);
+    return nameKey(t.title) === title && day >= event.date && day <= to && Boolean(day);
+  });
+  return hits.sort((a, b) => rank(a) - rank(b))[0] ?? null;
+}
+
 /** What a code is compared as: capitals, no spaces or dashes, so "kq-win 26" and "KQWIN26" match. */
 export const normalizeAccessCode = (code) => String(code ?? "").toUpperCase().replace(/[\s-]/g, "");
 
