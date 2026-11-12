@@ -633,7 +633,8 @@ export interface TicketType {
 export interface TicketQuestion {
   id: Id;
   label: string;
-  kind: "text" | "choice";
+  /** `agree` is a tick (the answer is "Yes"; when required it must be ticked), e.g. a guardian's consent. */
+  kind: "text" | "choice" | "agree";
   /** The choices, for `kind: "choice"` (2 to 10). */
   options?: string[];
   required: boolean;
