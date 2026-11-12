@@ -13,6 +13,7 @@ import { useSeo } from "@/seo/useSeo";
 import { useTicketedEvents } from "@/components/tickets/useEventTickets";
 import { usePaymentReturn, useTicketEvent } from "@/store/tanstackStore/queries/site";
 import IssuedTickets from "./sections/IssuedTickets";
+import ShareButton from "@/components/ui/ShareButton";
 import PayDialog from "./sections/PayDialog";
 import TicketPurchase from "./sections/TicketPurchase";
 
@@ -46,11 +47,14 @@ export default function TicketDetailPage() {
           <Link to="/tickets" className="inline-flex min-h-11 w-fit items-center gap-2 text-xs font-bold uppercase tracking-widest text-text-secondary hover:text-brand">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All tickets
           </Link>
-          {post && (
-            <Link to={`/events/${post.id}`} className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand hover:text-brand-light">
-              About this event <span aria-hidden="true">→</span>
-            </Link>
-          )}
+          <div className="flex items-center gap-4">
+            {post && (
+              <Link to={`/events/${post.id}`} className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand hover:text-brand-light">
+                About this event <span aria-hidden="true">→</span>
+              </Link>
+            )}
+            <ShareButton title={event.title} text={`Get tickets for ${event.title}`} path={`/tickets/${event.id}`} />
+          </div>
         </div>
 
         {payment.checking && !tickets && (
