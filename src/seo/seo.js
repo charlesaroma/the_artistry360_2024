@@ -7,6 +7,8 @@
 
 export const SITE = "The Artistry360";
 export const DEFAULT_IMAGE = "/share/theartistry360-card.jpg";
+/** Where the edge functions read public data when SEO_API_BASE is not set. SEO_API_BASE overrides it ("catalog" uses the demo catalogue). */
+export const DEFAULT_API = "https://api.theartistry360.com";
 const DESCRIPTION =
   "An acting academy and talent agency in Kampala, Uganda. Train on camera from beginner to advanced, book screen talent, and vote in our campaigns.";
 
@@ -60,6 +62,25 @@ const crumbs = (items) => ({
   "@type": "BreadcrumbList",
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: path })),
 });
+
+/** Pages that take one id: /events/:id, /news/:id, /profile/:id, /tickets/:id, /voting/:id. */
+const DETAIL_SECTIONS = ["events", "news", "profile", "tickets", "voting"];
+
+/**
+ * Is this address a page the site has? Anything else is a real 404: the edge answers it with status 404 instead of
+ * the app shell's 200, so Google never files nonsense URLs as soft 404s. Keep it in step with
+ * src/routes/SiteRoutes.jsx (scripts/seo-catalog.mjs fails the build when a route is missing here).
+ */
+export function isKnownPath(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (STATIC_PAGES[path]) return true;
+  if (PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) return true;
+  if (path === "/admin" || path.startsWith("/admin/")) return true; // the old Studio address redirects
+  const parts = path.split("/").filter(Boolean);
+  if (parts.length === 2 && DETAIL_SECTIONS.includes(parts[0])) return true;
+  if (parts[0] === "payment" && parts[1] === "return") return parts.length === 3 || (parts.length === 4 && parts[2] === "tickets");
+  return false;
+}
 
 /** A fixed page, a private one, or nothing (the caller then uses notFoundSeo or its own builder). */
 export function pageSeo(pathname) {
