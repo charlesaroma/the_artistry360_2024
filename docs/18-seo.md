@@ -9,8 +9,18 @@ Every public page gives search engines and link previews its own title, descript
 | Page descriptions | `src/seo/seo.js` | Pure, no imports. `STATIC_PAGES` (hand-written title and description per fixed page), `campaignSeo`, `articleSeo`, `profileSeo`, `notFoundSeo`, `PRIVATE_PREFIXES`, and `headTags`, which turns a page's meta into tags |
 | In the browser | `src/seo/head.js`, `src/seo/useSeo.js`, `components/seo/RouteSeo.jsx` | `RouteSeo` (in `SiteLayout`) sets fixed and private pages from the path. Campaign, profile and article pages call `useSeo(…)` once their data is in; the 404 says noindex; the Studio (`useStudioPage`) says noindex. Every tag carries `data-seo`, and each page replaces the whole set |
 | At the edge | `netlify/edge-functions/seo.js` | Before the page is sent, swaps the default `<title>` and every `data-seo` tag in `index.html` for the page's own. Unknown ids keep the home card. Private pages also get `X-Robots-Tag: noindex` |
-| Data for the edge | `scripts/seo-catalog.mjs` (npm `prebuild`) | Writes `public/seo/catalog.json` (published campaigns, published talent's public fields, published articles, tickets that are not drafts), `public/sitemap.xml` and `public/robots.txt`. Generated, not committed |
+| Data for the edge | the public API; `scripts/seo-catalog.mjs` (npm `prebuild`) | The edge reads the live API. The script writes `public/seo/catalog.json` (the demo seed, for `SEO_API_BASE=catalog` local demos only), the fixed-pages `public/sitemap.xml` fallback and `public/robots.txt`, and checks the route list. Generated, not committed |
 | Defaults | `index.html`, `public/share/theartistry360-card.jpg` | The home card (1200 × 630 JPEG): the academy logo, "Train on camera. Get cast." and the orange Orbit A panel, for anything without its own. It is deliberately different from the Stream card (`stream.theartistry360.com/share/stream-card.jpg`). `default.png` holds the same design for links shared before the rename |
+
+## What Google is told (sitemap, 404s, redirects)
+
+Search Console's "Why pages aren't indexed" came from two real bugs, now fixed, plus things that are correct:
+
+- **The sitemap is live, not from the demo seed.** `netlify/edge-functions/sitemap.js` serves `/sitemap.xml` from the public API (campaigns, every page of talent, events, tickets on sale) plus the fixed pages, cached for an hour. It used to be written at build time from the seed and listed pages that never existed ("Discovered, currently not indexed" and soft 404s). If the API cannot be reached it lists only the fixed pages. `public/sitemap.xml` (fixed pages only) is just a fallback file.
+- **Unknown addresses answer 404.** `isKnownPath` (`src/seo/seo.js`) says which paths the site has; the edge function answers anything else, and any id the API says does not exist, with status **404** (the app shell, `noindex`, so a visitor still sees the Not-found page). A failed lookup (API down or 5xx) never 404s a page. `scripts/seo-catalog.mjs` fails the build if a route in `SiteRoutes.jsx` is missing from `isKnownPath`.
+- **One address per page.** A trailing slash (`/about/`), an id in the wrong letter case (`/events/6AF2…`) and `/news/:id` all 301 to the canonical address; `/admin` 301s to `/studio` (`public/_redirects`).
+- **The API is the default.** The edge functions read `https://api.theartistry360.com` unless `SEO_API_BASE` is set (`SEO_API_BASE=catalog` uses the demo seed, for local demos). Nothing has to be configured in Netlify.
+- **Expected, not bugs:** "Page with redirect" for `http://` and `www.` (they 301 to `https://theartistry360.com`), and "Excluded by noindex" for the private pages (`/studio`, `/organizer`, `/profile/book`, the Not-found page). Open a row in Search Console to see which URLs it lists.
 
 ## What each page says
 
