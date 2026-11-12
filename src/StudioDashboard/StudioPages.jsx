@@ -48,3 +48,4 @@ export const VotingPayouts = lazy(() => import("./pages/5.voting/payouts/payouts
 
 export const SystemMaintenance = lazy(() => import("./pages/6.maintenance/maintenance"));
 export const StudioSettings = lazy(() => import("./pages/7.settings/settings"));
+export const StudioNotifications = lazy(() => import("./pages/8.notifications/notifications"));
