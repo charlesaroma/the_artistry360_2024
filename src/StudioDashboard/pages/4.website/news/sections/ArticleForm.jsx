@@ -20,7 +20,7 @@ function CategoryField({ value, onChange }) {
 }
 
 // The article or event editor. The parent owns formData, so the same form serves New and Edit.
-const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = false, onCreateTicket }) => (
+const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = false, onCreateTicket, onMatchTicket }) => (
   <form onSubmit={onSubmit} className="flex flex-col gap-5">
     <div className="flex flex-col">
       <label className={labelClass}>Title</label>
@@ -109,7 +109,7 @@ const ArticleForm = ({ formData, setFormData, onSubmit, submitLabel, saving = fa
       />
     </div>
 
-    <TicketLinkField formData={formData} setFormData={setFormData} onCreateTicket={onCreateTicket} />
+    <TicketLinkField formData={formData} setFormData={setFormData} onCreateTicket={onCreateTicket} onMatchTicket={onMatchTicket} />
 
     {/* Cover Image */}
     <PhotoField
