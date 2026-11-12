@@ -1,5 +1,5 @@
 /* Ticket Call To Action */
-// On an event's page: the ticket linked to it, if there is one. What it says
+// On an event's page: the ticket linked to it (the "Pay for event" button), if there is one. What it says
 // follows the ticket's live state (on sale, opens later, sold out, closed).
 // No link, a draft or a deleted ticket: nothing at all, so information-only
 // events look exactly as they always did.
@@ -19,7 +19,7 @@ export default function TicketCta({ ticketEventId }) {
     return (
       <div className="flex flex-col gap-2">
         <Link to={`/tickets/${ticket.id}`} className="btn btn-primary w-full">
-          <Ticket className="h-4 w-4" aria-hidden="true" /> Get tickets
+          <Ticket className="h-4 w-4" aria-hidden="true" /> Pay for event
         </Link>
         <p className="text-center text-xs text-text-muted">
           From {priceLabel(startingPrice(ticket), formatUGX)}{left > 0 && ` · ${left} ticket${left === 1 ? "" : "s"} left`}
