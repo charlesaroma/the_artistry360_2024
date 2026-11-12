@@ -61,6 +61,13 @@ export const eventTicketCodes = useMockApi || import.meta.env?.VITE_TICKET_ACCES
  */
 export const ticketEndsAt = useMockApi || import.meta.env?.VITE_TICKET_ENDS_AT === "true";
 
+/**
+ * A checkout question that is a tick to agree (`TicketQuestion.kind: "agree"`), for example "I have my parent or
+ * guardian's consent". On in demo mode; against the live API only once the server accepts the kind (set
+ * VITE_TICKET_AGREE_QUESTIONS=true). Until then the Studio does not offer it and nothing new is sent.
+ */
+export const ticketAgreeQuestions = useMockApi || import.meta.env?.VITE_TICKET_AGREE_QUESTIONS === "true";
+
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
   const query = toQuery(params);
