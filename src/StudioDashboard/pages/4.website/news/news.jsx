@@ -11,6 +11,7 @@ import ArticleForm from "@/StudioDashboard/pages/4.website/news/sections/Article
 import TicketForm from "@/StudioDashboard/pages/4.website/tickets/sections/TicketForm";
 import Icon from "@/components/ui/Icon";
 import { List, Newspaper, Search } from "lucide-react";
+import { matchTicketForEvent } from "@/utils/tickets";
 
 const EMPTY_ARTICLE = { title: "", excerpt: "", content: "", location: "", category: "Blog", date: "", image: "", status: "Draft" };
 
@@ -30,6 +31,9 @@ const forServer = (data) => {
   if (ticketEventId && data.category === "Event") return { ...rest, ticketEventId };
   return ticketEventId === undefined ? rest : { ...rest, ticketEventId: null };
 };
+
+const pad = (n) => String(n).padStart(2, "0");
+const localIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 const StudioNews = () => {
   {/* State */}
@@ -52,6 +56,29 @@ const StudioNews = () => {
   const { newsCategories } = useOptionLists();
   const categories = ["All", ...new Set([...newsCategories, ...articles.map((a) => a.category)].filter(Boolean))];
   const resetForm = () => setFormData(EMPTY_ARTICLE);
+
+  // The ticket for an Event row: the one the server links, else the one with the same title on the event's day.
+  // Drafts count here so the row can say "Draft: not shown to visitors".
+  const ticketFor = (a) => (a.category !== "Event" ? null : (eventTicketLink && tickets.items.find((t) => t.id === a.ticketEventId)) || matchTicketForEvent(a, tickets.items, { drafts: true }));
+
+  // Without server links, a ticket is tied to an event by title and day: take the event's, keep the ticket's
+  // time of day (and its length, if it has an end).
+  const matchTicket = async (ticket) => {
+    if (!formData.title.trim() || !formData.date) return;
+    const old = new Date(ticket.startsAt);
+    const hasTime = !Number.isNaN(old.getTime());
+    const startsAt = `${formData.date}T${hasTime ? `${pad(old.getHours())}:${pad(old.getMinutes())}` : "18:00"}`;
+    const patch = { title: formData.title.trim(), startsAt };
+    if (hasTime && ticket.endsAt) {
+      const end = new Date(ticket.endsAt);
+      if (!Number.isNaN(end.getTime())) patch.endsAt = localIso(new Date(end.getTime() + (new Date(startsAt) - old)));
+    }
+    try {
+      await tickets.update(ticket.id, patch);
+    } catch {
+      // The error toast comes from the query client.
+    }
+  };
 
   const filteredNews = articles.filter((item) => {
     const matchesSearch =
@@ -209,6 +236,7 @@ const StudioNews = () => {
                   article={article}
                   onEdit={openEdit}
                   onDelete={openDelete}
+                  ticket={ticketFor(article)}
                 />
               ))
             ) : (
@@ -267,6 +295,7 @@ const StudioNews = () => {
           submitLabel="Publish Article"
           saving={news.isSaving}
           onCreateTicket={() => setCreatingTicket(true)}
+          onMatchTicket={matchTicket}
         />
       </Modal>
       <Modal
@@ -282,6 +311,7 @@ const StudioNews = () => {
           submitLabel="Save Changes"
           saving={news.isSaving}
           onCreateTicket={() => setCreatingTicket(true)}
+          onMatchTicket={matchTicket}
         />
       </Modal>
       {/* Made from an article's form, so it sits beside the modals (not inside the article's <form>). */}
