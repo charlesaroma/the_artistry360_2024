@@ -18,6 +18,7 @@ import { downloadCsv } from "@/utils/csv";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
 import { isUnlimited } from "@/utils/tickets";
+import { codeLabelOf } from "./sections/codesModel";
 import IssueForm from "./sections/IssueForm";
 import { makeSaleColumns, SALE_STATUS } from "./sections/saleColumns";
 
@@ -44,7 +45,10 @@ export default function StudioTicketSales() {
   const [issued, setIssued] = useState(null); // the tickets just given out
   const [voiding, setVoiding] = useState(null);
   const [error, setError] = useState("");
-  const columns = makeSaleColumns(canManage ? { onVoid: setVoiding, onResend: (sale) => !resend.isPending && resend.mutate(sale.code) } : {});
+  // Tickets with code-only options show who each code was given to (the school or group), by the code a sale used.
+  const restricted = (event?.types ?? []).some((t) => t.restricted);
+  const givenTo = restricted ? (s) => codeLabelOf(event, s.accessCode) || (s.accessCode ? String(s.accessCode).toUpperCase() : "") : undefined;
+  const columns = makeSaleColumns({ ...(canManage ? { onVoid: setVoiding, onResend: (sale) => !resend.isPending && resend.mutate(sale.code) } : {}), givenTo });
 
   if (!TICKET_SALES_VIEWERS.includes(admin.role)) {
     return <p className="mx-auto max-w-xl rounded-2xl border border-border-default bg-surface-card/60 p-6 text-sm text-text-secondary">Ticket sales are for Content Managers, Finance and Super Admins.</p>;
@@ -76,8 +80,8 @@ export default function StudioTicketSales() {
   const exportCsv = () =>
     downloadCsv(
       `tickets-${(event?.title ?? id).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.csv`,
-      ["Ticket", "Type", "Buyer", "Email", "Phone", "Paid (UGX)", "Bought", "Status", "Checked in at", "Order", "Source", "Note", ...questions.map((q) => q.label)],
-      sales.map((s) => [s.code, s.typeName, s.buyerName, s.email, s.phone, s.amountUGX, formatDateTime(s.paidAt), SALE_STATUS[s.status]?.label ?? s.status, s.usedAt ? formatDateTime(s.usedAt) : "", s.orderRef, s.source === "complimentary" ? "Complimentary" : "Purchase", s.note ?? "", ...questions.map((q) => s.answers?.[q.id] ?? "")]),
+      ["Ticket", "Type", ...(givenTo ? ["Given to"] : []), "Buyer", "Email", "Phone", "Paid (UGX)", "Bought", "Status", "Checked in at", "Order", "Source", "Note", ...questions.map((q) => q.label)],
+      sales.map((s) => [s.code, s.typeName, ...(givenTo ? [givenTo(s)] : []), s.buyerName, s.email, s.phone, s.amountUGX, formatDateTime(s.paidAt), SALE_STATUS[s.status]?.label ?? s.status, s.usedAt ? formatDateTime(s.usedAt) : "", s.orderRef, s.source === "complimentary" ? "Complimentary" : "Purchase", s.note ?? "", ...questions.map((q) => s.answers?.[q.id] ?? "")]),
     );
 
   return (
