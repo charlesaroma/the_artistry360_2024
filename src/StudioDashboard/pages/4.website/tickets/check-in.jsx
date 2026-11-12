@@ -149,7 +149,7 @@ export default function StudioTicketCheckIn() {
           />
 
           {answer ? (
-            <CheckInResult answer={answer} onNext={next} />
+            <CheckInResult answer={answer} onNext={next} event={event} />
           ) : (
             <>
               {scanning ? (
