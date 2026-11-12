@@ -1,13 +1,13 @@
 /* Event & News Detail Page */
 // /events/:id and /news/:id. The story itself is sections/eventDetail
 // (shared with the Studio's preview); this page adds the data, Back and Share.
-import { useState } from "react";
 import { useParams, useNavigate, Navigate } from "react-router-dom";
-import { ArrowLeft, Check, Share2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { useTicketedEvent, useTicketedEvents } from "@/components/tickets/useEventTickets";
 import PageLoader from "@/components/ui/PageLoader";
 import Icon from "@/components/ui/Icon";
+import ShareButton from "@/components/ui/ShareButton";
 import EventArticle from "@/components/news/EventArticle";
 import MoreEvents from "./sections/eventDetail/MoreEvents";
 import { articleSeo } from "@/seo/seo";
@@ -16,7 +16,6 @@ import { useSeo } from "@/seo/useSeo";
 export default function EventDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [copied, setCopied] = useState(false);
 
   const { data: event, isLoading } = useTicketedEvent(id);
   useSeo(event && articleSeo(event));
@@ -36,24 +35,6 @@ export default function EventDetailPage() {
     .slice(0, 3);
   // Opened from a link or in a new tab there is no page to go back to.
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/#news-section"));
-
-  const handleShare = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: event.title,
-          text: event.description,
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      // User cancelled share or copy failed
-    }
-  };
 
   return (
     // The bottom padding on phones keeps the last lines clear of the pinned Get tickets bar.
@@ -85,15 +66,7 @@ export default function EventDetailPage() {
               {event.category || "Event"}
             </span>
 
-            <button
-              onClick={handleShare}
-              type="button"
-              className="btn btn-ghost btn-sm"
-              title="Share event"
-            >
-              <Icon icon={copied ? Check : Share2} className="w-3.5 h-3.5" />
-              <span>{copied ? "Link Copied" : "Share"}</span>
-            </button>
+            <ShareButton title={event.title} text={event.description} path={`/events/${event.id}`} />
           </div>
         </div>
 
