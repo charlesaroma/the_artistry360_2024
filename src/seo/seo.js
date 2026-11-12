@@ -6,11 +6,11 @@
 // See docs/18-seo.md.
 
 export const SITE = "The Artistry360";
-export const DEFAULT_IMAGE = "/share/theartistry360-card.jpg";
+export const DEFAULT_IMAGE = "/share/theartistry360-card-v2.jpg";
 /** Where the edge functions read public data when SEO_API_BASE is not set. SEO_API_BASE overrides it ("catalog" uses the demo catalogue). */
 export const DEFAULT_API = "https://api.theartistry360.com";
 const DESCRIPTION =
-  "An acting academy and talent agency in Kampala, Uganda. Train on camera from beginner to advanced, book screen talent, and vote in our campaigns.";
+  "An acting academy and talent agency in Kampala, Uganda. Train on camera from beginner to advanced, book screen talent, vote in our campaigns and get tickets to our events.";
 
 /** Never indexed: robots.txt disallows them and the page says noindex too. */
 export const PRIVATE_PREFIXES = ["/studio", "/organizer", "/profile/book"];
