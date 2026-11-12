@@ -29,7 +29,7 @@ const type = z.object({
 const question = z.object({
   id: z.string().optional(),
   label: z.string().trim().min(1, "Write the question.").max(80, "Keep it under 80 characters."),
-  kind: z.enum(["text", "choice"]),
+  kind: z.enum(["text", "choice", "agree"]),
   // One choice per line in the form; stored as a list.
   optionsText: z.string(),
   required: z.boolean(),
@@ -166,8 +166,12 @@ export const TYPE_PRESETS = [
   { label: "Free", type: { name: "Free entry", priceUGX: 0, seats: 50, perk: "" } },
 ];
 
-/** Starting questions an organiser may want; each is editable once added. */
+/**
+ * Starting questions an organiser may want; each is editable once added. `agree` ones are offered only when the
+ * server accepts the "tick to agree" kind (`ticketAgreeQuestions`).
+ */
 export const QUESTION_PRESETS = [
+  { label: "Parent consent", agree: true, question: { label: "I have my parent or guardian's consent to attend", kind: "agree", optionsText: "", required: true } },
   { label: "Organisation", question: { label: "Organisation or company", kind: "text", optionsText: "", required: false } },
   { label: "Dietary needs", question: { label: "Dietary requirements", kind: "choice", optionsText: "None\nVegetarian\nHalal\nOther", required: false } },
   { label: "Accessibility", question: { label: "Do you need step-free access?", kind: "choice", optionsText: "No\nYes", required: false } },
