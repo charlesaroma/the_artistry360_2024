@@ -1,11 +1,17 @@
 /* Article Card */
 import Icon from "@/components/ui/Icon";
 import { Link } from "react-router-dom";
-import { Calendar, Eye, Pencil, Tag, Trash2 } from "lucide-react";
+import { Calendar, Eye, Pencil, Plus, Tag, Ticket, Trash2 } from "lucide-react";
+
+const TICKET_CHIP = {
+  "On sale": ["border-success/20 bg-success-muted text-success", "On sale"],
+  Draft: ["border-white/10 bg-white/5 text-text-secondary", "Draft: not shown to visitors"],
+  Closed: ["border-warning/20 bg-warning-muted text-warning", "Closed"],
+};
 
 // A container, so columns appear by the card's own width (the sidebar changes how much room there is), and the
 // status and buttons drop to a second line instead of squeezing the title.
-const ArticleCard = ({ article, onEdit, onDelete }) => (
+const ArticleCard = ({ article, onEdit, onDelete, ticket = null }) => (
   <div className="@container">
   <div className="group flex flex-wrap items-center gap-x-4 gap-y-3 p-3 bg-surface-elevated/10 hover:bg-white/5 border border-white/5 hover:border-brand/40 rounded-xl transition-all duration-300">
     {/* Thumbnail */}
@@ -30,6 +36,19 @@ const ArticleCard = ({ article, onEdit, onDelete }) => (
       <p className="text-xs text-text-muted truncate max-w-md opacity-70">
         {article.excerpt}
       </p>
+      {/* Events only: which ticket visitors can buy, or a way to add one. */}
+      {article.category === "Event" && (
+        ticket ? (
+          <span className={`mt-1.5 flex w-fit max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-bold ${TICKET_CHIP[ticket.status]?.[0] ?? TICKET_CHIP.Draft[0]}`}>
+            <Ticket className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span className="truncate">Ticket: {ticket.title} · {TICKET_CHIP[ticket.status]?.[1] ?? ticket.status}</span>
+          </span>
+        ) : (
+          <button type="button" onClick={() => onEdit(article)} className="mt-1.5 flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-white/15 px-2 py-0.5 text-xs font-bold text-text-muted transition-colors hover:border-brand/40 hover:text-brand">
+            <Plus className="h-3 w-3" aria-hidden="true" /> No ticket · Add one
+          </button>
+        )
+      )}
     </div>
 
     {/* Metadata Columns */}
