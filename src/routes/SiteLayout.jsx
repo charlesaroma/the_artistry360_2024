@@ -18,7 +18,7 @@ export default function SiteLayout() {
       <Navbar />
       <main className="grow">
         {/* Navbar and footer stay painted while a page chunk loads */}
-        <QueryErrorBoundary resetKey={pathname}>
+        <QueryErrorBoundary resetKey={pathname} support>
           <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>
