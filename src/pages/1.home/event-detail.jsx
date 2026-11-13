@@ -19,7 +19,8 @@ export default function EventDetailPage() {
 
   const { data: event, isLoading } = useTicketedEvent(id);
   useSeo(event && articleSeo(event));
-  const { data: allEvents = [] } = useTicketedEvents();
+  // The posts under the story are extra: if they fail to load, the story still shows.
+  const { data: allEvents = [] } = useTicketedEvents({ quiet: true });
 
   if (isLoading) return <PageLoader />;
 
