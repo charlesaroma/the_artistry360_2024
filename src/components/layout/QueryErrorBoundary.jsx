@@ -15,7 +15,7 @@ import { whatsappLink } from "@/utils/siteContact";
  *
  * Most often it means the site was updated while the page was open: the next page's file has a new name, and
  * the browser reports it as a script/MIME error. So the wording is calm ("This page has been updated"), there is
- * ONE button ("Reload page"), and the page reloads itself ONCE (utils/autoReload.js: once per tab and address
+ * ONE button ("Reload this page"), and the page reloads itself ONCE (utils/autoReload.js: once per tab and address
  * within two minutes, so a real outage can never loop). It only runs after a page failed to load, so someone
  * voting or paying on a page that loaded is never reloaded. Offline, it waits for the connection and then
  * reloads once. On the public site a WhatsApp link carries the Reference (the failed request's id, or the time).
@@ -97,7 +97,7 @@ class Boundary extends Component {
         {this.state.reloading && <p role="status" className="text-sm font-semibold text-brand">Reloading…</p>}
         {/* One button, and it always works: a full reload starts clean (new version of the site, new sign-in). */}
         <button type="button" onClick={() => window.location.reload()} className="btn btn-primary min-h-12 w-full max-w-xs">
-          Reload page
+          Reload this page
         </button>
         {this.props.support && (
           <a href={whatsappLink(help)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:text-brand-light">
