@@ -8,7 +8,7 @@
 // - public/robots.txt.
 // Then it checks every route in src/routes/SiteRoutes.jsx is one the edge treats as a real page (isKnownPath);
 // otherwise that page would answer 404 to Google.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { votingCampaignsSeed } from "../src/data/votingCampaigns.js";
 import { contestantsSeed } from "../src/data/votingParticipants.js";
@@ -39,6 +39,9 @@ const tickets = byId(ticketEventsSeed.filter((t) => t.status !== "Draft"), ["id"
 for (const t of ticketEventsSeed) if (tickets[t.id]) tickets[t.id].types = t.types.map((x) => pick(x, ["id", "name", "priceUGX"]));
 
 mkdirSync("public/seo", { recursive: true });
+// The image engine the participant share-card function loads (netlify/functions/share-card.mjs), served as /share/resvg.wasm.
+mkdirSync("public/share", { recursive: true });
+copyFileSync("node_modules/@resvg/resvg-wasm/index_bg.wasm", "public/share/resvg.wasm");
 writeFileSync("public/seo/catalog.json", JSON.stringify({ generatedAt: new Date().toISOString(), campaigns, profiles, articles, tickets }));
 
 // The production address. Netlify sets URL to the site's primary domain.
