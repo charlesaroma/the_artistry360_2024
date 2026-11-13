@@ -11,6 +11,7 @@ import PaymentFailedStep from "./PaymentFailedStep";
 import PesapalStep from "./PesapalStep";
 import VipPackageStep from "./VipPackageStep";
 import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
+import { formatVotes } from "@/utils/voting";
 
 /**
  * One window for the whole vote, in steps:
@@ -159,7 +160,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     setError("");
     try {
       const res = await buyVotes({ campaignId: campaign.id, participantId: participant.id, votes });
-      const label = `${votes.toLocaleString()} vote${votes === 1 ? "" : "s"} for ${participant.fullName}`;
+      const label = `${formatVotes(votes)} vote${votes === 1 ? "" : "s"} for ${participant.fullName}`;
       if (pay(res, { kind: "votes", amountUGX: votes * campaign.votePriceUGX, label })) return;
       setDone({ kind: "bought", votes });
       setStep("done");
