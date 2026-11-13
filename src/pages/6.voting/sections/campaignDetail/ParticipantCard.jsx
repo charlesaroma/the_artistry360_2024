@@ -1,4 +1,5 @@
 /* Participant Card */
+import { formatVotes } from "@/utils/voting";
 
 /**
  * A contestant: name above the photo, vote count below it. The whole card
@@ -12,7 +13,7 @@ export default function ParticipantCard({ participant, rank, onClick, disabled =
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={`${participant.fullName}, ${participant.votes.toLocaleString()} votes, rank ${rank}${disabled ? "" : ". Vote"}`}
+      aria-label={`${participant.fullName}, ${formatVotes(participant.votes)} votes, rank ${rank}${disabled ? "" : ". Vote"}`}
       className="group block w-full cursor-pointer text-center outline-offset-4 disabled:cursor-default"
     >
       {/* Name */}
@@ -32,7 +33,7 @@ export default function ParticipantCard({ participant, rank, onClick, disabled =
 
       {/* Votes */}
       <p className="mt-2.5 leading-none">
-        <span className="font-mono text-xl font-extrabold tabular-nums text-text-primary">{participant.votes.toLocaleString()}</span>
+        <span className="font-mono text-xl font-extrabold tabular-nums text-text-primary">{formatVotes(participant.votes)}</span>
         <span className="ml-1.5 text-xs font-bold uppercase tracking-wider text-brand">votes</span>
       </p>
     </button>
