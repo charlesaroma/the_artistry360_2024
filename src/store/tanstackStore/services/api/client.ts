@@ -1,6 +1,6 @@
 /* Http Client */
 import { apiTimeout, apiUrl } from "./config";
-import { apiErrorFromBody, networkError } from "./error";
+import { ApiError, apiErrorFromBody, networkError } from "./error";
 import { accessToken, clearAccessToken } from "./tokens";
 import type { Envelope, ErrorBody, Page, Realm } from "./types";
 
@@ -52,16 +52,22 @@ export function refreshRealm(realm: Realm): Promise<boolean> {
  */
 async function request<T>(method: string, path: string, options: RequestInit_ = {}): Promise<Envelope<T>> {
   const { realm = "member", refresh = true } = options;
-  const response = await send(method, path, options);
+  try {
+    const response = await send(method, path, options);
 
-  if (response.status === 401 && refresh && accessToken(realm) && refreshers.has(realm)) {
-    if (await refreshRealm(realm)) return unwrap<T>(await send(method, path, options));
+    if (response.status === 401 && refresh && accessToken(realm) && refreshers.has(realm)) {
+      if (await refreshRealm(realm)) return await unwrap<T>(await send(method, path, options));
+    }
+
+    // A rejected token is dropped; the auth context hears it and signs out.
+    if (response.status === 401 && accessToken(realm)) clearAccessToken(realm);
+
+    return await unwrap<T>(response);
+  } catch (error) {
+    // Which call failed, for the error box and the report (never the query string: it can hold personal data).
+    if (error instanceof ApiError && !error.path) error.path = path;
+    throw error;
   }
-
-  // A rejected token is dropped; the auth context hears it and signs out.
-  if (response.status === 401 && accessToken(realm)) clearAccessToken(realm);
-
-  return unwrap<T>(response);
 }
 
 async function send(method: string, path: string, options: RequestInit_): Promise<Response> {
