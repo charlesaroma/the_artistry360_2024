@@ -2,7 +2,7 @@
 import { useState } from "react";
 import EventCard from "@/components/news/EventCard";
 import { useTicketedEvents } from "@/components/tickets/useEventTickets";
-import backgroundImage from "@/assets/images/background.jpg"; // Keep the background image
+import backgroundImage from "@/assets/images/background.webp"; // Keep the background image
 
 const NewAndEvents = () => {
   const { data: events = [] } = useTicketedEvents();
@@ -15,11 +15,11 @@ const NewAndEvents = () => {
   return (
     <div
       id="news-section"
-      className="w-full relative bg-cover bg-center bg-fixed bg-no-repeat"
+      className="w-full relative bg-cover bg-center lg:bg-fixed bg-no-repeat"
       style={{ backgroundImage: `url(${backgroundImage})` }}
     >
       {/* Premium Overlay */}
-      <div className="absolute inset-0 bg-surface-primary/80 backdrop-blur-sm z-0"></div>
+      <div className="absolute inset-0 bg-surface-primary/80 z-0"></div>
       <div className="absolute inset-0 bg-linear-to-t from-surface-primary via-transparent to-surface-primary z-0"></div>
 
       {/* Main Content Wrapper */}
