@@ -21,6 +21,8 @@ const ORG = {
   "@type": "EducationalOrganization",
   name: SITE,
   legalName: "Thee Artistry360 (U) SMC Ltd",
+  url: "/",
+  logo: "/android-chrome-512x512.png",
   description: DESCRIPTION,
   email: "theartistry360@gmail.com",
   telephone: "+256 702 404 098",
