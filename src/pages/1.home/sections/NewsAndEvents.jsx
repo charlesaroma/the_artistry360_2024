@@ -33,9 +33,9 @@ const NewAndEvents = () => {
               </span>
             </div>
 
-            <h1 className="text-title text-text-primary">
+            <h2 className="text-title text-text-primary">
               What Is New!?
-            </h1>
+            </h2>
           </div>
 
           {/* Description */}
