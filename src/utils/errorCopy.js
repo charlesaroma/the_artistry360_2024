@@ -42,7 +42,7 @@ export function describeFailure(error, { online = true, reloaded = false, now = 
     return {
       kind: "stale",
       title: "This page has been updated",
-      body: reloaded ? "Please reload the page to see the latest version." : "We've just released an improvement to the site. Reloading to bring you the latest version.",
+      body: reloaded ? "Please reload this page to see the latest version." : "We've just released an improvement to the site. Reloading to bring you the latest version.",
       reference,
       detail,
     };
@@ -50,7 +50,7 @@ export function describeFailure(error, { online = true, reloaded = false, now = 
   return {
     kind: "failed",
     title: "Let's reload this page",
-    body: reloaded ? "It didn't finish loading. Please reload the page to continue. Your information is safe." : "It didn't finish loading. A quick reload usually fixes it. Your information is safe.",
+    body: reloaded ? "It didn't finish loading. Please reload this page to continue. Your information is safe." : "It didn't finish loading. A quick reload usually fixes it. Your information is safe.",
     reference,
     detail,
   };
