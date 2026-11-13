@@ -1,6 +1,6 @@
 /* Curriculum */
 import { useClasses } from "@/store/tanstackStore/queries/site";
-import CenterImage from "@/assets/images/img2.jpg";
+import CenterImage from "@/assets/images/img2.webp";
 import { Hourglass, Lightbulb, Star } from "lucide-react";
 import Icon from "@/components/ui/Icon";
 
