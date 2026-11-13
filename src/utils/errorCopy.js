@@ -2,7 +2,11 @@
 // What the error box says, and how to tell the developer which request failed. Pure, so it can be checked.
 
 /** A page's code that would not load, usually because the site was updated while the tab sat open. */
-const STALE_CODE = /dynamically imported module|importing a module script failed|error loading dynamically|ChunkLoadError/i;
+// Each browser words "that page's file is gone" differently: Chrome and Edge ("Failed to fetch dynamically imported
+// module"), Firefox ("error loading dynamically imported module"), Safari on iPhone ("Importing a module script
+// failed" or "'text/html' is not a valid JavaScript MIME type", because the missing file is answered with the page
+// shell), and older Android browsers ("Unexpected token '<'").
+const STALE_CODE = /dynamically imported module|importing a module script failed|error loading dynamically|ChunkLoadError|not a valid JavaScript MIME type|Failed to load module script|Unexpected token '<'/i;
 export const isStaleCode = (error) => STALE_CODE.test(`${error?.name ?? ""} ${error?.message ?? ""}`);
 
 /**

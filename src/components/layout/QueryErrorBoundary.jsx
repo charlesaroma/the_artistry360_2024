@@ -13,16 +13,19 @@ import { whatsappLink } from "@/utils/siteContact";
  * so it usually means the server really is struggling, or the phone has lost its signal.
  *
  * What the visitor gets: a calm message (no blame), one automatic try a few seconds
- * later ("Trying again…"), a Try again button, a full reload, and, on the public site,
+ * later ("Trying again…"), one **Reload page** button (a full reload: it always starts clean, picks
+ * up a new version of the site and a new sign-in), and, on the public site,
  * a WhatsApp link that carries a Reference (the failed request's id, or the time) so a
- * report can be matched to the server's logs. When the connection comes back, it tries again by itself.
- * "Try again" resets the failed queries and re-renders. `resetKey` (the pathname) clears
+ * report can be matched to the server's logs. When the connection comes back, it re-tries the failed
+ * reads by itself. **Nothing here ever reloads the page on its own**: someone mid-vote or mid-payment on a
+ * page that already loaded never sees this box (it appears only when a page's first load fails), and only
+ * the visitor's own click on "Reload page" reloads.
+ * The automatic try resets the failed queries and re-renders. `resetKey` (the pathname) clears
  * the error when the visitor navigates away.
  *
- * One failure "Try again" cannot fix: a page's code that would not load,
- * usually because the site was updated while this tab sat open, so the old
- * file names no longer exist. React keeps that failure, so re-rendering
- * fails the same way. For that, the button reloads the page.
+ * A reload is the right button for every case, including the one a re-render can never fix: a page's
+ * code that would not load, usually because the site was updated while this tab sat open, so the old
+ * file names no longer exist (React keeps that failure, so re-rendering fails the same way).
  */
 const AUTO_RETRY_MS = 4000;
 
@@ -38,7 +41,7 @@ class Boundary extends Component {
   }
 
   componentDidMount() {
-    window.addEventListener("online", this.retry);
+    window.addEventListener("online", this.onOnline);
     // A page whose very first drawing failed arrives here already in the error state.
     this.scheduleAuto(null);
   }
@@ -62,7 +65,7 @@ class Boundary extends Component {
 
   componentWillUnmount() {
     clearTimeout(this.timer);
-    window.removeEventListener("online", this.retry);
+    window.removeEventListener("online", this.onOnline);
   }
 
   auto = () => {
@@ -72,11 +75,14 @@ class Boundary extends Component {
     this.setState({ error: null });
   };
 
+  // The connection came back: try the failed reads again (never a reload; only the visitor's button reloads).
+  onOnline = () => {
+    if (this.state.error && !isStaleCode(this.state.error)) this.retry();
+  };
+
   retry = () => {
     if (!this.state.error) return;
     clearTimeout(this.timer);
-    // The page's code did not load: only a fresh load of the site can fetch the new files.
-    if (isStaleCode(this.state.error)) return window.location.reload();
     this.setState({ tried: true, waiting: false });
     this.props.onReset();
     this.setState({ error: null });
@@ -94,15 +100,10 @@ class Boundary extends Component {
         {this.state.waiting && <p role="status" className="text-sm font-semibold text-text-muted">Trying again in a moment…</p>}
         {/* Dev only: what actually broke, so a report comes with its cause. */}
         {import.meta.env.DEV && <pre className="max-w-2xl whitespace-pre-wrap text-left text-xs text-danger">{String(this.state.error?.stack || this.state.error)}</pre>}
-        <button type="button" onClick={this.retry} className="btn btn-primary">
-          {stale ? "Reload page" : "Try again"}
+        {/* One button, and it always works: a full reload starts clean (new version of the site, new sign-in). */}
+        <button type="button" onClick={() => window.location.reload()} className="btn btn-primary">
+          Reload page
         </button>
-        {/* Still stuck after Try again? A full reload starts clean (and picks up a new sign-in if the session ended). */}
-        {!stale && (
-          <button type="button" onClick={() => window.location.reload()} className="min-h-11 cursor-pointer px-3 text-xs font-bold uppercase tracking-widest text-text-muted hover:text-brand">
-            Reload the page
-          </button>
-        )}
         {!stale && this.props.support && (
           <a href={whatsappLink(help)} target="_blank" rel="noopener noreferrer" className="min-h-11 text-sm font-semibold text-brand hover:text-brand-light">
             Still stuck? Message us on WhatsApp
