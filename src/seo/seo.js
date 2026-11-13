@@ -97,11 +97,25 @@ const versionOf = (s) => {
   for (let i = 0; i < s.length; i += 7) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return `${(h >>> 0).toString(36)}${s.length.toString(36)}`;
 };
+/**
+ * Is the picture's shape unknown? Only a picture the site crops to 1200 x 630 itself (an Unsplash link) or the
+ * default card has that exact size; an uploaded poster or photo can be portrait or square, and declaring
+ * 1200 x 630 for it makes some apps crop or stretch it badly. For these the size is left out of the tags.
+ */
+export function unsizedImage(src) {
+  if (!src) return false;
+  try {
+    return new URL(src, "https://x.example").hostname !== "images.unsplash.com";
+  } catch {
+    return true;
+  }
+}
+
 export function previewImage(src, kind, ...ids) {
   if (typeof src === "string" && DATA_IMAGE.test(src) && ids.every((id) => /^[\w-]{1,64}$/.test(String(id)))) {
     return { src: `/share/img/${kind}/${ids.join("/")}.jpg?v=${versionOf(src)}`, unsized: true };
   }
-  return { src, unsized: false };
+  return { src, unsized: unsizedImage(src) };
 }
 
 /** A fixed page, a private one, or nothing (the caller then uses notFoundSeo or its own builder). */
@@ -191,6 +205,7 @@ export function ticketSeo(t) {
     description: oneLine(t.description),
     path,
     image: t.image,
+    imageUnsized: unsizedImage(t.image),
     type: "website",
     jsonLd: [data, crumbs([["Home", "/"], ["Tickets", "/tickets"], [t.title, path]])],
   };
