@@ -3,15 +3,15 @@ import { NavLink } from "react-router-dom";
 import Carousel from "@/components/ui/Carousel";
 
 // Importing Images (same pool as the home page slider)
-import image1 from "@/assets/images/img1.jpg";
-import image2 from "@/assets/images/img2.jpg";
-import image3 from "@/assets/images/img3.jpg";
-import image4 from "@/assets/images/img4.jpg";
-import image5 from "@/assets/images/img5.jpg";
-import image6 from "@/assets/images/img6.jpg";
-import image7 from "@/assets/images/img7.jpg";
-import image8 from "@/assets/images/img8.jpg";
-import image9 from "@/assets/images/img9.jpg";
+import image1 from "@/assets/images/img1.webp";
+import image2 from "@/assets/images/img2.webp";
+import image3 from "@/assets/images/img3.webp";
+import image4 from "@/assets/images/img4.webp";
+import image5 from "@/assets/images/img5.webp";
+import image6 from "@/assets/images/img6.webp";
+import image7 from "@/assets/images/img7.webp";
+import image8 from "@/assets/images/img8.webp";
+import image9 from "@/assets/images/img9.webp";
 
 const images = [
   { id: 1, title: "Actor 1", imageUrl: image1 },
