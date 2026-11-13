@@ -84,6 +84,26 @@ export function isKnownPath(pathname) {
   return false;
 }
 
+/**
+ * The picture a link preview shows. Link-preview crawlers (WhatsApp, Facebook, X) ignore a photo that is kept as
+ * image data (`data:image/…;base64,…`, how uploads are stored today), so such a photo is offered at its own address,
+ * /share/img/… (netlify/edge-functions/share-image.js), which serves it as a normal image. A photo that is already
+ * a link is used as it is. `?v=` changes when the photo does, so a changed photo is fetched again. Its size is not
+ * declared (a portrait photo is not 1200 x 630).
+ */
+const DATA_IMAGE = /^data:image\/(?:jpeg|png|webp);base64,/i;
+const versionOf = (s) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i += 7) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return `${(h >>> 0).toString(36)}${s.length.toString(36)}`;
+};
+export function previewImage(src, kind, ...ids) {
+  if (typeof src === "string" && DATA_IMAGE.test(src) && ids.every((id) => /^[\w-]{1,64}$/.test(String(id)))) {
+    return { src: `/share/img/${kind}/${ids.join("/")}.jpg?v=${versionOf(src)}`, unsized: true };
+  }
+  return { src, unsized: false };
+}
+
 /** A fixed page, a private one, or nothing (the caller then uses notFoundSeo or its own builder). */
 export function pageSeo(pathname) {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -104,17 +124,19 @@ export const notFoundSeo = (path) => ({ title: fullTitle("Page not found"), desc
 /** /voting/:id. Shared to get votes, so the card leads with the call to vote. */
 export function campaignSeo(c) {
   const path = `/voting/${c.id}`;
+  const img = previewImage(c.image, "campaign", c.id);
   return {
     title: fullTitle(`Vote: ${c.title}`),
     description: oneLine(`${c.description} Voting closes ${day(c.endDate)}.`),
     path,
-    image: c.image,
+    image: img.src,
+    imageUnsized: img.unsized,
     jsonLd: [
       {
         "@type": "Event",
         name: c.title,
         description: c.description,
-        image: c.image,
+        image: img.src,
         startDate: c.startDate,
         endDate: c.endDate,
         eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
@@ -138,7 +160,8 @@ export function contestantSeo(c, p) {
     ...base,
     title: fullTitle(`Vote for ${p.fullName} · ${c.title}`),
     description: oneLine(`${p.fullName} is in ${c.title}. Cast your free vote today. Voting closes ${day(c.endDate)}.`),
-    image: p.photo || c.image,
+    // Their own photo; the campaign's picture when they have none.
+    ...(p.photo ? (() => { const own = previewImage(p.photo, "contestant", c.id, p.id); return { image: own.src, imageUnsized: own.unsized }; })() : {}),
   };
 }
 
@@ -176,6 +199,7 @@ export function ticketSeo(t) {
 /** /events/:id and /news/:id (one page). An event is an Event; the rest are news. */
 export function articleSeo(a) {
   const path = `/events/${a.id}`;
+  const img = previewImage(a.image, "event", a.id);
   const excerpt = a.excerpt ?? a.description ?? ""; // the Studio's excerpt is the public page's description
   const isEvent = a.category === "Event";
   const data = isEvent
@@ -183,19 +207,20 @@ export function articleSeo(a) {
         "@type": "Event",
         name: a.title,
         description: excerpt,
-        image: a.image,
+        image: img.src,
         startDate: a.date,
         endDate: a.endDate || a.date,
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         location: { "@type": "Place", name: a.location || SITE, address: a.location || "Kampala, Uganda" },
         organizer: { "@type": "Organization", name: SITE },
       }
-    : { "@type": "NewsArticle", headline: a.title, description: excerpt, image: a.image, datePublished: a.date, publisher: { "@type": "Organization", name: SITE } };
+    : { "@type": "NewsArticle", headline: a.title, description: excerpt, image: img.src, datePublished: a.date, publisher: { "@type": "Organization", name: SITE } };
   return {
     title: fullTitle(a.title),
     description: oneLine(excerpt),
     path,
-    image: a.image,
+    image: img.src,
+    imageUnsized: img.unsized,
     type: "article",
     jsonLd: [data, crumbs([["Home", "/"], ["News & Events", "/#news-section"], [a.title, path]])],
   };
@@ -250,8 +275,7 @@ export function headTags(meta, origin) {
     m({ property: "og:description", content: meta.description }),
     m({ property: "og:url", content: url }),
     m({ property: "og:image", content: image }),
-    m({ property: "og:image:width", content: "1200" }),
-    m({ property: "og:image:height", content: "630" }),
+    ...(meta.imageUnsized ? [] : [m({ property: "og:image:width", content: "1200" }), m({ property: "og:image:height", content: "630" })]),
     m({ property: "og:image:alt", content: meta.title }),
     m({ name: "twitter:card", content: "summary_large_image" }),
     m({ name: "twitter:title", content: meta.title }),
