@@ -1,16 +1,15 @@
 /* Section Boundary */
 import { Component } from "react";
-import { QueryErrorResetBoundary } from "@tanstack/react-query";
 
 import { describeFailure } from "@/utils/errorCopy";
 import { reportFailure } from "@/utils/reportError";
 
 /**
- * A small error box for ONE section of a page (the News & Events strip on the home page). If that section's data
- * fails, only it is replaced and the rest of the page stays; "Try again" retries just that section. The
- * page-wide box (QueryErrorBoundary) still catches anything outside a section.
+ * A small box for ONE section of a page (the News & Events strip on the home page). If that section's data
+ * fails, only it is replaced and the rest of the page stays, with the same single "Reload page" button as the
+ * page-wide box (components/layout/QueryErrorBoundary.jsx) and no automatic reload (the page works).
  */
-class Boundary extends Component {
+export default class SectionBoundary extends Component {
   state = { error: null };
 
   static getDerivedStateFromError(error) {
@@ -21,31 +20,17 @@ class Boundary extends Component {
     reportFailure(error, { reference: describeFailure(error).reference, kind: "section" });
   }
 
-  retry = () => {
-    this.props.onReset();
-    this.setState({ error: null });
-  };
-
   render() {
     if (!this.state.error) return this.props.children;
+    const { label } = this.props;
     return (
-      <section role="alert" aria-label={this.props.label} className="flex flex-col items-center gap-3 rounded-2xl border border-border-default bg-surface-card/60 px-6 py-10 text-center">
-        <h3 className="text-subheading text-text-primary">{this.props.label ? `${this.props.label} didn't load` : "This part didn't load"}</h3>
-        <p className="max-w-sm text-sm text-text-secondary">It is usually a short connection hiccup. Please try again.</p>
-        <button type="button" onClick={this.retry} className="btn btn-ghost btn-sm">Try again</button>
+      <section role="alert" aria-label={label} className="mx-auto my-8 flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border border-border-default bg-surface-card/60 px-6 py-10 text-center">
+        <h3 className="text-xl font-bold text-text-primary">{label ? `${label} didn't finish loading` : "This section didn't finish loading"}</h3>
+        <p className="max-w-sm text-sm text-text-secondary">A quick reload usually fixes it.</p>
+        <button type="button" onClick={() => window.location.reload()} className="btn btn-primary min-h-12 w-full max-w-xs">
+          Reload page
+        </button>
       </section>
     );
   }
-}
-
-export default function SectionBoundary({ label, children }) {
-  return (
-    <QueryErrorResetBoundary>
-      {({ reset }) => (
-        <Boundary label={label} onReset={reset}>
-          {children}
-        </Boundary>
-      )}
-    </QueryErrorResetBoundary>
-  );
 }
