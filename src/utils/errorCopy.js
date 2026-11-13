@@ -27,21 +27,31 @@ export function detailOf(error) {
   return `${name}${String(error?.message ?? error ?? "").replace(/\s+/g, " ")}`.slice(0, 140);
 }
 
-/** The title, the sentence under it, and the reference, for a failure and whether the device is online. */
-export function describeFailure(error, { online = true, now = new Date() } = {}) {
+/**
+ * The title, the sentence under it, and the reference. Calm wording, no blame and nothing about servers: most
+ * of the time this screen means the site was updated while the page was open.
+ * `reloaded`: the one automatic reload was already used for this address, so the visitor is asked to do it.
+ */
+export function describeFailure(error, { online = true, reloaded = false, now = new Date() } = {}) {
   const reference = referenceOf(error, now);
   const detail = detailOf(error);
-  if (isStaleCode(error)) {
-    return { kind: "stale", title: "This page was updated", body: "A newer version is available, so this part could not load. Reload the page to continue.", reference, detail };
-  }
   if (!online) {
-    return { kind: "offline", title: "You're offline", body: "Check your connection, then try again.", reference, detail };
+    return { kind: "offline", title: "You're offline", body: "Check your connection. The page will reload when you're back online.", reference, detail };
+  }
+  if (isStaleCode(error)) {
+    return {
+      kind: "stale",
+      title: "This page has been updated",
+      body: reloaded ? "Please reload the page to see the latest version." : "We've just released an improvement to the site. Reloading to bring you the latest version.",
+      reference,
+      detail,
+    };
   }
   return {
     kind: "failed",
-    detail,
-    title: "We couldn't load this page",
-    body: "This is usually a short connection or server hiccup, and your information is safe. Please try again.",
+    title: "Let's reload this page",
+    body: reloaded ? "It didn't finish loading. Please reload the page to continue. Your information is safe." : "It didn't finish loading. A quick reload usually fixes it. Your information is safe.",
     reference,
+    detail,
   };
 }
