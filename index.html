@@ -27,6 +27,11 @@
     <meta data-seo name="twitter:card" content="summary_large_image" />
     <meta data-seo name="twitter:image" content="https://theartistry360.com/share/theartistry360-card-v2.jpg" />
     <meta name="google-adsense-account" content="ca-pub-9317497933991027">
+    <!-- Font: linked here (not @import in the CSS) so it downloads alongside the
+         stylesheet instead of after it. display=swap keeps text visible meanwhile. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" />
     <style>
       #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #000; transition: opacity 0.45s ease; }
       #splash.splash-out { opacity: 0; pointer-events: none; }
