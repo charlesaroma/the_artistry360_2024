@@ -3,6 +3,7 @@
 // Voter": who their automatic daily votes go to, how far they've got, when
 // the next arrive, and their event ticket code.
 import { Crown, Ticket } from "lucide-react";
+import { formatVotes } from "@/utils/voting";
 
 const nextLabel = (iso) => new Date(iso).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -19,12 +20,12 @@ export default function VipStatusCard({ vipStatus }) {
             <>
               {vipStatus.dailyVotes} votes go to <strong className="text-text-primary">{pass.contestantName ?? "your contestant"}</strong> automatically every day.
               <span className="mt-1 block text-xs text-text-muted">
-                Day {pass.day} · {pass.votesGiven.toLocaleString()} votes so far{pass.nextCreditAt && ` · next ${nextLabel(pass.nextCreditAt)}`}
+                Day {pass.day} · {formatVotes(pass.votesGiven)} votes so far{pass.nextCreditAt && ` · next ${nextLabel(pass.nextCreditAt)}`}
               </span>
             </>
           ) : (
             <>
-              Voting has closed: {pass.votesGiven.toLocaleString()} votes given{pass.contestantName && <> to <strong className="text-text-primary">{pass.contestantName}</strong></>}.
+              Voting has closed: {formatVotes(pass.votesGiven)} votes given{pass.contestantName && <> to <strong className="text-text-primary">{pass.contestantName}</strong></>}.
             </>
           )}
         </p>
