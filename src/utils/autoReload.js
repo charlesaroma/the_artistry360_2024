@@ -3,7 +3,7 @@
 // was updated while a tab was open, so the next page's file has a new name: a reload fetches the new version and
 // lands on the page the visitor was opening (the address already points to it). It happens at most once per tab
 // for the same address within a couple of minutes, so a real outage can never turn it into a reload loop, and it
-// needs working storage to remember that it has run (without it, only the Reload page button is offered).
+// needs working storage to remember that it has run (without it, only the Reload this page button is offered).
 // Pure with the storage passed in, so it can be checked without a browser.
 
 const KEY = "a360:auto-reload";
