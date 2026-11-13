@@ -31,12 +31,28 @@ const apiBase = () => {
 
 const plain = (status, cache = "public, max-age=300") => new Response(status === 404 ? "Not found" : "Bad gateway", { status, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": cache } });
 
-async function record(path) {
-  const res = await fetch(`${apiBase()}/api/v1/${path}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(9000) });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  return (await res.json()).data ?? null;
+// Public records are kept for a few minutes (and the last good copy for an hour if the API is slow or down), so a
+// shared link is not left with a generic preview by one slow moment: a campaign comes with every participant's
+// photo (over 1 MB), and the crawlers of WhatsApp, Facebook and X often ask within seconds of each other.
+const records = new Map(); // url -> { at, data }
+async function fetchData(url) {
+  const hit = records.get(url);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.data;
+  try {
+    const res = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(12000) });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`The API answered ${res.status}`);
+    const data = (await res.json()).data ?? null;
+    if (records.size >= 24) records.delete(records.keys().next().value);
+    records.set(url, { at: Date.now(), data });
+    return data;
+  } catch (error) {
+    if (hit && Date.now() - hit.at < 60 * 60_000) return hit.data;
+    throw error;
+  }
 }
+
+const record = (path) => fetchData(`${apiBase()}/api/v1/${path}`);
 
 /** The stored picture for this address, or null. */
 async function pictureOf(kind, a, b) {
