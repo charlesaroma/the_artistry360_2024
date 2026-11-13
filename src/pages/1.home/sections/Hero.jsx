@@ -1,8 +1,29 @@
 /* Hero */
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { motion } from "motion/react";
 
 import TypingText from "@/components/ui/TypingText";
+import posterImage from "@/assets/images/hero-poster.webp";
+
+// The video is decoration. Phones, data-saver and slow connections get the
+// poster alone: the first paint never waits on a third-party video.
+const wantsVideo = () => {
+  const c = navigator.connection;
+  return window.matchMedia("(min-width: 1024px)").matches && !c?.saveData && !/(^|-)2g$/.test(c?.effectiveType ?? "");
+};
+
+function useHeroVideo() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!wantsVideo()) return undefined;
+    const go = () => setShow(true);
+    // After the page is idle, so it cannot compete with the first paint.
+    const id = "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500);
+    return () => ("cancelIdleCallback" in window ? cancelIdleCallback(id) : clearTimeout(id));
+  }, []);
+  return show;
+}
 
 const PHRASES = [
   "Find Your Spotlight Moments With Us.",
@@ -17,24 +38,35 @@ const scrollToTalent = () =>
   document.getElementById("slider-section")?.scrollIntoView({ behavior: "smooth" });
 
 const Hero = () => {
+  const showVideo = useHeroVideo();
   return (
     <div className="relative w-full h-[80vh] lg:h-screen overflow-hidden bg-surface-primary">
-      {/* Background Video */}
-      <video
+      {/* Background: the poster paints first (it is the page's largest element), the video fades in over it */}
+      <img
+        src={posterImage}
+        alt=""
+        width="960"
+        height="540"
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none opacity-80 mix-blend-screen"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        poster="https://images.pexels.com/videos/3163534/free-video-3163534.jpg?auto=compress&cs=tinysrgb&w=1280"
-      >
-        <source
-          src="https://videos.pexels.com/video-files/3163534/3163534-sd_640_360_30fps.mp4"
-          type="video/mp4"
-        />
-        Your browser does not support the video tag.
-      </video>
+      />
+      {showVideo && (
+        <video
+          className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none opacity-80 mix-blend-screen"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+        >
+          <source
+            src="https://videos.pexels.com/video-files/3163534/3163534-sd_640_360_30fps.mp4"
+            type="video/mp4"
+          />
+        </video>
+      )}
 
       {/* Premium Overlays */}
       <div className="absolute inset-0 z-10 bg-linear-to-b from-surface-primary/80 via-surface-primary/40 to-surface-primary/95"></div>
