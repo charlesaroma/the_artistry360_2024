@@ -6,7 +6,7 @@ import { reportFailure } from "@/utils/reportError";
 
 /**
  * A small box for ONE section of a page (the News & Events strip on the home page). If that section's data
- * fails, only it is replaced and the rest of the page stays, with the same single "Reload page" button as the
+ * fails, only it is replaced and the rest of the page stays, with the same single "Reload this page" button as the
  * page-wide box (components/layout/QueryErrorBoundary.jsx) and no automatic reload (the page works).
  */
 export default class SectionBoundary extends Component {
@@ -28,7 +28,7 @@ export default class SectionBoundary extends Component {
         <h3 className="text-xl font-bold text-text-primary">{label ? `${label} didn't finish loading` : "This section didn't finish loading"}</h3>
         <p className="max-w-sm text-sm text-text-secondary">A quick reload usually fixes it.</p>
         <button type="button" onClick={() => window.location.reload()} className="btn btn-primary min-h-12 w-full max-w-xs">
-          Reload page
+          Reload this page
         </button>
       </section>
     );
