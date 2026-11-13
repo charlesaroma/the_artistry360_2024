@@ -1,66 +1,47 @@
 /* Query Error Boundary */
-import { Component } from "react";
+import { Component, useState } from "react";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
 
-import { describeFailure, isStaleCode } from "@/utils/errorCopy";
+import { autoReloadUsed, markAutoReload } from "@/utils/autoReload";
+import { describeFailure } from "@/utils/errorCopy";
 import { reportFailure } from "@/utils/reportError";
 import { whatsappLink } from "@/utils/siteContact";
 
 /**
- * Catches server failures (5xx) that queries throw on a first load
- * (queryClient throwOnError) and anything else a page throws while rendering.
- * Reads are already retried a few times before this appears (store/tanstackStore/retry.ts),
- * so it usually means the server really is struggling, or the phone has lost its signal.
+ * Catches server failures (5xx) that queries throw on a first load (queryClient throwOnError) and anything
+ * else a page throws while rendering. Reads are already retried a few times before this appears
+ * (store/tanstackStore/retry.ts).
  *
- * What the visitor gets: a calm message (no blame), one automatic try a few seconds
- * later ("Trying again…"), one **Reload page** button (a full reload: it always starts clean, picks
- * up a new version of the site and a new sign-in), and, on the public site,
- * a WhatsApp link that carries a Reference (the failed request's id, or the time) so a
- * report can be matched to the server's logs. When the connection comes back, it re-tries the failed
- * reads by itself. **Nothing here ever reloads the page on its own**: someone mid-vote or mid-payment on a
- * page that already loaded never sees this box (it appears only when a page's first load fails), and only
- * the visitor's own click on "Reload page" reloads.
- * The automatic try resets the failed queries and re-renders. `resetKey` (the pathname) clears
- * the error when the visitor navigates away.
- *
- * A reload is the right button for every case, including the one a re-render can never fix: a page's
- * code that would not load, usually because the site was updated while this tab sat open, so the old
- * file names no longer exist (React keeps that failure, so re-rendering fails the same way).
+ * Most often it means the site was updated while the page was open: the next page's file has a new name, and
+ * the browser reports it as a script/MIME error. So the wording is calm ("This page has been updated"), there is
+ * ONE button ("Reload page"), and the page reloads itself ONCE (utils/autoReload.js: once per tab and address
+ * within two minutes, so a real outage can never loop). It only runs after a page failed to load, so someone
+ * voting or paying on a page that loaded is never reloaded. Offline, it waits for the connection and then
+ * reloads once. On the public site a WhatsApp link carries the Reference (the failed request's id, or the time).
+ * `resetKey` (the pathname) clears the error when the visitor navigates away.
  */
-const AUTO_RETRY_MS = 4000;
+const AUTO_RELOAD_MS = 1500;
 
 class Boundary extends Component {
-  state = { error: null, key: this.props.resetKey, tried: false, waiting: false };
+  state = { error: null, key: this.props.resetKey, reloading: false, used: false };
 
   static getDerivedStateFromError(error) {
     return { error };
   }
 
   static getDerivedStateFromProps(props, state) {
-    return props.resetKey !== state.key ? { error: null, key: props.resetKey, tried: false, waiting: false } : null;
+    return props.resetKey !== state.key ? { error: null, key: props.resetKey, reloading: false, used: false } : null;
   }
 
   componentDidMount() {
     window.addEventListener("online", this.onOnline);
     // A page whose very first drawing failed arrives here already in the error state.
-    this.scheduleAuto(null);
-  }
-
-  // Tell our server logs what failed and on what kind of phone (src/utils/reportError.js), once per failure.
-  componentDidCatch(error) {
-    reportFailure(error, { reference: describeFailure(error).reference, kind: isStaleCode(error) ? "stale" : "page" });
+    this.scheduleReload(null);
   }
 
   componentDidUpdate(_, prev) {
-    this.scheduleAuto(prev.error);
-  }
-
-  // One automatic try, a few seconds after the first failure of a page (never for stale code: only a reload helps).
-  scheduleAuto(previousError) {
-    if (!this.state.error || previousError || this.state.tried || isStaleCode(this.state.error)) return;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(this.auto, AUTO_RETRY_MS);
-    this.setState({ waiting: true });
+    this.scheduleReload(prev.error);
   }
 
   componentWillUnmount() {
@@ -68,67 +49,90 @@ class Boundary extends Component {
     window.removeEventListener("online", this.onOnline);
   }
 
-  auto = () => {
-    if (!this.state.error) return;
-    this.setState({ tried: true, waiting: false });
-    this.props.onReset();
-    this.setState({ error: null });
-  };
+  // Tell our server logs what failed and on what kind of phone (src/utils/reportError.js), once per failure.
+  componentDidCatch(error) {
+    reportFailure(error, { reference: describeFailure(error).reference, kind: describeFailure(error).kind });
+  }
 
-  // The connection came back: try the failed reads again (never a reload; only the visitor's button reloads).
-  onOnline = () => {
-    if (this.state.error && !isStaleCode(this.state.error)) this.retry();
-  };
-
-  retry = () => {
-    if (!this.state.error) return;
+  // The one automatic reload: a moment after the failure appears, if it has not been used for this address.
+  scheduleReload(previousError) {
+    if (!this.state.error || previousError || this.state.reloading) return;
+    const path = window.location.pathname;
+    if (navigator.onLine === false) return; // wait for the connection (onOnline)
+    if (autoReloadUsed(path)) {
+      if (!this.state.used) this.setState({ used: true });
+      return;
+    }
+    this.setState({ reloading: true });
     clearTimeout(this.timer);
-    this.setState({ tried: true, waiting: false });
-    this.props.onReset();
-    this.setState({ error: null });
+    this.timer = setTimeout(this.reloadOnce, AUTO_RELOAD_MS);
+  }
+
+  reloadOnce = () => {
+    const path = window.location.pathname;
+    if (!this.state.error || autoReloadUsed(path) || !markAutoReload(path)) return this.setState({ reloading: false, used: true });
+    window.location.reload();
+  };
+
+  // The connection came back while the box was showing: the same single reload.
+  onOnline = () => {
+    if (this.state.error) this.scheduleReload(null);
   };
 
   render() {
     if (!this.state.error) return this.props.children;
-    const { kind, title, body, reference, detail } = describeFailure(this.state.error, { online: navigator.onLine !== false });
-    const stale = kind === "stale";
+    const online = navigator.onLine !== false;
+    const { title, body, reference, detail } = describeFailure(this.state.error, { online, reloaded: this.state.used });
     const help = `Hello The Artistry360, a page would not load for me (${window.location.pathname}). Reference: ${reference}. ${detail}`;
     return (
-      <section role="alert" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
-        <h2 className="text-heading text-text-primary">{title}</h2>
-        <p className="max-w-md text-text-secondary">{body}</p>
-        {this.state.waiting && <p role="status" className="text-sm font-semibold text-text-muted">Trying again in a moment…</p>}
-        {/* Dev only: what actually broke, so a report comes with its cause. */}
-        {import.meta.env.DEV && <pre className="max-w-2xl whitespace-pre-wrap text-left text-xs text-danger">{String(this.state.error?.stack || this.state.error)}</pre>}
+      <section
+        role="alert"
+        className={`flex min-h-[60dvh] flex-col items-center justify-start gap-4 px-5 text-center ${this.props.support ? "pt-28 sm:pt-36" : "pt-16"} pb-[max(2.5rem,env(safe-area-inset-bottom))]`}
+      >
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-brand/10 text-brand" aria-hidden="true">
+          <RefreshCw className={`h-6 w-6 ${this.state.reloading ? "animate-spin" : ""}`} />
+        </span>
+        <h2 className="text-balance text-2xl font-bold leading-tight text-text-primary sm:text-3xl">{title}</h2>
+        <p className="max-w-sm text-base leading-relaxed text-text-secondary">{body}</p>
+        {this.state.reloading && <p role="status" className="text-sm font-semibold text-brand">Reloading…</p>}
         {/* One button, and it always works: a full reload starts clean (new version of the site, new sign-in). */}
-        <button type="button" onClick={() => window.location.reload()} className="btn btn-primary">
+        <button type="button" onClick={() => window.location.reload()} className="btn btn-primary min-h-12 w-full max-w-xs">
           Reload page
         </button>
-        {!stale && this.props.support && (
-          <a href={whatsappLink(help)} target="_blank" rel="noopener noreferrer" className="min-h-11 text-sm font-semibold text-brand hover:text-brand-light">
-            Still stuck? Message us on WhatsApp
+        {this.props.support && (
+          <a href={whatsappLink(help)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:text-brand-light">
+            Still need help? Message us on WhatsApp
           </a>
         )}
-        {!stale && (
-          <p className="max-w-xs break-all font-mono text-xs text-text-muted">
-            Reference: {reference}
-            <br />
-            {detail}
-          </p>
-        )}
+        <p className="max-w-xs break-all font-mono text-xs text-text-muted">Reference: {reference}</p>
       </section>
     );
   }
 }
 
-/** `support`: show the WhatsApp help link (the public site; the dashboards are for staff). */
+// When the visitor moves to another page, the failed reads are forgotten too (they would otherwise throw again
+// at once if that page is opened later), so each page starts clean.
+function Keyed({ reset, resetKey, support, children }) {
+  const [last, setLast] = useState(resetKey);
+  if (last !== resetKey) {
+    setLast(resetKey);
+    reset();
+  }
+  return (
+    <Boundary resetKey={resetKey} support={support}>
+      {children}
+    </Boundary>
+  );
+}
+
+/** `support`: the public site (WhatsApp help, and room under its floating header); the dashboards are for staff. */
 export default function QueryErrorBoundary({ resetKey, children, support = false }) {
   return (
     <QueryErrorResetBoundary>
       {({ reset }) => (
-        <Boundary resetKey={resetKey} onReset={reset} support={support}>
+        <Keyed reset={reset} resetKey={resetKey} support={support}>
           {children}
-        </Boundary>
+        </Keyed>
       )}
     </QueryErrorResetBoundary>
   );
