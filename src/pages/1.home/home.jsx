@@ -2,6 +2,7 @@
 import Hero from "@/pages/1.home/sections/Hero";
 import SliderSection from "@/pages/1.home/sections/SliderSection";
 import Welcome from "@/pages/1.home/sections/Welcome";
+import SectionBoundary from "@/components/layout/SectionBoundary";
 import News from "@/pages/1.home/sections/NewsAndEvents";
 
 const Home = () => {
@@ -12,7 +13,8 @@ const Home = () => {
         <Hero />
         <SliderSection />
         <Welcome />
-        <News />
+        {/* If the news strip cannot load, only it is replaced; the rest of the home page stays. */}
+        <SectionBoundary label="News & Events"><News /></SectionBoundary>
       </div>
     </div>
   );
