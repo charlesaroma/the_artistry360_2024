@@ -23,6 +23,15 @@ export const useProfile = (id?: string) => useQuery(profileQueries.detail(id));
 export const useMonologues = (talentId?: string) => useQuery(profileQueries.monologues(talentId));
 export const useTicketEvents = () => useQuery(ticketQueries.list());
 export const useTicketEvent = (id?: string) => useQuery(ticketQueries.detail(id));
+
+/**
+ * The "quiet" reads: data that only adds to a page (a Get tickets button on a card, a list of other posts under
+ * a story). If one fails, the page is drawn without it instead of being replaced by the error box
+ * (components/layout/QueryErrorBoundary.jsx). A page's own data uses the plain hooks above.
+ */
+export const useEventsQuiet = () => useQuery({ ...contentQueries.events(), throwOnError: false });
+export const useTicketEventsQuiet = () => useQuery({ ...ticketQueries.list(), throwOnError: false });
+export const useTicketEventQuiet = (id?: string) => useQuery({ ...ticketQueries.detail(id), throwOnError: false });
 export const useCampaigns = () => useQuery(campaignQueries.list());
 export const useCampaign = (id?: string) => useQuery(campaignQueries.detail(id));
 export const useClassTimetable = () => useQuery(academyQueries.timetable());
