@@ -36,6 +36,8 @@ export class ApiError extends Error {
   code: string;
   details?: ErrorDetails;
   requestId?: string;
+  /** The API path that failed ("content/events"), set by the client, so a report names the call. */
+  path?: string;
 
   constructor(message: string, status = 400, { code, details, requestId }: ApiErrorOptions = {}) {
     super(message);
