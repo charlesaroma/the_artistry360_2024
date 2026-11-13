@@ -20,6 +20,25 @@ const ID = "([A-Za-z0-9_-]{1,64})";
 const ROUTE = new RegExp(`^/share/card/contestant/${ID}/${ID}\\.jpg$`);
 const DATA = /^data:(image\/(?:jpeg|png));base64,/i;
 
+// The last good copy of a campaign (it carries every participant's photo: over 1 MB), so one slow moment of the API
+// does not cost the preview its card.
+const records = new Map();
+async function campaignData(id) {
+  const key = `${API}/api/v1/voting/campaigns/${encodeURIComponent(id)}`;
+  const hit = records.get(key);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return { status: 200, data: hit.data };
+  try {
+    const res = await fetch(key, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return { status: res.status, data: null };
+    const data = (await res.json()).data ?? null;
+    if (records.size >= 8) records.delete(records.keys().next().value);
+    records.set(key, { at: Date.now(), data });
+    return { status: 200, data };
+  } catch {
+    return hit ? { status: 200, data: hit.data } : { status: 504, data: null };
+  }
+}
+
 const day = (iso) => {
   const d = new Date(`${String(iso ?? "").slice(0, 10)}T12:00:00Z`);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -34,9 +53,9 @@ export default async function shareCard(request) {
   const plain = `/share/img/contestant/${campaignId}/${participantId}.jpg`;
 
   try {
-    const res = await fetch(`${API}/api/v1/voting/campaigns/${encodeURIComponent(campaignId)}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(9000) });
-    if (!res.ok) return fallback(res.status === 404 ? "/share/theartistry360-card-v2.jpg" : plain);
-    const { campaign, participants = [] } = (await res.json()).data ?? {};
+    const found = await campaignData(campaignId);
+    if (found.status !== 200) return fallback(found.status === 404 ? "/share/theartistry360-card-v2.jpg" : plain);
+    const { campaign, participants = [] } = found.data ?? {};
     const p = participants.find((x) => x.id === participantId);
     if (!campaign || !p?.photo) return fallback("/share/theartistry360-card-v2.jpg");
 
