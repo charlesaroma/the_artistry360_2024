@@ -174,8 +174,11 @@ export function contestantSeo(c, p) {
     ...base,
     title: fullTitle(`Vote for ${p.fullName} · ${c.title}`),
     description: oneLine(`${p.fullName} is in ${c.title}. Cast your free vote today. Voting closes ${day(c.endDate)}.`),
-    // Their own photo; the campaign's picture when they have none.
-    ...(p.photo ? (() => { const own = previewImage(p.photo, "contestant", c.id, p.id); return { image: own.src, imageUnsized: own.unsized }; })() : {}),
+    // A wide card with their photo, name, campaign and the logo (netlify/functions/share-card.mjs); the campaign's
+    // picture when they have no photo. The card is exactly 1200 x 630, so its size is declared.
+    ...(p.photo && /^[\w-]{1,64}$/.test(String(c.id)) && /^[\w-]{1,64}$/.test(String(p.id))
+      ? { image: `/share/card/contestant/${c.id}/${p.id}.jpg?v=${versionOf(String(p.photo))}`, imageUnsized: false }
+      : {}),
   };
 }
 
