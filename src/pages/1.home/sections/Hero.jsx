@@ -93,6 +93,7 @@ const Hero = () => {
           <span className="text-transparent bg-clip-text bg-linear-to-r from-brand to-brand-light">
             Confident
           </span>
+          <span className="sr-only"> — acting academy and screen talent agency in Kampala, Uganda</span>
         </h1>
 
         {/* Typed Text */}
