@@ -22,6 +22,10 @@ Search Console's "Why pages aren't indexed" came from two real bugs, now fixed, 
 - **The API is the default.** The edge functions read `https://api.theartistry360.com` unless `SEO_API_BASE` is set (`SEO_API_BASE=catalog` uses the demo seed, for local demos). Nothing has to be configured in Netlify.
 - **Expected, not bugs:** "Page with redirect" for `http://` and `www.` (they 301 to `https://theartistry360.com`), and "Excluded by noindex" for the private pages (`/studio`, `/organizer`, `/profile/book`, the Not-found page). Open a row in Search Console to see which URLs it lists.
 
+## Pictures in link previews (participants, campaigns, events)
+
+WhatsApp, Facebook and X ignore a photo that is stored as image data (`data:image/jpeg;base64,…`, how uploaded photos are kept today), so a shared participant link showed text but no picture. `previewImage` (`src/seo/seo.js`) therefore points the preview tags at **`/share/img/…`** (`netlify/edge-functions/share-image.js`): `/share/img/contestant/<campaignId>/<participantId>.jpg`, `/share/img/campaign/<id>.jpg` and `/share/img/event/<id>.jpg`. The function reads the record from the public API, decodes the stored image and serves it as a normal image with its real type (JPEG, PNG or WebP only, never SVG; ids are checked; cached for a day; `?v=` in the tag changes with the photo). A photo that is already an https link (event pictures now are) is used or redirected to as it is. The photo's size is not declared in the tags (a portrait photo is not 1200 x 630), so some apps crop a portrait photo to a landscape card. Check one after a deploy: open the `og:image` address from the page source, or `curl -I` it (200, `image/jpeg`). Storing every photo as an https link (as Joshua did for events) would make this route unnecessary for those records.
+
 ## What each page says
 
 - **Fixed pages:** their own title ("Voting Campaigns · The Artistry360") and a hand-written description of at most 160 characters. Edit them in `STATIC_PAGES`.
