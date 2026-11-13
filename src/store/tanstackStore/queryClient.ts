@@ -1,8 +1,9 @@
 /* Query Client */
 import { MutationCache, QueryCache, QueryClient, type QueryKey } from "@tanstack/react-query";
 
-import { ApiError, isServerError } from "./services/api/error";
+import { ApiError } from "./services/api/error";
 import { notify } from "./notices";
+import { retryDelay, shouldRetry } from "./retry";
 import { adminRoot } from "./queries/keys";
 
 declare module "@tanstack/react-query" {
@@ -73,8 +74,10 @@ export const queryClient: QueryClient = new QueryClient({
       // At least the persister's maxAge, or restored data is dropped at once.
       gcTime: DAY,
       refetchOnWindowFocus: false,
-      // A 4xx will not fix itself; retry only the server's own failures.
-      retry: (count, error) => isServerError(error) && count < 2,
+      // A 4xx will not fix itself; retry only the server's own failures and lost connections, a few times and
+      // with growing waits (./retry.ts), so a restart or a weak signal is usually over before anyone notices.
+      retry: shouldRetry,
+      retryDelay,
       // Server failures on a first load go to the nearest error boundary;
       // everything else is handled in the page.
       throwOnError: (error, query) =>
