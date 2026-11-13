@@ -2,11 +2,11 @@
 // What an event's linked ticket can do right now, for the Get tickets button and
 // the mobile bar. `null` when there is no link, or the ticket is a draft or gone,
 // so information-only events show nothing.
-import { useTicketEvent } from "@/store/tanstackStore/queries/site";
+import { useTicketEventQuiet } from "@/store/tanstackStore/queries/site";
 import { isUnlimitedLeft, ticketState } from "@/utils/tickets";
 
 export function useTicketOffer(ticketEventId) {
-  const { data: ticket } = useTicketEvent(ticketEventId || undefined);
+  const { data: ticket } = useTicketEventQuiet(ticketEventId || undefined);
   if (!ticketEventId || !ticket) return null;
   const state = ticketState(ticket);
   const open = ticket.types.filter((t) => t.window === "open");
