@@ -4,7 +4,8 @@ import { NavLink } from "react-router-dom";
 import { motion } from "motion/react";
 
 import TypingText from "@/components/ui/TypingText";
-import posterImage from "@/assets/images/hero-poster.webp";
+// Served from /public under a fixed name so index.html can preload it.
+const posterImage = "/hero-poster.webp";
 
 // The video is decoration. Phones, data-saver and slow connections get the
 // poster alone: the first paint never waits on a third-party video.
