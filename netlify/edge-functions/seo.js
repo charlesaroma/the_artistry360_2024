@@ -134,13 +134,31 @@ const apiBase = () => {
  * One public record. `null` means the API says there is no such page (a 404); anything else going wrong
  * (a 5xx, no connection) throws, so the page is served as usual rather than wrongly turned into a 404.
  */
+// Public records are kept for a few minutes (and the last good copy for an hour if the API is slow or down), so a
+// shared link is not left with a generic preview by one slow moment: a campaign comes with every participant's
+// photo (over 1 MB), and the crawlers of WhatsApp, Facebook and X often ask within seconds of each other.
+const records = new Map(); // url -> { at, data }
+async function fetchData(url) {
+  const hit = records.get(url);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.data;
+  try {
+    const res = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(12000) });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`The API answered ${res.status}`);
+    const data = (await res.json()).data ?? null;
+    if (records.size >= 24) records.delete(records.keys().next().value);
+    records.set(url, { at: Date.now(), data });
+    return data;
+  } catch (error) {
+    if (hit && Date.now() - hit.at < 60 * 60_000) return hit.data;
+    throw error;
+  }
+}
+
 async function lookup(url, kind, id) {
   const api = apiBase();
   if (api) {
-    const res = await fetch(`${api}/api/v1/${API[kind](encodeURIComponent(id))}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(5000) });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`The API answered ${res.status}`);
-    const { data } = await res.json();
+    const data = await fetchData(`${api}/api/v1/${API[kind](encodeURIComponent(id))}`);
     if (!data) return null;
     // A campaign comes with its contestants, for contestant links.
     return kind === "campaigns" ? (data.campaign ? { ...data.campaign, participants: data.participants ?? [] } : null) : data;
