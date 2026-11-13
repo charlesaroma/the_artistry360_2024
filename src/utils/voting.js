@@ -62,6 +62,9 @@ export const getTimeLeft = (dateStr, time) => {
 };
 
 /** 42350 → "42.4K", 1280000 → "1.3M": short counts for cards. */
+/** A vote count as plain digits ("1346", not "1,346"): the client wants no thousands separators on vote counts. Money keeps its commas. */
+export const formatVotes = (n) => String(Math.max(0, Math.trunc(Number(n) || 0)));
+
 export const compactCount = (n) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n ?? 0);
 
 /** "12 days left", "1 day left", "Ends today", or "Ended". */
