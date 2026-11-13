@@ -7,6 +7,7 @@ import { Apple } from "@/components/ui/BrandIcons";
 import Google from "@/components/ui/GoogleLogo";
 import ShareSection from "./ShareSection";
 import { contestantLink } from "./shareLinks";
+import { formatVotes } from "@/utils/voting";
 
 const nextVoteLabel = (date) =>
   date.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -46,11 +47,11 @@ function VipPassPanel({ participant, vipStatus, dailyVotes, switching, onSwitch 
               ) : (
                 "Choose who gets your daily votes."
               )}{" "}
-              Day {pass.day} · {pass.votesGiven.toLocaleString()} votes so far{next && ` · next ${nextVoteLabel(next)}`}
+              Day {pass.day} · {formatVotes(pass.votesGiven)} votes so far{next && ` · next ${nextVoteLabel(next)}`}
             </>
           ) : (
             <>
-              Voting has closed: your daily votes are done. Day {pass.day} · {pass.votesGiven.toLocaleString()} votes given
+              Voting has closed: your daily votes are done. Day {pass.day} · {formatVotes(pass.votesGiven)} votes given
               {pass.contestantName && <> to <strong className="text-text-primary">{pass.contestantName}</strong></>}.
             </>
           )}
@@ -131,7 +132,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
           <p className="text-xs font-bold uppercase tracking-widest text-brand">{campaign.title}</p>
           <h2 id={titleId} className="text-heading mt-1 text-text-primary">{participant.fullName}</h2>
           <p className="mt-1 text-sm text-text-secondary">
-            <span className="font-mono font-bold text-text-primary">{participant.votes.toLocaleString()}</span> votes so far
+            <span className="font-mono font-bold text-text-primary">{formatVotes(participant.votes)}</span> votes so far
           </p>
         </div>
 
@@ -348,12 +349,12 @@ export function DoneStep({ titleId, campaign, participant, done, freeVoteOpensAt
             ? "VIP Package Activated!"
             : isFree
               ? "Vote counted"
-              : `${done?.votes.toLocaleString()} votes added`}
+              : `${formatVotes(done?.votes)} votes added`}
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
           {participant.fullName} now has{" "}
           <span className="font-mono font-bold text-text-primary">
-            {participant.votes.toLocaleString()}
+            {formatVotes(participant.votes)}
           </span>{" "}
           votes.
         </p>
