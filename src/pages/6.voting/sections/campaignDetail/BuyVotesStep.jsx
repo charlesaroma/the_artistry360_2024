@@ -7,6 +7,7 @@ import { useCharges } from "@/store/tanstackStore/queries/site";
 import { FEE_NOTE } from "@/utils/charges";
 import { STEP_BODY, STEP_HEADER } from "./payStepLayout";
 import PayTrust from "./PayTrust";
+import { formatVotes } from "@/utils/voting";
 
 const MAX = 10000; // the API caps one order here
 const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
@@ -94,13 +95,13 @@ export default function BuyVotesStep({ titleId, campaign, participant, buying, e
             </button>
           </div>
           <p id="vote-count-hint" className={`mt-2 text-center text-xs ${valid ? "text-text-muted" : "text-danger"}`}>
-            {valid ? `${ugx(price)} a vote, ${FEE_NOTE}` : `Enter a number from 1 to ${MAX.toLocaleString()}`}
+            {valid ? `${ugx(price)} a vote, ${FEE_NOTE}` : `Enter a number from 1 to ${formatVotes(MAX)}`}
           </p>
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
         {valid ? (
-          <PriceBreakdown label={`${votes.toLocaleString()} vote${votes === 1 ? "" : "s"}`} charges={charges} />
+          <PriceBreakdown label={`${formatVotes(votes)} vote${votes === 1 ? "" : "s"}`} charges={charges} />
         ) : (
           <div className="flex items-baseline justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
             <span className="text-sm text-text-secondary">Total</span>
