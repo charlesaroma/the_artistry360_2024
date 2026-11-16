@@ -27,7 +27,7 @@ export interface SiteEvent {
 }
 
 export function listEvents({ signal }: RequestOptions = {}): Promise<SiteEvent[]> {
-  if (!useMockApi) return http.get<SiteEvent[]>(routes.contentEvents, { signal });
+  if (!useMockApi) return http.getArray<SiteEvent>(routes.contentEvents, { signal });
   return mockApi(
     () =>
       articles
