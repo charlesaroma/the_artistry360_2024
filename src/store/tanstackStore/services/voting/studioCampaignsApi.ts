@@ -50,7 +50,7 @@ const numbers = <T extends Partial<Campaign>>(data: T): T => {
 const admin = { realm: "admin" as const };
 const campaignPath = (id: Id) => `${routes.studioCampaigns}/${id}`;
 const live = {
-  listStudioCampaigns: ({ signal }: RequestOptions) => http.get<StudioCampaign[]>(routes.studioCampaigns, { ...admin, signal }),
+  listStudioCampaigns: ({ signal }: RequestOptions) => http.getArray<StudioCampaign>(routes.studioCampaigns, { ...admin, signal }),
   getVotingStats: ({ signal }: RequestOptions) => http.get<VotingStats>(routes.studioVotingStats, { ...admin, signal }),
   createStudioCampaign: (data: CampaignInput) => http.post<StudioCampaign>(routes.studioCampaigns, data, admin),
   updateStudioCampaign: (id: Id, data: Partial<CampaignInput>) => http.patch<StudioCampaign>(campaignPath(id), data, admin),
@@ -58,7 +58,7 @@ const live = {
   takeDownCampaign: (id: Id, reason: string) => http.post<StudioCampaign>(`${campaignPath(id)}/take-down`, { reason }, admin),
   restoreCampaign: (id: Id) => http.post<StudioCampaign>(`${campaignPath(id)}/restore`, undefined, admin),
   deleteStudioCampaign: (id: Id) => http.del(campaignPath(id), admin),
-  listContestants: (campaignId: Id, { signal }: RequestOptions) => http.get<Contestant[]>(`${campaignPath(campaignId)}/contestants`, { ...admin, signal }),
+  listContestants: (campaignId: Id, { signal }: RequestOptions) => http.getArray<Contestant>(`${campaignPath(campaignId)}/contestants`, { ...admin, signal }),
   createContestant: ({ campaignId, ...data }: ContestantInput) => http.post<Contestant>(`${campaignPath(campaignId)}/contestants`, data, admin),
   updateContestant: (id: Id, data: Partial<ContestantInput>) => http.patch<Contestant>(`${routes.studioContestants}/${id}`, data, admin),
   deleteContestant: (id: Id) => http.del(`${routes.studioContestants}/${id}`, admin),
