@@ -7,7 +7,8 @@ import "./index.css";
 import { autoReloadUsed, markAutoReload } from "./utils/autoReload";
 
 // The site was updated while this tab was open: the next page's file has a new name. Reload once
-// (the guard stops a loop); if it was already used, the error box offers the manual reload.
+// (the guard stops a loop); if it was already used, the error box offers the manual reload. Cancelling the event
+// makes Vite hand the page back as nothing; utils/lazyPage.js keeps the loader up until the reload lands.
 window.addEventListener("vite:preloadError", (event) => {
   const path = window.location.pathname;
   if (autoReloadUsed(path) || !markAutoReload(path)) return;
