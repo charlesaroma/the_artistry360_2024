@@ -13,7 +13,7 @@ import { campaignStore, contestantStore, phaseOf, recordOrder, addVotes, standin
 const published = () => campaignStore.list().filter((c) => c.publishStatus === "published");
 
 export function listCampaigns({ signal }: RequestOptions = {}) {
-  if (!useMockApi) return http.get<PublicCampaign[]>(routes.votingCampaigns, { signal });
+  if (!useMockApi) return http.getArray<PublicCampaign>(routes.votingCampaigns, { signal });
   return mockApi(() => published().map((c) => toPublic(c)), 250, signal);
 }
 
