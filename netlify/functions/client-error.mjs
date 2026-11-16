@@ -6,7 +6,7 @@
  * (Logs > Functions > client-error). Nothing is stored anywhere else. It accepts only small JSON from this
  * same site, keeps only known fields, trims every value, and always answers 204.
  */
-const FIELDS = ["kind", "name", "message", "status", "code", "api", "requestId", "reference", "page", "online", "ua", "lang", "screen", "net", "saveData", "memoryGB", "build"];
+const FIELDS = ["kind", "name", "message", "stack", "status", "code", "api", "requestId", "reference", "page", "online", "ua", "lang", "screen", "net", "saveData", "memoryGB", "build"];
 const clip = (value) => (typeof value === "string" ? value.replace(/\p{Cc}+/gu, " ").slice(0, 300) : value);
 
 export default async function clientError(request) {
