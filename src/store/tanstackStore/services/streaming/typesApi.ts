@@ -23,7 +23,7 @@ const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.streamingTypes}/${id}`;
 
 export const listTypes = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<VideoType[]>(routes.streamingTypes, { signal }) : mockApi(types.list, 250, signal);
+  !useMockApi ? http.getArray<VideoType>(routes.streamingTypes, { signal }) : mockApi(types.list, 250, signal);
 
 export const createType = ({ name }: { name: string }) =>
   !useMockApi ? http.post<VideoType>(routes.streamingTypes, { name }, admin) : mockApi(() => {
