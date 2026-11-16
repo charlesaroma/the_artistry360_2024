@@ -34,7 +34,7 @@ function withFigures(o: OrganizerRow): StudioOrganizer {
 }
 
 export const listOrganizers = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<StudioOrganizer[]>(routes.studioOrganizers, { ...admin, signal }) : mockApi(() => organizerStore.list().map(withFigures).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), 200, signal);
+  !useMockApi ? http.getArray<StudioOrganizer>(routes.studioOrganizers, { ...admin, signal }) : mockApi(() => organizerStore.list().map(withFigures).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), 200, signal);
 
 /* Live (VITE_API_MOCKS=false): the server makes the account, the draft and the invite, and keeps only the invite's hash. */
 const admin = { realm: "admin" as const };
@@ -100,7 +100,7 @@ export const setOrganizerShare = (id: Id, sharePercent: number) =>
 export type StudioPayout = PayoutRequest & { orgName: string; campaignTitle: string };
 
 export const listPayoutRequests = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<StudioPayout[]>(routes.studioPayouts, { ...admin, signal }) : mockApi((): StudioPayout[] => {
+  !useMockApi ? http.getArray<StudioPayout>(routes.studioPayouts, { ...admin, signal }) : mockApi((): StudioPayout[] => {
     const orgs = new Map(organizerStore.list().map((o) => [o.id, o.orgName]));
     const titles = new Map(campaignStore.list().map((c) => [c.id, c.title]));
     return payoutStore
