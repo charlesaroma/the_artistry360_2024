@@ -34,7 +34,7 @@ const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.gallery}/${id}`;
 
 export const listGalleryItems = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<GalleryItem[]>(routes.galleryPhotos, { ...admin, signal }) : mockApi(items.list, 250, signal);
+  !useMockApi ? http.getArray<GalleryItem>(routes.galleryPhotos, { ...admin, signal }) : mockApi(items.list, 250, signal);
 export const createGalleryItem = (data: NewRow<GalleryItem>) =>
   !useMockApi ? http.post<GalleryItem>(routes.gallery, data, admin) : mockApi(() => items.create(data));
 export const updateGalleryItem = (id: Id, data: Partial<GalleryItem>) =>
