@@ -18,7 +18,7 @@ const path = (id: Id) => `${routes.liveClasses}/${id}`;
 
 /* Studio (realm: admin) */
 export const listLiveClasses = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<LiveClass[]>(routes.liveClasses, { ...admin, signal }) : mockApi(() => classes.list().sort(bySoonest), 250, signal);
+  !useMockApi ? http.getArray<LiveClass>(routes.liveClasses, { ...admin, signal }) : mockApi(() => classes.list().sort(bySoonest), 250, signal);
 
 /** Public timetable: classes not yet over (and any live now), soonest first; then recent recordings. */
 export const getTimetable = ({ signal }: RequestOptions = {}): Promise<ClassTimetable> =>
