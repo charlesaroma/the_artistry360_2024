@@ -10,6 +10,7 @@ The backend is a separate repo, built by **Joshua** (MERN per MOU 4.1: Node + Ex
 
 - **Base:** `/api/v1`. `https://api.theartistry360.com` in a build (`.env.production`); relative through the Vite dev proxy to `:5000` in `npm run dev` (`.env.development`).
 - **Success:** `{ data }`, or `{ data, meta }` for paged lists.
+- **Empty lists:** a list endpoint answers `{ data: [] }` when there is nothing, never `{ data: null }` or a 204. The site reads either as empty (it no longer crashes), but `[]` is the contract.
 - **Failure:** `{ error: { code, message, details?, requestId } }`. `details.fieldErrors` is keyed by field so forms can show them (`ApiError.fieldErrors`).
 - **Auth:**
   - Short-lived bearer access token per realm.
