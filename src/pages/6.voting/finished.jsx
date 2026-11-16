@@ -8,7 +8,7 @@ import { ArrowLeft, History } from "lucide-react";
 const FinishedCampaigns = () => {
   const { data: allCampaigns = [] } = useCampaigns();
   // Most recently ended first.
-  const finishedCampaigns = allCampaigns.filter((c) => c.status === "finished").sort((a, b) => b.endDate.localeCompare(a.endDate));
+  const finishedCampaigns = allCampaigns.filter((c) => c.status === "finished").sort((a, b) => (b.endDate ?? "").localeCompare(a.endDate ?? ""));
 
   return (
     <div className="w-full min-h-screen bg-surface-primary text-text-primary font-sans page-top section-b relative z-0 overflow-hidden">
