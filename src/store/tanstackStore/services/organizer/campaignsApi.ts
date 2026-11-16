@@ -47,7 +47,7 @@ const org = { realm: "organizer" as const };
 const portal = (path: string) => `${routes.organizerPortal}/${path}`;
 
 export const listMyCampaigns = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<OrganizerCampaign[]>(portal("campaigns"), { ...org, signal }) : mockApi(() => myCampaigns(requireOrganizer()).map(withChecklist).sort((a, b) => (b.startDate || "9").localeCompare(a.startDate || "9")), 200, signal);
+  !useMockApi ? http.getArray<OrganizerCampaign>(portal("campaigns"), { ...org, signal }) : mockApi(() => myCampaigns(requireOrganizer()).map(withChecklist).sort((a, b) => (b.startDate || "9").localeCompare(a.startDate || "9")), 200, signal);
 
 export const getMyCampaign = (id: Id, { signal }: RequestOptions = {}) =>
   !useMockApi ? http.get<OrganizerCampaign>(portal(`campaigns/${id}`), { ...org, signal }) : mockApi(() => withChecklist(ownedCampaign(id).campaign), 150, signal);
