@@ -18,7 +18,7 @@ type PublicClassYear = Pick<ClassYear, "id" | "year" | "linkText" | "image">;
 
 /** What /classes shows: visible classes, oldest first, with only the public fields. */
 export const publicClassYears = ({ signal }: RequestOptions = {}): Promise<PublicClassYear[]> => {
-  if (!useMockApi) return http.get<PublicClassYear[]>(routes.classYears, { signal });
+  if (!useMockApi) return http.getArray<PublicClassYear>(routes.classYears, { signal });
   return Promise.resolve(
     years
       .list()
@@ -33,7 +33,7 @@ const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.classYears}/${id}`;
 
 export const listClassYears = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<ClassYear[]>(routes.classYearsStudio, { ...admin, signal }) : mockApi(() => years.list().sort(byYear).reverse(), 250, signal);
+  !useMockApi ? http.getArray<ClassYear>(routes.classYearsStudio, { ...admin, signal }) : mockApi(() => years.list().sort(byYear).reverse(), 250, signal);
 export const createClassYear = (data: NewRow<ClassYear>) =>
   !useMockApi ? http.post<ClassYear>(routes.classYears, data, admin) : mockApi(() => years.create(data));
 export const updateClassYear = (id: Id, data: Partial<ClassYear>) =>
