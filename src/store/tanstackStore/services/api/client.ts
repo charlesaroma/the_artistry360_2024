@@ -108,8 +108,12 @@ function serialize(body: unknown): BodyInit | undefined {
 async function unwrap<T>(response: Response): Promise<Envelope<T>> {
   if (response.status === 204) return { data: null as T, meta: null };
 
-  const body = await response.json().catch(() => null);
+  let unreadable = false;
+  const body = await response.json().catch(() => ((unreadable = true), null));
   if (!response.ok) throw apiErrorFromBody(response.status, body as ErrorBody | null);
+  // A success whose body is cut off or not JSON (a weak connection, a captive portal) is a failed
+  // request, not an empty answer: it is retried, and never stored as data.
+  if (unreadable) throw networkError(new Error("Unreadable response"));
 
   if (body && typeof body === "object" && "data" in body) {
     return { data: body.data as T, meta: body.meta ?? null };
