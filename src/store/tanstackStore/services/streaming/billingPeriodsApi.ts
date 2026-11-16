@@ -22,7 +22,7 @@ const FIXED = billingPeriodsSeed.filter((p) => p.id !== "week") as BillingPeriod
 
 export const listBillingPeriods = ({ signal }: RequestOptions = {}) => {
   if (useMockApi) return mockApi(periods.list, 150, signal);
-  return pricingV2 ? http.get<BillingPeriod[]>(routes.streamingBillingPeriods, { ...admin, signal }) : Promise.resolve(FIXED);
+  return pricingV2 ? http.getArray<BillingPeriod>(routes.streamingBillingPeriods, { ...admin, signal }) : Promise.resolve(FIXED);
 };
 export const createBillingPeriod = (data: NewRow<BillingPeriod>) =>
   !useMockApi ? http.post<BillingPeriod>(routes.streamingBillingPeriods, data, admin) : mockApi(() => periods.create(data));
