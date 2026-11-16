@@ -35,7 +35,7 @@ export function requestCampaign(payload: Partial<RequestForm> & { agreed?: boole
 
 /** Live: `GET organisers/requests`, newest first. */
 export const listOrganiserRequests = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<OrganiserRequest[]>(routes.organiserRequests, { realm: "admin", signal }) : mockApi(requests.list, 250, signal);
+  !useMockApi ? http.getArray<OrganiserRequest>(routes.organiserRequests, { realm: "admin", signal }) : mockApi(requests.list, 250, signal);
 
 /** Approve (with the campaign made for it) or decline. Live: `PATCH organisers/requests/:id`; the server emails the organiser. */
 export const updateOrganiserRequest = (id: Id, patch: Partial<OrganiserRequest>) =>
