@@ -12,6 +12,8 @@ export const campaignQueries = {
     queryOptions({
       queryKey: [...campaignQueries.all(), "list"] as const,
       queryFn: ({ signal }) => listCampaigns({ signal }),
+      // An empty, cut-off or cached-as-null answer reads as "no campaigns", never a crash.
+      select: (data) => (Array.isArray(data) ? data : []),
       meta: { label: "campaigns" },
     }),
   detail: (id: string | undefined) =>
