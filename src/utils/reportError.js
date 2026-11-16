@@ -22,6 +22,7 @@ export function buildReport(error, { reference, kind, env = {} }) {
     kind: clip(kind, 20),
     name: clip(error?.name, 60),
     message: clip(error?.message, 200),
+    stack: clip(error?.stack, 400) || undefined,
     status: Number.isFinite(error?.status) ? error.status : undefined,
     code: clip(error?.code, 40) || undefined,
     api: clip(error?.path, 120) || undefined,
