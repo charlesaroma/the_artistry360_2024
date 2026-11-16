@@ -10,7 +10,7 @@
 
 Linked from the footer, the talent booking form and the contact form. The stream site has the other consumer documents (Terms of Use, Refunds, Community Guidelines, Cookies & Ads, Copyright).
 
-While `LEGAL_DRAFT` is true the page says it is a draft pending legal review. **Before launch**, work through the checklist in the stream repo's `docs/09-legal.md` (company details, PDPO registration, age policy, the time limits the drafts promise, retention, processors), then set `LEGAL_DRAFT = false` in both repos.
+The "draft for review" banner and its `LEGAL_DRAFT` flag were removed. Still work through the checklist in the stream repo's `docs/09-legal.md` (company details, PDPO registration, age policy, the time limits the pages promise, retention, processors) with a lawyer.
 
 ## App payments (1 October 2026)
 
