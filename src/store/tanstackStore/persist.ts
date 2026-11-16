@@ -38,6 +38,6 @@ export const persistOptions: PersistQueryClientProviderProps["persistOptions"] =
   maxAge: DAY,
   buster: __APP_BUILD__,
   dehydrateOptions: {
-    shouldDehydrateQuery: (query) => defaultShouldDehydrateQuery(query) && query.queryKey[0] === "site",
+    shouldDehydrateQuery: (query) => defaultShouldDehydrateQuery(query) && query.queryKey[0] === "site" && query.state.data != null,
   },
 };
