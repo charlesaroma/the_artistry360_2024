@@ -78,7 +78,7 @@ export const getMaintenance = ({ signal }: RequestOptions = {}) =>
   !useMockApi ? http.get<MaintenanceSummary>(routes.maintenance, { ...admin, signal }) : mockApi(emptySummary, 200, signal);
 
 export const listEarnings = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<MaintenanceEarning[]>(`${routes.maintenance}/earnings`, { ...admin, signal }) : mockApi((): MaintenanceEarning[] => [], 200, signal);
+  !useMockApi ? http.getArray<MaintenanceEarning>(`${routes.maintenance}/earnings`, { ...admin, signal }) : mockApi((): MaintenanceEarning[] => [], 200, signal);
 
 export const recordPayout = (body: { amountUGX: number; method: string; reference: string; note?: string; paidAt?: string }) =>
   !useMockApi ? http.post<MaintenancePayout>(`${routes.maintenance}/payouts`, body, admin) : mockApi<MaintenancePayout>(() => { throw needsApi(); });
