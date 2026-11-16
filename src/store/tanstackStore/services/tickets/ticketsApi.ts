@@ -91,7 +91,7 @@ function toPublic(e: TicketEvent): PublicTicketEvent {
 /** Tickets on sale. Live: `GET tickets/events`. */
 export const listTicketEvents = ({ signal }: RequestOptions = {}) =>
   !useMockApi
-    ? http.get<PublicTicketEvent[]>(routes.ticketEvents, { signal })
+    ? http.getArray<PublicTicketEvent>(routes.ticketEvents, { signal })
     : mockApi(() => events.list().filter((e) => e.status === "On sale").map(toPublic), 250, signal);
 
 /** One ticket page; a draft is not found. Live: `GET tickets/events/:id`. */
@@ -195,7 +195,7 @@ const path = (id: Id) => `${routes.ticketEvents}/${encodeURIComponent(id)}`;
 
 /** Every ticket, drafts included, with how many are sold. Live: `GET tickets/studio/events`. */
 export const listStudioTicketEvents = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<TicketEvent[]>(routes.ticketStudioEvents, { ...admin, signal }) : mockApi(() => events.list().map(withSold), 250, signal);
+  !useMockApi ? http.getArray<TicketEvent>(routes.ticketStudioEvents, { ...admin, signal }) : mockApi(() => events.list().map(withSold), 250, signal);
 
 export const createTicketEvent = (data: NewRow<TicketEvent>) =>
   !useMockApi ? http.post<TicketEvent>(routes.ticketEvents, data, admin) : mockApi(() => events.create({ ...data, createdAt: new Date().toISOString() }));
@@ -215,7 +215,7 @@ export const deleteTicketEvent = (id: Id) =>
 /** Who bought. Live: `GET tickets/events/:id/sales`. */
 export const listTicketSales = (eventId: Id, { signal }: RequestOptions = {}) =>
   !useMockApi
-    ? http.get<TicketSale[]>(`${path(eventId)}/sales`, { ...admin, signal })
+    ? http.getArray<TicketSale>(`${path(eventId)}/sales`, { ...admin, signal })
     : mockApi(() => sales.list().filter((s) => s.eventId === eventId).sort((a, b) => b.paidAt.localeCompare(a.paidAt)), 250, signal);
 
 /**
@@ -305,7 +305,7 @@ export function checkInTicket({ code, eventId }: { code: string; eventId?: Id })
  */
 export const getGuestList = (eventId: Id): Promise<GuestListEntry[]> =>
   !useMockApi
-    ? http.get<GuestListEntry[]>(`${path(eventId)}/guest-list`, admin)
+    ? http.getArray<GuestListEntry>(`${path(eventId)}/guest-list`, admin)
     : mockApi(() => sales.list().filter((s) => s.eventId === eventId && s.status !== "void").map((s) => ({ code: s.code, typeName: s.typeName, buyerName: s.buyerName, status: s.status as "valid" | "used" })), 300);
 
 /**
