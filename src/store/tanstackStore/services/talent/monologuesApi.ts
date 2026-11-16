@@ -25,11 +25,11 @@ const path = (id: Id) => `${routes.talentMonologues}/${id}`;
 
 /* Public */
 export const listMonologues = (talentId: string, { signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Monologue[]>(`${routes.talent}/${encodeURIComponent(talentId)}/monologues`, { signal }) : mockApi(() => monologues.list().filter((m) => m.talentId === talentId).sort(newestFirst), 250, signal);
+  !useMockApi ? http.getArray<Monologue>(`${routes.talent}/${encodeURIComponent(talentId)}/monologues`, { signal }) : mockApi(() => monologues.list().filter((m) => m.talentId === talentId).sort(newestFirst), 250, signal);
 
 /* Studio */
 export const listAllMonologues = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Monologue[]>(routes.talentMonologues, { ...admin, signal }) : mockApi(() => monologues.list().sort(newestFirst), 250, signal);
+  !useMockApi ? http.getArray<Monologue>(routes.talentMonologues, { ...admin, signal }) : mockApi(() => monologues.list().sort(newestFirst), 250, signal);
 // The API gives the date; a new link is checked against its source, so an edit sends both.
 export const createMonologue = ({ createdAt: _at, ...data }: NewRow<Monologue>) =>
   !useMockApi ? http.post<Monologue>(routes.talentMonologues, data, admin) : mockApi(() => {
