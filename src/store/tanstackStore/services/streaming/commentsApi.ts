@@ -32,7 +32,7 @@ export type CommentFilter = "reported" | "hidden" | "all";
 const admin = { realm: "admin" as const };
 
 export const listComments = (status: CommentFilter, { signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<StudioComment[]>(routes.studioComments, { ...admin, params: { status }, signal }) : mockApi(() => [] as StudioComment[], 200, signal);
+  !useMockApi ? http.getArray<StudioComment>(routes.studioComments, { ...admin, params: { status }, signal }) : mockApi(() => [] as StudioComment[], 200, signal);
 
 /** Hide, or restore (which clears its reports). */
 export const setHidden = (id: Id, hidden: boolean) =>
