@@ -33,7 +33,7 @@ const org = { realm: "organizer" as const };
 const portal = (path: string) => `${routes.organizerPortal}/${path}`;
 
 export const listMyContestants = (campaignId: Id, { signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Contestant[]>(portal(`campaigns/${campaignId}/contestants`), { ...org, signal }) : mockApi(() => {
+  !useMockApi ? http.getArray<Contestant>(portal(`campaigns/${campaignId}/contestants`), { ...org, signal }) : mockApi(() => {
     ownedCampaign(campaignId);
     return byNumber(campaignId);
   }, 150, signal);
