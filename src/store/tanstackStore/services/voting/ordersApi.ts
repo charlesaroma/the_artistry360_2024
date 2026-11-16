@@ -12,7 +12,7 @@ import { campaignStore, contestantStore, orderStore } from "./votingStore";
 
 // Live: Finance (or a Super Admin) only.
 export const listVoteOrders = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<VoteOrderRow[]>(routes.paymentOrders, { realm: "admin", params: { module: "voting" }, signal }) : mockApi((): VoteOrderRow[] => {
+  !useMockApi ? http.getArray<VoteOrderRow>(routes.paymentOrders, { realm: "admin", params: { module: "voting" }, signal }) : mockApi((): VoteOrderRow[] => {
     const titles = new Map(campaignStore.list().map((c) => [c.id, c.title]));
     const names = new Map(contestantStore.list().map((c) => [c.id, c.fullName]));
     return orderStore
