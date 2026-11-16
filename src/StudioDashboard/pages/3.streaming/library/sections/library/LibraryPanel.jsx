@@ -1,5 +1,6 @@
 /* Library Panel */
-import { lazy, Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { lazyPage } from "@/utils/lazyPage";
 import { Clapperboard } from "lucide-react";
 
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -10,7 +11,7 @@ import LibraryToolbar from "./LibraryToolbar";
 import { libraryColumns } from "./libraryColumns";
 
 // The editor pulls in the whole form stack; load it on first edit only.
-const TitleEditor = lazy(() => import("../editor/TitleEditor"));
+const TitleEditor = lazyPage(() => import("../editor/TitleEditor"));
 
 export default function LibraryPanel({ titles, onUpload, editing, onEdit }) {
   const [search, setSearch] = useState("");
