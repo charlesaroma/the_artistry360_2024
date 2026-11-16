@@ -16,7 +16,7 @@ const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.streamingPlans}/${id}`;
 
 export const listPlans = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Plan[]>(routes.studioPlans, { ...admin, signal }) : mockApi(plans.list, 250, signal);
+  !useMockApi ? http.getArray<Plan>(routes.studioPlans, { ...admin, signal }) : mockApi(plans.list, 250, signal);
 export const createPlan = (data: NewRow<Plan>) =>
   !useMockApi ? http.post<Plan>(routes.streamingPlans, data, admin) : mockApi(() => plans.create(data));
 export const updatePlan = (id: Id, data: Partial<Plan>) =>
@@ -25,4 +25,4 @@ export const deletePlan = (id: Id) => (!useMockApi ? http.del(path(id), admin) :
 
 /** Read-only here: subscriptions are created by PesaPal payments, not by admins. Finance role. */
 export const listSubscribers = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Subscriber[]>(routes.streamingSubscribers, { ...admin, signal }) : mockApi(() => subscribersSeed as Subscriber[], 250, signal);
+  !useMockApi ? http.getArray<Subscriber>(routes.streamingSubscribers, { ...admin, signal }) : mockApi(() => subscribersSeed as Subscriber[], 250, signal);
