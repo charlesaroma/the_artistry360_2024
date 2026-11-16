@@ -46,7 +46,7 @@ export function sendMessage(payload: ContactMessage) {
 const admin = { realm: "admin" as const };
 export const listEnquiries = ({ signal }: RequestOptions = {}) =>
   !useMockApi
-    ? http.get<Enquiry[]>(routes.enquiries, { ...admin, signal })
+    ? http.getArray<Enquiry>(routes.enquiries, { ...admin, signal })
     : mockApi(() => enquiries.list().sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)), 250, signal);
 export const setEnquiryRead = (id: Id, read = true) =>
   !useMockApi ? http.patch<Enquiry>(`${routes.enquiries}/${id}`, { read }, admin) : mockApi(() => enquiries.update(id, { read }));
