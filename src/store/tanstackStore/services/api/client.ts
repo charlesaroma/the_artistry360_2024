@@ -131,6 +131,11 @@ function abortAfter(ms: number, signal?: AbortSignal) {
 
 export const http = {
   get: async <T>(path: string, options?: HttpOptions) => (await request<T>("GET", path, options)).data,
+  /** A bare-array endpoint: always an array for the page. An empty (204) or `null` answer reads as "nothing yet". */
+  getArray: async <T>(path: string, options?: HttpOptions): Promise<T[]> => {
+    const data = (await request<T[]>("GET", path, options)).data;
+    return Array.isArray(data) ? data : [];
+  },
   post: async <T>(path: string, body?: unknown, options?: HttpOptions) =>
     (await request<T>("POST", path, { ...options, body })).data,
   patch: async <T>(path: string, body?: unknown, options?: HttpOptions) =>
@@ -143,6 +148,6 @@ export const http = {
   /** A paged collection: `{ items, meta }` rather than a bare array. */
   list: async <T>(path: string, options?: HttpOptions): Promise<Page<T>> => {
     const { data, meta } = await request<T[]>("GET", path, options);
-    return { items: data ?? [], meta };
+    return { items: Array.isArray(data) ? data : [], meta };
   },
 };
