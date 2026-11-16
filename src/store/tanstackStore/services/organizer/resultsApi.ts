@@ -58,7 +58,7 @@ export const getMyResults = (campaignId: Id, { signal }: RequestOptions = {}) =>
 
 /** Every payment for my campaigns, newest first. */
 export const listMyPayments = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<VoteOrderRow[]>(portal("payments"), { ...org, signal }) : mockApi((): VoteOrderRow[] => {
+  !useMockApi ? http.getArray<VoteOrderRow>(portal("payments"), { ...org, signal }) : mockApi((): VoteOrderRow[] => {
     const mine = new Map(myCampaigns(requireOrganizer()).map((c) => [c.id, c.title]));
     const names = new Map(contestantStore.list().map((c) => [c.id, c.fullName]));
     return orderStore
