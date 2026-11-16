@@ -38,7 +38,13 @@ const toPublic = (p: Talent): PublicProfile => {
 // Live: `talent/profiles`. The API applies the same allowlist; toPublic runs again here all the same.
 export function listProfiles({ page = 1, pageSize = PROFILES_PAGE_SIZE, signal }: RequestOptions & { page?: number; pageSize?: number } = {}) {
   if (!useMockApi) {
-    return http.get<ProfilePage>(routes.talentProfiles, { params: { page, pageSize }, signal }).then((p) => ({ ...p, items: p.items.map((t) => toPublic(t as Talent)) }));
+    return http.get<ProfilePage>(routes.talentProfiles, { params: { page, pageSize }, signal }).then((p) => ({
+      page: p?.page ?? page,
+      pageCount: p?.pageCount ?? 1,
+      total: p?.total ?? 0,
+      // An empty or `null` answer is an empty roster page, not a crash.
+      items: (Array.isArray(p?.items) ? p.items : []).map((t) => toPublic(t as Talent)),
+    }));
   }
   return mockApi((): ProfilePage => {
     const published = talentStore.list().filter((t) => t.published).sort((a, b) => a.talentId.localeCompare(b.talentId));
