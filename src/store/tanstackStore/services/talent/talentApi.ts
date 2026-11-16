@@ -38,7 +38,7 @@ const path = (id: Id) => `${routes.talent}/${id}`;
 
 const byTalentId = (a: Talent, b: Talent) => a.talentId.localeCompare(b.talentId);
 export const listTalent = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Talent[]>(routes.talent, { ...admin, signal }) : mockApi(() => talentStore.list().sort(byTalentId), 250, signal);
+  !useMockApi ? http.getArray<Talent>(routes.talent, { ...admin, signal }) : mockApi(() => talentStore.list().sort(byTalentId), 250, signal);
 
 export const createTalent = (data: TalentInput) =>
   !useMockApi ? http.post<Talent>(routes.talent, data, admin) : mockApi(() => {
