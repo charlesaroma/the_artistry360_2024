@@ -24,7 +24,7 @@ const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.streamingTitles}/${id}`;
 
 export const listTitles = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Title[]>(routes.studioTitles, { ...admin, signal }) : mockApi(titles.list, 250, signal);
+  !useMockApi ? http.getArray<Title>(routes.studioTitles, { ...admin, signal }) : mockApi(titles.list, 250, signal);
 
 export function getTitle(id: Id, { signal }: RequestOptions = {}) {
   if (!useMockApi) return http.get<Title>(`${routes.studioTitles}/${id}`, { ...admin, signal });
