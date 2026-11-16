@@ -17,7 +17,7 @@ const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.streamingAdvisories}/${id}`;
 
 export const listAdvisories = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Advisory[]>(routes.streamingAdvisories, { signal }) : mockApi(advisories.list, 250, signal);
+  !useMockApi ? http.getArray<Advisory>(routes.streamingAdvisories, { signal }) : mockApi(advisories.list, 250, signal);
 
 function assertUnique(name: string, exceptId?: Id) {
   const taken = advisories.list().some((a) => a.id !== exceptId && a.name.toLowerCase() === name.trim().toLowerCase());
