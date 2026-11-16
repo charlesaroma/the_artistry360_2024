@@ -40,7 +40,7 @@ src/store/
 | File | Role |
 |---|---|
 | `config.ts` | Base URL, version, timeout, `useMockApi`; `apiUrl(path, params)` |
-| `client.ts` | `http.get/post/patch/put/del/list<T>`. Every call names a realm (`member` or `admin`) and sends that realm's bearer token. On a 401 it clears the token; the auth context signs that realm out and removes its cache |
+| `client.ts` | `http.get/getArray/post/patch/put/del/list<T>`. `getArray` is for bare-array endpoints and always returns an array (`null` or a 204 become `[]`); `list` is for paged `{ items, meta }`. Every call names a realm (`member` or `admin`) and sends that realm's bearer token. On a 401 it clears the token; the auth context signs that realm out and removes its cache |
 | `tokens.ts` | One token slot per realm (sessionStorage while mocking) and `onTokenChange` |
 | `error.ts` | `ApiError` with `status`, `code`, `fieldErrors`; `isServerError`. Mirrors the backend error body `{ error: { code, message, details } }` |
 | `mock.ts` | `mockApi(resolver, ms, signal)` and `mockDelay`; throws the same `ApiError` and honours an `AbortSignal` |
