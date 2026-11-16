@@ -1,5 +1,6 @@
 /* Streaming Library */
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
+import { lazyPage } from "@/utils/lazyPage";
 import { useSearchParams } from "react-router-dom";
 import { CloudUpload, ListVideo } from "lucide-react";
 
@@ -9,10 +10,10 @@ import PageHeader from "@/components/dashboard/PageHeader";
 import { useCollection, titlesResource } from "@/store/tanstackStore/queries/admin";
 import StreamingStats from "./sections/StreamingStats";
 
-const LibraryPanel = lazy(() => import("./sections/library/LibraryPanel"));
+const LibraryPanel = lazyPage(() => import("./sections/library/LibraryPanel"));
 // The wizard is the heaviest thing in the Studio; load it on first open.
-const UploadWizard = lazy(() => import("./sections/upload/UploadWizard"));
-const NewSeriesDialog = lazy(() => import("./sections/series/NewSeriesDialog"));
+const UploadWizard = lazyPage(() => import("./sections/upload/UploadWizard"));
+const NewSeriesDialog = lazyPage(() => import("./sections/series/NewSeriesDialog"));
 
 /** Films, series, shorts, documentaries and behind the scenes on stream.theartistry360.com (MOU 3D). No classes: those stay on theartistry360.com. */
 export default function StreamingLibrary() {
