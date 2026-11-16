@@ -16,7 +16,7 @@ const admin = { realm: "admin" as const };
 const path = (id: Id) => `${routes.contentNews}/${id}`;
 
 export const listArticles = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Article[]>(routes.contentNews, { ...admin, signal }) : mockApi(articles.list, 250, signal);
+  !useMockApi ? http.getArray<Article>(routes.contentNews, { ...admin, signal }) : mockApi(articles.list, 250, signal);
 export const createArticle = (data: NewRow<Article>) =>
   !useMockApi ? http.post<Article>(routes.contentNews, data, admin) : mockApi(() => articles.create(data));
 export const updateArticle = (id: Id, data: Partial<Article>) =>
