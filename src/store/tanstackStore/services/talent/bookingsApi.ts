@@ -72,7 +72,7 @@ export function requestBooking(request: BookingRequest): Promise<BookingReceipt>
    live, the API takes it from the session and ignores the page's. */
 const newestFirst = (a: Booking, b: Booking) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 export const listBookings = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<Booking[]>(routes.talentBookings, { ...admin, signal }) : mockApi(() => bookings.list().map(complete).sort(newestFirst), 250, signal);
+  !useMockApi ? http.getArray<Booking>(routes.talentBookings, { ...admin, signal }) : mockApi(() => bookings.list().map(complete).sort(newestFirst), 250, signal);
 
 /** Status, per-talent outcomes and replies, each written into the history. */
 export function updateBooking(id: Id, data: Partial<Booking> & { by?: string; via?: string }) {
