@@ -66,7 +66,7 @@ export const changePassword = (body: { currentPassword: string; newPassword: str
 
 export const listSessions = ({ signal }: RequestOptions = {}) =>
   !useMockApi
-    ? http.get<StudioSession[]>(routes.studioSessions, { ...admin, signal })
+    ? http.getArray<StudioSession>(routes.studioSessions, { ...admin, signal })
     : mockApi(() => [{ id: "ses_1", device: "This browser", signedInAt: now(), lastSeenAt: now(), current: true }], 150, signal);
 
 export const endSession = (id: Id) => (!useMockApi ? http.del(`${routes.studioSessions}/${id}`, admin) : mockApi(() => null));
@@ -87,7 +87,7 @@ export const setNotifications = (events: string[]) =>
 const noTeamOnMocks = () => new ApiError("Adding people needs the live API.", 409);
 
 export const listTeam = ({ signal }: RequestOptions = {}) =>
-  !useMockApi ? http.get<TeamMember[]>(routes.studioTeam, { ...admin, signal }) : mockApi(() => mockTeam, 200, signal);
+  !useMockApi ? http.getArray<TeamMember>(routes.studioTeam, { ...admin, signal }) : mockApi(() => mockTeam, 200, signal);
 
 export const inviteMember = (body: { name: string; email: string; role: AdminUser["role"] }) =>
   !useMockApi ? http.post<IssuedLink>(routes.studioTeam, body, admin) : mockApi<IssuedLink>(() => { throw noTeamOnMocks(); });
