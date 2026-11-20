@@ -48,11 +48,11 @@ export const useIssueTickets = (eventId: Id) =>
 export const useVoidTicket = () =>
   useMutation({ mutationFn: voidTicket, meta: { handlesErrors: true, invalidates: [[...adminRoot, "tickets"], [...ticketQueries.all()]] } });
 
-/** Email a ticket's order again; the toast says where it went (errors show as usual). */
+/** Email a ticket's order again, optionally to a corrected address; the toast says where it went, errors show in the dialog. */
 export const useResendTickets = () =>
   useMutation({
-    mutationFn: resendTickets,
-    meta: { success: (r) => {
+    mutationFn: ({ code, to }: { code: string; to?: string }) => resendTickets(code, to),
+    meta: { handlesErrors: true, invalidates: [[...adminRoot, "tickets"], [...ticketQueries.all()]], success: (r) => {
         const { sent, to } = r as { sent: number; to: string };
         return `Sent ${sent} ticket${sent === 1 ? "" : "s"} to ${to}.`;
       } },

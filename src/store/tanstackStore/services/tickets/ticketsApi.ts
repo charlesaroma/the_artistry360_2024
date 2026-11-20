@@ -265,18 +265,23 @@ export const voidTicket = (code: string) =>
 
 /**
  * Email a ticket's whole order again (every ticket in it not void), with the
- * PDF, to the address it was bought or issued with. Live:
- * `POST tickets/sales/:code/resend` → `{ sent, to }`; `409 no_email` without
- * an address, `409 mail_off` while the server has no mailbox set up.
+ * PDF, to the address it was bought or issued with, or to `to`: a corrected
+ * address, which replaces it on the whole order. Live:
+ * `POST tickets/sales/:code/resend { to? }` → `{ sent, to }`; `409 no_email`
+ * without an address, `409 mail_off` while the server has no mailbox set up,
+ * `502 send_failed` if the send fails (the sale then shows it failed).
  */
-export const resendTickets = (code: string): Promise<{ sent: number; to: string }> =>
+export const resendTickets = (code: string, to?: string): Promise<{ sent: number; to: string }> =>
   !useMockApi
-    ? http.post<{ sent: number; to: string }>(`${routes.ticketSales}/${encodeURIComponent(code)}/resend`, {}, admin)
+    ? http.post<{ sent: number; to: string }>(`${routes.ticketSales}/${encodeURIComponent(code)}/resend`, to ? { to } : {}, admin)
     : mockApi(() => {
         const s = sales.get(code);
         if (!s) throw new ApiError("We could not find that ticket.", 404);
-        if (!s.email) throw new ApiError("This ticket has no email address to send it to.", 409, { code: "no_email" });
-        return { sent: sales.list().filter((x) => x.orderRef === s.orderRef && x.status !== "void").length, to: s.email };
+        const email = to?.trim().toLowerCase() || s.email;
+        if (!email) throw new ApiError("This ticket has no email address to send it to.", 409, { code: "no_email" });
+        const order = sales.list().filter((x) => x.orderRef === s.orderRef);
+        for (const x of order) sales.update(x.id, { email, emailStatus: "sent", emailedAt: new Date().toISOString(), emailError: null });
+        return { sent: order.filter((x) => x.status !== "void").length, to: email };
       }, 400);
 
 /**

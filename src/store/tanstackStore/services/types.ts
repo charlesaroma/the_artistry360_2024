@@ -746,6 +746,11 @@ export interface TicketSale {
   answers?: Record<string, string>;
   /** The access code the order used, for a restricted type. */
   accessCode?: string | null;
+  /** The last tickets email for this order: null on tickets from before it was recorded. "sent" is the provider taking it, not the inbox. */
+  emailStatus?: "sending" | "sent" | "failed" | null;
+  emailedAt?: string | null;
+  /** Why the last send failed. */
+  emailError?: string | null;
 }
 
 /** One line of the door's offline guest list: just what is needed to let someone in. */

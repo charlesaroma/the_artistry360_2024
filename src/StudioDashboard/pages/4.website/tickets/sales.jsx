@@ -13,13 +13,14 @@ import Modal from "@/components/ui/Modal";
 import PageLoader from "@/components/ui/PageLoader";
 import { TICKET_MANAGERS, TICKET_SALES_VIEWERS } from "@/StudioDashboard/lib/roles";
 import { useAuth } from "@/store/context/AuthContext";
-import { ticketEventsResource, ticketSalesQuery, useCollection, useIssueTickets, useResendTickets, useVoidTicket } from "@/store/tanstackStore/queries/admin";
+import { ticketEventsResource, ticketSalesQuery, useCollection, useIssueTickets, useVoidTicket } from "@/store/tanstackStore/queries/admin";
 import { downloadCsv } from "@/utils/csv";
 import { formatDateTime } from "@/utils/format";
 import { formatUGX } from "@/utils/formatCurrency";
 import { isUnlimited } from "@/utils/tickets";
 import { codeLabelOf } from "./sections/codesModel";
 import IssueForm from "./sections/IssueForm";
+import ResendDialog from "./sections/ResendDialog";
 import { makeSaleColumns, SALE_STATUS } from "./sections/saleColumns";
 
 function Tile({ label, value }) {
@@ -40,15 +41,15 @@ export default function StudioTicketSales() {
   const canManage = TICKET_MANAGERS.includes(admin.role);
   const issue = useIssueTickets(id);
   const voidIt = useVoidTicket();
-  const resend = useResendTickets();
   const [issuing, setIssuing] = useState(false);
   const [issued, setIssued] = useState(null); // the tickets just given out
   const [voiding, setVoiding] = useState(null);
+  const [resending, setResending] = useState(null); // the code whose order is being emailed again
   const [error, setError] = useState("");
   // Tickets with code-only options show who each code was given to (the school or group), by the code a sale used.
   const restricted = (event?.types ?? []).some((t) => t.restricted);
   const givenTo = restricted ? (s) => codeLabelOf(event, s.accessCode) || (s.accessCode ? String(s.accessCode).toUpperCase() : "") : undefined;
-  const columns = makeSaleColumns({ ...(canManage ? { onVoid: setVoiding, onResend: (sale) => !resend.isPending && resend.mutate(sale.code) } : {}), givenTo });
+  const columns = makeSaleColumns({ ...(canManage ? { onVoid: setVoiding, onResend: (sale) => setResending(sale.code) } : {}), givenTo });
 
   if (!TICKET_SALES_VIEWERS.includes(admin.role)) {
     return <p className="mx-auto max-w-xl rounded-2xl border border-border-default bg-surface-card/60 p-6 text-sm text-text-secondary">Ticket sales are for Content Managers, Finance and Super Admins.</p>;
@@ -120,7 +121,7 @@ export default function StudioTicketSales() {
         data={sales}
         noun="tickets"
         emptyText="No tickets sold yet."
-        search={{ placeholder: "Search by name, email, phone or ticket code", text: (s) => [s.code, s.buyerName, s.email, s.phone, s.typeName] }}
+        search={{ placeholder: "Search by name, email, ticket code, or \"email failed\"", text: (s) => [s.code, s.buyerName, s.email, s.phone, s.typeName, s.emailStatus === "failed" ? "email failed" : ""] }}
       />
     
       {issuing && event && (
@@ -144,6 +145,9 @@ export default function StudioTicketSales() {
           </ul>
           <Button onClick={() => setIssued(null)} className="w-full">Done</Button>
         </Modal>
+      )}
+      {resending && sales.some((s) => s.code === resending) && (
+        <ResendDialog sale={sales.find((s) => s.code === resending)} onClose={() => setResending(null)} />
       )}
       <ConfirmDialog
         isOpen={Boolean(voiding)}
