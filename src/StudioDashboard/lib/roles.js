@@ -9,6 +9,9 @@ export const ROLES = [
 
 export const roleLabel = (role) => ROLES.find((r) => r.value === role)?.label ?? role;
 
+/** Enquiries (Overview > Recent enquiries): who replies to them and marks them read. */
+export const ENQUIRY_REPLIERS = ["super-admin", "content-manager"];
+
 /** Tickets (Website > Tickets): who posts them and who sees the buyers. Check-in at the door is open to every role. */
 export const TICKET_MANAGERS = ["super-admin", "content-manager"];
 export const TICKET_SALES_VIEWERS = ["super-admin", "finance", "content-manager"];

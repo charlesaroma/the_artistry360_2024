@@ -419,6 +419,14 @@ export interface Enquiry {
   message: string;
   receivedAt: string;
   read: boolean;
+  /** Replies emailed from the Studio, oldest first. */
+  replies?: EnquiryReply[];
+}
+
+export interface EnquiryReply {
+  message: string;
+  byName: string;
+  sentAt: string;
 }
 
 /** Editable dropdown lists for Studio forms (data/optionLists.js). */

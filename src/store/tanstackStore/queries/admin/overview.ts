@@ -2,7 +2,7 @@
 import { queryOptions, useMutation } from "@tanstack/react-query";
 
 import { getOverview } from "../../services/studio/overviewApi";
-import { listEnquiries, setEnquiryRead } from "../../services/contact/contactApi";
+import { listEnquiries, replyToEnquiry, setEnquiryRead } from "../../services/contact/contactApi";
 import type { Id } from "../../services/api/types";
 import { adminRoot } from "../keys";
 
@@ -33,3 +33,10 @@ export function useEnquiryRead() {
   });
   return (id: Id, read = true) => m.mutate({ id, read });
 }
+
+/** Email a reply to an enquiry. Errors show in the reply form; the overview refreshes on success. */
+export const useEnquiryReply = () =>
+  useMutation({
+    mutationFn: ({ id, message, byName }: { id: Id; message: string; byName?: string }) => replyToEnquiry(id, message, byName),
+    meta: { invalidates: [overviewQueries.all()], handlesErrors: true, success: (e) => `Reply sent to ${(e as { email: string }).email}.` },
+  });

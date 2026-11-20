@@ -1,7 +1,8 @@
 /* Contact Service */
 // The public contact form writes here and the Studio reads it (Overview ›
-// Recent enquiries). Live: `POST enquiries` (rate limited per IP) and
-// `GET/PATCH enquiries` for the Studio (realm: admin)
+// Recent enquiries). Live: `POST enquiries` (rate limited per IP),
+// `GET/PATCH enquiries` and `POST enquiries/:id/replies` (emails the reply)
+// for the Studio (realm: admin)
 // (server/src/services/contact/enquiries.mjs).
 import { ApiError, mockApi } from "../api/mock";
 import { http } from "../api/client";
@@ -50,3 +51,13 @@ export const listEnquiries = ({ signal }: RequestOptions = {}) =>
     : mockApi(() => enquiries.list().sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)), 250, signal);
 export const setEnquiryRead = (id: Id, read = true) =>
   !useMockApi ? http.patch<Enquiry>(`${routes.enquiries}/${id}`, { read }, admin) : mockApi(() => enquiries.update(id, { read }));
+/** Email a reply to the person who wrote in; the server keeps it on the enquiry and marks it read. */
+export const replyToEnquiry = (id: Id, message: string, byName = "You") =>
+  !useMockApi
+    ? http.post<Enquiry>(`${routes.enquiries}/${id}/replies`, { message }, admin)
+    : mockApi(() => {
+        const current = enquiries.get(id);
+        if (!current) throw new ApiError("Enquiry not found.", 404);
+        const reply = { message: message.trim(), byName, sentAt: new Date().toISOString() };
+        return enquiries.update(id, { read: true, replies: [...(current.replies ?? []), reply] });
+      }, 600);
