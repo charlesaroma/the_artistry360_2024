@@ -38,3 +38,7 @@ public/robots.txt
 
 # Copied from node_modules at build time by scripts/seo-catalog.mjs (the image engine the share-card function loads)
 public/share/resvg.wasm
+
+# Python cache (the design skill scripts)
+__pycache__/
+*.pyc
