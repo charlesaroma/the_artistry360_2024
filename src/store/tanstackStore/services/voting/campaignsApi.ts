@@ -31,7 +31,8 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
    Live, both go to the API (docs/12-backend-integration.md):
    - a free vote: `POST voting/campaigns/:id/votes` with the voter's token
      and this device's id. The server allows one per voter, and one per
-     device, per campaign every 24 hours, and caps each network;
+     device, per campaign per day (from midnight, Kampala time), and caps
+     each network;
    - bought votes: `POST payments/orders` → the PesaPal page. Only PesaPal's
      IPN webhook adds the votes, never the page.
    The mock keeps the same rules in this browser. */
@@ -39,6 +40,9 @@ export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
 
 const FREE = (voterId: Id) => `a360:mock:free-votes:${voterId}`; // campaign id → last free vote
 const DAY = 24 * 60 * 60 * 1000;
+// The free vote's day runs midnight to midnight in Kampala (UTC+3 all year), as on the server.
+const KAMPALA_OFFSET = 3 * 60 * 60 * 1000;
+const startOfVotingDay = (now = new Date()) => new Date(Math.floor((now.getTime() + KAMPALA_OFFSET) / DAY) * DAY - KAMPALA_OFFSET);
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -156,8 +160,9 @@ export function nextFreeVoteAt(voterId: Id | undefined, campaignId: Id): Date | 
   if (!voterId) return null;
   const last = read<Record<string, string>>(FREE(voterId), {})[campaignId];
   if (!last) return null;
-  const next = new Date(new Date(last).getTime() + DAY);
-  return next > new Date() ? next : null;
+  // Used today: it opens at the next midnight.
+  const today = startOfVotingDay();
+  return new Date(last) >= today ? new Date(today.getTime() + DAY) : null;
 }
 
 /** The signed-in voter's standing in a campaign: when their next free vote opens, and VIP. */

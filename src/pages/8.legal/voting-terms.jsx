@@ -33,7 +33,7 @@ const VotingTerms = () => {
       icon: Vote,
       title: "3. Voting Rules & Fair Play",
       content: [
-        "Each voter is entitled to 1 free vote per campaign per day. Free votes are tracked through phone number verification and device fingerprinting to ensure integrity.",
+        "Each voter is entitled to 1 free vote per campaign per day; a new day starts at midnight, East Africa Time (UTC+3). Free votes are tracked through phone number verification and device fingerprinting to ensure integrity.",
         "Any attempt to manipulate votes through bots, VPNs, fake accounts, multiple devices, or any other means is strictly prohibited and will result in immediate disqualification of affected votes.",
         "The Artistry360 reserves the right to audit, adjust, or invalidate votes that are suspected to be fraudulent.",
         "Vote counts displayed are updated in real-time but may be subject to adjustment following fraud reviews.",

@@ -50,7 +50,8 @@ const HowToVote = () => {
                   Free Daily Vote
                 </strong>
                 Every authenticated user is entitled to 1 FREE vote per
-                campaign, every 24 hours.
+                campaign, every day. A new day starts at midnight, Uganda
+                time (EAT).
               </div>
             </li>
             <li className="flex gap-4">
