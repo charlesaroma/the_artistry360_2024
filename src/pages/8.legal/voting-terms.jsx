@@ -12,7 +12,7 @@ const VotingTerms = () => {
       content: [
         "By using the Artistry360 Voting Platform, you agree to these Terms and Conditions.",
         "Campaign Organizers must register for an account and provide accurate organizational information. All organizer accounts are subject to review and approval by The Artistry360 administration before activation.",
-        "Voters may participate without creating an account for free votes. Phone number verification is required for identity validation and to prevent vote manipulation.",
+        "To vote, you sign in with your Google or Apple account. This lets us count one free vote per person and helps prevent vote manipulation. You do not need to create a separate Artistry360 account.",
         "You must be at least 16 years of age to use this platform. By registering, you confirm that you meet this requirement.",
       ],
     },
@@ -33,7 +33,7 @@ const VotingTerms = () => {
       icon: Vote,
       title: "3. Voting Rules & Fair Play",
       content: [
-        "Each voter is entitled to 1 free vote per campaign per day; a new day starts at midnight, East Africa Time (UTC+3). Free votes are tracked through phone number verification and device fingerprinting to ensure integrity.",
+        "Each voter is entitled to 1 free vote per campaign per day; a new day starts at midnight, East Africa Time (UTC+3). To keep voting fair, each device may cast 1 free vote per campaign per day, whichever account is signed in on it, and the number of free votes from a single network is limited.",
         "Any attempt to manipulate votes through bots, VPNs, fake accounts, multiple devices, or any other means is strictly prohibited and will result in immediate disqualification of affected votes.",
         "The Artistry360 reserves the right to audit, adjust, or invalidate votes that are suspected to be fraudulent.",
         "Vote counts displayed are updated in real-time but may be subject to adjustment following fraud reviews.",
@@ -57,8 +57,9 @@ const VotingTerms = () => {
       icon: ShieldUser,
       title: "5. Privacy & Data Protection",
       content: [
-        "Phone numbers collected for vote verification are encrypted and used solely for preventing vote fraud. They are not shared with Campaign Organizers or third parties.",
-        "Device fingerprinting data is collected anonymously and used exclusively for vote integrity enforcement.",
+        "To count one free vote per person, we use the name and email address of the Google or Apple account you sign in with. These are not shared with Campaign Organizers or third parties.",
+        "To enforce the per-device and per-network limits, we store only scrambled (hashed) versions of your device identifier and IP address, which cannot be turned back into the originals. They are used only to protect the integrity of the vote.",
+        "We do not store your payment card or mobile money details. Paid votes are processed entirely by PesaPal, and we keep only the transaction reference and your account email.",
         "Campaign Organizers may access aggregated analytics about their campaigns (total votes, trends, revenue) but cannot access individual voter identities.",
         "Your data is processed in accordance with Ugandan data protection laws and the platform's Privacy Policy.",
       ],
@@ -125,7 +126,7 @@ const VotingTerms = () => {
           </p>
           <div className="mt-6 px-4 py-2 bg-surface-card/60 border border-border-default rounded-xl">
             <span className="text-text-muted text-xs font-bold uppercase tracking-widest">
-              Last Updated: March 1, 2026
+              Last Updated: November 22, 2026
             </span>
           </div>
         </div>

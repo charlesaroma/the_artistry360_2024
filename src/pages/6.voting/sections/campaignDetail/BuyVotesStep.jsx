@@ -20,7 +20,7 @@ const ugx = (n) => `UGX ${n.toLocaleString("en-UG")}`;
  */
 export default function BuyVotesStep({ titleId, campaign, participant, buying, error, onBuy, onBack }) {
   // The typed text, so the field can be cleared while typing.
-  const [text, setText] = useState("10");
+  const [text, setText] = useState("30");
   const price = campaign.votePriceUGX ?? 500;
   const votes = Number(text);
   const valid = Number.isInteger(votes) && votes >= 1 && votes <= MAX;

@@ -38,7 +38,7 @@ export default {
               ["Watch", "What you watch, where you stopped, your ratings, My List, and your device and browser type"],
               ["Comment", "What you write, when, and which film it's on. Your name shows next to it"],
               ["Request a talent booking or send an enquiry", "Your name, email and/or phone, organisation, and what you tell us about the project"],
-              ["Vote", "Your Google account's name and email (to count one vote per person), your votes, and payment details for paid votes"],
+              ["Vote", "Your Google account's name and email (to count one vote per person), your votes, and for paid votes, the PesaPal transaction reference (we never see or keep your card or mobile money details)"],
               ["Join a class", "Your name, contact details and the classes you take"],
               ["Use any of our sites", "Technical logs (IP address, pages requested, errors) to keep the service secure and working"],
             ],
