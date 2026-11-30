@@ -173,7 +173,5 @@ export const TYPE_PRESETS = [
 export const QUESTION_PRESETS = [
   { label: "Parent consent", agree: true, question: { label: "I have my parent or guardian's consent to attend", kind: "agree", optionsText: "", required: true } },
   { label: "Organisation", question: { label: "Organisation or company", kind: "text", optionsText: "", required: false } },
-  { label: "Dietary needs", question: { label: "Dietary requirements", kind: "choice", optionsText: "None\nVegetarian\nHalal\nOther", required: false } },
-  { label: "Accessibility", question: { label: "Do you need step-free access?", kind: "choice", optionsText: "No\nYes", required: false } },
   { label: "How did you hear", question: { label: "How did you hear about us?", kind: "choice", optionsText: "Social media\nA friend\nRadio or TV\nOther", required: false } },
 ];

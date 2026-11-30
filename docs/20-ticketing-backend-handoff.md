@@ -67,7 +67,7 @@ TicketEvent {
   "terms": "" | "Refunds, age limits...",           // up to 1,000 chars; empty = the standard terms
   "questions": [                                    // up to 8, asked once per order
     { "id": "q_a1b2c3", "label": "Name for the certificate", "kind": "text", "required": true },
-    { "id": "q_d4e5f6", "label": "Dietary requirements", "kind": "choice", "options": ["None", "Vegetarian", "Halal", "Other"], "required": false }
+    { "id": "q_d4e5f6", "label": "How did you hear about us?", "kind": "choice", "options": ["Social media", "A friend", "Radio or TV", "Other"], "required": false }
   ]
 }
 
