@@ -10,11 +10,18 @@ For Josh. The Studio and /voting screens are built and run on mocks (demo mode).
 
 | Section | Status |
 |---|---|
-| 2. Data | To build |
-| 3. Studio writes | To build |
-| 4. Public read (video withheld until paid) | To build |
-| 5. The order (`kind: "registration"`) | To build |
-| 6. Studio lists and revenue | To build |
+| 2. Data | Built, not deployed |
+| 3. Studio writes | Built, not deployed |
+| 4. Public read (video withheld until paid) | Built, not deployed |
+| 5. The order (`kind: "registration"`) | Built, not deployed |
+| 6. Studio lists and revenue | Built, not deployed |
+
+Built on the server as specified and checked locally against section 8 (with a stand-in for PesaPal). Not on the live API yet: keep `VITE_VOTING_REGISTRATION` off in production until Josh says it's deployed. Notes from the build:
+
+- A contestant whose fee is paid can't be removed (`409`), like one with votes.
+- A fee paid twice: Finance gets the Studio notification `registration-refund` ("A contestant's registration fee is paid twice (refund it)"), linking to Voting › Transactions.
+- `GET voting/studio/campaigns`: `orders` still counts vote and VIP payments only; registration payments are in `revenueFromRegistrationUGX`. The organiser portal's campaign `revenueUGX` leaves registration fees out.
+- Studio overview activity: "Registration fee paid", detail "<contestant> in <campaign>". The maintenance chart counts registration fees under votes.
 
 ---
 
