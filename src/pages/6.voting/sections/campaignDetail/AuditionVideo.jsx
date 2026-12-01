@@ -4,14 +4,12 @@ import { Lock, Play } from "lucide-react";
 
 import { youtubeEmbed, youtubeThumb } from "@/utils/video";
 
-const ugx = (n) => `UGX ${Number(n).toLocaleString("en-UG")}`;
-
 /**
  * A contestant's audition video (docs/21). Locked while their registration fee is unpaid: the page then holds
  * no video at all (the server leaves it out), only the offer to pay, which anyone may take up once for everyone.
  * Unlocked: YouTube's thumbnail until pressed; only then does the (no-cookie) player load.
  */
-export default function AuditionVideo({ participant, feeUGX, onUnlock }) {
+export default function AuditionVideo({ participant, onUnlock }) {
   const [playing, setPlaying] = useState(false);
   const audition = participant.audition;
   if (!audition) return null;
@@ -32,7 +30,7 @@ export default function AuditionVideo({ participant, feeUGX, onUnlock }) {
         {onUnlock && (
           <button type="button" onClick={onUnlock} className="btn btn-primary w-full rounded-none">
             <Lock className="h-4 w-4" aria-hidden="true" />
-            {feeUGX > 0 ? `Pay ${ugx(feeUGX)} to watch` : "Pay registration fee"}
+            Pay registration fee to watch
           </button>
         )}
       </div>

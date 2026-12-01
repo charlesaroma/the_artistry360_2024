@@ -138,7 +138,7 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
         </div>
 
         {/* Audition video: locked until the registration fee is paid (docs/21); nothing when there's none. */}
-        <AuditionVideo participant={participant} feeUGX={campaign.registrationFeeUGX} onUnlock={onRegister} />
+        <AuditionVideo participant={participant} onUnlock={onRegister} />
 
         <ErrorLine error={error} />
 
@@ -433,7 +433,7 @@ export function UnlockedStep({ titleId, campaign, participant, onBack, onClose }
         </p>
       </div>
       {open ? (
-        <AuditionVideo participant={participant} feeUGX={campaign.registrationFeeUGX} />
+        <AuditionVideo participant={participant} />
       ) : (
         <p role="status" className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-text-secondary">
           <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> Opening the video…
