@@ -33,8 +33,7 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | 8a | State layer: `src/store/`, TanStack query factories, TypeScript, realtime | `14-state-management.md` | done (realtime waits on the backend socket) |
 | 9 | QA & polish | `13-qa-polish.md` | in-progress |
 | 10 | API server (one Node server for every client) | `17-api-server.md` | design |
-| 10a | SEO: titles, share cards, structured data, sitemap | `20-ticketing-backend-handoff.md` | For Josh: tickets (post, sell on the website, sales list, door check-in): what the API must do, with a test checklist |
-| `18-seo.md` | done (edge reads the seed until the API) |
+| 10a | SEO: titles, share cards, structured data, sitemap | `18-seo.md` | done (edge reads the seed until the API) |
 | 11 | Flutter app (Android, iOS; reader app) | `16-mobile-app.md` (app repo docs) | A1 in progress |
 
 **Not done, and blocking launch.** All auth is mock and client-side: `data/admins.js` holds a development password, and nothing checks a caller on a server. Payments, OTP and uploads are simulated. These are backend work; see `12-backend-integration.md`.
@@ -68,6 +67,8 @@ Scope, fees and dates come from the MOU **A360-RTH-MOU-2026-01** (18 September 2
 | `17-api-server.md` | The one Node server for every client: realms and sessions, payments, playback, realtime, push, build order |
 | `18-seo.md` | Page titles, descriptions, share cards (edge function), structured data, sitemap and robots |
 | `19-pricing-backend-handoff.md` | For Josh: pay-per-view premiere pricing, 24-hour rentals, billing periods, class photos, app store products: what the API must do, with a test checklist |
+| `20-ticketing-backend-handoff.md` | For Josh: tickets (post, sell on the website, sales list, door check-in): what the API must do, with a test checklist |
+| `21-registration-fee-backend-handoff.md` | For Josh: a registration fee per campaign that unlocks each contestant's audition video (YouTube) once paid: what the API must do, with a test checklist |
 | `PRD.md`, `SRS.md`, `System-Architecture.md` | Product, requirements, architecture |
 | `artistry360-design.md` | Tokens and visual rules and the logo |
 | `brand/README.md` | The Orbit A logo: variations, colours, clear space, animation (`BrandLogo`), web icons. Files are in `public/brand/` |

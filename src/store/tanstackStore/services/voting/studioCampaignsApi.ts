@@ -8,6 +8,7 @@ import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import type { Campaign, Contestant, StudioCampaign, VotingStats } from "../types";
 import { campaignEndsAt, campaignStartsAt } from "@/utils/voting";
+import { youtubeId } from "@/utils/video";
 import { campaignStore, contestantStore, orderStore, platformVotes, standings, toStudio } from "./votingStore";
 
 export type CampaignInput = Omit<Campaign, "id" | "importedVotes" | "importedRevenueUGX" | "closedAt" | "winner"> & { winner?: string };
@@ -33,6 +34,9 @@ export function checkCampaign(data: Partial<Campaign>, current?: Campaign) {
   for (const k of RULE_FIELDS) {
     if (data[k] !== undefined && (!Number.isInteger(Number(data[k])) || Number(data[k]) < 1)) throw new ApiError("Prices and VIP votes must be whole numbers above 0.", 422);
   }
+  // Optional: empty (null) is no fee; otherwise a whole number of shillings.
+  const fee = data.registrationFeeUGX;
+  if (fee !== undefined && fee !== null && (!Number.isInteger(fee) || fee < 0)) throw new ApiError("The registration fee must be a whole number of shillings, or empty for none.", 422);
   if (data.image !== undefined && !isImage(data.image)) throw new ApiError("The cover must be an upload or an https:// link.", 422);
   if (next.publishStatus === "published" && (!current || current.publishStatus !== "published")) {
     const count = current ? standings(current.id).length : 0;
@@ -40,9 +44,13 @@ export function checkCampaign(data: Partial<Campaign>, current?: Campaign) {
   }
 }
 
+/** The form's text as the fee: empty or 0 is no fee (null). */
+export const registrationFee = (value: unknown) => (value === "" || value === null || Number(value) === 0 ? null : Number(value));
+
 const numbers = <T extends Partial<Campaign>>(data: T): T => {
   const out = { ...data };
   for (const k of RULE_FIELDS) if (out[k] !== undefined) (out as Record<string, unknown>)[k] = Number(out[k]);
+  if (out.registrationFeeUGX !== undefined) out.registrationFeeUGX = registrationFee(out.registrationFeeUGX);
   return out;
 };
 
@@ -146,6 +154,7 @@ export const listContestants = (campaignId: Id, { signal }: RequestOptions = {})
 export function checkContestant(data: Partial<ContestantInput>) {
   if (data.fullName !== undefined && !data.fullName.trim()) throw new ApiError("Enter the contestant's name.", 422);
   if (data.photo !== undefined && !isImage(data.photo)) throw new ApiError("The photo must be an upload or an https:// link.", 422);
+  if (data.auditionUrl && !youtubeId(data.auditionUrl)) throw new ApiError("The audition video must be a YouTube link (youtube.com/watch?v=… or youtu.be/…).", 422);
 }
 
 export const createContestant = (data: ContestantInput) =>

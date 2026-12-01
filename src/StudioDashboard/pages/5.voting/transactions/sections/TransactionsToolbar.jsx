@@ -2,6 +2,7 @@
 import { Download, Search } from "lucide-react";
 
 import Select from "@/components/dashboard/Select";
+import { votingRegistration } from "@/store/tanstackStore/queries/admin";
 import StatusTabs from "@/components/dashboard/payments/StatusTabs";
 
 export default function TransactionsToolbar({ filters, onChange, campaigns, counts, onExport }) {
@@ -21,9 +22,10 @@ export default function TransactionsToolbar({ filters, onChange, campaigns, coun
           {campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
         </Select>
         <Select aria-label="Type" value={filters.kind} onChange={set("kind")} wrapperClassName="md:w-44">
-          <option value="">Votes and VIP</option>
+          <option value="">{votingRegistration ? "All types" : "Votes and VIP"}</option>
           <option value="votes">Votes</option>
           <option value="vip">VIP packages</option>
+          {votingRegistration && <option value="registration">Registration fees</option>}
         </Select>
         {/* Exports exactly the rows the filters show. */}
         <button type="button" onClick={onExport} className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-subtle px-4 text-sm font-bold text-text-primary hover:bg-surface-card">

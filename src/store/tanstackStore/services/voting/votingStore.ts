@@ -7,7 +7,8 @@
 // all of this (docs/10-voting.md); services only.
 import type { Id } from "../api/types";
 import { createCollection, createDocument } from "../store/collectionStore";
-import type { Campaign, Contestant, PublicCampaign, StudioCampaign, VoteOrder } from "../types";
+import type { Audition, Campaign, Contestant, Participant, PublicCampaign, StudioCampaign, VoteOrder } from "../types";
+import { youtubeId } from "@/utils/video";
 import { votingCampaignsSeed } from "@/data/votingCampaigns";
 import { contestantsSeed } from "@/data/votingParticipants";
 import { voteOrdersSeed } from "@/data/voteOrders";
@@ -52,6 +53,21 @@ export const platformVotes = (campaignId: Id) => {
   return contestantStore.list().filter((c) => c.campaignId === campaignId).reduce((sum, c) => sum + (counted[c.id] ?? 0), 0);
 };
 
+/** Whether a campaign charges a registration fee (null or 0: no fee). */
+export const chargesRegistration = (c: Pick<Campaign, "registrationFeeUGX">) => (c.registrationFeeUGX ?? 0) > 0;
+
+/**
+ * A contestant as /voting sees them: never the Studio's link or payment date, and the video id only once the
+ * registration fee is paid (or the campaign charges none), as the API does (docs/21).
+ */
+export function toParticipant(p: Contestant, campaign: Campaign): Participant {
+  const { auditionUrl, registrationPaidAt, ...rest } = p;
+  const id = auditionUrl ? youtubeId(auditionUrl) : null;
+  let audition: Audition | null = null;
+  if (id) audition = !chargesRegistration(campaign) || registrationPaidAt ? { locked: false, videoId: id } : { locked: true };
+  return { ...rest, audition };
+}
+
 export function toPublic(c: Campaign, now = new Date()): PublicCampaign {
   const board = standings(c.id);
   const status = phaseOf(c, now);
@@ -72,11 +88,13 @@ export function toStudio(c: Campaign, now = new Date()): StudioCampaign {
   const orders = orderStore.list().filter((o) => o.campaignId === c.id && o.status === "completed");
   const fromVotes = orders.filter((o) => o.kind === "votes").reduce((sum, o) => sum + o.amountUGX, 0);
   const fromVip = orders.filter((o) => o.kind === "vip").reduce((sum, o) => sum + o.amountUGX, 0);
+  const fromRegistration = orders.filter((o) => o.kind === "registration").reduce((sum, o) => sum + o.amountUGX, 0);
   return {
     ...toPublic(c, now),
     revenueFromVotesUGX: fromVotes,
     revenueFromVipUGX: fromVip,
-    revenueUGX: (c.importedRevenueUGX ?? 0) + fromVotes + fromVip,
+    revenueFromRegistrationUGX: fromRegistration,
+    revenueUGX: (c.importedRevenueUGX ?? 0) + fromVotes + fromVip + fromRegistration,
     orders: orders.length,
     vipVoters: orders.filter((o) => o.kind === "vip").length,
   };

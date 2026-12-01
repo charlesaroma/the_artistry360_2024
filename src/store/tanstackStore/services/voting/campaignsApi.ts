@@ -7,8 +7,8 @@ import { http } from "../api/client";
 import { useMockApi } from "../api/config";
 import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
-import type { Contestant, PublicCampaign } from "../types";
-import { campaignStore, contestantStore, phaseOf, recordOrder, addVotes, standings, toPublic } from "./votingStore";
+import type { Participant, PublicCampaign } from "../types";
+import { campaignStore, chargesRegistration, contestantStore, phaseOf, recordOrder, addVotes, standings, toParticipant, toPublic } from "./votingStore";
 
 const published = () => campaignStore.list().filter((c) => c.publishStatus === "published");
 
@@ -19,11 +19,11 @@ export function listCampaigns({ signal }: RequestOptions = {}) {
 
 /** A campaign with its contestants, leaderboard order. */
 export function getCampaign(id: Id, { signal }: RequestOptions = {}) {
-  if (!useMockApi) return http.get<{ campaign: PublicCampaign; participants: Contestant[] }>(`${routes.votingCampaigns}/${id}`, { signal });
+  if (!useMockApi) return http.get<{ campaign: PublicCampaign; participants: Participant[] }>(`${routes.votingCampaigns}/${id}`, { signal });
   return mockApi(() => {
     const found = campaignStore.get(id);
     if (!found || found.publishStatus !== "published") throw new ApiError("Campaign not found.", 404);
-    return { campaign: toPublic(found), participants: standings(id) };
+    return { campaign: toPublic(found), participants: standings(id).map((p) => toParticipant(p, found)) };
   }, 250, signal);
 }
 
@@ -249,7 +249,7 @@ export function becomeVipVoter({ voterId, campaignId, participantId }: { voterId
 export interface PaymentOrderStatus {
   reference: string;
   status: "pending" | "completed" | "failed" | "reversed";
-  kind: "votes" | "vip" | "ticket";
+  kind: "votes" | "vip" | "ticket" | "registration";
   votes: number;
   amountUGX: number;
   campaignId: Id;
@@ -281,5 +281,26 @@ export function buyVotes({ campaignId, participantId, votes }: { campaignId: Id;
     recordOrder({ campaignId, participantId, kind: "votes", votes, amountUGX: votes * campaign.votePriceUGX });
     addVotes(participantId, votes);
     return { participantId, added: votes };
+  }, 1600);
+}
+
+/**
+ * Pay a contestant's registration fee, which unlocks their audition video for everyone (docs/21). Anyone may pay
+ * (a parent, a relative), once per contestant; no sign-in, PesaPal knows the payer. Live: `POST payments/orders`
+ * `{ kind: "registration" }`: the server prices it from the campaign and unlocks the video only when PesaPal
+ * confirms. Demo: unlocked at once. Allowed whether or not voting is open: the fee is the school's, not a vote.
+ */
+export function payRegistration({ campaignId, participantId }: { campaignId: Id; participantId: Id }): Promise<Checkout | { participantId: Id; unlocked: true }> {
+  if (!useMockApi) return http.post<Checkout>(routes.paymentOrders, { kind: "registration", campaignId, participantId });
+  return mockApi(() => {
+    const campaign = campaignStore.get(campaignId);
+    if (!campaign || campaign.publishStatus !== "published") throw new ApiError("Campaign not found.", 404);
+    const contestant = contestantStore.get(participantId);
+    if (contestant?.campaignId !== campaignId) throw new ApiError("That contestant isn't in this campaign.", 422);
+    if (!chargesRegistration(campaign)) throw new ApiError("This campaign has no registration fee.", 409, { code: "no_fee" });
+    if (contestant.registrationPaidAt) throw new ApiError("The registration fee for this contestant is already paid.", 409, { code: "already_paid" });
+    recordOrder({ campaignId, participantId, kind: "registration", votes: 0, amountUGX: campaign.registrationFeeUGX ?? 0 });
+    contestantStore.update(participantId, { registrationPaidAt: new Date().toISOString() });
+    return { participantId, unlocked: true as const };
   }, 1600);
 }

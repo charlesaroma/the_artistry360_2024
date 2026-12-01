@@ -12,6 +12,9 @@ import { campaignQueries as publicCampaignQueries } from "../site/voting";
 import { collectionQueries, type CollectionResource } from "./collection";
 
 export type { CampaignInput, ContestantInput } from "../../services/voting/studioCampaignsApi";
+export { registrationFee } from "../../services/voting/studioCampaignsApi";
+/** The registration fee and audition videos are on (docs/21); off against the live API until the server has them. */
+export { votingRegistration } from "../../services/api/config";
 export type { VipPassRow, VoteLedgerFilters, VoteRecord, VoteSource, VoteSummary } from "../../services/voting/voteAuditApi";
 
 export const campaignQueries = {

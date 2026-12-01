@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, ListChecks, Pencil } from "lucide-react";
 
-import { campaignQueries, useCampaignClosing } from "@/store/tanstackStore/queries/admin";
+import { campaignQueries, useCampaignClosing, votingRegistration } from "@/store/tanstackStore/queries/admin";
 import VoteBreakdown from "../../votes/sections/VoteBreakdown";
 import { formatUGX } from "@/utils/formatCurrency";
 import CampaignStatus from "../../shared/CampaignStatus";
@@ -59,6 +59,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
       </div>
       <p className="-mt-2 text-xs text-text-muted">
         Paid votes {formatUGX(campaign.revenueFromVotesUGX)} · VIP {formatUGX(campaign.revenueFromVipUGX)}
+        {campaign.revenueFromRegistrationUGX > 0 && ` · Registration fees ${formatUGX(campaign.revenueFromRegistrationUGX)}`}
         {campaign.importedRevenueUGX > 0 && ` · carried over ${formatUGX(campaign.importedRevenueUGX)}`}
         {status === "finished" && campaign.winner && ` · Winner: ${campaign.winner}`}
       </p>
@@ -82,6 +83,11 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
         <Figure label="VIP" value={formatUGX(campaign.vipPriceUGX)} tone="text-amber-400" />
         <Figure label="VIP / day" value={campaign.vipDailyVotes} tone="text-amber-400" />
       </div>
+      {votingRegistration && (
+        <p className="-mt-2 text-xs text-text-muted">
+          Registration fee: {campaign.registrationFeeUGX > 0 ? `${formatUGX(campaign.registrationFeeUGX)} per student (unlocks their audition video)` : "none (audition videos play freely)"}
+        </p>
+      )}
 
       {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
 
@@ -115,7 +121,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
 
       <OwnerPanel campaign={campaign} />
 
-      <ContestantsPanel campaignId={campaign.id} />
+      <ContestantsPanel campaignId={campaign.id} fee={campaign.registrationFeeUGX} />
 
       {/* Delete: the service refuses a campaign with votes or payments, and the error shows above. */}
       <button

@@ -1,4 +1,6 @@
 /* Participant Card */
+import { Lock, Play } from "lucide-react";
+
 import { formatVotes } from "@/utils/voting";
 
 /**
@@ -13,7 +15,7 @@ export default function ParticipantCard({ participant, rank, onClick, disabled =
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={`${participant.fullName}, ${formatVotes(participant.votes)} votes, rank ${rank}${disabled ? "" : ". Vote"}`}
+      aria-label={`${participant.fullName}, ${formatVotes(participant.votes)} votes, rank ${rank}${participant.audition ? (participant.audition.locked ? ", audition video locked" : ", has an audition video") : ""}${disabled ? "" : ". Vote"}`}
       className="group block w-full cursor-pointer text-center outline-offset-4 disabled:cursor-default"
     >
       {/* Name */}
@@ -29,6 +31,12 @@ export default function ParticipantCard({ participant, rank, onClick, disabled =
           loading="lazy"
           className="h-full w-full object-cover transition duration-500 group-enabled:group-hover:scale-105"
         />
+        {/* Audition video: a play mark when it's open, a lock while the registration fee is unpaid (docs/21). */}
+        {participant.audition && (
+          <span className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/65 text-white ring-1 ring-white/20 backdrop-blur-sm" aria-hidden="true">
+            {participant.audition.locked ? <Lock className="h-3.5 w-3.5" /> : <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />}
+          </span>
+        )}
       </div>
 
       {/* Votes */}

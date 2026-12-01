@@ -19,6 +19,8 @@ export const emptyCampaign = () => ({
   vipPriceUGX: 90000,
   vipDailyVotes: 10,
   vipTicketPerk: "",
+  // Optional, set per campaign (each school charges its own): unlocks each student's audition video (docs/21).
+  registrationFeeUGX: "",
   featured: false,
 });
 

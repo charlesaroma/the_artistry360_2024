@@ -287,6 +287,11 @@ export interface Campaign {
   vipPriceUGX: number;
   vipDailyVotes: number;
   vipTicketPerk: string;
+  /**
+   * Paid once per contestant, by anyone, to unlock that contestant's audition video for everyone
+   * (docs/21). Set by the Studio per campaign, as schools charge different fees; null or 0: no fee, videos play freely.
+   */
+  registrationFeeUGX?: number | null;
   /** Set by hand only when the result was decided elsewhere; otherwise the top contestant wins. */
   winner?: string;
   /** Totals from before per-vote tracking (finished campaigns imported from the old system). */
@@ -316,6 +321,20 @@ export interface Contestant {
   bio: string;
   /** Votes carried over from before per-vote tracking; new votes add to it. */
   votes: number;
+  /** Studio only: the audition video's YouTube link (usually unlisted). Never sent to /voting (docs/21). */
+  auditionUrl?: string;
+  /** Studio only: when the registration fee was paid for this contestant; null while unpaid. */
+  registrationPaidAt?: string | null;
+}
+
+/**
+ * A contestant's audition video as /voting sees it. `locked` while the campaign's registration fee is unpaid:
+ * the server then leaves out `videoId`, so the page itself never holds the video.
+ */
+export interface Audition {
+  locked: boolean;
+  /** The YouTube video id; only once unlocked. */
+  videoId?: string;
 }
 
 /** A payment: bought votes or a VIP package. Revenue counts the completed ones. */
@@ -325,7 +344,8 @@ export interface VoteOrder {
   reference: string;
   campaignId: Id;
   participantId?: Id;
-  kind: "votes" | "vip";
+  /** "registration": a contestant's registration fee (docs/21); it carries no votes. */
+  kind: "votes" | "vip" | "registration";
   votes: number;
   amountUGX: number;
   /** Charges paid on top (PesaPal and system maintenance), and the total; missing on older payments. */
@@ -384,14 +404,16 @@ export interface PublicCampaign extends Campaign {
   participants: number;
 }
 
-/** A contestant on the leaderboard, with every vote counted. */
-export type Participant = Contestant;
+/** A contestant on the leaderboard, with every vote counted, and their audition video (null: none). */
+export type Participant = Omit<Contestant, "auditionUrl" | "registrationPaidAt"> & { audition?: Audition | null };
 
 /** What the Studio reads: every campaign, with revenue split by source. */
 export interface StudioCampaign extends PublicCampaign {
   revenueUGX: number;
   revenueFromVotesUGX: number;
   revenueFromVipUGX: number;
+  /** Registration fees (docs/21); The Artistry360's own, not shared with organisers. Missing until the server has them. */
+  revenueFromRegistrationUGX?: number;
   orders: number;
   vipVoters: number;
 }

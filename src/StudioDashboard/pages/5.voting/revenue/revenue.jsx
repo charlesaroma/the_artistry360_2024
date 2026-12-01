@@ -5,7 +5,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 
-import { campaignsResource, useCollection } from "@/store/tanstackStore/queries/admin";
+import { campaignsResource, useCollection, votingRegistration } from "@/store/tanstackStore/queries/admin";
 import PageHeader from "@/components/dashboard/PageHeader";
 import DataTable from "@/components/dashboard/DataTable";
 import { formatUGX } from "@/utils/formatCurrency";
@@ -44,6 +44,8 @@ export default function VotingRevenue() {
       { id: "status", header: "Status", accessorFn: (c) => c.status, cell: ({ row }) => <CampaignStatus campaign={row.original} /> },
       { accessorKey: "revenueFromVotesUGX", header: "Paid votes", cell: money },
       { accessorKey: "revenueFromVipUGX", header: "VIP", cell: money },
+      // Registration fees (docs/21), once the server has them.
+      ...(votingRegistration ? [{ id: "registration", header: "Registration", accessorFn: (c) => c.revenueFromRegistrationUGX ?? 0, cell: money }] : []),
       { accessorKey: "importedRevenueUGX", header: "Carried over", cell: money },
       {
         // The payment count links to those payments in Transactions.
@@ -67,12 +69,13 @@ export default function VotingRevenue() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader title="Revenue" description="What each campaign has earned from completed payments for votes and VIP packages. Each payment is in Transactions. PesaPal fees and organiser payouts arrive with the payments module." />
+      <PageHeader title="Revenue" description={`What each campaign has earned from completed payments for votes and VIP packages${votingRegistration ? ", and registration fees" : ""}. Each payment is in Transactions. PesaPal fees and organiser payouts arrive with the payments module.`} />
       {/* Totals */}
-      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className={`mb-8 grid grid-cols-2 gap-4 ${votingRegistration ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
         <Total label="Total revenue" value={formatUGX(sum("revenueUGX"))} tone="text-success" />
         <Total label="Paid votes" value={formatUGX(sum("revenueFromVotesUGX"))} />
         <Total label="VIP packages" value={formatUGX(sum("revenueFromVipUGX"))} tone="text-amber-400" />
+        {votingRegistration && <Total label="Registration fees" value={formatUGX(sum("revenueFromRegistrationUGX"))} />}
         <Total label="Carried over" value={formatUGX(sum("importedRevenueUGX"))} />
       </div>
       {isLoading ? null : <DataTable columns={columns} data={rows} noun="campaigns" search={{ placeholder: "Search campaigns or organisers", text: (c) => [c.title, c.organizer] }} emptyText="No campaigns yet." />}

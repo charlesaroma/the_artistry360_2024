@@ -2,8 +2,11 @@
 import { useEffect } from "react";
 import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getMyVote, getPaymentOrder, listCampaigns, setVipContestant } from "../../services/voting/campaignsApi";
+import { becomeVipVoter, buyVotes, castFreeVote, getCampaign, getMyVote, getPaymentOrder, listCampaigns, payRegistration, setVipContestant } from "../../services/voting/campaignsApi";
 import { useMockApi } from "../../services/api/config";
+
+/** The registration fee and audition videos are on (docs/21); off against the live API until the server has them. */
+export { votingRegistration } from "../../services/api/config";
 import { memberRoot, siteRoot } from "../keys";
 
 export const campaignQueries = {
@@ -118,15 +121,18 @@ export function useVoting() {
   const free = useMutation({ mutationFn: castFreeVote, meta });
   const buy = useMutation({ mutationFn: buyVotes, meta });
   const vip = useMutation({ mutationFn: becomeVipVoter, meta });
+  const registration = useMutation({ mutationFn: payRegistration, meta });
   const recipient = useMutation({ mutationFn: setVipContestant, meta: { invalidates: [["member"]], handlesErrors: true } });
   return {
     castFreeVote: free.mutateAsync,
     buyVotes: buy.mutateAsync,
     becomeVipVoter: vip.mutateAsync,
     setVipContestant: recipient.mutateAsync,
+    payRegistration: registration.mutateAsync,
     voting: free.isPending,
     buying: buy.isPending,
     upgradingVip: vip.isPending,
     switchingVip: recipient.isPending,
+    payingRegistration: registration.isPending,
   };
 }

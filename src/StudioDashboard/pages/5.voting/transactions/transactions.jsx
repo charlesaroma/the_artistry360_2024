@@ -1,5 +1,5 @@
 /* Voting › Transactions */
-// Every payment for votes and VIP packages, to watch money come in: what
+// Every payment for votes, VIP packages and registration fees, to watch money come in: what
 // completed, what PesaPal is still confirming, and what failed. Deep links:
 // ?status=pending|completed|failed|abandoned and ?campaign=<id>.
 import { useMemo, useState } from "react";
@@ -61,7 +61,7 @@ export default function VotingTransactions() {
 
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <PageHeader title="Voting transactions" description="Money from voting only: every payment for votes and VIP packages through PesaPal. Streaming payments are under Streaming › Transactions. Votes are added only once a payment completes." />
+      <PageHeader title="Voting transactions" description="Money from voting only: every payment for votes, VIP packages and registration fees through PesaPal. Streaming payments are under Streaming › Transactions. Votes are added only once a payment completes." />
       {isLoading ? (
         <PageLoader className="min-h-60" />
       ) : (

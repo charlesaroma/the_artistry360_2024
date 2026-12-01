@@ -9,8 +9,9 @@ import { myVoteQuery, useMyVote, useVoting } from "@/store/tanstackStore/queries
 import BuyVotesStep from "./BuyVotesStep";
 import PaymentFailedStep from "./PaymentFailedStep";
 import PesapalStep from "./PesapalStep";
+import RegistrationStep from "./RegistrationStep";
 import VipPackageStep from "./VipPackageStep";
-import { ChooseStep, DoneStep, SignInStep } from "./VoteSteps";
+import { ChooseStep, DoneStep, SignInStep, UnlockedStep } from "./VoteSteps";
 import { formatVotes } from "@/utils/voting";
 
 /**
@@ -18,7 +19,8 @@ import { formatVotes } from "@/utils/voting";
  *   choose → (sign in) → voted               the free daily vote (1, VIP or not)
  *   choose → buy → pay → bought              votes bought through PesaPal
  *   choose → vip → (sign in) → pay → done    VIP upgrade (multi-votes + free event ticket)
- *   pay → failed → (try again) buy | vip     PesaPal turned it down: why, then a new payment
+ *   choose → registration → pay → unlocked   the registration fee, which opens the audition video (docs/21)
+ *   pay → failed → (try again) buy | vip | registration   PesaPal turned it down: why, then a new payment
  * "pay" is PesaPal's own page, inside this window. Opened from the campaign
  * page's VIP button there's no contestant yet: the VIP step asks who gets
  * the instant votes.
@@ -26,7 +28,7 @@ import { formatVotes } from "@/utils/voting";
 export default function VoteWindow({ campaign, participants, participantId, onClose, initialStep, initialDone = null, initialSignInFor = "vote" }) {
   const queryClient = useQueryClient();
   const { member, signInVoter, voterSignIn, signOut } = useAuth();
-  const { castFreeVote, buyVotes, becomeVipVoter, setVipContestant, voting, buying, upgradingVip, switchingVip } = useVoting();
+  const { castFreeVote, buyVotes, becomeVipVoter, setVipContestant, payRegistration, voting, buying, upgradingVip, switchingVip, payingRegistration } = useVoting();
   const [step, setStep] = useState(initialStep ?? "choose");
   const [done, setDone] = useState(initialDone); // { kind: "free" | "bought" | "vip", votes, ticketCode, isVip }
   const [error, setError] = useState("");
@@ -169,6 +171,24 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     }
   });
 
+  // The registration fee: anyone may pay it, signed in or not; it opens the audition video for everyone.
+  const onRegister = once(async () => {
+    setError("");
+    try {
+      const res = await payRegistration({ campaignId: campaign.id, participantId: participant.id });
+      if (pay(res, { kind: "registration", amountUGX: campaign.registrationFeeUGX ?? 0, label: `Registration fee for ${participant.fullName}` })) return;
+      setStep("unlocked");
+    } catch (err) {
+      // Someone else paid it meanwhile: the video is open, nothing to pay.
+      if (err.code === "already_paid") {
+        await queryClient.invalidateQueries({ queryKey: ["site"] });
+        setStep("unlocked");
+        return;
+      }
+      setError(err.message);
+    }
+  });
+
   const upgrade = once(async (voter) => {
     setError("");
     try {
@@ -199,6 +219,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   // PesaPal settled the checkout (the server asked it).
   const onPaid = useCallback((order) => {
     setCheckout(null);
+    if (order.kind === "registration") return setStep("unlocked");
     setDone(order.kind === "vip" ? { kind: "vip", votes: order.votes } : { kind: "bought", votes: order.votes });
     setStep("done");
   }, []);
@@ -209,7 +230,7 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
     setStep((s) => (s === "pay" ? "failed" : s));
   }, []);
   const retry = () => {
-    setStep(failure?.kind === "vip" ? "vip" : "buy");
+    setStep(failure?.kind === "vip" ? "vip" : failure?.kind === "registration" ? "registration" : "buy");
     setFailure(null);
     setError("");
   };
@@ -232,16 +253,16 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
   };
   // Leaving PesaPal goes back to what was being paid for. A payment already approved still counts.
   const leavePay = () => {
-    setStep(checkout?.kind === "vip" ? "vip" : "buy");
+    setStep(checkout?.kind === "vip" ? "vip" : checkout?.kind === "registration" ? "registration" : "buy");
     setCheckout(null);
   };
   const paying = step === "pay";
   // Choosing what to pay for takes two columns on a laptop, and scrolls inside its own header and Pay bar; the other steps stay narrow.
-  const wide = step === "vip" || step === "buy";
+  const wide = step === "vip" || step === "buy" || step === "registration";
   // On a phone, signing in is a small window in the middle; done and failed rise from the bottom,
   // only as tall as they need; the rest fill the screen.
   const centred = step === "signin";
-  const sheet = step === "done" || step === "failed";
+  const sheet = step === "done" || step === "failed" || step === "unlocked";
 
   return createPortal(
     // On a phone: full screen, a small window in the middle, or a sheet from the bottom. From 640px up, a window over the page.
@@ -292,8 +313,16 @@ export default function VoteWindow({ campaign, participants, participantId, onCl
             onVip={() => setStep("vip")}
             onSwitchVip={switchVip}
             onSignOut={() => signOut("member")}
+            onRegister={() => {
+              setError("");
+              setStep("registration");
+            }}
           />
         )}
+        {step === "registration" && participant && (
+          <RegistrationStep titleId={titleId} campaign={campaign} participant={participant} paying={payingRegistration} error={error} onPay={onRegister} onBack={back} />
+        )}
+        {step === "unlocked" && participant && <UnlockedStep titleId={titleId} campaign={campaign} participant={participant} onBack={back} onClose={onClose} />}
         {step === "signin" && (
           <SignInStep titleId={titleId} participant={participant} purpose={signInFor} voterSignIn={voterSignIn} signingIn={signingIn} voting={voting} error={error} onSignIn={onSignIn} onBack={back} />
         )}

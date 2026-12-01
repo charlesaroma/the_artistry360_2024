@@ -5,7 +5,7 @@ import { useState } from "react";
 import Field from "@/components/ui/Field";
 import PhotoField from "@/components/dashboard/PhotoField";
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
-import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
+import { registrationFee, useAddOption, useOptionLists, votingRegistration } from "@/store/tanstackStore/queries/admin";
 import { emptyCampaign } from "../../shared/campaignFields";
 import { closesAtLabel, opensAtLabel } from "@/utils/voting";
 
@@ -14,7 +14,7 @@ import { closesAtLabel, opensAtLabel } from "@/utils/voting";
  * says a change only reaches new purchases (orders and VIP passes keep theirs).
  */
 export default function CampaignForm({ initial, live = false, submitLabel, onSubmit }) {
-  const [values, setValues] = useState(() => ({ ...emptyCampaign(), ...initial }));
+  const [values, setValues] = useState(() => ({ ...emptyCampaign(), ...initial, registrationFeeUGX: initial?.registrationFeeUGX ?? "" }));
   const { votingCategories } = useOptionLists();
   const addCategory = useAddOption("votingCategories");
   const categories = [...new Set([...votingCategories, values.category].filter(Boolean))].map((c) => ({ value: c, label: c }));
@@ -28,7 +28,11 @@ export default function CampaignForm({ initial, live = false, submitLabel, onSub
     setSaving(true);
     try {
       // Only what this form edits: never the computed figures it was opened with.
-      await onSubmit(Object.fromEntries(Object.keys(emptyCampaign()).map((k) => [k, values[k]])));
+      const fields = Object.fromEntries(Object.keys(emptyCampaign()).map((k) => [k, values[k]]));
+      // Empty is no fee. Until the server has the fee (docs/21), it isn't sent at all.
+      if (votingRegistration) fields.registrationFeeUGX = registrationFee(fields.registrationFeeUGX);
+      else delete fields.registrationFeeUGX;
+      await onSubmit(fields);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -74,6 +78,19 @@ export default function CampaignForm({ initial, live = false, submitLabel, onSub
         <div className="mt-4">
           <Field label="VIP perk (optional)" input={{ value: values.vipTicketPerk, onChange: set("vipTicketPerk") }} placeholder="e.g. Grand Finale VIP Ticket" hint="Shown in the VIP offer on /voting." />
         </div>
+        {votingRegistration && (
+          <div className="mt-4">
+            <Field
+              label="Registration fee (UGX, optional)"
+              type="number"
+              min="0"
+              step="1"
+              input={{ value: values.registrationFeeUGX ?? "", onChange: set("registrationFeeUGX") }}
+              placeholder="e.g. 20000"
+              hint="This school's fee, paid once per student on /voting by anyone (a parent, a relative). It unlocks that student's audition video for everyone. Leave empty for no fee: the videos then play freely."
+            />
+          </div>
+        )}
       </fieldset>
 
       <label className="flex cursor-pointer items-center gap-3 text-sm text-text-secondary">

@@ -5,6 +5,7 @@ import { NavLink } from "react-router-dom";
 
 import { Apple } from "@/components/ui/BrandIcons";
 import Google from "@/components/ui/GoogleLogo";
+import AuditionVideo from "./AuditionVideo";
 import ShareSection from "./ShareSection";
 import { contestantLink } from "./shareLinks";
 import { formatVotes } from "@/utils/voting";
@@ -118,7 +119,7 @@ function ErrorLine({ error }) {
 }
 
 /* 1. Choose */
-export function ChooseStep({ titleId, campaign, participant, member, vipStatus, freeVoteOpensAt, voting, switchingVip, error, onFreeVote, onBuy, onVip, onSwitchVip, onSignOut }) {
+export function ChooseStep({ titleId, campaign, participant, member, vipStatus, freeVoteOpensAt, voting, switchingVip, error, onFreeVote, onBuy, onVip, onSwitchVip, onSignOut, onRegister }) {
   const ProviderLogo = member?.provider === "apple" ? Apple : Google;
   const isVip = Boolean(vipStatus?.isVip);
   const dailyVotes = vipStatus?.dailyVotes || campaign.vipDailyVotes || 10;
@@ -135,6 +136,9 @@ export function ChooseStep({ titleId, campaign, participant, member, vipStatus, 
             <span className="font-mono font-bold text-text-primary">{formatVotes(participant.votes)}</span> votes so far
           </p>
         </div>
+
+        {/* Audition video: locked until the registration fee is paid (docs/21); nothing when there's none. */}
+        <AuditionVideo participant={participant} feeUGX={campaign.registrationFeeUGX} onUnlock={onRegister} />
 
         <ErrorLine error={error} />
 
@@ -407,6 +411,40 @@ export function DoneStep({ titleId, campaign, participant, done, freeVoteOpensAt
         >
           Done
         </button>
+      </div>
+    </div>
+  );
+}
+
+/* Registration paid */
+// The fee is in: the audition video, now open to everyone. Live, it opens once the server has PesaPal's word;
+// until the campaign refreshes it says so rather than showing the lock again.
+export function UnlockedStep({ titleId, campaign, participant, onBack, onClose }) {
+  const open = participant.audition && !participant.audition.locked;
+  return (
+    <div className="flex flex-col gap-5 p-6 pt-10">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-success text-surface-primary">
+          <CircleCheck className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <h2 id={titleId} className="text-heading text-text-primary">Registration fee paid</h2>
+        <p className="text-sm text-text-secondary">
+          Thank you. {participant.fullName}'s audition video is now open to everyone who visits this page: share it with family and friends.
+        </p>
+      </div>
+      {open ? (
+        <AuditionVideo participant={participant} feeUGX={campaign.registrationFeeUGX} />
+      ) : (
+        <p role="status" className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-text-secondary">
+          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> Opening the video…
+        </p>
+      )}
+      <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-4 text-left">
+        <ShareSection url={contestantLink(campaign.id, participant.id)} name={participant.fullName} title="Share their page" />
+      </div>
+      <div className="flex w-full flex-col gap-3 sm:flex-row">
+        <button type="button" onClick={onBack} className="btn btn-soft flex-1">Vote for {participant.fullName.split(" ")[0]}</button>
+        <button type="button" onClick={onClose} className="btn btn-primary flex-1">Done</button>
       </div>
     </div>
   );

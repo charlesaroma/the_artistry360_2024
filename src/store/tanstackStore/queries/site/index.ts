@@ -10,7 +10,7 @@ import { academyQueries } from "./academy";
 import { contentQueries } from "./content";
 import { profileQueries } from "./talent";
 import { ticketQueries, useBuyTickets, useUnlockTicketType } from "./tickets";
-import { campaignQueries, myVoteQuery, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting } from "./voting";
+import { campaignQueries, myVoteQuery, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting, votingRegistration } from "./voting";
 
 export const useClasses = () => useQuery(contentQueries.classes());
 export const useEvents = () => useQuery(contentQueries.events());
@@ -47,6 +47,6 @@ export function useCharges(priceUGX: number) {
 }
 
 export { useBuyTickets, useUnlockTicketType };
-export { academyQueries, campaignQueries, contentQueries, myVoteQuery, profileQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting };
+export { academyQueries, campaignQueries, contentQueries, myVoteQuery, profileQueries, trustsPaymentReturnParams, useCheckoutWindow, useMyVote, usePaymentReturn, useVoting, votingRegistration };
 export { useRequestCampaign, useRequestBooking, useSendMessage } from "./forms";
 export { prefetchSitePath } from "./prefetch";

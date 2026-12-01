@@ -80,8 +80,10 @@ export default function VotingCampaignDetail() {
     if (!data || shownPayment.current || order?.status !== "completed" || order.campaignId !== campaignId) return;
     shownPayment.current = true;
     setSelectedId(order.participantId);
-    setInitialStep("done");
-    setInitialDone(order.kind === "vip" ? { kind: "vip", votes: order.votes } : { kind: "bought", votes: order.votes });
+    // A registration fee opens the audition video; votes and VIP show what was added.
+    const registration = order.kind === "registration";
+    setInitialStep(registration ? "unlocked" : "done");
+    setInitialDone(registration ? null : order.kind === "vip" ? { kind: "vip", votes: order.votes } : { kind: "bought", votes: order.votes });
   }, [payment.order, data, campaignId]);
 
   // Once the page knows the contestant, tidy the address back to the campaign's. Voting
@@ -319,14 +321,14 @@ export default function VotingCampaignDetail() {
 /** Back from PesaPal before the order completed: still checking, not confirmed, or not found. */
 function PaymentNotice({ reference, payment }) {
   const failed = payment.order && ["failed", "reversed"].includes(payment.order.status);
-  const what = payment.order?.kind === "vip" ? "your VIP pass" : "your votes";
+  const what = payment.order?.kind === "vip" ? "your VIP pass" : payment.order?.kind === "registration" ? "the registration fee" : "your votes";
   const tone = failed || payment.notFound ? "border-danger/30 bg-danger/10 text-danger" : "border-warning/30 bg-warning/10 text-warning";
   const message = payment.notFound
     ? "We couldn't find that payment. If money left your account, contact us and quote the reference below."
     : failed
-      ? `${payment.order.failReason ? `PesaPal says: ${payment.order.failReason}. ` : "PesaPal didn't confirm this payment. "}${what === "your votes" ? "No votes were added" : "Your VIP pass isn't active"}. ${failureHint(payment.order.failReason) || "You can try again."} If money left your account, contact us and quote the reference below.`
+      ? `${payment.order.failReason ? `PesaPal says: ${payment.order.failReason}. ` : "PesaPal didn't confirm this payment. "}${what === "your votes" ? "No votes were added" : what === "the registration fee" ? "The audition video is still locked" : "Your VIP pass isn't active"}. ${failureHint(payment.order.failReason) || "You can try again."} If money left your account, contact us and quote the reference below.`
       : payment.gaveUp
-        ? `PesaPal hasn't confirmed your payment yet. ${what === "your votes" ? "Your votes" : "Your VIP pass"} will be added as soon as it does; check back in a few minutes.`
+        ? `PesaPal hasn't confirmed your payment yet. ${what === "your votes" ? "Your votes" : what === "the registration fee" ? "The audition video" : "Your VIP pass"} will be ${what === "the registration fee" ? "unlocked" : "added"} as soon as it does; check back in a few minutes.`
         : "Confirming your payment with PesaPal…";
   return (
     <div role={failed || payment.notFound ? "alert" : "status"} className={`mb-8 max-w-2xl rounded-2xl border px-4 py-3 text-sm ${tone}`}>

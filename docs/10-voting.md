@@ -40,6 +40,7 @@ Source: MOU 3B, plus the client decisions locked in the original Voting Platform
 | Studio organiser requests queue | `StudioDashboard/pages/5.voting/requests/`; data in `services/voting/organisersApi.ts` |
 | Studio voting (Overview, Campaigns, Requests, Revenue) | `StudioDashboard/pages/5.voting/`; one set of records in `services/voting/votingStore.ts` shared with /voting |
 | Terms | `pages/8.legal/voting-terms.jsx`, `user-agreement.jsx` |
+| Registration fee and audition videos: the Studio sets a fee per campaign (each school its own) and a YouTube link per contestant; on /voting the video is locked until anyone pays the fee once for that contestant, then it plays for everyone. Behind `VITE_VOTING_REGISTRATION` (off live until the server has it) | Studio: `campaigns/sections/CampaignForm.jsx`, `ContestantsPanel.jsx`; /voting: `AuditionVideo.jsx`, `RegistrationStep.jsx`, `VoteWindow.jsx`. Server work: `21-registration-fee-backend-handoff.md` |
 
 ## Adding contestants (Studio and organiser)
 
@@ -47,6 +48,7 @@ Both dashboards have **Add many**: drop in photos named after each person (`Aish
 
 ## Still to build
 
+- The server side of registration fees and audition videos (`21-registration-fee-backend-handoff.md`); the screens are built.
 - Server-emailed organiser reports (votes and revenue per campaign, payouts). The organiser dashboard and invite-based login are already built.
 - The commission setting and the payout run in the Studio.
 - Flags for unusual patterns in Studio › Campaign › Votes (many free votes from one network or device). The breakdown, the records-match check and the list of every vote are built.

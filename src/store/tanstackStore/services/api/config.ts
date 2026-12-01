@@ -68,6 +68,13 @@ export const ticketEndsAt = useMockApi || import.meta.env?.VITE_TICKET_ENDS_AT =
  */
 export const ticketAgreeQuestions = useMockApi || import.meta.env?.VITE_TICKET_AGREE_QUESTIONS === "true";
 
+/**
+ * The registration fee that unlocks each contestant's audition video (docs/21-registration-fee-backend-handoff.md).
+ * On in demo mode; against the live API only once the server has it (set VITE_VOTING_REGISTRATION=true). Until then
+ * the Studio does not offer the fee or the video link, /voting shows no videos, and nothing new is sent.
+ */
+export const votingRegistration = useMockApi || import.meta.env?.VITE_VOTING_REGISTRATION === "true";
+
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
   const query = toQuery(params);

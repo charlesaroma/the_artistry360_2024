@@ -20,7 +20,7 @@ export const transactionColumns = [
       </Link>
     ),
   },
-  { accessorKey: "kind", header: "Type", cell: ({ getValue }) => <span className={`text-sm ${getValue() === "vip" ? "text-amber-400" : "text-text-secondary"}`}>{PAYMENT_KIND[getValue()]}</span> },
+  { accessorKey: "kind", header: "Type", cell: ({ getValue }) => <span className={`text-sm ${getValue() === "vip" ? "text-amber-400" : getValue() === "registration" ? "text-brand" : "text-text-secondary"}`}>{PAYMENT_KIND[getValue()]}</span> },
   { accessorKey: "votes", header: "Votes", meta: { cellClass: "text-sm tabular-nums text-text-secondary" } },
   { accessorKey: "method", header: "Paid with", meta: { cellClass: "text-sm text-text-secondary" } },
   {
