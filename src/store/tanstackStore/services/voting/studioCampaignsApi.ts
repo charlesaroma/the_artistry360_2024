@@ -154,7 +154,7 @@ export const listContestants = (campaignId: Id, { signal }: RequestOptions = {})
 export function checkContestant(data: Partial<ContestantInput>) {
   if (data.fullName !== undefined && !data.fullName.trim()) throw new ApiError("Enter the contestant's name.", 422);
   if (data.photo !== undefined && !isImage(data.photo)) throw new ApiError("The photo must be an upload or an https:// link.", 422);
-  if (data.auditionUrl && !youtubeId(data.auditionUrl)) throw new ApiError("The audition video must be a YouTube link (youtube.com/watch?v=… or youtu.be/…).", 422);
+  if (data.auditionUrl && !youtubeId(data.auditionUrl)) throw new ApiError("The acting video must be a YouTube link (youtube.com/watch?v=… or youtu.be/…).", 422);
 }
 
 export const createContestant = (data: ContestantInput) =>

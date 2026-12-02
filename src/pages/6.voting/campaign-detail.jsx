@@ -326,9 +326,9 @@ function PaymentNotice({ reference, payment }) {
   const message = payment.notFound
     ? "We couldn't find that payment. If money left your account, contact us and quote the reference below."
     : failed
-      ? `${payment.order.failReason ? `PesaPal says: ${payment.order.failReason}. ` : "PesaPal didn't confirm this payment. "}${what === "your votes" ? "No votes were added" : what === "the registration fee" ? "The audition video is still locked" : "Your VIP pass isn't active"}. ${failureHint(payment.order.failReason) || "You can try again."} If money left your account, contact us and quote the reference below.`
+      ? `${payment.order.failReason ? `PesaPal says: ${payment.order.failReason}. ` : "PesaPal didn't confirm this payment. "}${what === "your votes" ? "No votes were added" : what === "the registration fee" ? "The acting video is still locked" : "Your VIP pass isn't active"}. ${failureHint(payment.order.failReason) || "You can try again."} If money left your account, contact us and quote the reference below.`
       : payment.gaveUp
-        ? `PesaPal hasn't confirmed your payment yet. ${what === "your votes" ? "Your votes" : what === "the registration fee" ? "The audition video" : "Your VIP pass"} will be ${what === "the registration fee" ? "unlocked" : "added"} as soon as it does; check back in a few minutes.`
+        ? `PesaPal hasn't confirmed your payment yet. ${what === "your votes" ? "Your votes" : what === "the registration fee" ? "The acting video" : "Your VIP pass"} will be ${what === "the registration fee" ? "unlocked" : "added"} as soon as it does; check back in a few minutes.`
         : "Confirming your payment with PesaPal…";
   return (
     <div role={failed || payment.notFound ? "alert" : "status"} className={`mb-8 max-w-2xl rounded-2xl border px-4 py-3 text-sm ${tone}`}>

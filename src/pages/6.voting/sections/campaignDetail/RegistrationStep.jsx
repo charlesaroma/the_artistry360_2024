@@ -40,7 +40,7 @@ export default function RegistrationStep({ titleId, campaign, participant, payin
             <div className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-text-secondary">
               <Users className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
               <p className="leading-relaxed">
-                <span className="font-semibold text-text-primary">Paid once, for the whole family.</span> As soon as it's paid, {participant.fullName}'s audition video opens for everyone who visits this page. Nobody pays twice.
+                <span className="font-semibold text-text-primary">Paid once, for the whole family.</span> As soon as it's paid, {participant.fullName}'s acting video opens for everyone who visits this page. Nobody pays twice.
               </p>
             </div>
           </div>

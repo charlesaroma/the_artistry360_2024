@@ -87,7 +87,7 @@ export default function CampaignForm({ initial, live = false, submitLabel, onSub
               step="1"
               input={{ value: values.registrationFeeUGX ?? "", onChange: set("registrationFeeUGX") }}
               placeholder="e.g. 20000"
-              hint="This school's fee, paid once per student on /voting by anyone (a parent, a relative). It unlocks that student's audition video for everyone. Leave empty for no fee: the videos then play freely."
+              hint="This school's fee, paid once per student on /voting by anyone (a parent, a relative). It unlocks that student's acting video for everyone. Leave empty for no fee: the videos then play freely."
             />
           </div>
         )}

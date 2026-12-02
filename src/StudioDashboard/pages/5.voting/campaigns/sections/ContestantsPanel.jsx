@@ -84,7 +84,7 @@ export default function ContestantsPanel({ campaignId, fee }) {
           <Field label="Short bio (optional)" as="textarea" rows={2} input={{ value: form.bio, onChange: (e) => setForm((f) => ({ ...f, bio: e.target.value })) }} />
           {votingRegistration && (
             <Field
-              label="Audition video (YouTube link, optional)"
+              label="Acting video (YouTube link, optional)"
               input={{ value: form.auditionUrl, onChange: (e) => setForm((f) => ({ ...f, auditionUrl: e.target.value })), inputMode: "url" }}
               placeholder="https://youtu.be/…"
               error={badLink ? "That isn't a YouTube video link. Copy it from YouTube's Share button (youtu.be/… or youtube.com/watch?v=…)." : undefined}
@@ -120,7 +120,7 @@ export default function ContestantsPanel({ campaignId, fee }) {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-text-primary">
                   {c.fullName}
-                  {votingRegistration && c.auditionUrl && <Video className="h-3.5 w-3.5 shrink-0 text-brand" aria-label="Has an audition video" />}
+                  {votingRegistration && c.auditionUrl && <Video className="h-3.5 w-3.5 shrink-0 text-brand" aria-label="Has an acting video" />}
                 </span>
                 {/* Registration: who has paid, so nobody chases a fee already settled. */}
                 {charges && (

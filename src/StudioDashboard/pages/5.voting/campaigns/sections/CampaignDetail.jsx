@@ -85,7 +85,7 @@ export default function CampaignDetail({ campaign, onUpdate, onRemove, onEdit, o
       </div>
       {votingRegistration && (
         <p className="-mt-2 text-xs text-text-muted">
-          Registration fee: {campaign.registrationFeeUGX > 0 ? `${formatUGX(campaign.registrationFeeUGX)} per student (unlocks their audition video)` : "none (audition videos play freely)"}
+          Registration fee: {campaign.registrationFeeUGX > 0 ? `${formatUGX(campaign.registrationFeeUGX)} per student (unlocks their acting video)` : "none (acting videos play freely)"}
         </p>
       )}
 

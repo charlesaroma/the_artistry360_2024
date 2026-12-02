@@ -15,7 +15,7 @@ export default function ParticipantCard({ participant, rank, onClick, disabled =
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={`${participant.fullName}, ${formatVotes(participant.votes)} votes, rank ${rank}${participant.audition ? (participant.audition.locked ? ", audition video locked" : ", has an audition video") : ""}${disabled ? "" : ". Vote"}`}
+      aria-label={`${participant.fullName}, ${formatVotes(participant.votes)} votes, rank ${rank}${participant.audition ? (participant.audition.locked ? ", acting video locked" : ", has an acting video") : ""}${disabled ? "" : ". Vote"}`}
       className="group block w-full cursor-pointer text-center outline-offset-4 disabled:cursor-default"
     >
       {/* Name */}

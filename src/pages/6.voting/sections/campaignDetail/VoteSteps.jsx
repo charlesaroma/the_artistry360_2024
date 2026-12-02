@@ -429,7 +429,7 @@ export function UnlockedStep({ titleId, campaign, participant, onBack, onClose }
         </span>
         <h2 id={titleId} className="text-heading text-text-primary">Registration fee paid</h2>
         <p className="text-sm text-text-secondary">
-          Thank you. {participant.fullName}'s audition video is now open to everyone who visits this page: share it with family and friends.
+          Thank you. {participant.fullName}'s acting video is now open to everyone who visits this page: share it with family and friends.
         </p>
       </div>
       {open ? (
