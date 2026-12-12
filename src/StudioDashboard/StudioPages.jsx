@@ -22,6 +22,7 @@ export const StreamingAds = lazyPage(() => import("./pages/3.streaming/ads/ads")
 export const StreamingSite = lazyPage(() => import("./pages/3.streaming/stream-site/stream-site"));
 export const StreamingTransactions = lazyPage(() => import("./pages/3.streaming/transactions/transactions"));
 export const StreamingComments = lazyPage(() => import("./pages/3.streaming/comments/comments"));
+export const StreamingPeople = lazyPage(() => import("./pages/3.streaming/people/people"));
 
 // Website
 export const StudioTalent = lazyPage(() => import("./pages/4.website/talent/talent"));

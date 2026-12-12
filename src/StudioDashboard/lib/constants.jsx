@@ -1,6 +1,7 @@
 /* Studio Constants */
 import {
   Bell,
+  Contact,
   HandCoins,
   MessageSquare,
   Handshake,
@@ -28,6 +29,7 @@ import {
   Vote,
   Wrench,
 } from "lucide-react";
+import { streamingPeople } from "@/store/tanstackStore/queries/admin";
 
 /**
  * Sidebar order, in groups. Top-level folders under pages/ are numbered in
@@ -45,6 +47,8 @@ export const STUDIO_NAV = [
     icon: Clapperboard,
     items: [
       { to: "/studio/streaming", label: "Library", icon: Film, end: true },
+      // The saved cast & crew list, once the API has it (demo mode has it now).
+      ...(streamingPeople ? [{ to: "/studio/streaming/people", label: "Cast & Crew", icon: Contact }] : []),
       { to: "/studio/streaming/catalog", label: "Types & Categories", icon: Tags },
       { to: "/studio/streaming/subscriptions", label: "Subscriptions", icon: CreditCard },
       { to: "/studio/streaming/ads", label: "Ads", icon: Megaphone },

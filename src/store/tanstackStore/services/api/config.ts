@@ -82,6 +82,13 @@ export const votingRegistration = useMockApi || import.meta.env?.VITE_VOTING_REG
  */
 export const talentPhotos = useMockApi || import.meta.env?.VITE_TALENT_PHOTOS === "true";
 
+/**
+ * The saved cast & crew list (Studio › Streaming › People, `streaming/people`). On in demo mode; against the live
+ * API only once the server has it (set VITE_STREAMING_PEOPLE=true). Until then the People page is hidden and the
+ * title form suggests names already used on other titles (and can copy a title's crew), which needs no server.
+ */
+export const streamingPeople = useMockApi || import.meta.env?.VITE_STREAMING_PEOPLE === "true";
+
 /** Most extra photos one talent can have. */
 export const MAX_TALENT_PHOTOS = 8;
 

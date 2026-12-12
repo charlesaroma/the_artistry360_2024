@@ -160,7 +160,7 @@ export default function UploadWizard({ isOpen, onClose }) {
           <form onSubmit={save} noValidate>
             {step === 1 && <DetailsFields />}
             {step === 2 && <MediaFields titleId={titleId} frames={frames} />}
-            {step === 3 && <CreditsFields />}
+            {step === 3 && <CreditsFields titleId={titleId} />}
             {step === 4 && <AccessFields videoReady={upload?.status === "ready"} />}
           </form>
         </FormProvider>

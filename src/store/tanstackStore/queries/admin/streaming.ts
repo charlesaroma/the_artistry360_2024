@@ -7,13 +7,14 @@ import * as ads from "../../services/streaming/adsApi";
 import * as comments from "../../services/streaming/commentsApi";
 import * as billingPeriods from "../../services/streaming/billingPeriodsApi";
 import * as advisoriesApi from "../../services/streaming/advisoriesApi";
+import * as peopleApi from "../../services/streaming/peopleApi";
 import * as categories from "../../services/streaming/categoriesApi";
 import * as payments from "../../services/streaming/paymentsApi";
 import * as plans from "../../services/streaming/plansApi";
 import * as site from "../../services/streaming/streamSiteApi";
 import * as titles from "../../services/streaming/titlesApi";
 import * as types from "../../services/streaming/typesApi";
-import type { AdSettings, Advisory, BillingPeriod, Category, Plan, StreamSite, Title, VideoType } from "../../services/types";
+import type { AdSettings, Advisory, BillingPeriod, Category, Person, Plan, StreamSite, Title, VideoType } from "../../services/types";
 import type { Id } from "../../services/api/types";
 import type { NewRow } from "../../services/store/collectionStore";
 import { notify } from "../../notices";
@@ -22,6 +23,8 @@ import { collectionQueries, documentQueries, type CollectionResource, type Docum
 
 /** Premiere pricing, editable billing periods and pay-per-view defaults are on (demo mode, or the API has them). */
 export { pricingV2 } from "../../services/api/config";
+/** The saved cast & crew list is on (demo mode, or the API has `streaming/people`). */
+export { streamingPeople } from "../../services/api/config";
 
 export const titleQueries = collectionQueries<Title>("titles", titles.listTitles, { label: "the library" });
 export const titlesResource: CollectionResource<Title, Partial<Title> & { title: string }, Partial<Title>> = {
@@ -32,6 +35,46 @@ export const titlesResource: CollectionResource<Title, Partial<Title> & { title:
   remove: titles.deleteTitle,
 };
 
+
+/** The saved cast & crew list (Streaming › People), picked from in a title's Cast and Crew. */
+export const peopleQueries = collectionQueries<Person>("people", peopleApi.listPeople, { label: "the cast & crew list" });
+export const peopleResource: CollectionResource<Person, Omit<Person, "id">, Partial<Omit<Person, "id">>> = {
+  noun: "Person",
+  queries: peopleQueries,
+  create: peopleApi.createPerson,
+  update: peopleApi.updatePerson,
+  remove: peopleApi.deletePerson,
+};
+
+/**
+ * Many names at once (the People page's "Add many"): one create each, in turn. Names already on the list are
+ * skipped, not errors. One toast for the lot.
+ */
+export function useAddPeople() {
+  return useMutation({
+    mutationFn: async (rows: Omit<Person, "id">[]) => {
+      let added = 0;
+      const skipped: string[] = [];
+      for (const row of rows) {
+        try {
+          await peopleApi.createPerson(row);
+          added++;
+        } catch {
+          skipped.push(row.name);
+        }
+      }
+      return { added, skipped };
+    },
+    meta: {
+      invalidates: [peopleQueries.all()],
+      handlesErrors: true,
+      success: (data) => {
+        const { added } = data as { added: number };
+        return added ? `${added} ${added === 1 ? "person" : "people"} added` : undefined;
+      },
+    },
+  });
+}
 
 // Types and categories change only when admins edit them, and every edit
 // invalidates them. Infinity, not "static": a static query is never

@@ -114,7 +114,7 @@ export default function TitleEditor({ title, onClose, onSave, initialTab = "deta
         <form onSubmit={submit} noValidate hidden={tab === "episodes"}>
           {tab === "details" && <DetailsFields />}
           {tab === "media" && <MediaFields titleId={title.id} />}
-          {tab === "credits" && <CreditsFields />}
+          {tab === "credits" && <CreditsFields titleId={title.id} />}
           {tab === "access" && <AccessFields videoReady={series ? summary.ready > 0 : video.status === "ready"} />}
         </form>
       </FormProvider>

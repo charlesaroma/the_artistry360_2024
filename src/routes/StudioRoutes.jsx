@@ -33,6 +33,7 @@ import {
   VotingPayouts,
   StreamingTransactions,
   StreamingComments,
+  StreamingPeople,
   SystemMaintenance,
   StudioSettings,
   StudioNotifications,
@@ -63,6 +64,7 @@ export default function studioRoutes() {
         <Route path="streaming/ads" element={<StreamingAds />} />
         <Route path="streaming/site" element={<StreamingSite />} />
         <Route path="streaming/comments" element={<StreamingComments />} />
+        <Route path="streaming/people" element={<StreamingPeople />} />
 
         {/* Website */}
         <Route path="talent" element={<StudioTalent />} />

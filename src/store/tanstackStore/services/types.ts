@@ -25,6 +25,15 @@ export interface Credit {
   role: string;
 }
 
+/** One person on the saved cast & crew list; a title's credits copy their name, so a later rename leaves old credits as they were. */
+export interface Person {
+  id: Id;
+  name: string;
+  kind: "cast" | "crew" | "both";
+  /** A crew member's usual jobs (Director, Editor…); the first fills in the role when they're picked. */
+  roles: string[];
+}
+
 export interface TitleVideo {
   status: VideoStatus;
   assetId?: string;
