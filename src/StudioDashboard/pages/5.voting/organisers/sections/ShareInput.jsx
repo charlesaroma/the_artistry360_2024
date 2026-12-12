@@ -16,7 +16,7 @@ export default function ShareInput({ value, label, onSave }) {
   return (
     <label className="flex items-center gap-1">
       <span className="sr-only">{label}</span>
-      <input type="number" min="0" max="100" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="input w-20 rounded-lg px-2 py-1.5 text-sm tabular-nums" />
+      <input type="number" min="0" max="100" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="input w-20 px-2 py-1.5 text-sm tabular-nums" />
       <span className="text-sm text-text-muted">%</span>
     </label>
   );

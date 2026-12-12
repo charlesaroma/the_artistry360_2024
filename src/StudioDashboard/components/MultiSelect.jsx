@@ -83,7 +83,7 @@ export default function MultiSelect({ label, value = [], onChange, options = [],
                   aria-label={onCreate ? `Add a new ${noun} to the list` : `Add your own ${label.toLowerCase()}`}
                   className="input flex-1"
                 />
-                <button type="button" onClick={addCustom} disabled={full || !custom.trim()} aria-label="Add" className="btn btn-ghost min-h-11 px-3">
+                <button type="button" onClick={addCustom} disabled={full || !custom.trim()} aria-label="Add" className="btn btn-ghost min-h-11 rounded-xl px-3">
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>

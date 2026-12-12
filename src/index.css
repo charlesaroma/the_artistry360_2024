@@ -339,7 +339,7 @@ html, body {
     @apply rounded-sm py-3;
   }
   .input {
-    @apply w-full rounded-sm border border-border-subtle bg-surface-primary px-4 py-3 text-text-primary placeholder:text-text-muted transition-colors focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40;
+    @apply w-full rounded-xl border border-border-subtle bg-surface-primary px-4 py-3 text-text-primary placeholder:text-text-muted transition-colors focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40;
   }
 }
 
