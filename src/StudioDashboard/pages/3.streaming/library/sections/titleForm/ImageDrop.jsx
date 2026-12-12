@@ -2,7 +2,7 @@
 import { useId, useRef, useState } from "react";
 import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 
-import { imageToDataUrl } from "@/utils/image";
+import { HEIC_UNSUPPORTED, IMAGE_ACCEPT, imageToDataUrl, isAcceptedImage } from "@/utils/image";
 import { cn } from "@/utils/cn";
 
 const MAX_IMAGE_BYTES = 10 * 1024 ** 2;
@@ -21,13 +21,13 @@ export default function ImageDrop({ label, hint, value, onChange, aspect = "aspe
   const take = async (file) => {
     setError("");
     if (!file) return;
-    if (!file.type.startsWith("image/")) return setError("Use a JPG, PNG or WebP image.");
+    if (!isAcceptedImage(file)) return setError("Use a JPG, PNG, WebP or iPhone (HEIC) photo.");
     if (file.size > MAX_IMAGE_BYTES) return setError("Images must be under 10 MB.");
     setBusy(true);
     try {
       onChange(await imageToDataUrl(file, maxWidth));
-    } catch {
-      setError("That image could not be read.");
+    } catch (err) {
+      setError(err?.message === HEIC_UNSUPPORTED ? HEIC_UNSUPPORTED : "That image could not be read.");
     } finally {
       setBusy(false);
     }
@@ -71,7 +71,7 @@ export default function ImageDrop({ label, hint, value, onChange, aspect = "aspe
         )}
       </div>
       {/* The real file input, hidden; clearing its value lets the same file be picked twice. */}
-      <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
       {error && <p role="alert" className="text-xs font-semibold text-danger">{error}</p>}
     </div>
   );

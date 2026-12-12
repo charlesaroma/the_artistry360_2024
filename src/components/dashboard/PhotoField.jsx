@@ -4,14 +4,14 @@ import { ImageUp, Trash2 } from "lucide-react";
 
 import Field from "@/components/ui/Field";
 import PosterImage from "@/components/ui/PosterImage";
-import { imageToDataUrl } from "@/utils/image";
+import { HEIC_UNSUPPORTED, IMAGE_ACCEPT, imageToDataUrl, isAcceptedImage } from "@/utils/image";
 import { cn } from "@/utils/cn";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
  * A photo: upload one (downscaled in the browser before it is kept) or paste
- * an https link. Shows a preview at the shape it will be shown in. With
+ * an https link. iPhone HEIC photos become JPEGs where the browser can read them. Shows a preview at the shape it will be shown in. With
  * `fit="contain"` (posters) the preview shows the whole picture instead of
  * cropping it to the tile.
  */
@@ -25,13 +25,13 @@ export default function PhotoField({ label, value, onChange, aspect = "aspect-sq
     e.target.value = "";
     setProblem("");
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setProblem("Use a JPG, PNG or WebP image.");
+    if (!isAcceptedImage(file)) return setProblem("Use a JPG, PNG, WebP or iPhone (HEIC) photo.");
     if (file.size > MAX_BYTES) return setProblem("Keep photos under 10 MB.");
     setBusy(true);
     try {
       onChange(await imageToDataUrl(file, maxWidth), file.name);
-    } catch {
-      setProblem("That image couldn't be read. Try another.");
+    } catch (err) {
+      setProblem(err?.message === HEIC_UNSUPPORTED ? HEIC_UNSUPPORTED : "That image couldn't be read. Try another.");
     } finally {
       setBusy(false);
     }
@@ -49,7 +49,7 @@ export default function PhotoField({ label, value, onChange, aspect = "aspect-sq
             {/* The label is the button; the real file input inside it is visually hidden. */}
             <label className={cn("btn btn-ghost min-h-11 w-fit px-4", busy && "opacity-60")}>
               <ImageUp className="h-4 w-4" aria-hidden="true" /> {busy ? "Preparing…" : value ? "Replace" : "Upload"}
-              <input id={id} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} disabled={busy} className="sr-only" />
+              <input id={id} type="file" accept={IMAGE_ACCEPT} onChange={pick} disabled={busy} className="sr-only" />
             </label>
             <input
               type="url"

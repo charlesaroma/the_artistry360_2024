@@ -5,11 +5,10 @@ import { FileUp, ImageUp, Check, CircleAlert, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import { cn } from "@/utils/cn";
-import { imageToDataUrl } from "@/utils/image";
+import { HEIC_UNSUPPORTED, IMAGE_ACCEPT, imageToDataUrl, isAcceptedImage, previewOf } from "@/utils/image";
 import { matchPhotos, parseContestants, rowsFromPhotos } from "@/utils/contestantList";
 
 const MAX_BYTES = 10 * 1024 * 1024;
-const TYPES = /^image\/(jpeg|png|webp)$/;
 
 /**
  * Many participants at once. Easiest: name each photo after the person
@@ -49,16 +48,21 @@ export default function BulkAddContestants({ isOpen, onClose, onAdd }) {
   useEffect(() => { urls.current = entries.map((e) => e.url); }, [entries]);
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
 
-  const addFiles = (list) => {
+  const addFiles = async (list) => {
     const bad = [];
     const seen = new Set(entries.map((e) => `${e.file.name}|${e.file.size}`));
     const fresh = [];
     for (const f of list) {
-      if (!TYPES.test(f.type)) bad.push(`${f.name} (not a JPG, PNG or WebP)`);
+      if (!isAcceptedImage(f)) bad.push(`${f.name} (not a JPG, PNG, WebP or HEIC)`);
       else if (f.size > MAX_BYTES) bad.push(`${f.name} (over 10 MB)`);
       else if (!seen.has(`${f.name}|${f.size}`)) {
         seen.add(`${f.name}|${f.size}`);
-        fresh.push({ id: nextId.current++, file: f, url: URL.createObjectURL(f) });
+        // iPhone HEIC photos are turned into JPEGs here, where the browser can (see utils/image).
+        try {
+          fresh.push({ id: nextId.current++, file: f, ...(await previewOf(f, 600)) });
+        } catch (err) {
+          bad.push(`${f.name} (${err?.message === HEIC_UNSUPPORTED ? "an iPhone HEIC photo this browser can't open: upload it from Safari or save it as a JPG" : "couldn't be read"})`);
+        }
       }
     }
     setRejected(bad);
@@ -89,7 +93,7 @@ export default function BulkAddContestants({ isOpen, onClose, onAdd }) {
     try {
       const out = [];
       for (const [i, r] of rows.entries()) {
-        const photo = r.entry ? await imageToDataUrl(r.entry.file, 600) : "";
+        const photo = r.entry ? r.entry.prepared ?? (await imageToDataUrl(r.entry.file, 600)) : "";
         out.push({ fullName: r.fullName.trim(), bio: r.bio, photo });
         setProgress({ done: i + 1, total: rows.length });
       }
@@ -115,8 +119,8 @@ export default function BulkAddContestants({ isOpen, onClose, onAdd }) {
           >
             <ImageUp className="h-6 w-6" aria-hidden="true" />
             <span className="font-semibold text-text-primary">{entries.length ? "Add more photos" : "Drop photos here, or click to choose"}</span>
-            <span className="text-xs text-text-muted">Name each file after the person ("Aisha Nakamura.jpg") and their name is filled in for you. JPG, PNG or WebP, up to 10 MB each.</span>
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ""; }} className="sr-only" />
+            <span className="text-xs text-text-muted">Name each file after the person ("Aisha Nakamura.jpg") and their name is filled in for you. JPG, PNG, WebP or iPhone HEIC, up to 10 MB each.</span>
+            <input type="file" multiple accept={IMAGE_ACCEPT} onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ""; }} className="sr-only" />
           </label>
         </div>
 
