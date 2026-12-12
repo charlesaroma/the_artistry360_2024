@@ -7,6 +7,7 @@ import GalleryHeader from "@/StudioDashboard/pages/4.website/gallery/sections/Ga
 import GalleryToolbar from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryToolbar";
 import GalleryCard from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryCard";
 import GalleryForm from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryForm";
+import GalleryBulkUpload from "@/StudioDashboard/pages/4.website/gallery/sections/GalleryBulkUpload";
 
 const StudioGallery = () => {
   {/* State */}
@@ -15,6 +16,7 @@ const StudioGallery = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -110,7 +112,7 @@ const StudioGallery = () => {
 
       {/* Main Content */}
       <div className="w-full max-w-7xl mx-auto">
-        <GalleryHeader onUpload={openUpload} />
+        <GalleryHeader onUpload={openUpload} onBulk={() => setIsBulkOpen(true)} />
         <GalleryToolbar
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
@@ -168,6 +170,7 @@ const StudioGallery = () => {
           saving={gallery.isSaving}
         />
       </Modal>
+      <GalleryBulkUpload isOpen={isBulkOpen} onClose={() => setIsBulkOpen(false)} />
       <ConfirmDialog
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}

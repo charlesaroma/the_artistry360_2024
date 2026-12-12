@@ -57,6 +57,35 @@ export const galleryResource: CollectionResource<GalleryItem, NewRow<GalleryItem
   alsoInvalidates: [contentQueries.gallery().queryKey],
 };
 
+/**
+ * Many gallery photos at once: one `POST gallery` each, in turn (no bulk endpoint needed). A failed photo
+ * doesn't stop the rest; the answer lists which failed so the Studio can offer them again. One toast for all.
+ */
+export function useGalleryBulkUpload() {
+  return useMutation({
+    mutationFn: async ({ rows, onProgress }: { rows: NewRow<GalleryItem>[]; onProgress?: (done: number) => void }) => {
+      const failed: number[] = [];
+      for (const [i, row] of rows.entries()) {
+        try {
+          await gallery.createGalleryItem(row);
+        } catch {
+          failed.push(i);
+        }
+        onProgress?.(i + 1);
+      }
+      return { added: rows.length - failed.length, failed };
+    },
+    meta: {
+      invalidates: [galleryQueries.all(), contentQueries.gallery().queryKey],
+      handlesErrors: true,
+      success: (data) => {
+        const { added } = data as { added: number };
+        return added ? `${added} photo${added === 1 ? "" : "s"} added` : undefined;
+      },
+    },
+  });
+}
+
 export const classYearQueries = collectionQueries<ClassYear>("class-years", classYears.listClassYears, { label: "class photos" });
 export const classYearsResource: CollectionResource<ClassYear, NewRow<ClassYear>, Partial<ClassYear>> = {
   noun: "Class photo",

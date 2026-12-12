@@ -14,7 +14,7 @@ const labelClass =
   "text-text-secondary text-xs font-bold uppercase tracking-widest mb-1";
 
 /** The editable category list; "Alumni" fills the slider on /gallery. */
-function CategoryField({ value, onChange }) {
+export function CategoryField({ value, onChange }) {
   const { galleryCategories } = useOptionLists();
   const add = useAddOption("galleryCategories");
   const options = [...new Set([...galleryCategories, value].filter(Boolean))].map((c) => ({ value: c, label: c === ALUMNI ? "Alumni (the slider)" : c }));
