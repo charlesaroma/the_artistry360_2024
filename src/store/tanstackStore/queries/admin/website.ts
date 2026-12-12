@@ -57,6 +57,9 @@ export const galleryResource: CollectionResource<GalleryItem, NewRow<GalleryItem
   alsoInvalidates: [contentQueries.gallery().queryKey],
 };
 
+/** Extra profile photos are on (Talent.photos); off against the live API until the server stores them. */
+export { MAX_TALENT_PHOTOS, talentPhotos } from "../../services/api/config";
+
 /**
  * Many gallery photos at once: one `POST gallery` each, in turn (no bulk endpoint needed). A failed photo
  * doesn't stop the rest; the answer lists which failed so the Studio can offer them again. One toast for all.

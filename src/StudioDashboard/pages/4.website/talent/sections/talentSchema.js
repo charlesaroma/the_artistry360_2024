@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { isHttpsUrl } from "@/utils/links";
 import { AVAILABILITY, EXPERIENCE } from "@/utils/talent";
+import { MAX_TALENT_PHOTOS, talentPhotos } from "@/store/tanstackStore/queries/admin";
 
 // A photo is an upload (kept as a downscaled data URL in this demo) or an https link.
 const photo = (message) => z.string().refine((v) => v === "" || isHttpsUrl(v) || /^data:image\/(jpeg|png|webp);base64,/.test(v), message);
@@ -26,6 +27,8 @@ export const talentSchema = z
     shortBio: z.string().trim().max(700, "Keep the bio under 700 characters."),
     profileImg: photo("Upload a photo or paste an https:// link.").refine(Boolean, "Add a profile photo."),
     headerImage: photo("Upload a photo or paste an https:// link."),
+    // Extra poses; only sent once the API stores them (talentPhotos).
+    photos: z.array(photo("Upload a photo or paste an https:// link.").refine(Boolean)).max(MAX_TALENT_PHOTOS, `Up to ${MAX_TALENT_PHOTOS} extra photos.`).optional(),
   })
   .refine((v) => !v.otherRoles.includes(v.primaryRole), { path: ["otherRoles"], message: "The main discipline is already set above." })
   .refine((v) => !v.published || v.shortBio.length >= 40, { path: ["shortBio"], message: "Published talent needs a bio of at least 40 characters." });
@@ -33,6 +36,8 @@ export const talentSchema = z
 export const EMPTY_TALENT = {
   firstName: "", lastName: "", primaryRole: "Actor", otherRoles: [], skills: [], experience: EXPERIENCE[1], base: "Kampala",
   languages: ["English"], availability: "available", published: false, phone: "", email: "", shortBio: "", profileImg: "", headerImage: "",
+  // Left out while the live API doesn't take it, so a save never sends a field the server doesn't know.
+  ...(talentPhotos ? { photos: [] } : {}),
 };
 
 /** The form's fields from a stored talent (drops id, talentId and projects). */

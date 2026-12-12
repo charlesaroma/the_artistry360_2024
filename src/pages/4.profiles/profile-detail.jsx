@@ -1,4 +1,5 @@
 /* Profile Detail */
+import { useState } from "react";
 import { useParams, Navigate, NavLink, useNavigate } from "react-router-dom";
 import { useProfile } from "@/store/tanstackStore/queries/site";
 import PageLoader from "@/components/ui/PageLoader";
@@ -7,6 +8,8 @@ import { ArrowLeft, Check, Plus, Send, Sparkles } from "lucide-react";
 import { shortlist, useShortlist } from "@/store/context/shortlist";
 import Monologues from "./sections/Monologues";
 import ShortlistBar from "./sections/ShortlistBar";
+import PhotoStrip from "./sections/PhotoStrip";
+import GalleryLightbox from "@/pages/5.gallery/sections/GalleryLightbox";
 import { availabilityOf } from "@/utils/talent";
 import { profileSeo } from "@/seo/seo";
 import { useSeo } from "@/seo/useSeo";
@@ -18,12 +21,19 @@ const ProfileDetail = () => {
   useSeo(profile && profileSeo(profile));
   const picked = useShortlist().includes(profile?.talentId);
   const navigate = useNavigate();
+  // Index of the photo open full screen (the strip's photos, then the header photo), or null.
+  const [viewing, setViewing] = useState(null);
   if (isLoading) return <PageLoader />;
 
   // If ID is invalid, fallback to the profiles list
   if (!profile) {
     return <Navigate to="/profile" replace />;
   }
+
+  // The strip: the profile photo, then each extra pose. The lightbox also offers the header photo at the end.
+  const strip = [profile.profileImg, ...(profile.photos ?? [])].filter(Boolean);
+  const viewable = [...strip, profile.headerImage].filter((src, i, all) => src && all.indexOf(src) === i)
+    .map((image, i) => ({ id: `${profile.id}-${i}`, image, title: `${profile.talentId} · photo ${i + 1}`, category: profile.talentId }));
 
   return (
     <div className="w-full min-h-screen bg-surface-primary relative flex flex-col page-top section-b z-0 overflow-hidden">
@@ -40,23 +50,9 @@ const ProfileDetail = () => {
       {/* Top Hero Section */}
       {/* min-h, not h: the info panel grows with its content instead of spilling out */}
       <div className="shell flex flex-col lg:flex-row gap-8 mb-24 lg:min-h-[600px] items-stretch z-10">
-        {/* Left Side: 2 stacked images */}
-        <div className="w-full lg:w-[25%] flex flex-row lg:flex-col gap-4">
-          <div className="w-1/2 lg:w-full flex-1 overflow-hidden bg-surface-card rounded-2xl shadow-xl border border-border-default">
-            <img
-              src={profile.profileImg}
-              alt={`Talent ${profile.talentId}`}
-              className="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-700"
-            />
-          </div>
-          <div className="w-1/2 lg:w-full flex-1 overflow-hidden bg-surface-card rounded-2xl shadow-xl border border-border-default">
-            <img
-              src={profile.profileImg}
-              alt={`Talent ${profile.talentId} action`}
-              className="w-full h-full object-cover opacity-70 grayscale hover:grayscale-0 hover:scale-105 transition-all duration-700"
-            />
-          </div>
-        </div>
+        {/* Left Side: the profile photo and their extra poses (a scrolling strip), or, with no extra photos,
+            the profile photo twice (colour, then black and white) as before. */}
+        <PhotoStrip profile={profile} photos={strip} onOpen={(src) => setViewing(Math.max(0, viewable.findIndex((v) => v.image === src)))} />
 
         {/* Center: Large Profile Image */}
         <div className="w-full lg:w-[45%] flex-1 relative min-h-[420px] overflow-hidden rounded-2xl shadow-2xl group border border-border-default">
@@ -220,6 +216,9 @@ const ProfileDetail = () => {
             );
           })}
       </div>
+      {viewing !== null && viewable.length > 0 && (
+        <GalleryLightbox images={viewable} index={Math.min(viewing, viewable.length - 1)} onIndex={setViewing} onClose={() => setViewing(null)} />
+      )}
     </div>
   );
 };

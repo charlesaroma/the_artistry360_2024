@@ -4,7 +4,7 @@
 // mirror the ones it must make.
 import { ApiError, mockApi } from "../api/mock";
 import { http } from "../api/client";
-import { useMockApi } from "../api/config";
+import { MAX_TALENT_PHOTOS, useMockApi } from "../api/config";
 import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { createCollection } from "../store/collectionStore";
@@ -23,6 +23,10 @@ function check(data: Partial<TalentInput>) {
   if (data.primaryRole !== undefined && !allDisciplines().includes(data.primaryRole)) throw new ApiError("Choose a discipline from the list.", 422);
   for (const key of ["profileImg", "headerImage"] as const) {
     if (data[key] !== undefined && !isImage(data[key])) throw new ApiError("Photos must be an upload or an https:// link.", 422);
+  }
+  if (data.photos !== undefined) {
+    if (!Array.isArray(data.photos) || data.photos.length > MAX_TALENT_PHOTOS) throw new ApiError(`Up to ${MAX_TALENT_PHOTOS} extra photos.`, 422);
+    if (data.photos.some((v) => !v || !isImage(v))) throw new ApiError("Photos must be an upload or an https:// link.", 422);
   }
 }
 

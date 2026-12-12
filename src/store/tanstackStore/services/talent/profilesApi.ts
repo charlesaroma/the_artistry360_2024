@@ -26,13 +26,14 @@ export interface ProfilePage {
  */
 const PUBLIC_FIELDS = [
   "id", "talentId", "firstName", "primaryRole", "otherRoles", "skills", "experience", "base", "languages",
-  "availability", "shortBio", "profileImg", "headerImage", "projects",
+  "availability", "shortBio", "profileImg", "headerImage", "photos", "projects",
 ] as const;
 export type PublicProfile = Pick<Talent, (typeof PUBLIC_FIELDS)[number]>;
 // The header photo is optional; the profile photo stands in for it.
 const toPublic = (p: Talent): PublicProfile => {
   const out = Object.fromEntries(PUBLIC_FIELDS.map((k) => [k, p[k]])) as PublicProfile;
-  return { ...out, headerImage: p.headerImage || p.profileImg };
+  // No extra photos is an empty list, whatever the API sent.
+  return { ...out, headerImage: p.headerImage || p.profileImg, photos: Array.isArray(p.photos) ? p.photos.filter((x) => typeof x === "string" && x) : [] };
 };
 
 // Live: `talent/profiles`. The API applies the same allowlist; toPublic runs again here all the same.

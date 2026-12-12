@@ -75,6 +75,16 @@ export const ticketAgreeQuestions = useMockApi || import.meta.env?.VITE_TICKET_A
  */
 export const votingRegistration = useMockApi || import.meta.env?.VITE_VOTING_REGISTRATION === "true";
 
+/**
+ * Extra photos (poses) on a talent profile: `Talent.photos` (docs/12, talent). On in demo mode; against the live
+ * API only once the server stores the field (set VITE_TALENT_PHOTOS=true). Until then the Studio neither shows
+ * the field nor sends it, and profiles keep their two-photo strip.
+ */
+export const talentPhotos = useMockApi || import.meta.env?.VITE_TALENT_PHOTOS === "true";
+
+/** Most extra photos one talent can have. */
+export const MAX_TALENT_PHOTOS = 8;
+
 export function apiUrl(path: string, params?: Record<string, unknown>) {
   const url = `${apiRoot}/${String(path).replace(/^\/+/, "")}`;
   const query = toQuery(params);

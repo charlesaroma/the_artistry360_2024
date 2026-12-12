@@ -7,8 +7,9 @@ import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import CreatableSelect from "@/StudioDashboard/components/CreatableSelect";
 import MultiSelect from "@/StudioDashboard/components/MultiSelect";
-import { useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
+import { MAX_TALENT_PHOTOS, talentPhotos, useAddOption, useOptionLists } from "@/store/tanstackStore/queries/admin";
 import PhotoField from "@/components/dashboard/PhotoField";
+import PhotosField from "@/components/dashboard/PhotosField";
 import { AVAILABILITY, EXPERIENCE, SKILL_SUGGESTIONS, groupOf } from "@/utils/talent";
 import { EMPTY_TALENT, talentSchema, toFormValues } from "./talentSchema";
 
@@ -101,6 +102,18 @@ export default function TalentForm({ talent, onSubmit, saving, serverError }) {
           {photo("profileImg", { label: "Profile photo", aspect: "aspect-square", maxWidth: 600 })}
           {photo("headerImage", { label: "Header photo", aspect: "aspect-[4/5]", maxWidth: 1000, hint: "Portrait. Optional." })}
         </div>
+        {talentPhotos && (
+          <Controller name="photos" control={control} render={({ field }) => (
+            <PhotosField
+              label="More photos (poses)"
+              value={field.value ?? []}
+              onChange={field.onChange}
+              max={MAX_TALENT_PHOTOS}
+              error={errors.photos?.message ?? errors.photos?.find?.(Boolean)?.message}
+              hint={`Different poses. Visitors scroll through them on the profile, after the profile photo. Up to ${MAX_TALENT_PHOTOS}; drag order with the arrows.`}
+            />
+          )} />
+        )}
       </Section>
 
       <Section title="Private contact" note={<><EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> For the agency only; guests book through the website.</>}>

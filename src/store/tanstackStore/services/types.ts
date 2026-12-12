@@ -508,6 +508,8 @@ export interface Talent {
   shortBio: string;
   profileImg: string;
   headerImage: string;
+  /** Extra photos (different poses), shown in the profile's scrolling strip; at most 8. Optional until the API has it. */
+  photos?: string[];
   projects: TalentProject[];
 }
 /** What the Studio sends; the server assigns id and talentId. */
