@@ -2,7 +2,7 @@
 
 For Josh. The Studio and /voting screens are built and run on mocks (demo mode). This page is what the API has to do before we switch them on live. Same rule as the other modules: **the server is the only authority on the fee and on who has paid**. The page shows the fee for display; never trust an amount, or a "paid" flag, sent by a client.
 
-**Nothing changes on the live site until you're ready.** Everything new is behind one switch, `VITE_VOTING_REGISTRATION=true`. While it is off (as it is now in `.env.production`), the Studio shows no fee or video fields and sends neither, /voting shows no videos, and nothing new is called. Tell us when it is deployed and we add the switch.
+**Live.** The server side is deployed and the switch `VITE_VOTING_REGISTRATION=true` is set in Netlify, so the Studio shows the fee and video fields and /voting shows the videos. Setting the switch to anything but `true` hides the feature again (the Studio then shows no fee or video fields and sends neither, /voting shows no videos, and nothing new is called).
 
 ---
 
@@ -10,13 +10,13 @@ For Josh. The Studio and /voting screens are built and run on mocks (demo mode).
 
 | Section | Status |
 |---|---|
-| 2. Data | Built, not deployed |
-| 3. Studio writes | Built, not deployed |
-| 4. Public read (video withheld until paid) | Built, not deployed |
-| 5. The order (`kind: "registration"`) | Built, not deployed |
-| 6. Studio lists and revenue | Built, not deployed |
+| 2. Data | Live |
+| 3. Studio writes | Live |
+| 4. Public read (video withheld until paid) | Live |
+| 5. The order (`kind: "registration"`) | Live |
+| 6. Studio lists and revenue | Live |
 
-Built on the server as specified and checked locally against section 8 (with a stand-in for PesaPal). Not on the live API yet: keep `VITE_VOTING_REGISTRATION` off in production until Josh says it's deployed. Notes from the build:
+Built on the server as specified, checked against section 8, deployed, and switched on in production (`VITE_VOTING_REGISTRATION=true` in Netlify). Notes from the build:
 
 - A contestant whose fee is paid can't be removed (`409`), like one with votes.
 - A fee paid twice: Finance gets the Studio notification `registration-refund` ("A contestant's registration fee is paid twice (refund it)"), linking to Voting › Transactions.
