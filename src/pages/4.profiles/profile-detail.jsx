@@ -9,6 +9,7 @@ import { shortlist, useShortlist } from "@/store/context/shortlist";
 import Monologues from "./sections/Monologues";
 import ShortlistBar from "./sections/ShortlistBar";
 import PhotoStrip from "./sections/PhotoStrip";
+import ShareButton from "@/components/ui/ShareButton";
 import GalleryLightbox from "@/pages/5.gallery/sections/GalleryLightbox";
 import { availabilityOf } from "@/utils/talent";
 import { profileSeo } from "@/seo/seo";
@@ -145,6 +146,14 @@ const ProfileDetail = () => {
               <Icon icon={picked ? Check : Plus} className="h-4 w-4" />
               <span>{picked ? "On your shortlist" : "Add to shortlist"}</span>
             </button>
+            {/* Share: the clean profile address; the link preview shows the photo and talent ID, never the name. */}
+            <ShareButton
+              title={`Talent ${profile.talentId}`}
+              text={`${profile.talentId} · ${[profile.primaryRole, ...profile.otherRoles].join(" · ")} on The Artistry360`}
+              path={`/profile/${profile.id}`}
+              label="Share profile"
+              className="w-full"
+            />
           </div>
         </div>
       </div>
